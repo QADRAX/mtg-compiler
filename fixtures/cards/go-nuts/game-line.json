@@ -1,0 +1,75 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Go Nuts!",
+  "layout": "normal",
+  "playLines": [
+    {
+      "kind": "cast",
+      "from": "hand",
+      "speed": "sorcery",
+      "costs": {
+        "manaCost": "{G}",
+        "manaValue": 1,
+        "payment": { "mode": "mana", "manaToPay": "{G}" },
+        "additional": [
+          {
+            "kind": "teamwork",
+            "optional": true,
+            "value": 3,
+            "text": "tap any number of creatures you control with total power 3 or more"
+          }
+        ]
+      },
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Go Nuts!",
+          "types": ["sorcery"],
+          "colors": ["G"]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "mode_choice",
+                "select": "one",
+                "upgrade": {
+                  "when": "teamwork_paid",
+                  "select": "both"
+                },
+                "modes": [
+                  {
+                    "kind": "put_counter",
+                    "counter": "p1p1",
+                    "amount": 1,
+                    "targets": [
+                      {
+                        "kind": "target",
+                        "filter": { "types": ["creature"] }
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "fight",
+                    "targets": [
+                      {
+                        "kind": "target",
+                        "filter": { "types": ["creature"], "controller": "you" }
+                      },
+                      {
+                        "kind": "target",
+                        "filter": { "types": ["creature"], "controller": "opponent" }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": { "typedRatio": 1 }
+}

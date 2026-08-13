@@ -1,0 +1,59 @@
+{
+  "version": "0.1.0",
+  "layouts": {
+    "normal": {
+      "playLinesFromHand": ["default_by_types"],
+      "transformNested": false
+    },
+    "transform": {
+      "playLinesFromHand": ["front_only"],
+      "transformNested": true,
+      "notes": "Classic transforming DFC; back usually not cast from hand"
+    },
+    "modal_dfc": {
+      "playLinesFromHand": ["choose_one_face"],
+      "transformNested": false,
+      "notes": "Cast or play_land per chosen face; land backs often have no mana cost"
+    },
+    "saga": {
+      "playLinesFromHand": ["default_by_types"],
+      "transformNested": false,
+      "notes": "Use saga_chapter abilities; lore intrinsic replacement"
+    },
+    "adventure": {
+      "playLinesFromHand": ["creature_and_adventure"],
+      "transformNested": false
+    },
+    "split": {
+      "playLinesFromHand": ["per_half"],
+      "transformNested": false
+    },
+    "prototype": {
+      "playLinesFromHand": ["normal_and_prototype_alt"],
+      "transformNested": false
+    },
+    "battle": {
+      "playLinesFromHand": ["default_by_types"],
+      "transformNested": false
+    },
+    "flip": {
+      "playLinesFromHand": ["front_only"],
+      "transformNested": true,
+      "notes": "flip_permanent analogous to transform_permanent"
+    },
+    "meld": {
+      "playLinesFromHand": ["components"],
+      "transformNested": false
+    },
+    "token": {
+      "playLinesFromHand": ["none"],
+      "transformNested": false,
+      "notes": "Tokens appear as blueprints under create_token, not as hand play lines"
+    }
+  },
+  "transforming_mdfc": {
+    "notes": "Marvel-style: modal cast of either face AND transform abilities. Represent layout as transform or modal_dfc per Scryfall; gameplay uses both play lines + transform_permanent.",
+    "playLinesFromHand": ["both_faces"],
+    "transformNested": true
+  }
+}

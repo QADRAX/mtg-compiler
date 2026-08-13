@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QADRAX/mtg-compiler/schema/synergy-index.schema.json",
+  "title": "SynergyIndex",
+  "description": "Derived projection from GameLine; not used for Oracle round-trip.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["oracleKey", "tags"],
+  "properties": {
+    "oracleKey": { "type": "string" },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "rel"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "rel": { "type": "string" }
+        }
+      }
+    }
+  }
+}

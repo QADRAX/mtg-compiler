@@ -1,0 +1,25 @@
+{
+  "version": "0.1.0",
+  "source": "CR 702 subset + Marvel Super Heroes keywords used in seed fixtures",
+  "keywords": {
+    "first_strike": { "crCategory": "static", "cr": "702.7" },
+    "flying": { "crCategory": "static", "cr": "702.9" },
+    "vigilance": { "crCategory": "static", "cr": "702.20" },
+    "lifelink": { "crCategory": "static", "cr": "702.15" },
+    "reach": { "crCategory": "static", "cr": "702.17" },
+    "trample": { "crCategory": "static", "cr": "702.19" },
+    "hexproof": { "crCategory": "static", "cr": "702.11" },
+    "menace": { "crCategory": "static", "cr": "702.111" },
+    "defender": { "crCategory": "static", "cr": "702.3" },
+    "haste": { "crCategory": "static", "cr": "702.10" },
+    "deathtouch": { "crCategory": "static", "cr": "702.2" },
+    "equip": { "crCategory": "activated", "cr": "702.6" },
+    "cycling": { "crCategory": "activated", "cr": "702.29", "notes": "Often modeled as useLine activate_in_hand" },
+    "flash": { "crCategory": "static", "cr": "702.8" },
+    "power_up": {
+      "crCategory": "activated",
+      "cr": "702.193",
+      "notes": "Activated once; cost reduced by permanent mana cost if entered this turn. Not a play line."
+    }
+  }
+}

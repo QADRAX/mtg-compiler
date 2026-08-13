@@ -1,0 +1,34 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Shock",
+  "layout": "normal",
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{R}",
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Shock",
+          "types": ["instant"],
+          "colors": ["R"]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "damage",
+                "amount": 2,
+                "targets": [{ "kind": "target", "filter": { "anyTarget": true } }]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": { "typedRatio": 1 }
+}

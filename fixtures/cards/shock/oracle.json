@@ -1,0 +1,18 @@
+{
+  "oracleKey": "Shock",
+  "name": "Shock",
+  "manaCost": "{R}",
+  "cmc": 1,
+  "typeLine": "Instant",
+  "oracleText": "Shock deals 2 damage to any target.",
+  "colors": ["R"],
+  "colorIdentity": ["R"],
+  "colorIndicator": null,
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

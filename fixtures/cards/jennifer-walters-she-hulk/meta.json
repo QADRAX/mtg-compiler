@@ -1,0 +1,7 @@
+{
+  "id": "jennifer-walters-she-hulk",
+  "notes": "Transforming MDFC: cast either face; transform nests transform_permanent under front activated ability.",
+  "crRefs": ["711", "712", "701.28"],
+  "roundTrip": "strict",
+  "expectedCoverage": { "typedRatioMin": 0.9 }
+}

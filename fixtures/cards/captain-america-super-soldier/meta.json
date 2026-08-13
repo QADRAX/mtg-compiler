@@ -1,0 +1,7 @@
+{
+  "id": "captain-america-super-soldier",
+  "notes": "Keyword + replacement enters-with shield + static grant hexproof while shield.",
+  "crRefs": ["702.7", "614.12", "122.1c", "113.3d"],
+  "roundTrip": "strict",
+  "expectedCoverage": { "typedRatioMin": 0.9 }
+}

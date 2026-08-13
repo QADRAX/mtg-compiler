@@ -1,0 +1,72 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Captain America, Super-Soldier",
+  "layout": "normal",
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{W}{W}",
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Captain America, Super-Soldier",
+          "supertypes": ["legendary"],
+          "types": ["creature"],
+          "subtypes": ["Human", "Soldier", "Hero"],
+          "power": "3",
+          "toughness": "2",
+          "colors": ["W"]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "first_strike"
+          },
+          {
+            "kind": "replacement_effect",
+            "replaces": "enters_the_battlefield",
+            "reminder": "If he would be dealt damage or destroyed, remove a shield counter from him instead.",
+            "effects": [
+              {
+                "kind": "put_counter",
+                "counter": "shield",
+                "amount": 1,
+                "target": { "kind": "self" }
+              }
+            ]
+          },
+          {
+            "kind": "static_ability",
+            "condition": {
+              "kind": "self_has_counter",
+              "counter": "shield"
+            },
+            "effects": [
+              {
+                "kind": "grant_keyword",
+                "keyword": "hexproof",
+                "layer": 6,
+                "targets": [
+                  { "kind": "you" },
+                  {
+                    "kind": "permanents",
+                    "filter": {
+                      "subtype": ["Hero"],
+                      "controller": "you",
+                      "other": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedRatio": 1
+  }
+}

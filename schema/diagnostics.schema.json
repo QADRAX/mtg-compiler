@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QADRAX/mtg-compiler/schema/diagnostics.schema.json",
+  "title": "Diagnostic",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code", "severity", "oracleKey", "message"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "enum": [
+        "parse.unmatched_paragraph",
+        "parse.partial_effect",
+        "parse.failed",
+        "validate.invariant",
+        "roundtrip.mismatch",
+        "roundtrip.field_diff",
+        "oracle.errata_suspect",
+        "catalog.unknown_keyword",
+        "layout.unsupported_playline",
+        "determinism.unstable"
+      ]
+    },
+    "severity": { "type": "string", "enum": ["error", "warning", "info"] },
+    "oracleKey": { "type": "string" },
+    "path": { "type": "string" },
+    "message": { "type": "string" },
+    "snippet": { "type": "string" }
+  }
+}

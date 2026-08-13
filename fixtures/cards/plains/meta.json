@@ -1,0 +1,7 @@
+{
+  "id": "plains",
+  "notes": "Basic land: play_land only, never cast.",
+  "crRefs": ["305.1", "305.6"],
+  "roundTrip": "strict",
+  "expectedCoverage": { "typedRatioMin": 1 }
+}

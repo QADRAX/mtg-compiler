@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QADRAX/mtg-compiler/schema/card-oracle.schema.json",
+  "title": "CardOracle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["oracleKey", "name", "colorIdentity", "keywords", "layout"],
+  "properties": {
+    "oracleKey": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "manaCost": { "type": ["string", "null"] },
+    "cmc": { "type": ["number", "null"] },
+    "typeLine": { "type": ["string", "null"] },
+    "oracleText": { "type": ["string", "null"] },
+    "colors": {
+      "type": ["array", "null"],
+      "items": { "$ref": "#/$defs/Color" }
+    },
+    "colorIdentity": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Color" }
+    },
+    "colorIndicator": {
+      "type": ["array", "null"],
+      "items": { "$ref": "#/$defs/Color" }
+    },
+    "keywords": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "power": { "type": ["string", "null"] },
+    "toughness": { "type": ["string", "null"] },
+    "loyalty": { "type": ["string", "null"] },
+    "defense": { "type": ["string", "null"] },
+    "layout": { "$ref": "#/$defs/Layout" },
+    "faces": {
+      "type": ["array", "null"],
+      "items": { "$ref": "#/$defs/CardFace" }
+    },
+    "oracleId": { "type": "string" },
+    "scryfallUri": { "type": "string" }
+  },
+  "$defs": {
+    "Color": {
+      "type": "string",
+      "enum": ["W", "U", "B", "R", "G"]
+    },
+    "Layout": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "split",
+        "flip",
+        "transform",
+        "modal_dfc",
+        "meld",
+        "leveler",
+        "class",
+        "case",
+        "saga",
+        "adventure",
+        "prepare",
+        "mutate",
+        "prototype",
+        "battle",
+        "planar",
+        "scheme",
+        "vanguard",
+        "token",
+        "double_faced_token",
+        "emblem",
+        "augment",
+        "host",
+        "art_series",
+        "reversible_card",
+        "front_card"
+      ]
+    },
+    "CardFace": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["name", "manaCost", "typeLine"],
+      "properties": {
+        "name": { "type": "string" },
+        "manaCost": { "type": "string" },
+        "typeLine": { "type": "string" },
+        "oracleText": { "type": ["string", "null"] },
+        "colors": {
+          "type": ["array", "null"],
+          "items": { "$ref": "#/$defs/Color" }
+        },
+        "colorIndicator": {
+          "type": ["array", "null"],
+          "items": { "$ref": "#/$defs/Color" }
+        },
+        "power": { "type": ["string", "null"] },
+        "toughness": { "type": ["string", "null"] },
+        "loyalty": { "type": ["string", "null"] },
+        "defense": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

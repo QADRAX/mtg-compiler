@@ -1,0 +1,34 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Plains",
+  "layout": "normal",
+  "playLines": [
+    {
+      "kind": "play_land",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Plains",
+          "supertypes": ["basic"],
+          "types": ["land"],
+          "subtypes": ["Plains"]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "cost": "{T}",
+            "flags": { "mana": true, "intrinsic": true },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "{W}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": { "typedRatio": 1 }
+}

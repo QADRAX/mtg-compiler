@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QADRAX/mtg-compiler/schema/coverage-report.schema.json",
+  "title": "CoverageReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["runId", "irVersion", "totals", "meta"],
+  "properties": {
+    "runId": { "type": "string" },
+    "irVersion": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["createdAt"],
+      "properties": {
+        "createdAt": { "type": "string" },
+        "scryfallBulkType": { "type": "string" },
+        "scryfallUpdatedAt": { "type": "string" },
+        "contentHash": { "type": "string" },
+        "filter": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cards", "roundTripOk", "validateOk", "typedRatioAvg"],
+      "properties": {
+        "cards": { "type": "integer", "minimum": 0 },
+        "roundTripOk": { "type": "integer", "minimum": 0 },
+        "validateOk": { "type": "integer", "minimum": 0 },
+        "typedRatioAvg": { "type": "number", "minimum": 0, "maximum": 1 },
+        "withRawClause": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "bySet": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/BucketStats" }
+    },
+    "byFormat": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/BucketStats" }
+    }
+  },
+  "$defs": {
+    "BucketStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cards", "roundTripOk", "typedRatioAvg"],
+      "properties": {
+        "cards": { "type": "integer" },
+        "roundTripOk": { "type": "integer" },
+        "typedRatioAvg": { "type": "number" }
+      }
+    }
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QADRAX/mtg-compiler/schema/game-line.schema.json",
+  "title": "CardGameLine",
+  "description": "Canonical gameplay tree for a single card (play-line-centric). irVersion 0.1.0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["irVersion", "oracleKey", "layout", "playLines"],
+  "properties": {
+    "irVersion": { "type": "string", "const": "0.1.0" },
+    "oracleKey": { "type": "string", "minLength": 1 },
+    "layout": { "type": "string" },
+    "playLines": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/PlayLine" }
+    },
+    "useLines": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/UseLine" }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": { "$ref": "diagnostics.schema.json" }
+    },
+    "coverage": { "$ref": "#/$defs/Coverage" }
+  },
+  "$defs": {
+    "Coverage": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "typedChars": { "type": "integer" },
+        "rawChars": { "type": "integer" },
+        "typedRatio": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "PlayLine": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["cast", "play_land", "cast_alt", "cast_as", "cast_face", "raw_play"]
+        },
+        "costs": {
+          "$ref": "costs.schema.json",
+          "description": "Formal cost model (CR 118/202). Preferred over legacy cost/additionalCosts."
+        },
+        "cost": {
+          "type": ["string", "null"],
+          "description": "Legacy shorthand; prefer costs.manaCost / costs.payment"
+        },
+        "speed": { "type": "string", "enum": ["sorcery", "instant"] },
+        "from": { "type": "string" },
+        "face": { "type": "string", "enum": ["front", "back"] },
+        "faceId": { "type": "string" },
+        "additionalCosts": {
+          "type": "array",
+          "description": "Legacy; prefer costs.additional",
+          "items": { "type": "object", "additionalProperties": true }
+        },
+        "asThough": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "asPermanent": { "$ref": "#/$defs/AsPermanent" },
+        "asSpell": { "$ref": "#/$defs/AsSpell" },
+        "object": {
+          "description": "Alias: prefer asPermanent / asSpell",
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "UseLine": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["activate_in_hand", "special_action", "raw_use"]
+        },
+        "costs": { "$ref": "costs.schema.json" },
+        "activationCost": { "$ref": "costs.schema.json#/$defs/ActivationCost" },
+        "cost": { "type": "string" },
+        "effects": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Effect" }
+        }
+      }
+    },
+    "AsPermanent": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind", "state"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["as_permanent", "transform_permanent", "token_blueprint", "emblem_blueprint"]
+        },
+        "state": { "$ref": "#/$defs/ObjectState" },
+        "abilities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Ability" }
+        }
+      }
+    },
+    "AsSpell": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind", "state"],
+      "properties": {
+        "kind": { "type": "string", "const": "as_spell" },
+        "state": { "$ref": "#/$defs/ObjectState" },
+        "abilities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Ability" }
+        },
+        "onResolve": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Effect" }
+        }
+      }
+    },
+    "ObjectState": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string" },
+        "supertypes": { "type": "array", "items": { "type": "string" } },
+        "types": { "type": "array", "items": { "type": "string" } },
+        "subtypes": { "type": "array", "items": { "type": "string" } },
+        "power": { "type": ["string", "null"] },
+        "toughness": { "type": ["string", "null"] },
+        "loyalty": { "type": ["string", "null"] },
+        "defense": { "type": ["string", "null"] },
+        "colors": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["W", "U", "B", "R", "G"] }
+        }
+      }
+    },
+    "Ability": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "keyword_ability",
+            "spell_ability",
+            "activated_ability",
+            "triggered_ability",
+            "static_ability",
+            "replacement_effect",
+            "prevention_effect",
+            "saga_chapter",
+            "raw_clause"
+          ]
+        },
+        "keyword": { "type": "string" },
+        "cost": { "type": "string" },
+        "activationCost": { "$ref": "costs.schema.json#/$defs/ActivationCost" },
+        "chapter": { "type": "string" },
+        "text": { "type": "string" },
+        "reminder": { "type": "string" },
+        "flags": { "type": "object", "additionalProperties": true },
+        "trigger": { "type": "object", "additionalProperties": true },
+        "condition": { "type": "object", "additionalProperties": true },
+        "replaces": { "type": "string" },
+        "effects": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Effect" }
+        },
+        "transformPermanent": { "$ref": "#/$defs/AsPermanent" }
+      }
+    },
+    "Effect": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string" },
+        "layer": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "duration": { "type": "string" },
+        "amount": { "type": ["number", "string"] },
+        "counter": { "type": "string" },
+        "keyword": { "type": "string" },
+        "text": { "type": "string" },
+        "targets": {
+          "type": "array",
+          "items": { "type": "object", "additionalProperties": true }
+        },
+        "target": { "type": "object", "additionalProperties": true },
+        "condition": { "type": "object", "additionalProperties": true },
+        "tokenBlueprint": { "$ref": "#/$defs/AsPermanent" },
+        "transformPermanent": { "$ref": "#/$defs/AsPermanent" },
+        "modes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Effect" }
+        },
+        "select": { "type": "string" },
+        "upgrade": { "type": "object", "additionalProperties": true }
+      }
+    }
+  }
+}

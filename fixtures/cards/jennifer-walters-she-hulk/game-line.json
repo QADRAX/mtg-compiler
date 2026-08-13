@@ -1,0 +1,149 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Jennifer Walters // The Sensational She-Hulk",
+  "layout": "transform",
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{W}",
+      "speed": "sorcery",
+      "from": "hand",
+      "face": "front",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Jennifer Walters",
+          "supertypes": ["legendary"],
+          "types": ["creature"],
+          "subtypes": ["Human", "Advisor", "Hero"],
+          "power": "2",
+          "toughness": "3",
+          "colors": ["W"]
+        },
+        "abilities": [
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "restrict_cast",
+                "layer": 6,
+                "condition": { "kind": "raw", "text": "opponents_cant_cast_during_your_turn" },
+                "targets": [{ "kind": "opponent", "quantifier": "each" }]
+              }
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "cost": "{3}{G}{W}{W}",
+            "flags": { "timing": "sorcery" },
+            "effects": [
+              {
+                "kind": "transform",
+                "transformPermanent": {
+                  "kind": "transform_permanent",
+                  "state": {
+                    "name": "The Sensational She-Hulk",
+                    "supertypes": ["legendary"],
+                    "types": ["creature"],
+                    "subtypes": ["Gamma", "Hero"],
+                    "power": "6",
+                    "toughness": "6",
+                    "colors": ["G", "W"]
+                  },
+                  "abilities": [
+                    { "kind": "keyword_ability", "keyword": "reach" },
+                    { "kind": "keyword_ability", "keyword": "trample" },
+                    {
+                      "kind": "static_ability",
+                      "effects": [
+                        {
+                          "kind": "restrict_cast",
+                          "layer": 6,
+                          "condition": { "kind": "raw", "text": "opponents_cant_cast_during_your_turn" },
+                          "targets": [{ "kind": "opponent", "quantifier": "each" }]
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "triggered_ability",
+                      "trigger": {
+                        "kind": "dealt_damage",
+                        "subject": {
+                          "kind": "permanents",
+                          "filter": { "types": ["creature"], "controller": "you" }
+                        }
+                      },
+                      "flags": { "optional": true, "frequency": "once_per_turn" },
+                      "effects": [
+                        {
+                          "kind": "damage",
+                          "amount": "that_much",
+                          "source": "self",
+                          "targets": [{ "kind": "target", "filter": { "anyTarget": true } }]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "cast",
+      "cost": "{3}{G}{W}{W}",
+      "speed": "sorcery",
+      "from": "hand",
+      "face": "back",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "The Sensational She-Hulk",
+          "supertypes": ["legendary"],
+          "types": ["creature"],
+          "subtypes": ["Gamma", "Hero"],
+          "power": "6",
+          "toughness": "6",
+          "colors": ["G", "W"]
+        },
+        "abilities": [
+          { "kind": "keyword_ability", "keyword": "reach" },
+          { "kind": "keyword_ability", "keyword": "trample" },
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "restrict_cast",
+                "layer": 6,
+                "condition": { "kind": "raw", "text": "opponents_cant_cast_during_your_turn" },
+                "targets": [{ "kind": "opponent", "quantifier": "each" }]
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "trigger": {
+              "kind": "dealt_damage",
+              "subject": {
+                "kind": "permanents",
+                "filter": { "types": ["creature"], "controller": "you" }
+              }
+            },
+            "flags": { "optional": true, "frequency": "once_per_turn" },
+            "effects": [
+              {
+                "kind": "damage",
+                "amount": "that_much",
+                "source": "self",
+                "targets": [{ "kind": "target", "filter": { "anyTarget": true } }]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": { "typedRatio": 0.95 }
+}

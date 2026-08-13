@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/QADRAX/mtg-compiler/schema/costs.schema.json",
+  "title": "CostModel",
+  "description": "Formal costs for play lines and activated abilities. Aligned to CR 118, 202, 601. Mana cost characteristic ≠ what is paid.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "manaCost": {
+      "description": "Mana cost characteristic (CR 202). Unchanged by alternative/additional costs (118.8d, 118.9c).",
+      "type": ["string", "null"]
+    },
+    "manaValue": {
+      "description": "Mana value derived from the mana cost used for this object/spell face (CR 202.3). Null if undefined.",
+      "type": ["number", "null"]
+    },
+    "payment": { "$ref": "#/$defs/Payment" },
+    "additional": {
+      "type": "array",
+      "description": "Additional costs (118.8). Paid together with payment; do not replace mana cost.",
+      "items": { "$ref": "#/$defs/AdditionalCost" }
+    },
+    "paymentMethods": {
+      "type": "array",
+      "description": "How the mana portion of the total cost may be paid (convoke, delve, …). Not alternative costs.",
+      "items": { "$ref": "#/$defs/PaymentMethod" }
+    },
+    "reductions": {
+      "type": "array",
+      "description": "Declared cost-reduction rules tied to this line/ability (affinity-like, power-up ETB discount). Application is not simulated.",
+      "items": { "$ref": "#/$defs/CostReduction" }
+    },
+    "x": { "$ref": "#/$defs/XSpec" }
+  },
+  "$defs": {
+    "Payment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "mana",
+            "alternative",
+            "characteristics",
+            "land_play",
+            "free",
+            "raw"
+          ],
+          "description": "mana=pay mana cost; alternative=pay instead of mana cost (118.9, only one); characteristics=cast_as uses this line's manaCost as the spell's mana cost (prototype/adventure); land_play=no mana; free=0; raw=unparsed"
+        },
+        "manaToPay": {
+          "type": ["string", "null"],
+          "description": "Mana string to pay when mode is mana (usually equals manaCost)."
+        },
+        "alternative": { "$ref": "#/$defs/AlternativeCost" }
+      }
+    },
+    "AlternativeCost": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "Keyword or raw. flashback|escape|evoke|warp|spectacle|surge|prowl|emerge|dash|blitz|overload|cleave|madness|miracle|morph|disguise|…"
+        },
+        "mana": { "type": ["string", "null"] },
+        "components": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CostComponent" }
+        },
+        "condition": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "When the alt cost is legal (spectacle life lost, surge cast after, …)"
+        },
+        "replacesManaCost": {
+          "type": "boolean",
+          "const": true,
+          "description": "Always true for 118.9; documented for validators"
+        }
+      }
+    },
+    "AdditionalCost": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "kicker|multikicker|buyback|entwine|bargain|teamwork|retrace_discard|jump_start_discard|raw|…"
+        },
+        "optional": { "type": "boolean", "default": false },
+        "mana": { "type": ["string", "null"] },
+        "value": {
+          "description": "Numeric parameter (teamwork N, kicker amount, …)",
+          "type": ["number", "string", "null"]
+        },
+        "components": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CostComponent" }
+        },
+        "text": { "type": "string" },
+        "modeId": {
+          "type": "string",
+          "description": "If this additional cost is tied to a modal/spree mode"
+        }
+      }
+    },
+    "PaymentMethod": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "convoke",
+            "delve",
+            "affinity",
+            "improvise",
+            "assist",
+            "raw"
+          ]
+        },
+        "param": {
+          "description": "e.g. affinity for artifacts",
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "CostReduction": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "affinity|power_up_entered_this_turn|raw|…"
+        },
+        "amount": { "type": ["string", "object", "null"] },
+        "condition": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "CostComponent": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "mana",
+            "tap",
+            "untap",
+            "sacrifice",
+            "discard",
+            "exile",
+            "pay_life",
+            "remove_counters",
+            "loyalty",
+            "energy",
+            "raw"
+          ]
+        },
+        "mana": { "type": "string" },
+        "amount": { "type": ["number", "string"] },
+        "filter": { "type": "object", "additionalProperties": true },
+        "loyalty": { "type": "string", "description": "+1, -2, 0, -X, …" },
+        "text": { "type": "string" }
+      }
+    },
+    "XSpec": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "definedBy": {
+          "type": "string",
+          "enum": ["announce", "card_text", "chosen_targets", "raw"]
+        },
+        "inManaCost": { "type": "boolean" },
+        "inAlternative": { "type": "boolean" },
+        "inAdditional": { "type": "boolean" }
+      }
+    },
+    "ActivationCost": {
+      "description": "Cost to activate an activated ability (602), including loyalty.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["components"],
+      "properties": {
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/CostComponent" }
+        },
+        "paymentMethods": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PaymentMethod" }
+        },
+        "reductions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CostReduction" }
+        },
+        "x": { "$ref": "#/$defs/XSpec" }
+      }
+    }
+  }
+}

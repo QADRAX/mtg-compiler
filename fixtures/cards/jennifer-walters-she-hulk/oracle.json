@@ -1,0 +1,43 @@
+{
+  "oracleKey": "Jennifer Walters // The Sensational She-Hulk",
+  "name": "Jennifer Walters // The Sensational She-Hulk",
+  "manaCost": "{1}{W}",
+  "cmc": 2,
+  "typeLine": "Legendary Creature — Human Advisor Hero",
+  "oracleText": null,
+  "colors": ["W"],
+  "colorIdentity": ["W", "G"],
+  "colorIndicator": null,
+  "keywords": [],
+  "power": "2",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "transform",
+  "faces": [
+    {
+      "name": "Jennifer Walters",
+      "manaCost": "{1}{W}",
+      "typeLine": "Legendary Creature — Human Advisor Hero",
+      "oracleText": "Your opponents can't cast spells during your turn.\n{3}{G}{W}{W}: Transform Jennifer Walters. Activate only as a sorcery.",
+      "colors": ["W"],
+      "colorIndicator": null,
+      "power": "2",
+      "toughness": "3",
+      "loyalty": null,
+      "defense": null
+    },
+    {
+      "name": "The Sensational She-Hulk",
+      "manaCost": "{3}{G}{W}{W}",
+      "typeLine": "Legendary Creature — Gamma Hero",
+      "oracleText": "Reach, trample\nYour opponents can't cast spells during your turn.\nWhenever a creature you control is dealt damage, you may have The Sensational She-Hulk deal that much damage to any target. Do this only once each turn.",
+      "colors": ["G", "W"],
+      "colorIndicator": null,
+      "power": "6",
+      "toughness": "6",
+      "loyalty": null,
+      "defense": null
+    }
+  ]
+}

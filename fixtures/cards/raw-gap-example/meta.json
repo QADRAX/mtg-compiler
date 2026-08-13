@@ -1,0 +1,7 @@
+{
+  "id": "raw-gap-example",
+  "notes": "Illustrative card with an intentionally untyped paragraph for raw_clause coverage tests.",
+  "crRefs": [],
+  "roundTrip": "strict",
+  "expectedCoverage": { "typedRatioMin": 0.3, "typedRatioMax": 0.7 }
+}

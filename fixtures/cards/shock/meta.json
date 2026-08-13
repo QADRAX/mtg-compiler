@@ -1,0 +1,7 @@
+{
+  "id": "shock",
+  "notes": "Simple instant as_spell damage; illustrative Standard pattern.",
+  "crRefs": ["113.3a", "610"],
+  "roundTrip": "strict",
+  "expectedCoverage": { "typedRatioMin": 1 }
+}

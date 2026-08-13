@@ -1,0 +1,18 @@
+{
+  "oracleKey": "Example, Unparsed Paradox",
+  "name": "Example, Unparsed Paradox",
+  "manaCost": "{1}{U}",
+  "cmc": 2,
+  "typeLine": "Creature — Illusion",
+  "oracleText": "Flying\nWhenever you cast a spell, if it was the third spell cast this turn from somewhere that is not a hand and also not not a hand, do something uniquely worded that no template covers yet.",
+  "colors": ["U"],
+  "colorIdentity": ["U"],
+  "colorIndicator": null,
+  "keywords": ["Flying"],
+  "power": "1",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

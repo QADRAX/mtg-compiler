@@ -1,0 +1,32 @@
+# Scryfall / corpus dumps (too large for git)
+fixtures/corpora/data/
+fixtures/corpora/**/*.json.gz
+fixtures/corpora/**/bulk/
+*.scryfall.json
+
+# Corpus run outputs
+reports/*/
+!reports/.gitkeep
+
+# Language tooling (future packages)
+node_modules/
+dist/
+build/
+target/
+__pycache__/
+*.pyc
+.venv/
+vendor/
+bin/
+obj/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*

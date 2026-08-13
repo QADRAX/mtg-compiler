@@ -1,0 +1,59 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Brave Brawler",
+  "layout": "normal",
+  "playLines": [
+    {
+      "kind": "cast",
+      "from": "hand",
+      "speed": "sorcery",
+      "costs": {
+        "manaCost": "{1}{W}",
+        "manaValue": 2,
+        "payment": { "mode": "mana", "manaToPay": "{1}{W}" }
+      },
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Brave Brawler",
+          "types": ["creature"],
+          "subtypes": ["Human", "Warrior", "Hero"],
+          "power": "2",
+          "toughness": "1",
+          "colors": ["W"]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "lifelink"
+          },
+          {
+            "kind": "activated_ability",
+            "activationCost": {
+              "components": [{ "kind": "mana", "mana": "{4}{W}" }],
+              "reductions": [
+                {
+                  "kind": "power_up_entered_this_turn",
+                  "amount": { "reduceBy": "self_mana_cost" }
+                }
+              ]
+            },
+            "flags": {
+              "power_up": true,
+              "once": true
+            },
+            "effects": [
+              {
+                "kind": "put_counter",
+                "counter": "p1p1",
+                "amount": 2,
+                "target": { "kind": "self" }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": { "typedRatio": 1 }
+}

@@ -1,0 +1,18 @@
+{
+  "oracleKey": "Brave Brawler",
+  "name": "Brave Brawler",
+  "manaCost": "{1}{W}",
+  "cmc": 2,
+  "typeLine": "Creature — Human Warrior Hero",
+  "oracleText": "Lifelink\nPower-up — {4}{W}: Put two +1/+1 counters on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+  "colors": ["W"],
+  "colorIdentity": ["W"],
+  "colorIndicator": null,
+  "keywords": ["Lifelink"],
+  "power": "2",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}
