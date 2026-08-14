@@ -1,0 +1,65 @@
+//! Aura Enchant line + Equipment Equip activated.
+
+use crate::compile::patterns::{PatternCtx, PatternMatch};
+use crate::ir::{Ability, ActivationCosts, Effect};
+
+/// Parses `Enchant creature` (etc.) as a static enchant effect.
+pub fn try_parse_enchant(
+    _raw: &str,
+    stripped: &str,
+    _ctx: &PatternCtx<'_>,
+) -> Option<PatternMatch> {
+    let lower = stripped.to_ascii_lowercase();
+    if !lower.starts_with("enchant ") {
+        return None;
+    }
+    let target = stripped
+        .split_whitespace()
+        .skip(1)
+        .collect::<Vec<_>>()
+        .join(" ")
+        .trim_end_matches('.')
+        .to_string();
+    Some(PatternMatch::abilities(
+        "",
+        vec![Ability::StaticAbility {
+            layer: None,
+            condition: None,
+            effects: vec![Effect::Enchant { filter: target }],
+                    oracle_paragraph: None,
+        }],
+    ))
+}
+
+/// Parses `Equip {N}` as an activated attach ability.
+pub fn try_parse_equip(
+    _raw: &str,
+    stripped: &str,
+    _ctx: &PatternCtx<'_>,
+) -> Option<PatternMatch> {
+    let lower = stripped.to_ascii_lowercase();
+    if !lower.starts_with("equip ") {
+        return None;
+    }
+    let cost = stripped
+        .split_whitespace()
+        .skip(1)
+        .collect::<Vec<_>>()
+        .join(" ")
+        .trim_end_matches('.')
+        .to_string();
+    Some(PatternMatch::abilities(
+        "",
+        vec![Ability::ActivatedAbility {
+            costs: Some(ActivationCosts::mana(cost)),
+            effects: Some(vec![Effect::Attach {
+                to: "target_creature_you_control".into(),
+            }]),
+            tags: Some(vec!["equip".into()]),
+            limits: None,
+            oracle_snippet: None,
+            timing: None,
+                    oracle_paragraph: None,
+        }],
+    ))
+}

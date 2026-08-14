@@ -1,0 +1,9 @@
+{
+  "id": "red-room-recruit",
+  "harnessFor": ["trigger.etb_connive"],
+  "patterns": ["trigger.etb_connive"],
+  "notes": "ETB connive keyword action.",
+  "roundTrip": "partial",
+  "compileGolden": true,
+  "crRefs": ["702.138"]
+}

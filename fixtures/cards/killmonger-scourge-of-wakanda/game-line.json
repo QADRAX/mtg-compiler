@@ -1,0 +1,88 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Killmonger, Scourge of Wakanda",
+  "name": "Killmonger, Scourge of Wakanda",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Mercenary Villain",
+  "colorIdentity": [
+    "B",
+    "G"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{B}{G}",
+      "costs": {
+        "manaCost": "{2}{B}{G}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Killmonger, Scourge of Wakanda",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Mercenary",
+            "Villain"
+          ],
+          "power": "3",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B",
+            "G"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": "killmonger_enters",
+            "effects": [
+              {
+                "kind": "clause",
+                "verb": "sacrifice",
+                "text": "you may sacrifice another creature"
+              },
+              {
+                "kind": "clause",
+                "verb": "destroy",
+                "text": "When you do, destroy target nonland permanent an opponent controls"
+              }
+            ],
+            "oracleParagraph": "When Killmonger enters, you may sacrifice another creature. When you do, destroy target nonland permanent an opponent controls."
+          },
+          {
+            "kind": "static_ability",
+            "condition": {
+              "kind": "raw_condition",
+              "text": "there are two or more creature cards in your graveyard"
+            },
+            "effects": [
+              {
+                "kind": "pump",
+                "power": 2,
+                "toughness": 1,
+                "filter": "Killmonger"
+              }
+            ],
+            "oracleParagraph": "As long as there are two or more creature cards in your graveyard, Killmonger gets +2/+1."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Colleen Wing, Street Samurai",
+  "name": "Colleen Wing, Street Samurai",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Samurai Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Scry"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{W}",
+      "costs": {
+        "manaCost": "{1}{W}",
+        "manaValue": 2.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Colleen Wing, Street Samurai",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Samurai",
+            "Hero"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Scry"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": "cast_spell_targets_a_creature_you_control",
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "amount": 1,
+                "on": "Colleen Wing"
+              },
+              {
+                "kind": "scry",
+                "amount": 1
+              }
+            ],
+            "oracleParagraph": "Whenever you cast a spell that targets a creature you control, put a +1/+1 counter on Colleen Wing. Scry 1. (Look at the top card of your library. You may put that card on the bottom.)"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

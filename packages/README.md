@@ -1,14 +1,12 @@
-# Future language bindings
+# Language packages
 
-Implementations consume [`schema/`](../schema/) and [`fixtures/`](../fixtures/) as the source of truth.
-
-Planned packages (not in task 1):
-
-| Package | Language |
+| Path | Role |
 |---|---|
-| `packages/ts` | TypeScript / npm |
-| `packages/py` | Python |
-| `packages/rs` | Rust |
-| `packages/cs` | C# |
+| [`rs/`](./rs/) | **Rust core** + CLI + WASM facade (chosen runtime) |
+| `ts/` | Optional thin TS SDK wrapping WASM (later) |
+| `cs/` | C# FFI facade (later) |
+| `py/` | Python PyO3 facade (later) |
 
-Do not invent parallel IR types that diverge from the JSON Schema.
+**SSOT:** repo [`schema/`](../schema/) and [`fixtures/`](../fixtures/). Facades must not fork IR semantics.
+
+See [runtime architecture](../docs/superpowers/specs/2026-08-14-runtime-architecture.md).

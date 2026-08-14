@@ -1,7 +1,8 @@
 {
   "id": "raw-gap-example",
-  "notes": "Illustrative card with an intentionally untyped paragraph for raw_clause coverage tests.",
-  "crRefs": [],
-  "roundTrip": "strict",
-  "expectedCoverage": { "typedRatioMin": 0.3, "typedRatioMax": 0.7 }
+  "harnessFor": ["fallback.raw_clause"],
+  "patterns": [],
+  "notes": "Illustrative unmatched paragraph → raw_clause; not a golden compile target.",
+  "roundTrip": "pending",
+  "compileGolden": false
 }

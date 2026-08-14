@@ -1,0 +1,9 @@
+{
+  "id": "black-panther-vanguard",
+  "harnessFor": ["spell.modal_choose"],
+  "patterns": ["spell.modal_choose"],
+  "notes": "Whenever Hero ETB, choose one — modal trigger.",
+  "roundTrip": "partial",
+  "compileGolden": true,
+  "crRefs": ["700.2", "603"]
+}

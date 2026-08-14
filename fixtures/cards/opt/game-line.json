@@ -1,0 +1,73 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Opt",
+  "name": "Opt",
+  "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Scry"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{U}",
+      "costs": {
+        "manaCost": "{U}",
+        "manaValue": 1.0
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Opt",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Scry"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "scry",
+                "amount": 1
+              }
+            ],
+            "oracleParagraph": "Scry 1. (Look at the top card of your library. You may put that card on the bottom.)"
+          },
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "draw_cards",
+                "amount": 1
+              }
+            ],
+            "oracleParagraph": "Draw a card."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

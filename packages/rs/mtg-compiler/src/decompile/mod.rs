@@ -1,0 +1,273 @@
+//! GameLine → CardOracle reconstruction (full-card round-trip).
+
+use crate::ir::{Ability, Effect, GameLine, PlayLine};
+use crate::oracle::{CardFace, CardOracle};
+use crate::Result;
+
+/// Reconstructs a CardOracle from a typed GameLine (no sidecar).
+pub fn decompile(graph: &GameLine) -> Result<CardOracle> {
+    let multiface = graph.play_lines.len() > 1
+        || graph
+            .play_lines
+            .iter()
+            .any(|pl| pl.face_index().is_some());
+
+    if multiface {
+        return Ok(decompile_multiface(graph));
+    }
+
+    let pl = graph
+        .play_lines
+        .first()
+        .ok_or_else(|| crate::Error::InvalidGraph("empty playLines".into()))?;
+    Ok(decompile_play_line(graph, pl, graph.keywords.clone()))
+}
+
+fn decompile_multiface(graph: &GameLine) -> CardOracle {
+    let mut faces = Vec::new();
+    let mut ordered: Vec<&PlayLine> = graph.play_lines.iter().collect();
+    ordered.sort_by_key(|pl| pl.face_index().unwrap_or(0));
+    for pl in ordered {
+        let face_card = decompile_play_line(graph, pl, vec![]);
+        let state_keywords = pl
+            .object_state()
+            .map(|s| s.keywords.clone())
+            .unwrap_or_default();
+        faces.push(CardFace {
+            name: face_card.name,
+            mana_cost: face_card.mana_cost,
+            type_line: face_card.type_line,
+            oracle_text: face_card.oracle_text,
+            colors: face_card.colors,
+            power: face_card.power,
+            toughness: face_card.toughness,
+            loyalty: face_card.loyalty,
+            defense: face_card.defense,
+            keywords: state_keywords,
+        });
+    }
+    let cmc = graph
+        .play_lines
+        .first()
+        .and_then(|pl| pl.costs().map(|c| c.mana_value));
+    CardOracle {
+        oracle_key: graph.oracle_key.clone(),
+        name: graph
+            .name
+            .clone()
+            .unwrap_or_else(|| graph.oracle_key.clone()),
+        mana_cost: None,
+        cmc,
+        type_line: graph.type_line.clone(),
+        oracle_text: None,
+        colors: None,
+        color_identity: graph.color_identity.clone(),
+        keywords: graph.keywords.clone(),
+        power: None,
+        toughness: None,
+        loyalty: None,
+        defense: None,
+        layout: graph.layout.clone(),
+        faces: Some(faces),
+    }
+}
+
+fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -> CardOracle {
+    let state = pl.object_state();
+    let name = state
+        .map(|s| s.name.clone())
+        .unwrap_or_else(|| graph.oracle_key.clone());
+    let type_line = state.map(|s| s.type_line());
+    let colors = state.and_then(|s| s.colors.clone());
+    let power = state.and_then(|s| s.power.clone());
+    let toughness = state.and_then(|s| s.toughness.clone());
+    let loyalty = state.and_then(|s| s.loyalty.clone());
+    let defense = state.and_then(|s| s.defense.clone());
+    let costs = pl.costs();
+    let mana_cost = pl.mana_cost_shorthand().map(str::to_string);
+    let cmc = costs.map(|c| c.mana_value);
+    let abilities = pl.ability_slice();
+    let oracle_text = emit_oracle_text(abilities);
+
+    CardOracle {
+        oracle_key: graph.oracle_key.clone(),
+        name,
+        mana_cost,
+        cmc,
+        type_line,
+        oracle_text,
+        colors,
+        color_identity: graph.color_identity.clone(),
+        keywords,
+        power,
+        toughness,
+        loyalty,
+        defense,
+        layout: graph.layout.clone(),
+        faces: None,
+    }
+}
+
+fn emit_oracle_text(abilities: &[Ability]) -> Option<String> {
+    let mut paras = Vec::new();
+    for a in abilities {
+        // KeywordAbility is IR-only; wording comes from KeywordLine / other paragraphs.
+        if matches!(a, Ability::KeywordAbility { .. }) {
+            continue;
+        }
+        if let Ability::KeywordLine { text } = a {
+            let t = text.trim();
+            if !t.is_empty() {
+                paras.push(t.to_string());
+            }
+            continue;
+        }
+        if let Some(p) = a.oracle_paragraph() {
+            let t = p.trim();
+            if !t.is_empty() {
+                paras.push(t.to_string());
+                continue;
+            }
+        }
+        if let Some(fallback) = emit_typed_fallback(a) {
+            paras.push(fallback);
+        }
+    }
+    if paras.is_empty() {
+        None
+    } else {
+        Some(paras.join("\n"))
+    }
+}
+
+fn emit_typed_fallback(a: &Ability) -> Option<String> {
+    match a {
+        Ability::SpellAbility {
+            effects: Some(fx), ..
+        } => emit_effects(fx),
+        Ability::ActivatedAbility {
+            costs,
+            effects: Some(fx),
+            ..
+        } => {
+            let cost = costs
+                .as_ref()
+                .map(|c| c.to_oracle_prefix())
+                .unwrap_or_default();
+            let body = emit_effects(fx)?;
+            if cost.is_empty() {
+                Some(body)
+            } else {
+                Some(format!("{cost}{body}"))
+            }
+        }
+        Ability::RawClause { text } => Some(text.clone()),
+        Ability::SagaChapter {
+            chapter, effects, ..
+        } => {
+            let roman = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+            let r = roman.get(*chapter as usize).copied().unwrap_or("I");
+            let body = emit_effects(effects).unwrap_or_else(|| "...".into());
+            Some(format!("{r} — {body}"))
+        }
+        _ => None,
+    }
+}
+
+fn emit_effects(fx: &[Effect]) -> Option<String> {
+    let parts: Vec<String> = fx.iter().filter_map(emit_effect).collect();
+    if parts.is_empty() {
+        None
+    } else {
+        Some(parts.join(" "))
+    }
+}
+
+fn emit_effect(e: &Effect) -> Option<String> {
+    match e {
+        Effect::Clause { text, .. }
+        | Effect::CreateToken { text }
+        | Effect::LookOrReveal { text }
+        | Effect::SearchLibrary { text }
+        | Effect::Return { text }
+        | Effect::Fight { text }
+        | Effect::Copy { text }
+        | Effect::CounterSpell { text } => {
+            Some(text.trim().trim_end_matches('.').to_string() + ".")
+        }
+        Effect::Destroy { filter } | Effect::Exile { filter } => {
+            let verb = if matches!(e, Effect::Destroy { .. }) {
+                "Destroy"
+            } else {
+                "Exile"
+            };
+            Some(format!("{verb} {filter}."))
+        }
+        Effect::DrawCards { amount } => Some(if *amount == 1 {
+            "Draw a card.".into()
+        } else {
+            format!("Draw {amount} cards.")
+        }),
+        Effect::GainLife { amount } => Some(format!("You gain {amount} life.")),
+        Effect::Scry { amount } => Some(format!("Scry {amount}.")),
+        Effect::Surveil { amount } => Some(format!("Surveil {amount}.")),
+        Effect::AddMana { mana, spend_only } => {
+            let mut line = if mana == "any" {
+                "Add one mana of any color.".into()
+            } else {
+                format!("Add {mana}.")
+            };
+            if let Some(r) = spend_only {
+                line.push_str(&format!(" Spend this mana only to {r}."));
+            }
+            Some(line)
+        }
+        Effect::Damage { amount, .. } => Some(format!("deals {amount} damage to any target.")),
+        _ => None,
+    }
+}
+
+trait ActivationOracle {
+    fn to_oracle_prefix(&self) -> String;
+}
+
+impl ActivationOracle for crate::ir::ActivationCosts {
+    fn to_oracle_prefix(&self) -> String {
+        let mut parts = Vec::new();
+        if let Some(m) = &self.mana_cost {
+            parts.push(m.clone());
+        }
+        if self.tap == Some(true) {
+            parts.push("{T}".into());
+        }
+        if let Some(extra) = &self.extra {
+            parts.extend(extra.iter().cloned());
+        }
+        if parts.is_empty() {
+            String::new()
+        } else {
+            format!("{}: ", parts.join(", "))
+        }
+    }
+}
+
+trait PlayLineDecompile {
+    fn face_index(&self) -> Option<usize>;
+    fn costs(&self) -> Option<&crate::ir::Costs>;
+}
+
+impl PlayLineDecompile for PlayLine {
+    fn face_index(&self) -> Option<usize> {
+        match self {
+            PlayLine::Cast { face_index, .. } | PlayLine::PlayLand { face_index, .. } => {
+                *face_index
+            }
+        }
+    }
+
+    fn costs(&self) -> Option<&crate::ir::Costs> {
+        match self {
+            PlayLine::Cast { costs, .. } | PlayLine::PlayLand { costs, .. } => Some(costs),
+        }
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Stark Industries Executive",
+  "name": "Stark Industries Executive",
+  "manaCost": "{R}",
+  "cmc": 1,
+  "typeLine": "Creature — Human Advisor",
+  "oracleText": "{2}, {T}: Create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Treasure"
+  ],
+  "power": "1",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

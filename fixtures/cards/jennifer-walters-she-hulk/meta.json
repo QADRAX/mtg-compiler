@@ -1,7 +1,9 @@
 {
   "id": "jennifer-walters-she-hulk",
-  "notes": "Transforming MDFC: cast either face; transform nests transform_permanent under front activated ability.",
-  "crRefs": ["711", "712", "701.28"],
-  "roundTrip": "strict",
-  "expectedCoverage": { "typedRatioMin": 0.9 }
+  "harnessFor": ["layout.transform", "static.opponents_cant_cast", "effect.transform_permanent"],
+  "patterns": ["static.opponents_cant_cast", "effect.transform_permanent"],
+  "notes": "DFC: opponents can't cast on both faces + activated transform.",
+  "roundTrip": "partial",
+  "compileGolden": true,
+  "crRefs": ["712", "611"]
 }

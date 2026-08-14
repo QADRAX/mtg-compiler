@@ -1,0 +1,67 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Radiant Fountain",
+  "name": "Radiant Fountain",
+  "layout": "normal",
+  "typeLine": "Land",
+  "playLines": [
+    {
+      "kind": "play_land",
+      "from": "hand",
+      "costs": {
+        "manaCost": null,
+        "manaValue": 0.0,
+        "payment": {
+          "mode": "land_play"
+        }
+      },
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Radiant Fountain",
+          "supertypes": [],
+          "types": [
+            "land"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": []
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": "etb_self",
+            "effects": [
+              {
+                "kind": "gain_life",
+                "amount": 2
+              }
+            ],
+            "oracleParagraph": "When this land enters, you gain 2 life."
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "{C}"
+              }
+            ],
+            "oracleParagraph": "{T}: Add {C}."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

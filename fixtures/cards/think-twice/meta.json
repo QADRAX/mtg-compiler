@@ -1,0 +1,11 @@
+{
+  "id": "think-twice",
+  "harnessFor": ["use.flashback", "cast_alt"],
+  "patterns": ["use.flashback"],
+  "scryfallId": "85835de4-66ea-4ba1-87ca-6bcec2a8660a",
+  "scryfallUri": "https://scryfall.com/card/msc/787/think-twice",
+  "crRefs": ["702.34"],
+  "notes": "Flashback as use_line cast_alt from graveyard.",
+  "roundTrip": "partial",
+  "compileGolden": true
+}

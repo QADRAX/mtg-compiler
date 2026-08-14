@@ -1,7 +1,10 @@
 {
   "id": "brave-brawler",
-  "notes": "Power-up is activated_ability on the permanent, NOT a second play_line from hand.",
-  "crRefs": ["702.15", "702.193"],
+  "harnessFor": ["activated.power_up", "keyword_line"],
+  "patterns": ["activated.power_up"],
+  "scryfallId": null,
+  "crRefs": ["602"],
+  "notes": "Power-up activated ability on permanent (not a second play_line).",
   "roundTrip": "strict",
-  "expectedCoverage": { "typedRatioMin": 0.95 }
+  "compileGolden": true
 }

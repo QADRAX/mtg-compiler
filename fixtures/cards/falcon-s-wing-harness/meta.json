@@ -1,0 +1,9 @@
+{
+  "id": "falcon-s-wing-harness",
+  "harnessFor": ["trigger.equipment_etb_attach", "static.aura_equip_grant"],
+  "patterns": ["trigger.equipment_etb_attach", "static.aura_equip_grant", "activated.equip"],
+  "notes": "Equipment ETB attach + equipped grants + Equip.",
+  "roundTrip": "partial",
+  "compileGolden": true,
+  "crRefs": ["702.6", "603"]
+}

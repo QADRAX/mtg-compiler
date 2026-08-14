@@ -1,26 +1,48 @@
 {
   "irVersion": "0.1.0",
   "oracleKey": "Brave Brawler",
+  "name": "Brave Brawler",
   "layout": "normal",
+  "typeLine": "Creature — Human Warrior Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Lifelink"
+  ],
   "playLines": [
     {
       "kind": "cast",
-      "from": "hand",
-      "speed": "sorcery",
+      "cost": "{1}{W}",
       "costs": {
         "manaCost": "{1}{W}",
-        "manaValue": 2,
-        "payment": { "mode": "mana", "manaToPay": "{1}{W}" }
+        "manaValue": 2.0
       },
+      "speed": "sorcery",
+      "from": "hand",
       "asPermanent": {
         "kind": "as_permanent",
         "state": {
           "name": "Brave Brawler",
-          "types": ["creature"],
-          "subtypes": ["Human", "Warrior", "Hero"],
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Warrior",
+            "Hero"
+          ],
           "power": "2",
           "toughness": "1",
-          "colors": ["W"]
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Lifelink"
+          ]
         },
         "abilities": [
           {
@@ -28,32 +50,39 @@
             "keyword": "lifelink"
           },
           {
+            "kind": "keyword_line",
+            "text": "Lifelink"
+          },
+          {
             "kind": "activated_ability",
-            "activationCost": {
-              "components": [{ "kind": "mana", "mana": "{4}{W}" }],
-              "reductions": [
-                {
-                  "kind": "power_up_entered_this_turn",
-                  "amount": { "reduceBy": "self_mana_cost" }
-                }
-              ]
-            },
-            "flags": {
-              "power_up": true,
-              "once": true
+            "costs": {
+              "manaCost": "{4}{W}"
             },
             "effects": [
               {
-                "kind": "put_counter",
-                "counter": "p1p1",
+                "kind": "put_counters",
+                "counter": "+1/+1",
                 "amount": 2,
-                "target": { "kind": "self" }
+                "on": "self"
               }
-            ]
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            },
+            "oracleSnippet": "Power-up — {4}{W}: Put two +1/+1 counters on this creature.",
+            "oracleParagraph": "Power-up — {4}{W}: Put two +1/+1 counters on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)"
           }
         ]
       }
     }
   ],
-  "coverage": { "typedRatio": 1 }
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
 }

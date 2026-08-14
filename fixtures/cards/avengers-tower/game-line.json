@@ -1,0 +1,84 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Avengers Tower",
+  "name": "Avengers Tower",
+  "layout": "normal",
+  "typeLine": "Land",
+  "playLines": [
+    {
+      "kind": "play_land",
+      "from": "hand",
+      "costs": {
+        "manaCost": null,
+        "manaValue": 0.0,
+        "payment": {
+          "mode": "land_play"
+        }
+      },
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Avengers Tower",
+          "supertypes": [],
+          "types": [
+            "land"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": []
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "{C}"
+              }
+            ],
+            "oracleParagraph": "{T}: Add {C}."
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "any",
+                "spendOnly": "cast a Hero spell or to activate an ability of a Hero source"
+              }
+            ],
+            "oracleParagraph": "{T}: Add one mana of any color. Spend this mana only to cast a Hero spell or to activate an ability of a Hero source."
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{4}",
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "look_or_reveal",
+                "text": "Look at the top three cards of your library. You may reveal a Hero card from among them and put it into your hand. Put the rest on the bottom of your library in any order"
+              }
+            ],
+            "oracleParagraph": "{4}, {T}: Look at the top three cards of your library. You may reveal a Hero card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

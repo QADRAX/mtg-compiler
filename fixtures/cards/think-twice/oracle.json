@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Think Twice",
+  "name": "Think Twice",
+  "manaCost": "{1}{U}",
+  "cmc": 2.0,
+  "typeLine": "Instant",
+  "oracleText": "Draw a card.\nFlashback {2}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flashback"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

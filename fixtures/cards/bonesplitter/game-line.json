@@ -1,0 +1,80 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Bonesplitter",
+  "name": "Bonesplitter",
+  "layout": "normal",
+  "typeLine": "Artifact — Equipment",
+  "keywords": [
+    "Equip"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}",
+      "costs": {
+        "manaCost": "{1}",
+        "manaValue": 1.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Bonesplitter",
+          "supertypes": [],
+          "types": [
+            "artifact"
+          ],
+          "subtypes": [
+            "Equipment"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [],
+          "keywords": [
+            "Equip"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "modify_pt",
+                "power": 2,
+                "toughness": 0,
+                "to": {
+                  "kind": "equipped_creature"
+                }
+              }
+            ],
+            "oracleParagraph": "Equipped creature gets +2/+0."
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{1}"
+            },
+            "effects": [
+              {
+                "kind": "attach",
+                "to": "target_creature_you_control"
+              }
+            ],
+            "tags": [
+              "equip"
+            ],
+            "oracleParagraph": "Equip {1}"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

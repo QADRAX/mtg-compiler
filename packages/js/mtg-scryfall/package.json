@@ -1,0 +1,20 @@
+{
+  "name": "@mtg-compiler/scryfall",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Scryfall fetch / bulk ingest / set corpus scripts (no npm deps; Node 20+)",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mtg-scryfall-fetch-card": "./scripts/fetch-card.mjs",
+    "mtg-scryfall-ingest-bulk": "./scripts/ingest-bulk.mjs",
+    "mtg-scryfall-corpus": "./scripts/corpus.mjs"
+  },
+  "scripts": {
+    "fetch-card": "node ./scripts/fetch-card.mjs",
+    "ingest-bulk": "node ./scripts/ingest-bulk.mjs",
+    "corpus": "node ./scripts/corpus.mjs"
+  }
+}

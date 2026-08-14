@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Pacifism",
+  "name": "Pacifism",
+  "manaCost": "{1}{W}",
+  "cmc": 2.0,
+  "typeLine": "Enchantment — Aura",
+  "oracleText": "Enchant creature\nEnchanted creature can't attack or block.",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Enchant"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,0 +1,87 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Surveillance Room",
+  "name": "Surveillance Room",
+  "layout": "normal",
+  "typeLine": "Land",
+  "keywords": [
+    "Surveil"
+  ],
+  "playLines": [
+    {
+      "kind": "play_land",
+      "from": "hand",
+      "costs": {
+        "manaCost": null,
+        "manaValue": 0.0,
+        "payment": {
+          "mode": "land_play"
+        }
+      },
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Surveillance Room",
+          "supertypes": [],
+          "types": [
+            "land"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [],
+          "keywords": [
+            "Surveil"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": "etb_self",
+            "effects": [
+              {
+                "kind": "surveil",
+                "amount": 1
+              }
+            ],
+            "oracleParagraph": "When this land enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)"
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "{C}"
+              }
+            ],
+            "oracleParagraph": "{T}: Add {C}."
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{1}",
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "any"
+              }
+            ],
+            "oracleParagraph": "{1}, {T}: Add one mana of any color."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

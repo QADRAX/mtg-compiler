@@ -1,0 +1,25 @@
+{
+  "oracleKey": "S.H.I.E.L.D. Flying Car",
+  "name": "S.H.I.E.L.D. Flying Car",
+  "manaCost": "{2}{U}",
+  "cmc": 3,
+  "typeLine": "Artifact — Vehicle",
+  "oracleText": "Flash\nFlying\nWhen this Vehicle enters, exile up to one target creature you control. Return that card to the battlefield under its owner's control at the beginning of the next end step.\nCrew 1",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying",
+    "Crew",
+    "Flash"
+  ],
+  "power": "3",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

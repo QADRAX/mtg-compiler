@@ -13,11 +13,15 @@ node_modules/
 dist/
 build/
 target/
+packages/rs/target/
+**/pkg/
 __pycache__/
 *.pyc
 .venv/
 vendor/
-bin/
+# Native / .NET build output at repo root only (do not ignore packages/*/scripts)
+/bin/
+/obj/
 obj/
 
 # IDE / OS

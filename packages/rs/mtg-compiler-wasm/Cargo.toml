@@ -1,0 +1,18 @@
+[package]
+name = "mtg-compiler-wasm"
+description = "WASM facade for mtg-compiler (web / Node WASM)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+mtg-compiler = { workspace = true }
+wasm-bindgen = "0.2"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

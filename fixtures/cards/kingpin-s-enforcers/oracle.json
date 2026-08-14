@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Kingpin's Enforcers",
+  "name": "Kingpin's Enforcers",
+  "manaCost": "{2}{B}",
+  "cmc": 3,
+  "typeLine": "Creature — Human Villain",
+  "oracleText": "Lifelink\n{2}{B}, Sacrifice an artifact or creature: Draw a card.",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Lifelink"
+  ],
+  "power": "2",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

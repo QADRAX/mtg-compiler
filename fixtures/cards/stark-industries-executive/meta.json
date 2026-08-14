@@ -1,0 +1,9 @@
+{
+  "id": "stark-industries-executive",
+  "harnessFor": ["activated.generic"],
+  "patterns": ["activated.generic"],
+  "notes": "Create Treasure token via activated.generic.",
+  "roundTrip": "partial",
+  "compileGolden": true,
+  "crRefs": ["602"]
+}

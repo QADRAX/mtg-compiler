@@ -1,0 +1,88 @@
+{
+  "harnessFor": {
+    "ability.enchant": [
+      "pacifism"
+    ],
+    "ability.saga_chapter": [
+      "avengers-under-siege"
+    ],
+    "activated.equip": [
+      "bonesplitter"
+    ],
+    "activated.power_up": [
+      "brave-brawler"
+    ],
+    "as_permanent": [
+      "grizzly-bears"
+    ],
+    "as_spell": [
+      "shock"
+    ],
+    "aura": [
+      "pacifism"
+    ],
+    "cast.creature": [
+      "grizzly-bears"
+    ],
+    "cast_alt": [
+      "think-twice"
+    ],
+    "cost.teamwork": [
+      "go-nuts"
+    ],
+    "costs.land_play": [
+      "plains"
+    ],
+    "costs.paymentMethods": [
+      "chord-of-calling"
+    ],
+    "effect.create_token": [
+      "avengers-under-siege"
+    ],
+    "effect.damage": [
+      "shock"
+    ],
+    "effect.transform_permanent": [
+      "jennifer-walters-she-hulk"
+    ],
+    "fallback.raw_clause": [
+      "raw-gap-example"
+    ],
+    "keyword_line": [
+      "brave-brawler",
+      "captain-america-super-soldier"
+    ],
+    "land.artifact_305.9": [
+      "darksteel-citadel"
+    ],
+    "layout.transform": [
+      "jennifer-walters-she-hulk"
+    ],
+    "payment.convoke": [
+      "chord-of-calling"
+    ],
+    "play_line.cast": [
+      "grizzly-bears",
+      "shock"
+    ],
+    "play_line.play_land": [
+      "darksteel-citadel",
+      "plains"
+    ],
+    "replacement.enters_with_counters": [
+      "captain-america-super-soldier"
+    ],
+    "speed.instant": [
+      "shock"
+    ],
+    "spell.modal_choose": [
+      "go-nuts"
+    ],
+    "static.grant_hexproof_while_counter": [
+      "captain-america-super-soldier"
+    ],
+    "use.flashback": [
+      "think-twice"
+    ]
+  }
+}

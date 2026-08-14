@@ -1,0 +1,30 @@
+//! Typed GameLine IR — enums and structs in dedicated files.
+
+mod ability;
+mod condition;
+mod costs;
+mod coverage;
+mod diagnostic;
+mod effect;
+mod game_line;
+mod kinds;
+mod object;
+mod play_line;
+mod serde_util;
+mod target;
+mod use_line;
+
+pub use ability::{Ability, AbilityLimits, Mode, Modal};
+pub use condition::Condition;
+pub use costs::{
+    ActivationCosts, AdditionalCost, CostPatch, CostReduction, Costs, Payment,
+};
+pub use coverage::Coverage;
+pub use diagnostic::Diagnostic;
+pub use effect::Effect;
+pub use game_line::{CompileResult, GameLine, IR_VERSION};
+pub use kinds::Speed;
+pub use object::{AsPermanent, AsSpell, ObjectState};
+pub use play_line::PlayLine;
+pub use target::{EffectTo, Target, TargetFilter};
+pub use use_line::UseLine;

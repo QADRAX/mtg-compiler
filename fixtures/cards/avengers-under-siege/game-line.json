@@ -1,96 +1,92 @@
 {
   "irVersion": "0.1.0",
   "oracleKey": "Avengers: Under Siege",
+  "name": "Avengers: Under Siege",
   "layout": "saga",
+  "typeLine": "Enchantment — Saga",
+  "colorIdentity": [
+    "B",
+    "R"
+  ],
   "playLines": [
     {
       "kind": "cast",
       "cost": "{2}{B}{R}",
+      "costs": {
+        "manaCost": "{2}{B}{R}",
+        "manaValue": 4.0
+      },
       "speed": "sorcery",
       "from": "hand",
       "asPermanent": {
         "kind": "as_permanent",
         "state": {
           "name": "Avengers: Under Siege",
-          "types": ["enchantment"],
-          "subtypes": ["Saga"],
-          "colors": ["B", "R"]
+          "supertypes": [],
+          "types": [
+            "enchantment"
+          ],
+          "subtypes": [
+            "Saga"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B",
+            "R"
+          ]
         },
         "abilities": [
           {
-            "kind": "replacement_effect",
-            "replaces": "enters_the_battlefield",
-            "flags": { "saga_lore_intrinsic": true },
-            "effects": [
-              {
-                "kind": "put_counter",
-                "counter": "lore",
-                "amount": 1,
-                "target": { "kind": "self" }
-              }
-            ]
-          },
-          {
             "kind": "saga_chapter",
-            "chapter": "I",
+            "chapter": 1,
             "effects": [
               {
                 "kind": "create_token",
-                "amount": 2,
-                "tokenBlueprint": {
-                  "kind": "token_blueprint",
-                  "state": {
-                    "types": ["creature"],
-                    "subtypes": ["Villain"],
-                    "power": "2",
-                    "toughness": "1",
-                    "colors": ["B"]
-                  },
-                  "abilities": [
-                    { "kind": "keyword_ability", "keyword": "menace" }
-                  ]
-                }
+                "text": "Create two 2/1 black Villain creature tokens with menace"
               }
-            ]
+            ],
+            "oracleParagraph": "I — Create two 2/1 black Villain creature tokens with menace."
           },
           {
             "kind": "saga_chapter",
-            "chapter": "II",
+            "chapter": 2,
             "effects": [
               {
                 "kind": "damage",
                 "amount": 2,
                 "targets": [
                   {
-                    "kind": "permanents",
-                    "filter": { "types": ["creature"], "notSubtype": ["Villain"] }
-                  },
-                  { "kind": "opponent", "quantifier": "each" }
+                    "kind": "target",
+                    "filter": {
+                      "text": "This Saga deals 2 damage to each non-Villain creature and each opponent"
+                    }
+                  }
                 ]
               }
-            ]
+            ],
+            "oracleParagraph": "II — This Saga deals 2 damage to each non-Villain creature and each opponent."
           },
           {
             "kind": "saga_chapter",
-            "chapter": "III",
+            "chapter": 3,
             "effects": [
               {
                 "kind": "create_token",
-                "amount": { "kind": "count", "filter": { "subtype": ["Villain"], "controller": "you" } },
-                "tokenBlueprint": {
-                  "kind": "token_blueprint",
-                  "state": {
-                    "types": ["artifact"],
-                    "subtypes": ["Treasure"]
-                  },
-                  "abilities": []
-                }
+                "text": "Create a Treasure token for each Villain you control"
               }
-            ]
+            ],
+            "oracleParagraph": "III — Create a Treasure token for each Villain you control."
           }
         ]
       }
     }
   ],
-  "coverage": { "typedRatio": 0.95 }
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
 }

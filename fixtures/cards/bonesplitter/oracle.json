@@ -1,0 +1,19 @@
+{
+  "oracleKey": "Bonesplitter",
+  "name": "Bonesplitter",
+  "manaCost": "{1}",
+  "cmc": 1.0,
+  "typeLine": "Artifact — Equipment",
+  "oracleText": "Equipped creature gets +2/+0.\nEquip {1}",
+  "colors": [],
+  "colorIdentity": [],
+  "keywords": [
+    "Equip"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,28 +1,34 @@
 # Scryfall corpora
 
-Bulk dumps are **not** committed (see root `.gitignore`).
+Bulk dumps and set caches are **not** committed (see root `.gitignore`).
 
-## Fetch (manual / future `tools/ingest-scryfall`)
+## Tooling
 
-1. List bulks: `https://api.scryfall.com/bulk-data`
-2. Prefer `oracle_cards` for compiler identity (one object per Oracle card).
-3. Store under `fixtures/corpora/data/` (gitignored) with metadata:
+Use the Node package (no npm deps):
 
-```json
-{
-  "bulkType": "oracle_cards",
-  "downloadUri": "...",
-  "updatedAt": "ISO-8601",
-  "contentHash": "sha256:..."
-}
+See [`packages/js/mtg-scryfall/README.md`](../../packages/js/mtg-scryfall/README.md).
+
+```bash
+node packages/js/mtg-scryfall/scripts/ingest-bulk.mjs          # optional bulk
+node packages/js/mtg-scryfall/scripts/corpus.mjs --set msh     # set corpus + reports
+node packages/js/mtg-scryfall/scripts/fetch-card.mjs "Name"    # harness oracle
 ```
 
-## Filters for corpus runs
+## Layout (gitignored)
 
-- Format: Scryfall `legalities.standard === "legal"` (etc.)
-- Set: `set` / `set_code` on prints; map via oracle_id when using oracle_cards
-- Layout / keywords: post-normalize filters on `CardOracle` + GameLine
+```
+fixtures/corpora/data/
+  meta.json                 # bulk ingest meta
+  bulk/oracle_cards.json
+  sets/msh/cards.jsonl      # set search cache
 
-## Errata
+reports/<runId>/
+  summary.json | summary.md | gaps-topk.md
+  trees/index.md            # all cards
+  trees/<slug>.md           # Oracle + compiled GameLine + decompiled Oracle
+```
 
-If a golden fixture diverges from a fresh dump, emit `oracle.errata_suspect` and update the fixture or pin `oracleSource`.
+## Filters
+
+- Set corpus: Scryfall `set:<code>` + `unique=cards` (oracle-unique).
+- Bulk `oracle_cards` is for future large filters; MSH corpus uses search cache first.

@@ -16,18 +16,22 @@ Location: `fixtures/cards/<slug>/`
 
 | File | Role |
 |---|---|
-| `meta.json` | id, notes, crRefs, roundTrip, expectedCoverage |
-| `oracle.json` | `CardOracle` |
-| `game-line.json` | expected `CardGameLine` |
+| `meta.json` | id, `harnessFor[]`, `patterns[]`, scryfallId/Uri, crRefs, roundTrip, **`compileGolden`**, notes |
+| `oracle.json` | `CardOracle` (prefer Scryfall via `mtg-compiler fetch-card`) |
+| `game-line.json` | expected `GameLine` (source of truth when `compileGolden: true`) |
 | `synergy.json` | optional expected projection |
+
+Index: `fixtures/harness-index.json` maps `harnessFor` → slugs (`mtg-compiler harness-index`).
+
+**Reminder strip:** parenthetical reminder text is removed for pattern matching; whole-paragraph reminders (basic lands) are matched on the inner text. Equality ignores `diagnostics` / `coverage`.
 
 Suites:
 
 1. Schema conformance against `schema/`.
-2. Golden compile (epic v0): compile(oracle) ≡ game-line (canonical JSON).
+2. Golden compile: for each `meta.compileGolden: true`, `canonicalize(compile(oracle))` ≡ `canonicalize(game-line)`.
 3. Golden decompile: normalize(decompile(graph)) ≡ normalize(oracle).
 4. Round-trip strict when `meta.roundTrip === "strict"`.
-5. Partial fixtures: valid graph with `raw_clause`, documented low coverage.
+5. Partial fixtures: valid graph with `raw_clause`, documented low coverage (`compileGolden` may still be true for typed spine).
 6. Negative validate fixtures (invalid graphs must fail validate).
 7. Catalog: keywords used in fixtures exist in `catalogs/keywords-702.json`.
 8. Determinism: compile twice → identical canonical JSON (epic v0).

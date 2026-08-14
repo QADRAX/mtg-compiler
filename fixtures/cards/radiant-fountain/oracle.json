@@ -1,0 +1,17 @@
+{
+  "oracleKey": "Radiant Fountain",
+  "name": "Radiant Fountain",
+  "manaCost": "",
+  "cmc": 0,
+  "typeLine": "Land",
+  "oracleText": "When this land enters, you gain 2 life.\n{T}: Add {C}.",
+  "colors": [],
+  "colorIdentity": [],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -5,9 +5,12 @@
   "cmc": 1,
   "typeLine": "Instant",
   "oracleText": "Shock deals 2 damage to any target.",
-  "colors": ["R"],
-  "colorIdentity": ["R"],
-  "colorIndicator": null,
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
   "keywords": [],
   "power": null,
   "toughness": null,

@@ -1,0 +1,9 @@
+{
+  "id": "killmonger-scourge-of-wakanda",
+  "harnessFor": ["static.as_long_as"],
+  "patterns": ["static.as_long_as"],
+  "notes": "As long as graveyard count → static wrapper.",
+  "roundTrip": "partial",
+  "compileGolden": true,
+  "crRefs": ["611"]
+}

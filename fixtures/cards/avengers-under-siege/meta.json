@@ -1,7 +1,10 @@
 {
   "id": "avengers-under-siege",
-  "notes": "Saga chapters with nested token blueprints.",
-  "crRefs": ["714.2", "714.3a", "111"],
+  "harnessFor": ["ability.saga_chapter", "effect.create_token"],
+  "patterns": ["ability.saga_chapter"],
+  "scryfallId": null,
+  "crRefs": ["714"],
+  "notes": "Saga chapters with create_token effects.",
   "roundTrip": "strict",
-  "expectedCoverage": { "typedRatioMin": 0.85 }
+  "compileGolden": true
 }

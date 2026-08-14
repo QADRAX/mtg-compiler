@@ -1,13 +1,14 @@
 {
   "oracleKey": "Plains",
   "name": "Plains",
-  "manaCost": null,
-  "cmc": 0,
+  "manaCost": "",
+  "cmc": 0.0,
   "typeLine": "Basic Land — Plains",
   "oracleText": "({T}: Add {W}.)",
-  "colors": null,
-  "colorIdentity": ["W"],
-  "colorIndicator": null,
+  "colors": [],
+  "colorIdentity": [
+    "W"
+  ],
   "keywords": [],
   "power": null,
   "toughness": null,

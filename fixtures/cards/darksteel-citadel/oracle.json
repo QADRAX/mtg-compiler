@@ -1,0 +1,19 @@
+{
+  "oracleKey": "Darksteel Citadel",
+  "name": "Darksteel Citadel",
+  "manaCost": "",
+  "cmc": 0.0,
+  "typeLine": "Artifact Land",
+  "oracleText": "Indestructible\n{T}: Add {C}.",
+  "colors": [],
+  "colorIdentity": [],
+  "keywords": [
+    "Indestructible"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,7 +1,10 @@
 {
   "id": "go-nuts",
-  "notes": "Teamwork additional cost + mode_choice (one, or both if teamwork paid). Second mode is fight.",
-  "crRefs": ["700.2", "601.2b"],
+  "harnessFor": ["cost.teamwork", "spell.modal_choose"],
+  "patterns": ["cost.teamwork", "spell.modal_choose"],
+  "scryfallId": null,
+  "crRefs": ["700.2", "601.2"],
+  "notes": "Teamwork additional cost + modal choose one/both.",
   "roundTrip": "strict",
-  "expectedCoverage": { "typedRatioMin": 0.9 }
+  "compileGolden": true
 }

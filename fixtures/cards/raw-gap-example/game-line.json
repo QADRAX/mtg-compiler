@@ -1,22 +1,46 @@
 {
   "irVersion": "0.1.0",
   "oracleKey": "Example, Unparsed Paradox",
+  "name": "Example, Unparsed Paradox",
   "layout": "normal",
+  "typeLine": "Creature — Illusion",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying"
+  ],
   "playLines": [
     {
       "kind": "cast",
       "cost": "{1}{U}",
+      "costs": {
+        "manaCost": "{1}{U}",
+        "manaValue": 2.0
+      },
       "speed": "sorcery",
       "from": "hand",
       "asPermanent": {
         "kind": "as_permanent",
         "state": {
           "name": "Example, Unparsed Paradox",
-          "types": ["creature"],
-          "subtypes": ["Illusion"],
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Illusion"
+          ],
           "power": "1",
           "toughness": "1",
-          "colors": ["U"]
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying"
+          ]
         },
         "abilities": [
           {
@@ -24,26 +48,28 @@
             "keyword": "flying"
           },
           {
-            "kind": "raw_clause",
-            "text": "Whenever you cast a spell, if it was the third spell cast this turn from somewhere that is not a hand and also not not a hand, do something uniquely worded that no template covers yet."
+            "kind": "keyword_line",
+            "text": "Flying"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": "you_cast_a_spell",
+            "effects": [
+              {
+                "kind": "clause",
+                "verb": "complex",
+                "text": "if it was the third spell cast this turn from somewhere that is not a hand and also not not a hand, do something uniquely worded that no template covers yet"
+              }
+            ],
+            "oracleParagraph": "Whenever you cast a spell, if it was the third spell cast this turn from somewhere that is not a hand and also not not a hand, do something uniquely worded that no template covers yet."
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unmatched_paragraph",
-      "severity": "warning",
-      "oracleKey": "Example, Unparsed Paradox",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "message": "Paragraph stored as raw_clause; no matching template.",
-      "snippet": "Whenever you cast a spell, if it was the third spell cast this turn"
-    }
-  ],
   "coverage": {
-    "typedChars": 6,
-    "rawChars": 160,
-    "typedRatio": 0.04
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Grizzly Bears",
+  "name": "Grizzly Bears",
+  "manaCost": "{1}{G}",
+  "cmc": 2.0,
+  "typeLine": "Creature — Bear",
+  "oracleText": "",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

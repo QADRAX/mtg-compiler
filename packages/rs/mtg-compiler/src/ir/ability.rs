@@ -1,0 +1,228 @@
+//! Ability nodes on permanents / spells (CR 113).
+
+use serde::{Deserialize, Serialize};
+
+use crate::ir::condition::Condition;
+use crate::ir::costs::ActivationCosts;
+use crate::ir::effect::Effect;
+
+/// Modal choose block on a spell ability.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Modal {
+    pub choose: String,
+    pub modes: Vec<Mode>,
+}
+
+/// One modal bullet.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Mode {
+    pub kind: ModeKind,
+    pub effects: Vec<Effect>,
+}
+
+/// Wire `kind: "mode"`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ModeKind {
+    Mode,
+}
+
+impl Default for ModeKind {
+    fn default() -> Self {
+        Self::Mode
+    }
+}
+
+impl Mode {
+    /// Wraps effects under a `mode` object.
+    pub fn with_effects(effects: Vec<Effect>) -> Self {
+        Self {
+            kind: ModeKind::Mode,
+            effects,
+        }
+    }
+}
+
+/// Activation limits (power-up once, …).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AbilityLimits {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub once: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub power_up: Option<bool>,
+}
+
+/// Typed ability kinds used by harness patterns.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+pub enum Ability {
+    KeywordAbility {
+        keyword: String,
+    },
+    /// Exact keyword line from oracle (`Flying`, `Reach, trample`, …) for round-trip.
+    KeywordLine {
+        text: String,
+    },
+    SpellAbility {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        effects: Option<Vec<Effect>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        modal: Option<Modal>,
+        /// Original oracle paragraph (recoverable text for honest decompile).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        oracle_paragraph: Option<String>,
+    },
+    ActivatedAbility {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        costs: Option<ActivationCosts>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        effects: Option<Vec<Effect>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        tags: Option<Vec<String>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        limits: Option<AbilityLimits>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        oracle_snippet: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        timing: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        oracle_paragraph: Option<String>,
+    },
+    TriggeredAbility {
+        /// Stable trigger id when known (`etb_self`, `plan_counter_n`, …).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        when: Option<String>,
+        effects: Vec<Effect>,
+        /// Modal choose attached to a triggered ability (`When …, choose one —`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        modal: Option<Modal>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        oracle_paragraph: Option<String>,
+    },
+    StaticAbility {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        layer: Option<i64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        condition: Option<Condition>,
+        effects: Vec<Effect>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        oracle_paragraph: Option<String>,
+    },
+    ReplacementEffect {
+        when: String,
+        effects: Vec<Effect>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        oracle_paragraph: Option<String>,
+    },
+    SagaChapter {
+        chapter: i64,
+        effects: Vec<Effect>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        oracle_paragraph: Option<String>,
+    },
+    RawClause {
+        text: String,
+    },
+}
+
+impl Ability {
+    /// Keyword ability with normalized underscore slug.
+    pub fn keyword(keyword: impl Into<String>) -> Self {
+        Self::KeywordAbility {
+            keyword: keyword.into(),
+        }
+    }
+
+    /// Unmatched paragraph escape hatch.
+    pub fn raw_clause(text: impl Into<String>) -> Self {
+        Self::RawClause { text: text.into() }
+    }
+
+    /// Attaches recoverable oracle paragraph text for decompile.
+    pub fn with_oracle_paragraph(mut self, paragraph: impl Into<String>) -> Self {
+        let p = paragraph.into();
+        match &mut self {
+            Self::SpellAbility {
+                oracle_paragraph, ..
+            }
+            | Self::ActivatedAbility {
+                oracle_paragraph, ..
+            }
+            | Self::TriggeredAbility {
+                oracle_paragraph, ..
+            }
+            | Self::StaticAbility {
+                oracle_paragraph, ..
+            }
+            | Self::ReplacementEffect {
+                oracle_paragraph, ..
+            }
+            | Self::SagaChapter {
+                oracle_paragraph, ..
+            } => {
+                *oracle_paragraph = Some(p);
+            }
+            Self::RawClause { text } => {
+                *text = p;
+            }
+            Self::KeywordLine { text } => {
+                *text = p;
+            }
+            Self::KeywordAbility { .. } => {}
+        }
+        self
+    }
+
+    /// Recoverable paragraph text when present.
+    pub fn oracle_paragraph(&self) -> Option<&str> {
+        match self {
+            Self::SpellAbility {
+                oracle_paragraph, ..
+            }
+            | Self::TriggeredAbility {
+                oracle_paragraph, ..
+            }
+            | Self::StaticAbility {
+                oracle_paragraph, ..
+            }
+            | Self::ReplacementEffect {
+                oracle_paragraph, ..
+            }
+            | Self::SagaChapter {
+                oracle_paragraph, ..
+            } => oracle_paragraph.as_deref(),
+            Self::ActivatedAbility {
+                oracle_paragraph,
+                oracle_snippet,
+                ..
+            } => oracle_paragraph
+                .as_deref()
+                .or(oracle_snippet.as_deref()),
+            Self::RawClause { text } | Self::KeywordLine { text } => Some(text.as_str()),
+            Self::KeywordAbility { .. } => None,
+        }
+    }
+
+    /// Coverage character contribution for this ability.
+    pub fn coverage_chars(&self) -> (i64, i64) {
+        match self {
+            Self::RawClause { text } => (0, text.len() as i64),
+            _ => (8, 0),
+        }
+    }
+}
+
+/// Sums typed/raw coverage across abilities.
+pub fn coverage_chars(abilities: &[Ability]) -> (i64, i64) {
+    let mut typed = 0i64;
+    let mut raw = 0i64;
+    for a in abilities {
+        let (t, r) = a.coverage_chars();
+        typed += t;
+        raw += r;
+    }
+    (typed, raw)
+}

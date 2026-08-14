@@ -1,0 +1,7 @@
+# Reports (corpus runs)
+
+Generated coverage reports live here and are **gitignored**.
+
+```bash
+node packages/js/mtg-scryfall/scripts/corpus.mjs --set msh
+```

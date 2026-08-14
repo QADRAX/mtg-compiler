@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Atlantean Cavalry",
+  "name": "Atlantean Cavalry",
+  "manaCost": "{2}{U}",
+  "cmc": 3,
+  "typeLine": "Creature — Merfolk Soldier",
+  "oracleText": "Vigilance\nWhenever you draw your second card each turn, put a +1/+1 counter on this creature.",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Vigilance"
+  ],
+  "power": "3",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

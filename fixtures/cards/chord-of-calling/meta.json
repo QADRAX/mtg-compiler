@@ -1,0 +1,11 @@
+{
+  "id": "chord-of-calling",
+  "harnessFor": ["costs.paymentMethods", "payment.convoke"],
+  "patterns": [],
+  "scryfallId": "b18fe7e0-8344-40cc-b242-83f01c6be7a6",
+  "scryfallUri": "https://scryfall.com/card/rvr/134/chord-of-calling",
+  "crRefs": ["702.50", "118"],
+  "notes": "Convoke as costs.paymentMethods (not alternative cast cost).",
+  "roundTrip": "partial",
+  "compileGolden": true
+}

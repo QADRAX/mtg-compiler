@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Doc Samson, Super Psychiatrist",
+  "name": "Doc Samson, Super Psychiatrist",
+  "manaCost": "{4}{G}",
+  "cmc": 5,
+  "typeLine": "Legendary Creature — Gamma Doctor Hero",
+  "oracleText": "If you would put one or more counters on a permanent you control, put that many plus one of each of those kinds of counters on that permanent instead.\n{T}: Add X mana of any one color, where X is Doc Samson's power.",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [],
+  "power": "3",
+  "toughness": "6",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

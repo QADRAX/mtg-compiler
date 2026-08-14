@@ -1,19 +1,38 @@
 {
   "irVersion": "0.1.0",
   "oracleKey": "Shock",
+  "name": "Shock",
   "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "R"
+  ],
   "playLines": [
     {
       "kind": "cast",
       "cost": "{R}",
+      "costs": {
+        "manaCost": "{R}",
+        "manaValue": 1.0
+      },
       "speed": "instant",
       "from": "hand",
       "asSpell": {
         "kind": "as_spell",
         "state": {
           "name": "Shock",
-          "types": ["instant"],
-          "colors": ["R"]
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ]
         },
         "abilities": [
           {
@@ -22,13 +41,25 @@
               {
                 "kind": "damage",
                 "amount": 2,
-                "targets": [{ "kind": "target", "filter": { "anyTarget": true } }]
+                "targets": [
+                  {
+                    "kind": "target",
+                    "filter": {
+                      "anyTarget": true
+                    }
+                  }
+                ]
               }
-            ]
+            ],
+            "oracleParagraph": "Shock deals 2 damage to any target."
           }
         ]
       }
     }
   ],
-  "coverage": { "typedRatio": 1 }
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
 }

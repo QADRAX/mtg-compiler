@@ -13,13 +13,30 @@
     "defender": { "crCategory": "static", "cr": "702.3" },
     "haste": { "crCategory": "static", "cr": "702.10" },
     "deathtouch": { "crCategory": "static", "cr": "702.2" },
+    "indestructible": { "crCategory": "static", "cr": "702.12" },
     "equip": { "crCategory": "activated", "cr": "702.6" },
+    "enchant": { "crCategory": "static", "cr": "702.5" },
+    "flashback": {
+      "crCategory": "static",
+      "cr": "702.34",
+      "notes": "Modeled as useLine cast_alt, not a second cast play_line from hand."
+    },
+    "convoke": {
+      "crCategory": "static",
+      "cr": "702.50",
+      "notes": "Payment method on costs.paymentMethods; not an alternative mana cost."
+    },
     "cycling": { "crCategory": "activated", "cr": "702.29", "notes": "Often modeled as useLine activate_in_hand" },
     "flash": { "crCategory": "static", "cr": "702.8" },
     "power_up": {
       "crCategory": "activated",
       "cr": "702.193",
       "notes": "Activated once; cost reduced by permanent mana cost if entered this turn. Not a play line."
+    },
+    "teamwork": {
+      "crCategory": "static",
+      "cr": "702.xxx",
+      "notes": "Additional cost (tap creatures with total power N+); may unlock modal both."
     }
   }
 }

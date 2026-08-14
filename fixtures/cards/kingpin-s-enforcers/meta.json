@@ -1,0 +1,9 @@
+{
+  "id": "kingpin-s-enforcers",
+  "harnessFor": ["activated.generic"],
+  "patterns": ["activated.generic"],
+  "notes": "Sacrifice extra cost + draw a card.",
+  "roundTrip": "partial",
+  "compileGolden": true,
+  "crRefs": ["602"]
+}

@@ -1,34 +1,63 @@
 {
   "irVersion": "0.1.0",
   "oracleKey": "Plains",
+  "name": "Plains",
   "layout": "normal",
+  "typeLine": "Basic Land — Plains",
+  "colorIdentity": [
+    "W"
+  ],
   "playLines": [
     {
       "kind": "play_land",
       "from": "hand",
+      "costs": {
+        "manaCost": null,
+        "manaValue": 0.0,
+        "payment": {
+          "mode": "land_play"
+        }
+      },
       "asPermanent": {
         "kind": "as_permanent",
         "state": {
           "name": "Plains",
-          "supertypes": ["basic"],
-          "types": ["land"],
-          "subtypes": ["Plains"]
+          "supertypes": [
+            "Basic"
+          ],
+          "types": [
+            "land"
+          ],
+          "subtypes": [
+            "Plains"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": []
         },
         "abilities": [
           {
             "kind": "activated_ability",
-            "cost": "{T}",
-            "flags": { "mana": true, "intrinsic": true },
+            "costs": {
+              "tap": true
+            },
             "effects": [
               {
                 "kind": "add_mana",
                 "mana": "{W}"
               }
-            ]
+            ],
+            "oracleParagraph": "({T}: Add {W}.)"
           }
         ]
       }
     }
   ],
-  "coverage": { "typedRatio": 1 }
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
 }

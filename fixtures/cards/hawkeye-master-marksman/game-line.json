@@ -1,0 +1,145 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Hawkeye, Master Marksman",
+  "name": "Hawkeye, Master Marksman",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Archer Hero",
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Explosive",
+    "Reach",
+    "First strike",
+    "Trick Arrows",
+    "Boomerang",
+    "Net"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{R}",
+      "costs": {
+        "manaCost": "{1}{R}",
+        "manaValue": 2.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Hawkeye, Master Marksman",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Archer",
+            "Hero"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Explosive",
+            "Reach",
+            "First strike",
+            "Trick Arrows",
+            "Boomerang",
+            "Net"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "explosive"
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "reach"
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "first_strike"
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "trick_arrows"
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "boomerang"
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "net"
+          },
+          {
+            "kind": "keyword_line",
+            "text": "Reach, first strike"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": "becomes_tapped",
+            "effects": [],
+            "modal": {
+              "choose": "up_to_that_many",
+              "modes": [
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "clause",
+                      "verb": "pump",
+                      "text": "Target creature can't block this turn"
+                    }
+                  ]
+                },
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "damage",
+                      "amount": 2,
+                      "targets": [
+                        {
+                          "kind": "target",
+                          "filter": {
+                            "text": "Hawkeye deals 2 damage to target player"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "clause",
+                      "verb": "draw",
+                      "text": "Discard a card, then draw a card"
+                    }
+                  ]
+                }
+              ]
+            },
+            "oracleParagraph": "Trick Arrows — Whenever Hawkeye becomes tapped, you may pay {1} up to three times. When you do, choose up to that many —\n• Net — Target creature can't block this turn.\n• Explosive — Hawkeye deals 2 damage to target player.\n• Boomerang — Discard a card, then draw a card."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 64,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

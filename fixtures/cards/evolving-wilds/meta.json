@@ -1,0 +1,11 @@
+{
+  "id": "evolving-wilds",
+  "harnessFor": [],
+  "patterns": [],
+  "scryfallId": "c0318a48-30e4-4ef7-be3d-5e561c5ce428",
+  "scryfallUri": "https://scryfall.com/card/msc/240/evolving-wilds?utm_source=api",
+  "crRefs": [],
+  "notes": "Fetched from Scryfall; set harnessFor/patterns/compileGolden when ready.",
+  "roundTrip": "pending",
+  "compileGolden": false
+}

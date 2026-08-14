@@ -1,0 +1,80 @@
+{
+  "irVersion": "0.1.0",
+  "oracleKey": "Kingpin's Enforcers",
+  "name": "Kingpin's Enforcers",
+  "layout": "normal",
+  "typeLine": "Creature — Human Villain",
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Lifelink"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{B}",
+      "costs": {
+        "manaCost": "{2}{B}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Kingpin's Enforcers",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Villain"
+          ],
+          "power": "2",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Lifelink"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "lifelink"
+          },
+          {
+            "kind": "keyword_line",
+            "text": "Lifelink"
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{2}{B}",
+              "extra": [
+                "Sacrifice an artifact or creature"
+              ]
+            },
+            "effects": [
+              {
+                "kind": "draw_cards",
+                "amount": 1
+              }
+            ],
+            "oracleParagraph": "{2}{B}, Sacrifice an artifact or creature: Draw a card."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}
