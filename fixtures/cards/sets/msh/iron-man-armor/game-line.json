@@ -78,6 +78,7 @@
             "effects": [
               {
                 "kind": "becomes",
+                "change": {},
                 "text": "If this Equipment isn't a creature, it becomes a 0/0 Construct Hero artifact creature with flying and \"This creature gets +1/+1 for each artifact you control\" until end of turn"
               }
             ]
@@ -99,6 +100,16 @@
           }
         ]
       }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "parse.keep_text_effect",
+      "severity": "warning",
+      "oracleKey": "Iron Man Armor",
+      "message": "Effect kind tagged but payload is keep-text",
+      "path": "playLines[0].asPermanent.abilities[2].effects[0]",
+      "snippet": "If this Equipment isn't a creature, it becomes a 0/0 Construct Hero artifact cre"
     }
   ],
   "coverage": {

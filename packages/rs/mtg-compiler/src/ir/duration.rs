@@ -14,13 +14,19 @@ pub enum Duration {
 }
 
 impl Duration {
-    /// Parse common UEOT / until-your-next-turn phrases.
+    /// Parse common UEOT / until-your-next-turn / aura-leaves phrases.
     pub fn parse_english(s: &str) -> Option<Self> {
-        match s.trim().to_ascii_lowercase().as_str() {
+        let t = s.trim().to_ascii_lowercase();
+        match t.as_str() {
             "until end of turn" => Some(Self::UntilEndOfTurn),
             "until your next turn" | "until the end of your next turn" => {
                 Some(Self::UntilYourNextTurn)
             }
+            "until this aura leaves the battlefield" => Some(Self::AsLongAs {
+                condition: Condition::RawCondition {
+                    text: "this Aura leaves the battlefield".into(),
+                },
+            }),
             _ => None,
         }
     }
@@ -29,8 +35,38 @@ impl Duration {
     pub fn emit_english(&self) -> Option<String> {
         match self {
             Self::UntilEndOfTurn => Some("until end of turn".into()),
-            Self::UntilYourNextTurn => Some("until the end of your next turn".into()),
+            Self::UntilYourNextTurn => Some("until your next turn".into()),
+            Self::AsLongAs {
+                condition: Condition::RawCondition { text },
+            } if text.eq_ignore_ascii_case("this Aura leaves the battlefield")
+                || text.eq_ignore_ascii_case("this aura leaves the battlefield") =>
+            {
+                Some("until this Aura leaves the battlefield".into())
+            }
             Self::AsLongAs { .. } => None,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_emit_until_your_next_turn() {
+        let d = Duration::parse_english("until your next turn").unwrap();
+        assert_eq!(d, Duration::UntilYourNextTurn);
+        assert_eq!(d.emit_english().as_deref(), Some("until your next turn"));
+        assert!(Duration::parse_english("until the end of your next turn").is_some());
+    }
+
+    #[test]
+    fn parse_emit_aura_leaves() {
+        let d = Duration::parse_english("until this Aura leaves the battlefield").unwrap();
+        assert!(matches!(d, Duration::AsLongAs { .. }));
+        assert_eq!(
+            d.emit_english().as_deref(),
+            Some("until this Aura leaves the battlefield")
+        );
     }
 }

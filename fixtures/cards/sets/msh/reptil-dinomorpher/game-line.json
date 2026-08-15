@@ -57,7 +57,27 @@
             "effects": [
               {
                 "kind": "becomes",
-                "text": "Until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 3/5 and gains reach and vigilance"
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Reptil"
+                  }
+                },
+                "change": {
+                  "subtypes": [
+                    "Dinosaur",
+                    "Hero"
+                  ],
+                  "power": "3",
+                  "toughness": "5",
+                  "keywords": [
+                    "reach",
+                    "vigilance"
+                  ]
+                },
+                "duration": {
+                  "kind": "until_end_of_turn"
+                }
               }
             ]
           },
@@ -70,7 +90,26 @@
             "effects": [
               {
                 "kind": "becomes",
-                "text": "Until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 6/6 and gains trample"
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Reptil"
+                  }
+                },
+                "change": {
+                  "subtypes": [
+                    "Dinosaur",
+                    "Hero"
+                  ],
+                  "power": "6",
+                  "toughness": "6",
+                  "keywords": [
+                    "trample"
+                  ]
+                },
+                "duration": {
+                  "kind": "until_end_of_turn"
+                }
               }
             ]
           }

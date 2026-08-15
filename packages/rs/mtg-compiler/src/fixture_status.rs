@@ -146,8 +146,8 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             Effect::CounterSpell { text }
             | Effect::SearchLibrary { text }
             | Effect::Return { text }
-            | Effect::LookOrReveal { text }
-            | Effect::Copy { text } => mark_swallowed(text, out),
+            | Effect::LookOrReveal { text } => mark_swallowed(text, out),
+            Effect::Copy { text: Some(text), .. } => mark_swallowed(text, out),
             Effect::TransformPermanent { text: Some(text) } => mark_swallowed(text, out),
             Effect::ChooseNewTargets { .. }
             | Effect::SpellsCostLess { .. }
@@ -165,9 +165,9 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                     mark_swallowed(t, out);
                 }
             }
-            Effect::BecomesCopy { text }
-            | Effect::Becomes { text }
-            | Effect::Continuous { text } => mark_swallowed(text, out),
+            Effect::BecomesCopy { text: Some(text), .. }
+            | Effect::Becomes { text: Some(text), .. } => mark_swallowed(text, out),
+            Effect::Continuous { text } => mark_swallowed(text, out),
             Effect::Pump { text: Some(t), .. } => mark_swallowed(t, out),
             _ => {}
         }

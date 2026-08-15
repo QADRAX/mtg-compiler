@@ -3,6 +3,7 @@
 mod ability;
 mod cast_condition;
 mod condition;
+mod copy_spec;
 mod costs;
 mod coverage;
 mod diagnostic;
@@ -15,12 +16,14 @@ mod object;
 mod play_line;
 mod serde_util;
 mod target;
+mod type_change;
 mod use_line;
 mod x_def;
 
 pub use ability::{Ability, AbilityLimits, Mode, Modal, Restriction, TriggerEvent};
 pub use cast_condition::CastCondition;
 pub use condition::Condition;
+pub use copy_spec::{CopyExcept, CopySpec};
 pub use costs::{
     ActivationCosts, AdditionalCost, AdditionalValue, CostPatch, CostReduction, Costs, Payment,
 };
@@ -32,6 +35,7 @@ pub use filter::{
     Characteristics, ControllerRef, Count, MatchContext, ObjectFilter, ObjectKind, ObjectMatch,
     ObjectRef, Quantity, Recipient, Selection, Zone,
 };
+pub use type_change::TypeChange;
 pub use x_def::{CharacteristicKey, XDef};
 pub use game_line::{CompileResult, GameLine, IR_VERSION};
 pub use kinds::Speed;

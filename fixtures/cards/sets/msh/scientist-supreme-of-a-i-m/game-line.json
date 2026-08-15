@@ -53,7 +53,12 @@
             "effects": [
               {
                 "kind": "copy",
-                "text": "Copy target activated or triggered ability you control from an artifact source"
+                "what": {
+                  "kind": "target",
+                  "filter": {
+                    "text": "target activated or triggered ability you control from an artifact source"
+                  }
+                }
               },
               {
                 "kind": "choose_new_targets",

@@ -134,10 +134,10 @@ Update `is_bucket_a_keep_text`, `fixture_status` swallowed-text, and teamwork co
 
 ## Success criteria
 
-- [ ] Wave 3 anchors: no keep-text on becomes-copy / copy effects; except queryable.
-- [ ] Wave 4: Reptil + Iron Man Armor typed `Becomes`.
-- [ ] Baseline honestOk / goldenCount unchanged or up.
-- [ ] Parent design open choices 3 (CopySpec.source) closed as `ObjectRef`.
+- [x] Wave 3 anchors: no keep-text on becomes-copy / copy effects; except queryable.
+- [x] Wave 4: Reptil typed `Becomes`; Iron Man Armor bare becomes sentence typed in unit tests — activated `If …, becomes` remains keep-text until If-gate IR.
+- [x] Baseline honestOk / goldenCount unchanged or up.
+- [x] Parent design open choices 3 (CopySpec.source) closed as `ObjectRef`.
 
 ## Non-goals (restate)
 

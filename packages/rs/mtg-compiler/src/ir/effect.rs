@@ -3,10 +3,12 @@
 use serde::{Deserialize, Serialize};
 
 use crate::ir::cast_condition::CastCondition;
+use crate::ir::copy_spec::CopySpec;
 use crate::ir::duration::Duration;
 use crate::ir::filter::{ObjectFilter, ObjectRef, Quantity, Recipient, Zone};
 use crate::ir::object::AsPermanent;
 use crate::ir::target::{EffectTo, Target};
+use crate::ir::type_change::TypeChange;
 use crate::ir::x_def::XDef;
 
 /// One axis of a P/T pump (`+2` or `+X`).
@@ -123,7 +125,9 @@ pub enum Effect {
         filter: ObjectFilter,
     },
     Copy {
-        text: String,
+        what: ObjectRef,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
     },
     /// `You may choose new targets for the copy`.
     ChooseNewTargets {
@@ -245,13 +249,23 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         text: Option<String>,
     },
-    /// `… becomes a copy of …` (payload text kept).
+    /// `… becomes a copy of …` ([`CopySpec`]; residual `text` only on parse failure).
     BecomesCopy {
-        text: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        subject: Option<ObjectRef>,
+        spec: CopySpec,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
     },
-    /// `Until end of turn, NAME becomes a … with base power and toughness …` (kept).
+    /// `NAME becomes a …` / `it becomes a N/M …` ([`TypeChange`]).
     Becomes {
-        text: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        subject: Option<ObjectRef>,
+        change: TypeChange,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        duration: Option<Duration>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
     },
     /// Continuous static English kept through strip (restrictions / as-long-as).
     Continuous {

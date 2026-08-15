@@ -58,7 +58,35 @@
             "effects": [
               {
                 "kind": "becomes_copy",
-                "text": "until your next turn, Taskmaster becomes a copy of up to one target creature on the battlefield or creature card in a graveyard, except his name is Taskmaster, Mercenary Mimic and he's a legendary Human Mercenary Villain creature"
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Taskmaster"
+                  }
+                },
+                "spec": {
+                  "source": {
+                    "kind": "target",
+                    "filter": {
+                      "text": "up to one target creature on the battlefield or creature card in a graveyard"
+                    }
+                  },
+                  "except": {
+                    "name": "Taskmaster, Mercenary Mimic",
+                    "setLegendary": true,
+                    "types": [
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Human",
+                      "Mercenary",
+                      "Villain"
+                    ]
+                  },
+                  "duration": {
+                    "kind": "until_your_next_turn"
+                  }
+                }
               }
             ]
           }

@@ -60,7 +60,26 @@
             "effects": [
               {
                 "kind": "becomes_copy",
-                "text": "Target artifact you control becomes a copy of a second target artifact you control until end of turn, except it isn't legendary"
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Target artifact you control"
+                  }
+                },
+                "spec": {
+                  "source": {
+                    "kind": "target",
+                    "filter": {
+                      "text": "a second target artifact you control"
+                    }
+                  },
+                  "except": {
+                    "setLegendary": false
+                  },
+                  "duration": {
+                    "kind": "until_end_of_turn"
+                  }
+                }
               }
             ],
             "timing": "Activate only as a sorcery"

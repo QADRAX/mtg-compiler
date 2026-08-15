@@ -151,19 +151,31 @@ fn strip_effect(e: &mut Effect) {
         | Effect::GrantAbility { .. }
         | Effect::CounterSpell { .. }
         | Effect::ReturnToBattlefield { .. }
-        | Effect::Copy { .. }
         | Effect::ChooseNewTargets { .. }
         | Effect::SpellsCostLess { .. }
         | Effect::LookOrReveal { .. }
         | Effect::PutRestOnBottom { .. }
         | Effect::MayPlayThatCard { .. }
-        | Effect::BecomesCopy { .. }
-        | Effect::Becomes { .. }
         | Effect::Continuous { .. }
         | Effect::MaySacrificeOrDiscard { .. }
         | Effect::MayPay { .. }
         | Effect::GainControl { .. }
         | Effect::CantBeBlocked { .. } => {}
+        Effect::Becomes { text, change, .. } => {
+            if !change.is_empty() {
+                *text = None;
+            }
+        }
+        Effect::Copy { text, what } => {
+            if copy_emit_complete(what) {
+                *text = None;
+            }
+        }
+        Effect::BecomesCopy { text, subject, spec } => {
+            if becomes_copy_emit_complete(subject.as_ref(), spec) {
+                *text = None;
+            }
+        }
         Effect::Pump { text, power, toughness, x, .. } => {
             if pump_emit_complete(power, toughness, x.as_ref()) {
                 *text = None;
@@ -178,6 +190,21 @@ fn strip_effect(e: &mut Effect) {
         Effect::IfYouDo { effects, .. } => strip_effects(effects),
         _ => {}
     }
+}
+
+fn copy_emit_complete(what: &crate::ir::ObjectRef) -> bool {
+    !matches!(what, crate::ir::ObjectRef::Filter { filter } if filter.text.as_deref() == Some(""))
+}
+
+fn becomes_copy_emit_complete(
+    subject: Option<&crate::ir::ObjectRef>,
+    spec: &crate::ir::CopySpec,
+) -> bool {
+    let _ = subject;
+    !matches!(
+        &spec.source,
+        crate::ir::ObjectRef::Filter { filter } if filter.text.as_deref() == Some("")
+    )
 }
 
 fn pump_emit_complete(
@@ -201,16 +228,16 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
         matches!(
             e,
             Effect::Clause { .. }
-                | Effect::BecomesCopy { .. }
-                | Effect::Becomes { .. }
                 | Effect::Continuous { .. }
                 | Effect::LookOrReveal { .. }
                 | Effect::SearchLibrary { .. }
                 | Effect::Return { .. }
-                | Effect::Copy { .. }
                 | Effect::CounterSpell { .. }
                 | Effect::IfCast { .. }
                 | Effect::Pump { text: Some(_), .. }
+                | Effect::Becomes { text: Some(_), .. }
+                | Effect::BecomesCopy { text: Some(_), .. }
+                | Effect::Copy { text: Some(_), .. }
         )
     })
 }

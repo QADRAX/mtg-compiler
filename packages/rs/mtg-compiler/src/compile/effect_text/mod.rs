@@ -1,5 +1,8 @@
 //! Shared oracle-effect text → typed `Effect` list (never emits `raw_effect`).
 
+mod becomes_effect;
+mod copy_effect;
+
 use crate::np;
 use crate::ir::{
     Ability, AsPermanent, CastCondition, Count, Duration, Effect, EffectTo, ObjectFilter, ObjectRef,
@@ -327,10 +330,8 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if let Some(fx) = try_gains_keyword_ueot(&lower, text) {
         return Some(fx);
     }
-    if lower.starts_with("copy ") {
-        return Some(vec![Effect::Copy {
-            text: text.to_string(),
-        }]);
+    if let Some(fx) = copy_effect::try_copy(&lower, text) {
+        return Some(vec![fx]);
     }
     if let Some(fx) = try_gain_control(&lower, text) {
         return Some(vec![fx]);
@@ -344,10 +345,10 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if let Some(fx) = try_may_pay(&lower, text) {
         return Some(vec![fx]);
     }
-    if let Some(fx) = try_becomes_copy(&lower, text) {
+    if let Some(fx) = copy_effect::try_becomes_copy(&lower, text) {
         return Some(vec![fx]);
     }
-    if let Some(fx) = try_becomes(&lower, text) {
+    if let Some(fx) = becomes_effect::try_becomes(&lower, text) {
         return Some(vec![fx]);
     }
     if let Some(fx) = try_variable_pump(&lower, text) {
@@ -535,37 +536,17 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
         matches!(
             e,
             Effect::Clause { .. }
-                | Effect::BecomesCopy { .. }
-                | Effect::Becomes { .. }
+                | Effect::Becomes { text: Some(_), .. }
                 | Effect::Pump { text: Some(_), .. }
+                | Effect::BecomesCopy { text: Some(_), .. }
+                | Effect::Copy { text: Some(_), .. }
                 | Effect::Continuous { .. }
                 | Effect::LookOrReveal { .. }
                 | Effect::SearchLibrary { .. }
                 | Effect::Return { .. }
-                | Effect::Copy { .. }
                 | Effect::CounterSpell { .. }
                 | Effect::IfCast { .. }
         ) || matches!(e, Effect::GrantAbility { text, .. } if !text.is_empty())
-    })
-}
-
-fn try_becomes_copy(lower: &str, text: &str) -> Option<Effect> {
-    let lower = lower.trim().trim_end_matches('.');
-    if !lower.contains(" becomes a copy of ") {
-        return None;
-    }
-    Some(Effect::BecomesCopy {
-        text: text.trim().trim_end_matches('.').to_string(),
-    })
-}
-
-fn try_becomes(lower: &str, text: &str) -> Option<Effect> {
-    let lower = lower.trim().trim_end_matches('.');
-    if !lower.contains(" becomes a ") || lower.contains(" becomes a copy of ") {
-        return None;
-    }
-    Some(Effect::Becomes {
-        text: text.trim().trim_end_matches('.').to_string(),
     })
 }
 

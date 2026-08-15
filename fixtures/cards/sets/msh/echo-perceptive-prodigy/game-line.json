@@ -59,7 +59,12 @@
             "effects": [
               {
                 "kind": "copy",
-                "text": "Copy target activated or triggered ability you control from a creature source"
+                "what": {
+                  "kind": "target",
+                  "filter": {
+                    "text": "target activated or triggered ability you control from a creature source"
+                  }
+                }
               },
               {
                 "kind": "choose_new_targets",

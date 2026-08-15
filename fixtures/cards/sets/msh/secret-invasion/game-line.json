@@ -75,7 +75,27 @@
               },
               {
                 "kind": "becomes_copy",
-                "text": "Enchanted creature becomes a copy of that creature until this Aura leaves the battlefield"
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Enchanted creature"
+                  }
+                },
+                "spec": {
+                  "source": {
+                    "kind": "filter",
+                    "filter": {
+                      "text": "that creature"
+                    }
+                  },
+                  "duration": {
+                    "kind": "as_long_as",
+                    "condition": {
+                      "kind": "raw_condition",
+                      "text": "this Aura leaves the battlefield"
+                    }
+                  }
+                }
               }
             ]
           },

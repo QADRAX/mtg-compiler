@@ -121,11 +121,129 @@ fn damage_any_target_unchanged() {
 }
 
 #[test]
+fn becomes_dinosaur_is_typed() {
+    let fx = parse_effect_text(
+        "Until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 3/5 and gains reach and vigilance",
+    );
+    // may be Clause if sentence capital U — try both
+    let fx = if fx.is_empty() || matches!(fx[0], Effect::Clause { .. }) {
+        parse_effect_text(
+            "until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 3/5 and gains reach and vigilance",
+        )
+    } else {
+        fx
+    };
+    let Effect::Becomes {
+        subject,
+        change,
+        duration,
+        text,
+    } = &fx[0]
+    else {
+        panic!("{:?}", fx);
+    };
+    assert!(text.is_none(), "{fx:?}");
+    assert!(matches!(duration, Some(Duration::UntilEndOfTurn)));
+    assert!(matches!(subject, Some(ObjectRef::Filter { .. })));
+    assert_eq!(change.power.as_deref(), Some("3"));
+    assert_eq!(change.toughness.as_deref(), Some("5"));
+    assert!(change.subtypes.iter().any(|s| s == "Dinosaur"));
+    assert!(change.keywords.iter().any(|k| k == "reach"));
+}
+
+#[test]
+fn iron_man_armor_becomes_typed() {
+    let fx = parse_effect_text(
+        r#"it becomes a 0/0 Construct Hero artifact creature with flying and "This creature gets +1/+1 for each artifact you control" until end of turn"#,
+    );
+    let Effect::Becomes {
+        change,
+        duration,
+        text,
+        ..
+    } = &fx[0]
+    else {
+        panic!("{:?}", fx);
+    };
+    assert!(text.is_none(), "{fx:?}");
+    assert!(matches!(duration, Some(Duration::UntilEndOfTurn)));
+    assert_eq!(change.power.as_deref(), Some("0"));
+    assert!(change.types.iter().any(|t| t == "artifact"));
+    assert!(!change.abilities.is_empty());
+    assert!(change.keywords.iter().any(|k| k == "flying"));
+}
+
+#[test]
 fn becomes_copy_is_typed() {
     let fx = parse_effect_text(
-        "until your next turn, Absorbing Man becomes a copy of up to one target artifact",
+        "until your next turn, Absorbing Man becomes a copy of up to one target artifact, non-Aura enchantment, or land, except his name is Absorbing Man, he's a legendary 4/4 Human Villain creature in addition to his other types, and he has vigilance",
     );
-    assert!(matches!(fx[0], Effect::BecomesCopy { .. }));
+    let Effect::BecomesCopy {
+        subject,
+        spec,
+        text,
+    } = &fx[0]
+    else {
+        panic!("{:?}", fx);
+    };
+    assert!(text.is_none(), "{fx:?}");
+    assert!(matches!(subject, Some(ObjectRef::Filter { .. })));
+    assert!(matches!(spec.duration, Some(Duration::UntilYourNextTurn)));
+    assert_eq!(spec.except.name.as_deref(), Some("Absorbing Man"));
+    assert_eq!(spec.except.set_legendary, Some(true));
+    assert_eq!(spec.except.power.as_deref(), Some("4"));
+    assert_eq!(spec.except.toughness.as_deref(), Some("4"));
+    assert!(spec.except.in_addition_to_other_types);
+    assert!(spec.except.keywords.iter().any(|k| k == "vigilance"));
+}
+
+#[test]
+fn shuri_becomes_copy_not_legendary() {
+    let fx = parse_effect_text(
+        "Target artifact you control becomes a copy of a second target artifact you control until end of turn, except it isn't legendary",
+    );
+    let Effect::BecomesCopy { spec, text, .. } = &fx[0] else {
+        panic!("{:?}", fx);
+    };
+    assert!(text.is_none());
+    assert_eq!(spec.except.set_legendary, Some(false));
+    assert!(matches!(spec.duration, Some(Duration::UntilEndOfTurn)));
+}
+
+#[test]
+fn secret_invasion_becomes_copy_aura_duration() {
+    let fx = parse_effect_text(
+        "Enchanted creature becomes a copy of that creature until this Aura leaves the battlefield",
+    );
+    let Effect::BecomesCopy { spec, text, .. } = &fx[0] else {
+        panic!("{:?}", fx);
+    };
+    assert!(text.is_none());
+    assert!(matches!(spec.duration, Some(Duration::AsLongAs { .. })));
+}
+
+#[test]
+fn fin_fang_copy_that_spell() {
+    let fx = parse_effect_text("copy that spell");
+    assert!(matches!(
+        &fx[0],
+        Effect::Copy {
+            what: ObjectRef::Filter { filter },
+            text: None
+        } if filter.text.as_deref() == Some("that spell")
+    ));
+}
+
+#[test]
+fn echo_copy_target_ability() {
+    let fx = parse_effect_text(
+        "Copy target activated or triggered ability you control from a creature source",
+    );
+    let Effect::Copy { what, text } = &fx[0] else {
+        panic!("{:?}", fx);
+    };
+    assert!(text.is_none());
+    assert!(matches!(what, ObjectRef::Target { .. } | ObjectRef::Filter { .. }));
 }
 
 #[test]

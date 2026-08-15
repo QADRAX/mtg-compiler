@@ -1,8 +1,8 @@
 //! Single-effect emit + effect-part lists.
 
 use crate::ir::{
-    Ability, AsPermanent, CharacteristicKey, Count, Effect, EffectTo, ObjectFilter, ObjectRef,
-    PumpAxis, Quantity, Restriction, Target, XDef,
+    Ability, AsPermanent, CharacteristicKey, CopyExcept, CopySpec, Count, Duration, Effect,
+    EffectTo, ObjectFilter, ObjectRef, PumpAxis, Quantity, Restriction, Target, TypeChange, XDef,
 };
 
 use super::keywords::emit_keyword_slug;
@@ -297,9 +297,28 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             };
             Some(format!("If this spell was cast {paid}, {body}"))
         }
-        Effect::BecomesCopy { text }
-        | Effect::Becomes { text }
-        | Effect::Continuous { text } => {
+        Effect::BecomesCopy {
+            subject,
+            spec,
+            text,
+        } => {
+            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
+                return Some(t.trim().trim_end_matches('.').to_string());
+            }
+            emit_becomes_copy(subject.as_ref(), spec)
+        }
+        Effect::Becomes {
+            subject,
+            change,
+            duration,
+            text,
+        } => {
+            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
+                return Some(t.trim().trim_end_matches('.').to_string());
+            }
+            emit_becomes(subject.as_ref(), change, duration.as_ref())
+        }
+        Effect::Continuous { text } => {
             let t = text.trim().trim_end_matches('.');
             if t.is_empty() {
                 None
@@ -331,7 +350,13 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 _ => None,
             }
         }
-        Effect::Copy { text } => Some(text.trim().trim_end_matches('.').to_string()),
+        Effect::Copy { what, text } => {
+            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
+                return Some(t.trim().trim_end_matches('.').to_string());
+            }
+            let w = emit_copy_what(what)?;
+            Some(format!("copy {w}"))
+        }
         Effect::ChooseNewTargets { optional, for_what } => {
             let what = for_what.as_deref().unwrap_or("the copy");
             if *optional {
@@ -730,6 +755,238 @@ fn format_pump_axis(axis: &PumpAxis, neg_context: bool) -> Option<String> {
         PumpAxis::X { sign: 1 } => Some("+X".into()),
         PumpAxis::X { sign: -1 } => Some("-X".into()),
         PumpAxis::X { .. } => None,
+    }
+}
+
+fn emit_becomes(
+    subject: Option<&ObjectRef>,
+    change: &TypeChange,
+    duration: Option<&Duration>,
+) -> Option<String> {
+    let subj = match subject {
+        Some(s) => emit_copy_subject(s)?,
+        None => "it".into(),
+    };
+    let leading_ueot = matches!(duration, Some(Duration::UntilEndOfTurn))
+        && !matches!(subject, None | Some(ObjectRef::It));
+
+    let mut core = if leading_ueot {
+        format!("until end of turn, {subj} becomes a")
+    } else {
+        format!("{subj} becomes a")
+    };
+    let reptil_style = change.abilities.is_empty()
+        && !change.subtypes.is_empty()
+        && (change.types.is_empty()
+            || (change.types.len() == 1 && change.types[0] == "creature"));
+    if let (Some(p), Some(t)) = (&change.power, &change.toughness) {
+        if reptil_style {
+            let subs = change.subtypes.join(" ");
+            if leading_ueot {
+                core = format!("until end of turn, {subj} becomes a {subs}");
+            } else {
+                core = format!("{subj} becomes a {subs}");
+            }
+            core.push_str(&format!(" with base power and toughness {p}/{t}"));
+        } else {
+            core.push(' ');
+            core.push_str(&format!("{p}/{t}"));
+            for s in &change.subtypes {
+                core.push(' ');
+                core.push_str(s);
+            }
+            for ty in &change.types {
+                core.push(' ');
+                core.push_str(ty);
+            }
+        }
+    } else {
+        for s in &change.subtypes {
+            core.push(' ');
+            core.push_str(s);
+        }
+        for ty in &change.types {
+            core.push(' ');
+            core.push_str(ty);
+        }
+    }
+    if !change.keywords.is_empty() && change.abilities.is_empty() {
+        let kws: Vec<String> = change
+            .keywords
+            .iter()
+            .map(|k| {
+                emit_keyword_slug(k)
+                    .map(|s| lowercase_first(&s))
+                    .unwrap_or_else(|| k.replace('_', " "))
+            })
+            .collect();
+        core.push_str(" and gains ");
+        core.push_str(&join_with_list(&kws));
+    } else if !change.keywords.is_empty() {
+        let kws: Vec<String> = change
+            .keywords
+            .iter()
+            .map(|k| {
+                emit_keyword_slug(k)
+                    .map(|s| lowercase_first(&s))
+                    .unwrap_or_else(|| k.replace('_', " "))
+            })
+            .collect();
+        core.push_str(" with ");
+        core.push_str(&join_with_list(&kws));
+        for a in &change.abilities {
+            core.push_str(" and \"");
+            core.push_str(a);
+            core.push('"');
+        }
+    } else {
+        for a in &change.abilities {
+            core.push_str(" with \"");
+            core.push_str(a);
+            core.push('"');
+        }
+    }
+    if let Some(d) = duration {
+        if !(leading_ueot && matches!(d, Duration::UntilEndOfTurn)) {
+            core.push(' ');
+            core.push_str(&d.emit_english()?);
+        }
+    }
+    Some(core)
+}
+
+fn emit_becomes_copy(subject: Option<&ObjectRef>, spec: &CopySpec) -> Option<String> {
+    let source = emit_copy_what(&spec.source)?;
+    let subj = match subject {
+        Some(s) => emit_copy_subject(s)?,
+        None => "it".into(),
+    };
+    let mut parts: Vec<String> = Vec::new();
+    if let Some(d) = &spec.duration {
+        // Leading duration for until-your-next-turn style; trailing for UEOT / aura.
+        match d {
+            Duration::UntilYourNextTurn => {
+                parts.push(d.emit_english()?);
+                parts.push(format!("{subj} becomes a copy of {source}"));
+            }
+            _ => {
+                let mut core = format!("{subj} becomes a copy of {source}");
+                core.push(' ');
+                core.push_str(&d.emit_english()?);
+                parts.push(core);
+            }
+        }
+    } else {
+        parts.push(format!("{subj} becomes a copy of {source}"));
+    }
+    let mut s = parts.join(", ");
+    if !spec.except.is_empty() {
+        s.push_str(", except ");
+        s.push_str(&emit_copy_except(&spec.except)?);
+    }
+    Some(s)
+}
+
+fn emit_copy_subject(s: &ObjectRef) -> Option<String> {
+    match s {
+        ObjectRef::It => Some("it".into()),
+        ObjectRef::This => Some("this".into()),
+        ObjectRef::You => Some("you".into()),
+        ObjectRef::Filter { filter } | ObjectRef::Target { filter } => {
+            filter
+                .text
+                .clone()
+                .or_else(|| np_filter(filter))
+        }
+    }
+}
+
+fn emit_copy_what(what: &ObjectRef) -> Option<String> {
+    match what {
+        ObjectRef::It => Some("it".into()),
+        ObjectRef::This => Some("this".into()),
+        ObjectRef::You => Some("you".into()),
+        ObjectRef::Filter { filter } | ObjectRef::Target { filter } => {
+            filter
+                .text
+                .clone()
+                .or_else(|| np_filter(filter))
+        }
+    }
+}
+
+fn emit_copy_except(ex: &CopyExcept) -> Option<String> {
+    let he = if ex.name.is_some() { "he" } else { "it" };
+    let his = if ex.name.is_some() { "his" } else { "its" };
+    let mut chunks: Vec<String> = Vec::new();
+    if let Some(name) = &ex.name {
+        chunks.push(format!("{his} name is {name}"));
+    }
+    if ex.set_legendary == Some(false) {
+        chunks.push("it isn't legendary".into());
+    }
+    let mut type_bits: Vec<String> = Vec::new();
+    if ex.set_legendary == Some(true) {
+        type_bits.push("legendary".into());
+    }
+    if let (Some(p), Some(t)) = (&ex.power, &ex.toughness) {
+        type_bits.push(format!("{p}/{t}"));
+    }
+    for s in &ex.subtypes {
+        type_bits.push(s.clone());
+    }
+    for t in &ex.types {
+        type_bits.push(t.clone());
+    }
+    if !type_bits.is_empty() {
+        let body = type_bits.join(" ");
+        chunks.push(format!("{he}'s a {body}"));
+    }
+    if ex.in_addition_to_other_types {
+        // Attach to previous type chunk when possible.
+        if let Some(last) = chunks.last_mut() {
+            if last.starts_with("he's a ") || last.starts_with("it's a ") {
+                last.push_str(&format!(" in addition to {his} other types"));
+            } else {
+                chunks.push(format!("in addition to {his} other types"));
+            }
+        } else {
+            chunks.push(format!("in addition to {his} other types"));
+        }
+    }
+    if !ex.keywords.is_empty() {
+        let kws: Vec<String> = ex
+            .keywords
+            .iter()
+            .map(|k| {
+                emit_keyword_slug(k)
+                    .map(|s| lowercase_first(&s))
+                    .unwrap_or_else(|| k.replace('_', " "))
+            })
+            .collect();
+        let kw = join_with_list(&kws);
+        chunks.push(format!("{he} has {kw}"));
+    }
+    for a in &ex.abilities {
+        chunks.push(format!("\"{a}\""));
+    }
+    if chunks.is_empty() {
+        return None;
+    }
+    // Join: first chunks with ", "; before last keyword use ", and " when >1 and last is has
+    if chunks.len() == 1 {
+        return Some(chunks.remove(0));
+    }
+    // Taskmaster: "name and he's a …" (no comma before and)
+    if chunks.len() == 2 && chunks[1].starts_with("he's a ") && chunks[0].contains("name is") {
+        return Some(format!("{} and {}", chunks[0], chunks[1]));
+    }
+    let last = chunks.pop()?;
+    if last.starts_with("he has ") || last.starts_with("it has ") {
+        Some(format!("{}, and {last}", chunks.join(", ")))
+    } else {
+        chunks.push(last);
+        Some(chunks.join(", "))
     }
 }
 

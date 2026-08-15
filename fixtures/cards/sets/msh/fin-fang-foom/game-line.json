@@ -75,7 +75,12 @@
             "effects": [
               {
                 "kind": "copy",
-                "text": "copy that spell"
+                "what": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "that spell"
+                  }
+                }
               },
               {
                 "kind": "choose_new_targets",

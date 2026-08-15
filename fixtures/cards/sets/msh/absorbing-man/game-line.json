@@ -60,7 +60,40 @@
             "effects": [
               {
                 "kind": "becomes_copy",
-                "text": "until your next turn, Absorbing Man becomes a copy of up to one target artifact, non-Aura enchantment, or land, except his name is Absorbing Man, he's a legendary 4/4 Human Villain creature in addition to his other types, and he has vigilance"
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Absorbing Man"
+                  }
+                },
+                "spec": {
+                  "source": {
+                    "kind": "target",
+                    "filter": {
+                      "text": "up to one target artifact, non-Aura enchantment, or land"
+                    }
+                  },
+                  "except": {
+                    "name": "Absorbing Man",
+                    "setLegendary": true,
+                    "power": "4",
+                    "toughness": "4",
+                    "types": [
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Human",
+                      "Villain"
+                    ],
+                    "inAdditionToOtherTypes": true,
+                    "keywords": [
+                      "vigilance"
+                    ]
+                  },
+                  "duration": {
+                    "kind": "until_your_next_turn"
+                  }
+                }
               }
             ]
           }

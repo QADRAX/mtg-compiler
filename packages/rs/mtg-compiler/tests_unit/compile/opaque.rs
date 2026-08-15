@@ -1,5 +1,5 @@
 use super::*;
-use crate::ir::{Ability, AsPermanent, Effect, ObjectState, PlayLine, Speed, Target, TargetFilter};
+use crate::ir::{Ability, AsPermanent, Effect, ObjectRef, ObjectState, PlayLine, Speed, Target, TargetFilter};
 
 fn dummy_permanent(abilities: Vec<Ability>) -> PlayLine {
     PlayLine::cast_permanent(
@@ -84,7 +84,13 @@ fn becomes_copy_keep_text_is_opaque() {
         condition: None,
         restrictions: vec![],
         effects: vec![Effect::BecomesCopy {
-            text: "until your next turn, it becomes a copy of target artifact".into(),
+            subject: None,
+            spec: crate::ir::CopySpec {
+                source: ObjectRef::filter_text("target artifact"),
+                except: Default::default(),
+                duration: None,
+            },
+            text: Some("until your next turn, it becomes a copy of target artifact".into()),
         }],
         modal: None,
         limits: None,

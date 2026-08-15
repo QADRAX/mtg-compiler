@@ -198,13 +198,10 @@ fn check_effect(e: &Effect, oracle_key: &str, path: &str, out: &mut Vec<Diagnost
 /// Bucket A keep-text: verb tagged but payload is opaque English.
 fn is_bucket_a_keep_text(e: &Effect) -> Option<&str> {
     match e {
-        Effect::BecomesCopy { text }
-        | Effect::Becomes { text }
-        | Effect::Continuous { text }
+        Effect::Continuous { text }
         | Effect::LookOrReveal { text }
         | Effect::SearchLibrary { text }
         | Effect::Return { text }
-        | Effect::Copy { text }
         | Effect::CounterSpell { text }
         | Effect::GrantAbility { text, .. } => {
             if text.is_empty() {
@@ -213,7 +210,10 @@ fn is_bucket_a_keep_text(e: &Effect) -> Option<&str> {
                 Some(text.as_str())
             }
         }
-        Effect::Pump { text: Some(t), .. } if !t.is_empty() => Some(t.as_str()),
+        Effect::Becomes { text: Some(t), .. }
+        | Effect::BecomesCopy { text: Some(t), .. }
+        | Effect::Copy { text: Some(t), .. }
+        | Effect::Pump { text: Some(t), .. } if !t.is_empty() => Some(t.as_str()),
         _ => None,
     }
 }
