@@ -64,6 +64,7 @@ pub fn try_parse_equip(
             }]),
             tags: Some(vec!["equip".into()]),
             limits: None,
+            activation: None,
         }],
     ))
 }

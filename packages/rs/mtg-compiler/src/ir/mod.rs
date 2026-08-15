@@ -1,6 +1,7 @@
 //! Typed GameLine IR — enums and structs in dedicated files.
 
 mod ability;
+mod activation;
 mod cast_condition;
 mod condition;
 mod copy_spec;
@@ -23,6 +24,9 @@ mod use_line;
 mod x_def;
 
 pub use ability::{Ability, AbilityLimits, Mode, Modal, Restriction};
+pub use activation::{
+    ActivationInstructions, ActivationTiming, FreqWindow, Frequency,
+};
 pub use cast_condition::CastCondition;
 pub use condition::Condition;
 pub use copy_spec::{CopyExcept, CopySpec};

@@ -35,6 +35,7 @@ pub(crate) fn parse_activated_line(
         effects: Some(effects),
         tags: None,
         limits: None,
+        activation: None,
     })
 }
 

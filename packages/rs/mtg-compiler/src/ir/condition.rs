@@ -14,3 +14,10 @@ pub enum Condition {
     ThisEnchantmentLeavesBattlefield,
     OpponentHasCastSpellThisTurn,
 }
+
+impl Condition {
+    /// Stub until compositional Condition lands (Task 2).
+    pub fn has_unknown(&self) -> bool {
+        false
+    }
+}

@@ -21,6 +21,7 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
             }]),
             tags: None,
             limits: None,
+            activation: None,
         }],
     ))
 }

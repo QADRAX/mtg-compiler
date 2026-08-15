@@ -109,6 +109,7 @@ fn emits_tap_add_white() {
         }]),
         tags: None,
         limits: None,
+        activation: None,
     };
     let ctx = EmitCtx::default();
     assert_eq!(emit_ability(&a, &ctx).as_deref(), Some("{T}: Add {W}."));
@@ -305,6 +306,7 @@ fn emits_equip_and_enters_tapped() {
         }]),
         tags: Some(vec!["equip".into()]),
         limits: None,
+        activation: None,
     };
     assert_eq!(emit_ability(&equip, &ctx).as_deref(), Some("Equip {2}"));
 

@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::ir::activation::ActivationInstructions;
 use crate::ir::condition::Condition;
 use crate::ir::costs::ActivationCosts;
 use crate::ir::effect::Effect;
@@ -112,6 +113,9 @@ pub enum Ability {
         tags: Option<Vec<String>>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         limits: Option<AbilityLimits>,
+        /// CR 602.1b activation instructions (`Activate only…`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        activation: Option<ActivationInstructions>,
     },
     TriggeredAbility {
         /// Ability word (`Avian Telepathy — …`), when present.
