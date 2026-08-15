@@ -143,10 +143,10 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                     }
                 }
             }
-            Effect::CounterSpell { text }
-            | Effect::SearchLibrary { text }
-            | Effect::Return { text }
-            | Effect::LookOrReveal { text } => mark_swallowed(text, out),
+            Effect::CounterSpell { text: Some(text), .. }
+            | Effect::Search { text: Some(text), .. }
+            | Effect::Look { text: Some(text), .. }
+            | Effect::Reveal { text: Some(text), .. } => mark_swallowed(text, out),
             Effect::Copy { text: Some(text), .. } => mark_swallowed(text, out),
             Effect::TransformPermanent { text: Some(text) } => mark_swallowed(text, out),
             Effect::ChooseNewTargets { .. }

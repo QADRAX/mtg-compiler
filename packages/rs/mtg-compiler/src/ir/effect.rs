@@ -11,6 +11,17 @@ use crate::ir::target::{EffectTo, Target};
 use crate::ir::type_change::TypeChange;
 use crate::ir::x_def::XDef;
 
+/// Where a library search puts the found card.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+pub enum SearchPut {
+    Battlefield {
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        tapped: bool,
+    },
+    Hand,
+}
+
 /// One axis of a P/T pump (`+2` or `+X`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
@@ -97,26 +108,49 @@ pub enum Effect {
     },
     /// `return that card to the battlefield [tapped] under its owner's control [at …]`.
     ReturnToBattlefield {
-        what: String,
+        what: ObjectRef,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         tapped: bool,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         at_next_end_step: bool,
     },
     CounterSpell {
-        text: String,
+        filter: ObjectFilter,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
     },
     Mill {
         amount: i64,
     },
-    SearchLibrary {
-        text: String,
+    /// `search your library for …, put it onto the battlefield [tapped], then shuffle`.
+    Search {
+        zone: Zone,
+        filter: ObjectFilter,
+        put: SearchPut,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        shuffle: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
     },
-    Return {
-        text: String,
+    /// `look at the top N cards of …` (absorbs former LookAtTop).
+    Look {
+        zone: Zone,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        count: Option<i64>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        anytime: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
     },
-    LookOrReveal {
-        text: String,
+    /// `you may reveal … from among them and put it into your hand`.
+    Reveal {
+        filter: ObjectFilter,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        to_hand: bool,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        optional: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
     },
     Fight {
         /// Printed subject (`He` / `it` / card name). Default emit uses none → `fight …`.
@@ -184,10 +218,6 @@ pub enum Effect {
     LoseLife {
         amount: i64,
         who: Recipient,
-    },
-    LookAtTop {
-        zone: Zone,
-        anytime: bool,
     },
     /// `Put the rest on the bottom of your library in any/random order.`
     PutRestOnBottom {

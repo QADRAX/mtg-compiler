@@ -53,11 +53,13 @@
             "kind": "spell_ability",
             "effects": [
               {
-                "kind": "look_or_reveal",
+                "kind": "look",
+                "zone": "library",
                 "text": "Reveal the top eight cards of your library"
               },
               {
-                "kind": "look_or_reveal",
+                "kind": "look",
+                "zone": "library",
                 "text": "You may put a creature card from among them onto the battlefield"
               },
               {
@@ -70,7 +72,8 @@
                 "text": "If this spell was cast using teamwork, put any number of creature cards from among them onto the battlefield instead"
               },
               {
-                "kind": "look_or_reveal",
+                "kind": "look",
+                "zone": "library",
                 "text": "Put the rest into your graveyard"
               }
             ]

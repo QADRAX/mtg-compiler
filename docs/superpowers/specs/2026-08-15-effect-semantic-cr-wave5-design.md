@@ -130,10 +130,10 @@ Update `opaque.rs`, `fixture_status.rs`, teamwork completeness for optional `tex
 
 ## Success criteria
 
-- [ ] No `"kind": "look_or_reveal" | "search_library" | "look_at_top"` in rewritten goldens; no text-only `"return"`.
-- [ ] Anchors queryable: look count, search filter+put, counter filter.
-- [ ] Baseline honestOk / goldenCount unchanged or up.
-- [ ] Parent open choice 4 (Look vs Reveal) closed as separate kinds.
+- [x] No `"kind": "look_or_reveal" | "search_library" | "look_at_top"` in rewritten goldens; no text-only `"return"`.
+- [x] Anchors queryable: look count, search filter+put, counter filter.
+- [x] Baseline honestOk / goldenCount unchanged or up.
+- [x] Parent open choice 4 (Look vs Reveal) closed as separate kinds.
 
 ## Non-goals
 

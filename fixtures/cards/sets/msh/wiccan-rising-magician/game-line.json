@@ -65,7 +65,12 @@
               },
               {
                 "kind": "return_to_battlefield",
-                "what": "that card",
+                "what": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "that card"
+                  }
+                },
                 "atNextEndStep": true
               }
             ]

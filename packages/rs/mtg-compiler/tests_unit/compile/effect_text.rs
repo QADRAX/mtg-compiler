@@ -121,6 +121,45 @@ fn damage_any_target_unchanged() {
 }
 
 #[test]
+fn look_top_three() {
+    let fx = parse_effect_text("Look at the top three cards of your library");
+    assert!(matches!(
+        &fx[0],
+        Effect::Look {
+            count: Some(3),
+            zone: Zone::Library,
+            anytime: false,
+            text: None
+        }
+    ));
+}
+
+#[test]
+fn search_evolving_wilds() {
+    let fx = parse_effect_text(
+        "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle",
+    );
+    assert!(matches!(
+        &fx[0],
+        Effect::Search {
+            shuffle: true,
+            put: crate::ir::SearchPut::Battlefield { tapped: true },
+            text: None,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn counter_target_spell() {
+    let fx = parse_effect_text("Counter target spell");
+    assert!(matches!(
+        &fx[0],
+        Effect::CounterSpell { text: None, .. }
+    ));
+}
+
+#[test]
 fn becomes_dinosaur_is_typed() {
     let fx = parse_effect_text(
         "Until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 3/5 and gains reach and vigilance",

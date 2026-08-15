@@ -357,27 +357,28 @@ pub(crate) fn looks_like_sentence_chain(fx: &[Effect]) -> bool {
                 Effect::PutCounters { .. }
             ]
             | [Effect::Pump { .. }, Effect::ChooseNewTargets { .. }]
-            | [Effect::LookOrReveal { .. }, Effect::PutRestOnBottom { .. }]
+            | [Effect::Look { .. }, Effect::PutRestOnBottom { .. }]
             | [
-                Effect::LookOrReveal { .. },
-                Effect::LookOrReveal { .. },
+                Effect::Look { .. },
+                Effect::Reveal { .. },
                 Effect::PutRestOnBottom { .. }
             ]
             | [Effect::Exile { .. }, Effect::MayPlayThatCard { .. }]
-            | [Effect::LookOrReveal { .. }, Effect::LookOrReveal { .. }]
+            | [Effect::Look { .. }, Effect::Reveal { .. }]
+            | [Effect::Reveal { .. }, Effect::PutRestOnBottom { .. }]
             | [Effect::Exile { .. }, Effect::IfCast { .. }]
             | [Effect::Destroy { .. }, Effect::IfCast { .. }]
             | [Effect::Exile { .. }, Effect::BecomesCopy { .. }]
             | [Effect::GrantKeyword { .. }, Effect::IfCast { .. }]
-            | [Effect::LookOrReveal { .. }, Effect::IfCast { .. }]
+            | [Effect::Look { .. }, Effect::IfCast { .. }]
             | [
-                Effect::LookOrReveal { .. },
+                Effect::Look { .. },
                 Effect::IfCast { .. },
                 Effect::PutRestOnBottom { .. }
             ]
             | [
-                Effect::LookOrReveal { .. },
-                Effect::LookOrReveal { .. },
+                Effect::Look { .. },
+                Effect::Reveal { .. },
                 Effect::IfCast { .. },
                 Effect::PutRestOnBottom { .. }
             ]

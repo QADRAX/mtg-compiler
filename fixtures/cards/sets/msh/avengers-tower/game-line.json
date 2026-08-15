@@ -64,12 +64,22 @@
             },
             "effects": [
               {
-                "kind": "look_or_reveal",
-                "text": "Look at the top three cards of your library"
+                "kind": "look",
+                "zone": "library",
+                "count": 3
               },
               {
-                "kind": "look_or_reveal",
-                "text": "You may reveal a Hero card from among them and put it into your hand"
+                "kind": "reveal",
+                "filter": {
+                  "kind": "card",
+                  "characteristics": {
+                    "subtypes": [
+                      "Hero"
+                    ]
+                  }
+                },
+                "toHand": true,
+                "optional": true
               },
               {
                 "kind": "put_rest_on_bottom"

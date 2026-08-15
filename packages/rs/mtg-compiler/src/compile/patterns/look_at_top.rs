@@ -17,11 +17,13 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             layer: None,
             condition: None,
             restrictions: vec![],
-            effects: vec![Effect::LookAtTop {
+            effects: vec![Effect::Look {
                 zone: Zone::Library,
+                count: None,
                 anytime: true,
+                text: None,
             }],
-                    oracle_paragraph: None,
+            oracle_paragraph: None,
         }],
     ))
 }

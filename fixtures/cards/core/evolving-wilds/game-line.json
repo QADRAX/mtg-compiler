@@ -41,16 +41,18 @@
             },
             "effects": [
               {
-                "kind": "search_library",
-                "text": "Search your library for a basic land card, put it onto the battlefield tapped"
-              },
-              {
-                "kind": "clause",
-                "verb": "complex",
-                "text": "shuffle"
+                "kind": "search",
+                "zone": "library",
+                "filter": {
+                  "text": "a basic land card"
+                },
+                "put": {
+                  "kind": "battlefield",
+                  "tapped": true
+                },
+                "shuffle": true
               }
-            ],
-            "oracleParagraph": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+            ]
           }
         ]
       }

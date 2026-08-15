@@ -2,6 +2,7 @@
 
 mod becomes_effect;
 mod copy_effect;
+mod zone_effect;
 
 use crate::np;
 use crate::ir::{
@@ -25,6 +26,12 @@ pub fn parse_effect_text(text: &str) -> Vec<Effect> {
     }
     if let Some(fx) = try_add_mana_effect(&lower_full, text) {
         return vec![fx];
+    }
+    // Search “…, then shuffle” must not be split on `, then ` / ` then `.
+    if lower_full.starts_with("search ") {
+        if let Some(fx) = zone_effect::try_search(&lower_full, text) {
+            return vec![fx];
+        }
     }
     if let Some(fxs) = try_may_then_you_do(text, &lower_full) {
         return fxs;
@@ -224,9 +231,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         }
     }
     if lower.starts_with("counter ") {
-        return Some(vec![Effect::CounterSpell {
-            text: text.to_string(),
-        }]);
+        if let Some(fx) = zone_effect::try_counter(&lower, text) {
+            return Some(vec![fx]);
+        }
     }
     if lower.starts_with("mill ") {
         if let Some(n) = number_after(lower.strip_prefix("mill ")?) {
@@ -234,9 +241,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         }
     }
     if lower.starts_with("search ") {
-        return Some(vec![Effect::SearchLibrary {
-            text: text.to_string(),
-        }]);
+        if let Some(fx) = zone_effect::try_search(&lower, text) {
+            return Some(vec![fx]);
+        }
     }
     if lower.starts_with("return ") {
         if let Some(fx) = try_return_to_hand(&lower, text) {
@@ -245,9 +252,13 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         if let Some(fx) = try_return_to_battlefield(&lower, text) {
             return Some(vec![fx]);
         }
-        return Some(vec![Effect::Return {
-            text: text.to_string(),
-        }]);
+        return None;
+    }
+    if let Some(fx) = zone_effect::try_look(&lower, text) {
+        return Some(vec![fx]);
+    }
+    if let Some(fx) = zone_effect::try_reveal(&lower, text) {
+        return Some(vec![fx]);
     }
     if lower.starts_with("look ")
         || lower.starts_with("reveal ")
@@ -257,9 +268,8 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         || (lower.starts_with("you may put ") && lower.contains("onto the battlefield"))
         || lower == "put the rest into your graveyard"
     {
-        return Some(vec![Effect::LookOrReveal {
-            text: text.to_string(),
-        }]);
+        // Untyped dig / cast-from-among residue
+        return Some(vec![zone_effect::look_reveal_keep_text(text)]);
     }
     if lower.contains(" fight") || lower.starts_with("fight ") || lower.ends_with(" fights")
         || lower.contains(" fights ")
@@ -541,10 +551,10 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
                 | Effect::BecomesCopy { text: Some(_), .. }
                 | Effect::Copy { text: Some(_), .. }
                 | Effect::Continuous { .. }
-                | Effect::LookOrReveal { .. }
-                | Effect::SearchLibrary { .. }
-                | Effect::Return { .. }
-                | Effect::CounterSpell { .. }
+                | Effect::Look { text: Some(_), .. }
+                | Effect::Reveal { text: Some(_), .. }
+                | Effect::Search { text: Some(_), .. }
+                | Effect::CounterSpell { text: Some(_), .. }
                 | Effect::IfCast { .. }
         ) || matches!(e, Effect::GrantAbility { text, .. } if !text.is_empty())
     })
@@ -810,7 +820,7 @@ fn try_return_to_battlefield(lower: &str, text: &str) -> Option<Effect> {
             .unwrap_or_else(|| what.to_string())
     };
     Some(Effect::ReturnToBattlefield {
-        what,
+        what: ObjectRef::from_printed(&what),
         tapped,
         at_next_end_step,
     })

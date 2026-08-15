@@ -182,9 +182,10 @@ Do not claim fully typed until except closes for anchors.
 - [x] Waves 0–1 done: no `DrawFor`; Teamwork wrapper has nested `effects` when payoff types; opaque radar covers keep-text A (`parse.keep_text_effect`, does not fail honest leftovers)
 - [x] Wave 2 done: `VariablePump` removed; anchors War Machine / Captain America Wings of Freedom are typed `Pump` + `PumpAxis` + `XDef` with no keep-text; fixed pumps serialize axes as objects
 - [x] Waves 3–4 done: typed `CopySpec`/`CopyExcept`/`Copy`; typed `Becomes`/`TypeChange` (Reptil); If-gated becomes keep-text until If IR
-- [ ] Each closed wave: anchor fixtures have no keep-text payload (except documented residual except) — EMH teamwork residual still keep-text until zone verbs; Iron Man If-becomes keep-text
+- [x] Wave 5 done: typed `Look`/`Reveal`/`Search`/`CounterSpell`; deleted `LookOrReveal`/`SearchLibrary`/`LookAtTop`/text `Return`; `ReturnToBattlefield.what: ObjectRef`
+- [ ] Each closed wave: anchor fixtures have no keep-text payload (except documented residual except) — EMH dig/IfCast residuals + Cosmic may-cast may keep `text`; Iron Man If-becomes keep-text
 - [ ] `Clause` remains escape; volume trends down, not forced to zero
-- [ ] Analytics queries possible: becomes-copy present; pump with X=toughness; draw for-each — draw for-each + pump+X + becomes-copy done; becomes-copy except queryable
+- [x] Analytics queries possible: becomes-copy present; pump with X=toughness; draw for-each — draw for-each + pump+X + becomes-copy done; becomes-copy except queryable; look count + search put + counter filter (wave 5)
 
 ## Risks
 

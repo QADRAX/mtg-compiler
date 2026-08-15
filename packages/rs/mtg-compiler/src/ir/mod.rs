@@ -30,7 +30,7 @@ pub use costs::{
 pub use coverage::Coverage;
 pub use diagnostic::Diagnostic;
 pub use duration::Duration;
-pub use effect::{Effect, PumpAxis};
+pub use effect::{Effect, PumpAxis, SearchPut};
 pub use filter::{
     Characteristics, ControllerRef, Count, MatchContext, ObjectFilter, ObjectKind, ObjectMatch,
     ObjectRef, Quantity, Recipient, Selection, Zone,

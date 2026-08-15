@@ -212,7 +212,11 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             tapped,
             at_next_end_step,
         } => {
-            let mut s = format!("return {what} to the battlefield");
+            let what_s = what.emit_short().or_else(|| match what {
+                ObjectRef::Filter { filter } | ObjectRef::Target { filter } => np_filter(filter),
+                _ => None,
+            })?;
+            let mut s = format!("return {what_s} to the battlefield");
             if *tapped {
                 s.push_str(" tapped");
             }
@@ -436,27 +440,76 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::MayPlayThatCard {
             until_end_of_your_next_turn: false,
         } => Some("you may play that card".into()),
-        Effect::LookOrReveal { text } => {
-            let t = text.trim().trim_end_matches('.');
-            if t.is_empty() {
-                None
-            } else {
-                Some(t.to_string())
+        Effect::Look {
+            zone,
+            count,
+            anytime,
+            text,
+        } => {
+            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
+                return Some(t.trim().trim_end_matches('.').to_string());
             }
+            emit_look(*zone, *count, *anytime)
+        }
+        Effect::Reveal {
+            filter,
+            to_hand,
+            optional,
+            text,
+        } => {
+            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
+                return Some(t.trim().trim_end_matches('.').to_string());
+            }
+            let f = np_filter(filter)?;
+            let mut s = if *optional {
+                format!("you may reveal {f}")
+            } else {
+                format!("reveal {f}")
+            };
+            if *to_hand {
+                s.push_str(" from among them and put it into your hand");
+            }
+            Some(s)
+        }
+        Effect::Search {
+            zone: _,
+            filter,
+            put,
+            shuffle,
+            text,
+        } => {
+            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
+                return Some(t.trim().trim_end_matches('.').to_string());
+            }
+            let f = np_filter(filter)?;
+            let mut s = format!("search your library for {f}");
+            match put {
+                crate::ir::SearchPut::Battlefield { tapped: true } => {
+                    s.push_str(", put it onto the battlefield tapped");
+                }
+                crate::ir::SearchPut::Battlefield { tapped: false } => {
+                    s.push_str(", put it onto the battlefield");
+                }
+                crate::ir::SearchPut::Hand => {
+                    s.push_str(", put it into your hand");
+                }
+            }
+            if *shuffle {
+                s.push_str(", then shuffle");
+            }
+            Some(s)
+        }
+        Effect::CounterSpell { filter, text } => {
+            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
+                return Some(t.trim().trim_end_matches('.').to_string());
+            }
+            Some(format!("counter {}", np_filter(filter)?))
         }
         Effect::DrainOpponents { amount } => Some(format!(
             "each opponent loses {amount} life and you gain {amount} life"
         )),
         Effect::LoseLife { amount, who } => {
             Some(format!("{} loses {amount} life", who.emit_who()?))
-        }
-        Effect::CounterSpell { text } => {
-            let t = text.trim().trim_end_matches('.');
-            if t.is_empty() {
-                None
-            } else {
-                Some(t.to_string())
-            }
         }
         Effect::TransformPermanent { text: None } => {
             let name = short_source_name(ctx)?;
@@ -853,6 +906,33 @@ fn emit_becomes(
         }
     }
     Some(core)
+}
+
+fn emit_look(zone: crate::ir::Zone, count: Option<i64>, anytime: bool) -> Option<String> {
+    if anytime {
+        return Some("you may look at the top card of your library any time".into());
+    }
+    if zone != crate::ir::Zone::Library {
+        return None;
+    }
+    match count {
+        None | Some(1) => Some("look at the top card of your library".into()),
+        Some(n) => {
+            let word = match n {
+                2 => "two".into(),
+                3 => "three".into(),
+                4 => "four".into(),
+                5 => "five".into(),
+                6 => "six".into(),
+                7 => "seven".into(),
+                8 => "eight".into(),
+                9 => "nine".into(),
+                10 => "ten".into(),
+                other => other.to_string(),
+            };
+            Some(format!("look at the top {word} cards of your library"))
+        }
+    }
 }
 
 fn emit_becomes_copy(subject: Option<&ObjectRef>, spec: &CopySpec) -> Option<String> {

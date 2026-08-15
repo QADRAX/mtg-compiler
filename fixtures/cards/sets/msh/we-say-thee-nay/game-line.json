@@ -56,34 +56,20 @@
             "effects": [
               {
                 "kind": "counter_spell",
-                "text": "Counter target spell unless its controller pays {2}"
+                "filter": {
+                  "text": "target spell unless its controller pays {2}"
+                }
               },
               {
                 "kind": "counter_spell",
-                "text": "Counter that spell unless its controller pays {4} instead if this spell was cast using teamwork"
+                "filter": {
+                  "text": "that spell unless its controller pays {4} instead if this spell was cast using teamwork"
+                }
               }
             ]
           }
         ]
       }
-    }
-  ],
-  "diagnostics": [
-    {
-      "code": "parse.keep_text_effect",
-      "severity": "warning",
-      "oracleKey": "We Say Thee Nay!",
-      "message": "Effect kind tagged but payload is keep-text",
-      "path": "playLines[0].asSpell.abilities[0].effects[0]",
-      "snippet": "Counter target spell unless its controller pays {2}"
-    },
-    {
-      "code": "parse.keep_text_effect",
-      "severity": "warning",
-      "oracleKey": "We Say Thee Nay!",
-      "message": "Effect kind tagged but payload is keep-text",
-      "path": "playLines[0].asSpell.abilities[0].effects[1]",
-      "snippet": "Counter that spell unless its controller pays {4} instead if this spell was cast"
     }
   ],
   "coverage": {

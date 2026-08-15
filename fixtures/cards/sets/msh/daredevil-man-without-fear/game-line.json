@@ -63,12 +63,11 @@
             "kind": "static_ability",
             "effects": [
               {
-                "kind": "look_at_top",
+                "kind": "look",
                 "zone": "library",
                 "anytime": true
               }
-            ],
-            "oracleParagraph": "Radar Sense — You may look at the top card of your library any time."
+            ]
           },
           {
             "kind": "triggered_ability",

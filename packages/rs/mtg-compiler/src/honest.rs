@@ -141,19 +141,15 @@ fn strip_effect(e: &mut Effect) {
             }
         }
         Effect::TransformPermanent { text } => *text = None,
-        Effect::SearchLibrary { text }
-        | Effect::Return { text }
-        | Effect::Clause { text, .. } => {
+        Effect::Clause { text, .. } => {
             text.clear();
         }
         // Typed operands kept through strip.
         Effect::Fight { .. }
         | Effect::GrantAbility { .. }
-        | Effect::CounterSpell { .. }
         | Effect::ReturnToBattlefield { .. }
         | Effect::ChooseNewTargets { .. }
         | Effect::SpellsCostLess { .. }
-        | Effect::LookOrReveal { .. }
         | Effect::PutRestOnBottom { .. }
         | Effect::MayPlayThatCard { .. }
         | Effect::Continuous { .. }
@@ -161,6 +157,22 @@ fn strip_effect(e: &mut Effect) {
         | Effect::MayPay { .. }
         | Effect::GainControl { .. }
         | Effect::CantBeBlocked { .. } => {}
+        // Look residuals (dig / put-from-among / reveal-top) keep `text` until typed.
+        Effect::Look {
+            text,
+            count,
+            anytime,
+            ..
+        } => {
+            if count.is_some() || *anytime {
+                *text = None;
+            }
+        }
+        Effect::Reveal { text, .. }
+        | Effect::Search { text, .. }
+        | Effect::CounterSpell { text, .. } => {
+            *text = None;
+        }
         Effect::Becomes { text, change, .. } => {
             if !change.is_empty() {
                 *text = None;
@@ -229,12 +241,10 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
             e,
             Effect::Clause { .. }
                 | Effect::Continuous { .. }
-                | Effect::LookOrReveal { .. }
-                | Effect::SearchLibrary { .. }
-                | Effect::Return { .. }
-                | Effect::CounterSpell { .. }
-                | Effect::IfCast { .. }
-                | Effect::Pump { text: Some(_), .. }
+                | Effect::Look { text: Some(_), .. }
+                | Effect::Reveal { text: Some(_), .. }
+                | Effect::Search { text: Some(_), .. }
+                | Effect::CounterSpell { text: Some(_), .. }
                 | Effect::Becomes { text: Some(_), .. }
                 | Effect::BecomesCopy { text: Some(_), .. }
                 | Effect::Copy { text: Some(_), .. }
