@@ -6,7 +6,7 @@ use super::effects::{emit_effect, emit_effect_to, emit_effects_sentence};
 use super::keywords::emit_keyword_slug;
 use super::util::{
     capitalize_first, ensure_sentence_period, format_pt, get_verb, have_verb,
-    lowercase_first, short_source_name, starts_with_vowel_sound,
+    lowercase_first, short_source_name, source_noun, starts_with_vowel_sound,
 };
 use super::EmitCtx;
 
@@ -100,22 +100,36 @@ pub(crate) fn emit_enters_with_counters(effects: &[Effect], ctx: &EmitCtx<'_>) -
 }
 
 pub(crate) fn emit_condition(cond: &crate::ir::Condition, ctx: &EmitCtx<'_>) -> Option<String> {
-    use crate::ir::Condition;
+    use crate::ir::{CondPred, Condition, ObjectRef, PlayerSubject};
     match cond {
-        Condition::HasCounter { counter, on } if on == "self" => {
+        Condition::Atom {
+            pred: CondPred::HasCounter {
+                counter,
+                on: ObjectRef::This,
+            },
+        } => {
             let subject = short_source_name(ctx)?;
-            Some(format!(
-                "{subject} has a {counter} counter on him"
-            ))
+            Some(format!("{subject} has a {counter} counter on him"))
         }
-        Condition::ThisAuraLeavesBattlefield => {
-            Some("this Aura leaves the battlefield".into())
+        Condition::Atom {
+            pred: CondPred::LeavesBattlefield {
+                who: ObjectRef::This,
+            },
+        } => Some(format!("this {} leaves the battlefield", source_noun(ctx))),
+        Condition::Atom {
+            pred:
+                CondPred::HasCastThisTurn {
+                    who: PlayerSubject::Opponent,
+                    ..
+                },
+        } => Some("an opponent has cast a spell this turn".into()),
+        Condition::Or { parts } => {
+            let bits: Option<Vec<_>> = parts.iter().map(|p| emit_condition(p, ctx)).collect();
+            Some(bits?.join(" or "))
         }
-        Condition::ThisEnchantmentLeavesBattlefield => {
-            Some("this enchantment leaves the battlefield".into())
-        }
-        Condition::OpponentHasCastSpellThisTurn => {
-            Some("an opponent has cast a spell this turn".into())
+        Condition::And { parts } => {
+            let bits: Option<Vec<_>> = parts.iter().map(|p| emit_condition(p, ctx)).collect();
+            Some(bits?.join(" and "))
         }
         _ => None,
     }

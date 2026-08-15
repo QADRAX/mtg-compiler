@@ -51,7 +51,11 @@ fn span_as_long_as_aura() {
     assert!(matches!(
         d,
         Span::AsLongAs {
-            condition: Condition::ThisAuraLeavesBattlefield
+            condition: Condition::Atom {
+                pred: crate::ir::CondPred::LeavesBattlefield {
+                    who: crate::ir::ObjectRef::This,
+                },
+            },
         }
     ));
 }

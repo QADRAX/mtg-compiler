@@ -40,7 +40,7 @@ pub(super) fn try_continuous(lower: &str, text: &str) -> Option<Effect> {
                 return Some(Effect::Continuous {
                     mods: vec![ContinuousMod::CastAsThoughFlash],
                     duration: None,
-                    condition: Some(Condition::OpponentHasCastSpellThisTurn),
+                    condition: Some(Condition::opponent_has_cast_spell_this_turn()),
                 });
             }
         }

@@ -2,7 +2,7 @@
 
 use crate::np;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Condition, Effect, EffectTo};
+use crate::ir::{Ability, CondPred, Condition, Effect, EffectTo, ObjectRef};
 
 /// Parses Cap America–style “as long as … have hexproof”.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -14,12 +14,12 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         return None;
     }
     let condition = if lower.contains("shield counter") {
-        Condition::HasCounter {
+        Condition::atom(CondPred::HasCounter {
             counter: "shield".into(),
-            on: "self".into(),
-        }
+            on: ObjectRef::This,
+        })
     } else {
-        Condition::OpponentHasCastSpellThisTurn
+        Condition::opponent_has_cast_spell_this_turn()
     };
     // Prefer the printed grant subject after the comma.
     let grant_to = if let Some(idx) = lower.rfind(", ") {

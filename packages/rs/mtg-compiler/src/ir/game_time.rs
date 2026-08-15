@@ -241,10 +241,10 @@ impl Span {
             }
             "until your next upkeep" => Some(Self::until_your_next_upkeep()),
             "until this aura leaves the battlefield" => Some(Self::AsLongAs {
-                condition: Condition::ThisAuraLeavesBattlefield,
+                condition: Condition::leaves_battlefield_this(),
             }),
             "until this enchantment leaves the battlefield" => Some(Self::AsLongAs {
-                condition: Condition::ThisEnchantmentLeavesBattlefield,
+                condition: Condition::leaves_battlefield_this(),
             }),
             _ => {
                 if let Some(rest) = t.strip_prefix("for ") {
@@ -290,11 +290,13 @@ impl Span {
                 whose: TurnWhose::Active,
             } => Some(format!("for {n} turns")),
             Self::AsLongAs {
-                condition: Condition::ThisAuraLeavesBattlefield,
-            } => Some("until this Aura leaves the battlefield".into()),
-            Self::AsLongAs {
-                condition: Condition::ThisEnchantmentLeavesBattlefield,
-            } => Some("until this enchantment leaves the battlefield".into()),
+                condition:
+                    Condition::Atom {
+                        pred: crate::ir::CondPred::LeavesBattlefield {
+                            who: crate::ir::ObjectRef::This,
+                        },
+                    },
+            } => None, // needs EmitCtx / source_noun — see wording emit_span
             Self::Until { .. }
             | Self::UntilEndOf { .. }
             | Self::ForTurns { .. }

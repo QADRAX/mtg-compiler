@@ -30,13 +30,10 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
 fn tip_as_long_as_condition(cond: &str) -> Option<Condition> {
     let c = cond.trim().to_ascii_lowercase();
     if c.contains("cast a spell this turn") || c.contains("has cast a spell this turn") {
-        return Some(Condition::OpponentHasCastSpellThisTurn);
+        return Some(Condition::opponent_has_cast_spell_this_turn());
     }
-    if c.contains("aura leaves") {
-        return Some(Condition::ThisAuraLeavesBattlefield);
-    }
-    if c.contains("enchantment leaves") {
-        return Some(Condition::ThisEnchantmentLeavesBattlefield);
+    if c.contains("aura leaves") || c.contains("enchantment leaves") {
+        return Some(Condition::leaves_battlefield_this());
     }
     // Untyped condition → fail the pattern (caller falls through to Unknown ability).
     None

@@ -71,7 +71,11 @@
                 "duration": {
                   "kind": "as_long_as",
                   "condition": {
-                    "kind": "this_enchantment_leaves_battlefield"
+                    "kind": "atom",
+                    "pred": {
+                      "kind": "leaves_battlefield",
+                      "who": { "kind": "this" }
+                    }
                   }
                 }
               }

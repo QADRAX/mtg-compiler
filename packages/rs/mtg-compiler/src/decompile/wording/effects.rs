@@ -19,6 +19,25 @@ use super::util::{
     join_with_list, lowercase_first, must_attack_quote, short_source_name, source_noun,
 };
 use super::EmitCtx;
+use crate::ir::{Condition, CondPred, Span};
+
+/// Emit a duration, using source characteristics for “until this Aura/enchantment leaves…”.
+fn emit_span(d: &Span, ctx: &EmitCtx<'_>) -> Option<String> {
+    match d {
+        Span::AsLongAs {
+            condition:
+                Condition::Atom {
+                    pred: CondPred::LeavesBattlefield {
+                        who: ObjectRef::This,
+                    },
+                },
+        } => Some(format!(
+            "until this {} leaves the battlefield",
+            source_noun(ctx)
+        )),
+        _ => d.emit_english(),
+    }
+}
 
 pub(crate) fn emit_effects_sentence(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
     if looks_like_may_then_you_do(fx) {
@@ -138,7 +157,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             let mut s = format!("exile {}", np_filter(filter)?);
             if let Some(d) = duration {
                 s.push(' ');
-                s.push_str(&d.emit_english()?);
+                s.push_str(&emit_span(d, ctx)?);
             }
             Some(s)
         }
@@ -263,7 +282,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::GainControl { filter, duration } => Some(format!(
             "gain control of {} {}",
             np_filter(filter)?,
-            duration.emit_english()?
+            emit_span(duration, ctx)?
         )),
         Effect::CantBeBlocked { subject } => {
             Some(format!("{} can't be blocked", subject.emit_short()?))
@@ -325,12 +344,12 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::BecomesCopy {
             subject,
             spec,
-        } => emit_becomes_copy(subject.as_ref(), spec),
+        } => emit_becomes_copy(subject.as_ref(), spec, ctx),
         Effect::Becomes {
             subject,
             change,
             duration,
-        } => emit_becomes(subject.as_ref(), change, duration.as_ref()),
+        } => emit_becomes(subject.as_ref(), change, duration.as_ref(), ctx),
         Effect::Continuous {
             mods,
             condition,
@@ -1024,6 +1043,7 @@ fn emit_becomes(
     subject: Option<&ObjectRef>,
     change: &TypeChange,
     duration: Option<&Duration>,
+    ctx: &EmitCtx<'_>,
 ) -> Option<String> {
     let subj = match subject {
         Some(s) => emit_copy_subject(s)?,
@@ -1111,7 +1131,7 @@ fn emit_becomes(
     if let Some(d) = duration {
         if !(leading_ueot && d.is_until_end_of_turn()) {
             core.push(' ');
-            core.push_str(&d.emit_english()?);
+            core.push_str(&emit_span(d, ctx)?);
         }
     }
     Some(core)
@@ -1144,7 +1164,11 @@ fn emit_look(zone: crate::ir::Zone, count: Option<i64>, anytime: bool) -> Option
     }
 }
 
-fn emit_becomes_copy(subject: Option<&ObjectRef>, spec: &CopySpec) -> Option<String> {
+fn emit_becomes_copy(
+    subject: Option<&ObjectRef>,
+    spec: &CopySpec,
+    ctx: &EmitCtx<'_>,
+) -> Option<String> {
     let source = emit_copy_what(&spec.source)?;
     let subj = match subject {
         Some(s) => emit_copy_subject(s)?,
@@ -1155,13 +1179,13 @@ fn emit_becomes_copy(subject: Option<&ObjectRef>, spec: &CopySpec) -> Option<Str
         // Leading duration for until-your-next-turn style; trailing for UEOT / aura.
         match d {
             d if d.is_until_your_next_turn() => {
-                parts.push(d.emit_english()?);
+                parts.push(emit_span(d, ctx)?);
                 parts.push(format!("{subj} becomes a copy of {source}"));
             }
             _ => {
                 let mut core = format!("{subj} becomes a copy of {source}");
                 core.push(' ');
-                core.push_str(&d.emit_english()?);
+                core.push_str(&emit_span(d, ctx)?);
                 parts.push(core);
             }
         }
@@ -1285,9 +1309,15 @@ fn emit_continuous_mods(
     }
     if matches!(mods, [ContinuousMod::CastAsThoughFlash]) {
         let cond = match condition {
-            Some(crate::ir::Condition::OpponentHasCastSpellThisTurn) => {
-                "an opponent has cast a spell this turn"
-            }
+            Some(c) if matches!(
+                c,
+                crate::ir::Condition::Atom {
+                    pred: crate::ir::CondPred::HasCastThisTurn {
+                        who: crate::ir::PlayerSubject::Opponent,
+                        ..
+                    },
+                }
+            ) => "an opponent has cast a spell this turn",
             _ => return None,
         };
         return Some(format!(

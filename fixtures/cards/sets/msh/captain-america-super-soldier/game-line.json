@@ -72,9 +72,12 @@
             "kind": "static_ability",
             "layer": 6,
             "condition": {
-              "kind": "has_counter",
-              "counter": "shield",
-              "on": "self"
+              "kind": "atom",
+              "pred": {
+                "kind": "has_counter",
+                "counter": "shield",
+                "on": { "kind": "this" }
+              }
             },
             "effects": [
               {

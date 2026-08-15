@@ -27,6 +27,18 @@ pub struct ObjectMatch {
 /// Alias during migration; prefer [`ObjectMatch`].
 pub type ObjectFilter = ObjectMatch;
 
+impl ObjectMatch {
+    /// True when this match is the default “any permanent” bag (no constraints).
+    pub fn is_empty_match(&self) -> bool {
+        self.kind.is_permanent()
+            && self.zone.is_none()
+            && self.characteristics.is_empty()
+            && self.context.is_empty()
+            && self.selection.is_empty()
+            && self.any_of.is_none()
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum ObjectKind {
@@ -69,6 +81,8 @@ pub struct Characteristics {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub not_subtypes: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub supertypes: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub keywords: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mana_value: Option<NumPred>,
@@ -93,6 +107,7 @@ impl Characteristics {
             && self.not_types.is_empty()
             && self.subtypes.is_empty()
             && self.not_subtypes.is_empty()
+            && self.supertypes.is_empty()
             && self.keywords.is_empty()
             && self.mana_value.is_none()
             && self.power.is_none()

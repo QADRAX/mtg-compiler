@@ -70,7 +70,11 @@
                   }
                 ],
                 "condition": {
-                  "kind": "opponent_has_cast_spell_this_turn"
+                  "kind": "atom",
+                  "pred": {
+                    "kind": "has_cast_this_turn",
+                    "who": "opponent"
+                  }
                 }
               }
             ]

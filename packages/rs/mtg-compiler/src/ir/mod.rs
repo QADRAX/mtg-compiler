@@ -28,7 +28,7 @@ pub use activation::{
     ActivationInstructions, ActivationTiming, FreqWindow, Frequency,
 };
 pub use cast_condition::CastCondition;
-pub use condition::Condition;
+pub use condition::{CondPred, Condition};
 pub use copy_spec::{CopyExcept, CopySpec};
 pub use costs::{
     ActivationCosts, AdditionalCost, AdditionalValue, CostPatch, CostReduction, Costs, Payment,
