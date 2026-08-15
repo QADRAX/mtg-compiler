@@ -1,6 +1,6 @@
 //! ObjectFilter → English NP.
 
-use crate::ir::{ControllerRef, ObjectFilter, ObjectKind};
+use crate::ir::{ControllerRef, ObjectFilter, ObjectKind, ObjectRef, QuantitySpec};
 use crate::lexicon::pluralize_head;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,11 +24,17 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
     if filter.context.you_and_other {
         return emit_you_and_other(filter, number);
     }
+    if let Some(arms) = filter.any_of.as_ref() {
+        return emit_any_of(filter, arms, number);
+    }
 
     let mut head = filter_head_singular(filter)?;
     let plural = matches!(number, VerbNumber::Plural)
         || filter.context.bare_plural
-        || filter.selection.quantity.as_deref() == Some("one_or_more");
+        || matches!(
+            filter.selection.quantity,
+            Some(QuantitySpec::OneOrMore)
+        );
     if plural
         && filter.characteristics.types.len() < 2
         && filter.characteristics.subtypes.len() <= 1
@@ -38,20 +44,44 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
     }
 
     if matches!(filter.kind, ObjectKind::Card) {
-        head = format!("{head} card");
+        let plural_card = match filter.selection.quantity.as_ref() {
+            Some(QuantitySpec::UpTo { n })
+            | Some(QuantitySpec::Exactly { n })
+            | Some(QuantitySpec::EachOfUpTo { n }) => *n > 1,
+            Some(QuantitySpec::OneOrMore) => true,
+            None => false,
+        };
+        head = if plural_card {
+            format!("{head} cards")
+        } else {
+            format!("{head} card")
+        };
     } else if matches!(filter.kind, ObjectKind::Spell) {
         head = format!("{head} spell");
     }
 
     if filter.selection.targeted {
+        let land_nontoken_perm = filter.context.nontoken
+            && filter.characteristics.not_types.iter().any(|t| t == "land")
+            && filter.characteristics.types.is_empty();
         let mut parts = Vec::new();
-        if let Some(q) = filter.selection.quantity.as_deref() {
-            if let Some(n) = q.strip_prefix("up_to_") {
-                parts.push(format!("up to {}", count_word(n)?));
+        match filter.selection.quantity.as_ref() {
+            Some(QuantitySpec::UpTo { n }) => {
+                parts.push(format!("up to {}", count_word_i64(*n)?));
             }
+            Some(QuantitySpec::EachOfUpTo { n }) => {
+                parts.push(format!("each of up to {}", count_word_i64(*n)?));
+            }
+            Some(QuantitySpec::Exactly { n }) => {
+                parts.push(count_word_i64(*n)?.to_string());
+            }
+            Some(QuantitySpec::OneOrMore) | None => {}
+        }
+        if filter.context.another {
+            parts.push("another".into());
         }
         parts.push("target".to_string());
-        if filter.context.nontoken {
+        if filter.context.nontoken && !land_nontoken_perm {
             parts.push("nontoken".into());
         }
         for st in &filter.context.status {
@@ -60,6 +90,19 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         parts.push(head);
         if let Some(c) = filter.context.controller {
             parts.push(controller_phrase(c).into());
+        }
+        if let Some(other) = &filter.context.other_than {
+            let tip = match other.as_ref() {
+                ObjectRef::Filter { filter: tip_f } | ObjectRef::Target { filter: tip_f } => {
+                    emit_structured(tip_f, VerbNumber::Singular)?
+                }
+                _ => return None,
+            };
+            let tip = tip
+                .strip_prefix("a ")
+                .or_else(|| tip.strip_prefix("an "))
+                .unwrap_or(&tip);
+            parts.push(format!("other than {tip}"));
         }
         if !filter.characteristics.keywords.is_empty() {
             let kws: Vec<String> = filter
@@ -74,7 +117,13 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
     }
 
     let mut parts = Vec::new();
-    if filter.selection.quantity.as_deref() == Some("one_or_more") {
+    let land_nontoken_perm = filter.context.nontoken
+        && filter.characteristics.not_types.iter().any(|t| t == "land")
+        && filter.characteristics.types.is_empty();
+    if matches!(
+        filter.selection.quantity,
+        Some(QuantitySpec::OneOrMore)
+    ) {
         parts.push("one or more".to_string());
     } else if filter.context.another {
         parts.push("another".to_string());
@@ -89,7 +138,7 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
             .unwrap_or(head.as_str());
         parts.push(indefinite_article(article_word).to_string());
     }
-    if filter.context.nontoken {
+    if filter.context.nontoken && !land_nontoken_perm {
         parts.push("nontoken".into());
     }
     for st in &filter.context.status {
@@ -120,20 +169,77 @@ fn controller_phrase(c: ControllerRef) -> &'static str {
     }
 }
 
-fn count_word(n: &str) -> Option<&'static str> {
+fn count_word_i64(n: i64) -> Option<&'static str> {
     Some(match n {
-        "1" => "one",
-        "2" => "two",
-        "3" => "three",
-        "4" => "four",
-        "5" => "five",
-        "6" => "six",
-        "7" => "seven",
-        "8" => "eight",
-        "9" => "nine",
-        "10" => "ten",
+        1 => "one",
+        2 => "two",
+        3 => "three",
+        4 => "four",
+        5 => "five",
+        6 => "six",
+        7 => "seven",
+        8 => "eight",
+        9 => "nine",
+        10 => "ten",
         _ => return None,
     })
+}
+
+fn emit_any_of(
+    parent: &ObjectFilter,
+    arms: &[ObjectFilter],
+    number: VerbNumber,
+) -> Option<String> {
+    let mut arm_strs = Vec::new();
+    for a in arms {
+        let mut leaf = emit_structured(a, number)?;
+        // Drop leading articles on leaf arms when parent supplies target.
+        if parent.selection.targeted {
+            if let Some(r) = leaf.strip_prefix("a ") {
+                leaf = r.to_string();
+            } else if let Some(r) = leaf.strip_prefix("an ") {
+                leaf = r.to_string();
+            }
+        }
+        // Zone suffixes for leaf emit.
+        if let Some(z) = a.zone {
+            let zphrase = match z {
+                crate::ir::Zone::Battlefield => "on the battlefield",
+                crate::ir::Zone::Graveyard => "in a graveyard",
+                _ => return None,
+            };
+            if !leaf.contains(zphrase) {
+                leaf = format!("{leaf} {zphrase}");
+            }
+        }
+        arm_strs.push(leaf);
+    }
+    let body = match arm_strs.as_slice() {
+        [] => return None,
+        [one] => one.clone(),
+        [a, b] => format!("{a} or {b}"),
+        _ => {
+            let (last, rest) = arm_strs.split_last()?;
+            format!("{}, or {last}", rest.join(", "))
+        }
+    };
+
+    if parent.selection.targeted {
+        let mut parts = Vec::new();
+        match parent.selection.quantity.as_ref() {
+            Some(QuantitySpec::UpTo { n }) => {
+                parts.push(format!("up to {}", count_word_i64(*n)?));
+            }
+            Some(QuantitySpec::EachOfUpTo { n }) => {
+                parts.push(format!("each of up to {}", count_word_i64(*n)?));
+            }
+            _ => {}
+        }
+        parts.push("target".into());
+        parts.push(body);
+        return Some(parts.join(" "));
+    }
+    Some(body)
 }
 
 fn emit_you_and_other(filter: &ObjectFilter, _number: VerbNumber) -> Option<String> {
@@ -145,16 +251,38 @@ fn emit_you_and_other(filter: &ObjectFilter, _number: VerbNumber) -> Option<Stri
 
 fn filter_head_singular(filter: &ObjectFilter) -> Option<String> {
     let ch = &filter.characteristics;
-    if !ch.not_types.is_empty() {
-        if ch.not_types.iter().any(|t| t == "land") && ch.types.iter().any(|t| t == "permanent") {
-            return Some("nonland permanent".into());
-        }
+    if ch.not_types.iter().any(|t| t == "land") && ch.types.is_empty() {
+        return Some(if filter.context.nontoken {
+            "nonland, nontoken permanent".into()
+        } else {
+            "nonland permanent".into()
+        });
+    }
+    if ch.not_types.iter().any(|t| t == "creature") && ch.types.len() == 2 {
+        return Some(format!(
+            "noncreature {} or noncreature {}",
+            ch.types[0], ch.types[1]
+        ));
+    }
+    if ch.not_types.iter().any(|t| t == "creature") && ch.types.len() == 1 {
+        return Some(format!("noncreature {}", ch.types[0]));
+    }
+    if ch.types.as_slice() == ["instant", "sorcery"] {
+        return Some("instant and/or sorcery".into());
     }
     if ch.types.len() >= 2 {
         return Some(ch.types.join(" or "));
     }
     if let Some(st) = ch.subtypes.first() {
-        return Some(st.clone());
+        let head = if ch.not_subtypes.iter().any(|s| s == "Aura") && st == "enchantment" {
+            "non-Aura enchantment".to_string()
+        } else {
+            st.clone()
+        };
+        return Some(head);
+    }
+    if ch.not_subtypes.iter().any(|s| s == "Aura") && ch.types.as_slice() == ["enchantment"] {
+        return Some("non-Aura enchantment".into());
     }
     ch.types.first().cloned()
 }
@@ -284,13 +412,53 @@ mod tests {
             },
             selection: Selection {
                 targeted: true,
-                quantity: Some("up_to_1".into()),
+                quantity: Some(QuantitySpec::UpTo { n: 1 }),
             },
             ..Default::default()
         };
         assert_eq!(
             emit(&f, VerbNumber::Singular).as_deref(),
             Some("up to one target creature card")
+        );
+    }
+
+    #[test]
+    fn emit_noncreature_artifact_or_enchantment() {
+        let f = ObjectMatch {
+            characteristics: Characteristics {
+                types: vec!["artifact".into(), "enchantment".into()],
+                not_types: vec!["creature".into()],
+                ..Default::default()
+            },
+            selection: Selection {
+                targeted: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert_eq!(
+            emit(&f, VerbNumber::Singular).as_deref(),
+            Some("target noncreature artifact or noncreature enchantment")
+        );
+    }
+
+    #[test]
+    fn emit_instant_and_or_sorcery_cards() {
+        let f = ObjectMatch {
+            kind: ObjectKind::Card,
+            characteristics: Characteristics {
+                types: vec!["instant".into(), "sorcery".into()],
+                ..Default::default()
+            },
+            selection: Selection {
+                targeted: true,
+                quantity: Some(QuantitySpec::UpTo { n: 2 }),
+            },
+            ..Default::default()
+        };
+        assert_eq!(
+            emit(&f, VerbNumber::Singular).as_deref(),
+            Some("up to two target instant and/or sorcery cards")
         );
     }
 

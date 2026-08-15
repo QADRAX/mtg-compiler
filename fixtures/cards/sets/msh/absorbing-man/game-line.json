@@ -70,7 +70,39 @@
                   "source": {
                     "kind": "target",
                     "filter": {
-                      "text": "up to one target artifact, non-Aura enchantment, or land"
+                      "selection": {
+                        "targeted": true,
+                        "quantity": {
+                          "kind": "up_to",
+                          "n": 1
+                        }
+                      },
+                      "anyOf": [
+                        {
+                          "characteristics": {
+                            "types": [
+                              "artifact"
+                            ]
+                          }
+                        },
+                        {
+                          "characteristics": {
+                            "types": [
+                              "enchantment"
+                            ],
+                            "notSubtypes": [
+                              "Aura"
+                            ]
+                          }
+                        },
+                        {
+                          "characteristics": {
+                            "types": [
+                              "land"
+                            ]
+                          }
+                        }
+                      ]
                     }
                   },
                   "except": {

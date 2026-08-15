@@ -198,7 +198,10 @@ pub(crate) fn emit_parametric_trigger(when: &TriggerEvent, filter: Option<&Objec
         }
         "attacks" => {
             let filter = filter?;
-            let plural = filter.selection.quantity.as_deref() == Some("one_or_more");
+            let plural = matches!(
+                filter.selection.quantity,
+                Some(crate::ir::QuantitySpec::OneOrMore)
+            );
             let phrase = np::emit(
                 filter,
                 if plural {
@@ -216,7 +219,10 @@ pub(crate) fn emit_parametric_trigger(when: &TriggerEvent, filter: Option<&Objec
         }
         "deal_damage" => {
             let filter = filter?;
-            let plural = filter.selection.quantity.as_deref() == Some("one_or_more");
+            let plural = matches!(
+                filter.selection.quantity,
+                Some(crate::ir::QuantitySpec::OneOrMore)
+            );
             let phrase = np::emit(
                 filter,
                 if plural {

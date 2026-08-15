@@ -72,7 +72,9 @@
                   "controller": "you"
                 },
                 "selection": {
-                  "quantity": "one_or_more"
+                  "quantity": {
+                    "kind": "one_or_more"
+                  }
                 }
               }
             },

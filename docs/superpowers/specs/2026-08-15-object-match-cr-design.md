@@ -65,7 +65,7 @@ pub struct ObjectMatch {
     pub context: MatchContext,
     pub selection: Selection,
     /// Residual English when a clause cannot be typed yet.
-    pub text: Option<String>,2
+    pub text: Option<String>,
 }
 
 pub enum ObjectKind {
@@ -248,16 +248,19 @@ Oracle: `Return target artifact or enchantment card from your graveyard to your 
 
 - Quantities: `up to N`, `each of up to N`, exact N.
 - Migrate White Widow counters mode and similar.
+- **Partial (2026-08-15):** `up to N` parse/emit as `selection.quantity: "up_to_N"` string; honesty leftover `filter_text`. Enum `QuantitySpec` deferred to waves 3–4.
 
 ### Wave 3
 
 - `NumPred` on toughness / mana value / power.
 - Status beyond today’s string list where needed (`tapped`).
-- Unify effect `from` zone with `ObjectMatch.zone` where redundant.
+- Unify effect `from` zone with `ObjectMatch.zone` where redundant (mirror OK short-term).
 
-### Wave 4 (only if needed)
+### Wave 4 (MSH-shaped)
 
-- Nested `anyOf` / `allOf` for non-linear NPs (`noncreature artifact or noncreature enchantment` as distributed `notTypes`).
+- Nested `anyOf` for zone-disjoint / uneven-modifier ORs; distributed `notTypes` / `notSubtypes`; `otherThan`.
+- **Locked detail:** [ObjectMatch waves 3–4 (MSH-shaped)](./2026-08-15-objectmatch-waves3-4-design.md).
+- **Plan:** [ObjectMatch waves 3–4 implementation](../plans/2026-08-15-objectmatch-waves3-4.md).
 
 ## Analytics / gameplay uses (why this shape)
 

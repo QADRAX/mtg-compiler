@@ -27,6 +27,11 @@ impl Duration {
                     text: "this Aura leaves the battlefield".into(),
                 },
             }),
+            "until this enchantment leaves the battlefield" => Some(Self::AsLongAs {
+                condition: Condition::RawCondition {
+                    text: "this enchantment leaves the battlefield".into(),
+                },
+            }),
             _ => None,
         }
     }
@@ -42,6 +47,12 @@ impl Duration {
                 || text.eq_ignore_ascii_case("this aura leaves the battlefield") =>
             {
                 Some("until this Aura leaves the battlefield".into())
+            }
+            Self::AsLongAs {
+                condition: Condition::RawCondition { text },
+            } if text.eq_ignore_ascii_case("this enchantment leaves the battlefield") =>
+            {
+                Some("until this enchantment leaves the battlefield".into())
             }
             Self::AsLongAs { .. } => None,
         }

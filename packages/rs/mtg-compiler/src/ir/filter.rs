@@ -19,6 +19,9 @@ pub struct ObjectMatch {
     pub context: MatchContext,
     #[serde(default, skip_serializing_if = "Selection::is_empty")]
     pub selection: Selection,
+    /// Disjoint / uneven-modifier arms. Selection lives on the parent; children are predicates.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub any_of: Option<Vec<ObjectMatch>>,
     /// Residual English when a clause cannot be typed yet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
@@ -70,6 +73,21 @@ pub struct Characteristics {
     pub not_subtypes: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub keywords: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mana_value: Option<NumPred>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub power: Option<NumPred>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub toughness: Option<NumPred>,
+}
+
+/// Numeric comparison on a characteristic (CR 109.3).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+pub enum NumPred {
+    Eq { n: i64 },
+    Gte { n: i64 },
+    Lte { n: i64 },
 }
 
 impl Characteristics {
@@ -79,6 +97,9 @@ impl Characteristics {
             && self.subtypes.is_empty()
             && self.not_subtypes.is_empty()
             && self.keywords.is_empty()
+            && self.mana_value.is_none()
+            && self.power.is_none()
+            && self.toughness.is_none()
     }
 }
 
@@ -100,6 +121,9 @@ pub struct MatchContext {
     pub you_and_other: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub bare_plural: bool,
+    /// Printed `other than …`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub other_than: Option<Box<ObjectRef>>,
 }
 
 impl MatchContext {
@@ -111,6 +135,7 @@ impl MatchContext {
             && self.status.is_empty()
             && !self.you_and_other
             && !self.bare_plural
+            && self.other_than.is_none()
     }
 }
 
@@ -128,9 +153,19 @@ pub enum ControllerRef {
 pub struct Selection {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub targeted: bool,
-    /// Wave 1: `"one_or_more"` string; typed `QuantitySpec` is wave 2.
+    /// How many (CR 115 quantity wording).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub quantity: Option<String>,
+    pub quantity: Option<QuantitySpec>,
+}
+
+/// Selection quantity (`up to N`, `one or more`, …).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+pub enum QuantitySpec {
+    OneOrMore,
+    Exactly { n: i64 },
+    UpTo { n: i64 },
+    EachOfUpTo { n: i64 },
 }
 
 impl Selection {
@@ -385,5 +420,79 @@ impl ObjectRef {
                 filter.text.clone()
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn object_match_any_of_serde() {
+        let m = ObjectMatch {
+            any_of: Some(vec![
+                ObjectMatch {
+                    zone: Some(Zone::Battlefield),
+                    characteristics: Characteristics {
+                        types: vec!["creature".into()],
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+                ObjectMatch {
+                    kind: ObjectKind::Card,
+                    zone: Some(Zone::Graveyard),
+                    characteristics: Characteristics {
+                        types: vec!["creature".into()],
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+            ]),
+            selection: Selection {
+                targeted: true,
+                quantity: Some(QuantitySpec::UpTo { n: 1 }),
+            },
+            ..Default::default()
+        };
+        let v = serde_json::to_value(&m).unwrap();
+        assert!(v.get("anyOf").is_some());
+        let back: ObjectMatch = serde_json::from_value(v).unwrap();
+        assert_eq!(back, m);
+    }
+
+    #[test]
+    fn object_match_other_than_serde() {
+        let m = ObjectMatch {
+            characteristics: Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            context: MatchContext {
+                other_than: Some(Box::new(ObjectRef::Filter {
+                    filter: ObjectMatch {
+                        characteristics: Characteristics {
+                            types: vec!["creature".into()],
+                            ..Default::default()
+                        },
+                        context: MatchContext {
+                            status: vec!["enchanted".into()],
+                            ..Default::default()
+                        },
+                        ..Default::default()
+                    },
+                })),
+                ..Default::default()
+            },
+            selection: Selection {
+                targeted: true,
+                quantity: Some(QuantitySpec::UpTo { n: 1 }),
+            },
+            ..Default::default()
+        };
+        let v = serde_json::to_value(&m).unwrap();
+        assert!(v["context"]["otherThan"].is_object());
+        let back: ObjectMatch = serde_json::from_value(v).unwrap();
+        assert_eq!(back, m);
     }
 }

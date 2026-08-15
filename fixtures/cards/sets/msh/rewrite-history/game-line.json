@@ -78,7 +78,20 @@
                 "what": {
                   "kind": "target",
                   "filter": {
-                    "text": "up to two target instant and/or sorcery cards"
+                    "kind": "card",
+                    "characteristics": {
+                      "types": [
+                        "instant",
+                        "sorcery"
+                      ]
+                    },
+                    "selection": {
+                      "targeted": true,
+                      "quantity": {
+                        "kind": "up_to",
+                        "n": 2
+                      }
+                    }
                   }
                 },
                 "from": "graveyard"

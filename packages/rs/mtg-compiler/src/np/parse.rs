@@ -1,6 +1,9 @@
 //! English NP → [`ObjectFilter`].
 
-use crate::ir::{ControllerRef, MatchContext, ObjectFilter, ObjectKind, ObjectMatch};
+use crate::ir::{
+    ControllerRef, MatchContext, ObjectFilter, ObjectKind, ObjectMatch, ObjectRef, QuantitySpec,
+    Selection,
+};
 use crate::np::filter_text;
 
 /// Parse a noun phrase into an [`ObjectFilter`].
@@ -31,13 +34,15 @@ fn try_parse(np: &str) -> Option<ObjectFilter> {
         return Some(f);
     }
 
-    // `up to N [target] …`
-    let (mut lower, mut orig, up_to) = if let Some((n, rest_l, rest_o)) = strip_up_to(&lower, np)
-    {
-        (rest_l, rest_o, Some(n))
-    } else {
-        (lower, np.to_string(), None)
-    };
+    // `each of up to N` / `up to N` [target] …
+    let (mut lower, mut orig, quantity) =
+        if let Some((n, rest_l, rest_o)) = strip_each_of_up_to(&lower, np) {
+            (rest_l, rest_o, Some(QuantitySpec::EachOfUpTo { n }))
+        } else if let Some((n, rest_l, rest_o)) = strip_up_to(&lower, np) {
+            (rest_l, rest_o, Some(QuantitySpec::UpTo { n }))
+        } else {
+            (lower, np.to_string(), None)
+        };
 
     let targeted;
     if let Some(rest) = lower.strip_prefix("target ") {
@@ -53,10 +58,23 @@ fn try_parse(np: &str) -> Option<ObjectFilter> {
         targeted = false;
     }
     let mut f = parse_core_targeted(&lower, &orig, targeted)?;
-    if let Some(n) = up_to {
-        f.selection.quantity = Some(format!("up_to_{n}"));
+    if let Some(q) = quantity {
+        f.selection.quantity = Some(q);
     }
     Some(f)
+}
+
+/// `each of up to N …` → (n, remainder_lower, remainder_orig).
+fn strip_each_of_up_to(lower: &str, orig: &str) -> Option<(i64, String, String)> {
+    let rest = lower.strip_prefix("each of up to ")?;
+    let (n, after_l) = take_count_word(rest)?;
+    let ol = orig.to_ascii_lowercase();
+    let start = ol.find("each of up to ")? + "each of up to ".len();
+    let after_ol = &ol[start..];
+    let (_, after_from_ol) = take_count_word(after_ol)?;
+    let skip = after_ol.len() - after_from_ol.len();
+    let after_o = orig.get(start + skip..)?.trim().to_string();
+    Some((n, after_l.trim().to_string(), after_o))
 }
 
 /// `up to one …` / `up to 2 …` → (n, remainder_lower, remainder_orig).
@@ -162,7 +180,8 @@ fn demonstrative_noun_tip(rest: &str) -> Option<ObjectFilter> {
 
 fn parse_core_targeted(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
     let mut f = parse_core(lower, orig, targeted)?;
-    f.selection.targeted = targeted;
+    // `parse_core` may discover an inner `target` (e.g. `another target …`).
+    f.selection.targeted = f.selection.targeted || targeted;
     Some(f)
 }
 
@@ -211,17 +230,24 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
             .unwrap_or(o)
             .trim();
     }
-    if let Some(r) = s.strip_prefix("nontoken ") {
-        f.context.nontoken = true;
+
+    let mut targeted = targeted;
+    if let Some(r) = s.strip_prefix("target ") {
+        targeted = true;
         s = r;
-        o = o
-            .strip_prefix("nontoken ")
-            .or_else(|| o.strip_prefix("Nontoken "))
-            .unwrap_or(o)
-            .trim();
+        o = strip_prefix_ci(o, "target ")
+            .or_else(|| {
+                if o.starts_with("Target ") {
+                    Some(o["Target ".len()..].trim())
+                } else {
+                    None
+                }
+            })
+            .unwrap_or(o);
     }
+
     if let Some(r) = s.strip_prefix("one or more ") {
-        f.selection.quantity = Some("one_or_more".into());
+        f.selection.quantity = Some(QuantitySpec::OneOrMore);
         s = r;
         o = o
             .strip_prefix("one or more ")
@@ -244,7 +270,39 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
             .trim();
     }
 
-    for st in ["attacking", "equipped"] {
+    // Negation / token flags (may be comma-separated: `nonland, nontoken`).
+    loop {
+        if let Some(r) = s.strip_prefix("nontoken ") {
+            f.context.nontoken = true;
+            s = r;
+            o = strip_prefix_ci(o, "nontoken ").unwrap_or(o);
+        } else if let Some(r) = s.strip_prefix("nonland, ") {
+            push_unique_str(&mut f.characteristics.not_types, "land");
+            s = r;
+            o = strip_prefix_ci(o, "nonland, ").unwrap_or(o);
+        } else if let Some(r) = s.strip_prefix("nonland ") {
+            push_unique_str(&mut f.characteristics.not_types, "land");
+            s = r;
+            o = strip_prefix_ci(o, "nonland ").unwrap_or(o);
+        } else if let Some(r) = s.strip_prefix("noncreature ") {
+            push_unique_str(&mut f.characteristics.not_types, "creature");
+            s = r;
+            o = strip_prefix_ci(o, "noncreature ").unwrap_or(o);
+        } else if let Some(r) = s
+            .strip_prefix("non-aura ")
+            .or_else(|| s.strip_prefix("non-Aura "))
+        {
+            push_unique_str(&mut f.characteristics.not_subtypes, "Aura");
+            s = r;
+            o = strip_prefix_ci(o, "non-aura ")
+                .or_else(|| strip_prefix_ci(o, "non-Aura "))
+                .unwrap_or(o);
+        } else {
+            break;
+        }
+    }
+
+    for st in ["attacking", "equipped", "enchanted"] {
         let pref = format!("{st} ");
         if let Some(r) = s.strip_prefix(&pref) {
             f.context.status.push(st.to_string());
@@ -300,13 +358,76 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
             .trim();
     }
 
-    // CR 109.2 kind words.
-    if let Some(r) = s.strip_suffix(" card") {
+    // `other than …` tip (before zone / or-split).
+    if let Some((head, tip)) = s.rsplit_once(" other than ") {
+        let tip = tip.trim();
+        let tip_o = o
+            .to_ascii_lowercase()
+            .rsplit_once(" other than ")
+            .map(|(_, t)| {
+                let start = o.len() - t.len();
+                o.get(start..).unwrap_or(tip).trim()
+            })
+            .unwrap_or(tip);
+        let tip_f = parse_core(tip, tip_o, false)?;
+        f.context.other_than = Some(Box::new(ObjectRef::Filter { filter: tip_f }));
+        s = head.trim();
+        if let Some((oh, _)) = o.to_ascii_lowercase().rsplit_once(" other than ") {
+            let end = oh.len().min(o.len());
+            o = o[..end].trim();
+        }
+    }
+
+    // Zone peels only on leaf phrases (not while `or` remains — would steal from later arms).
+    let is_disjunction = s.contains(" or ") || s.contains(", or ");
+    if !is_disjunction {
+        if let Some(r) = s.strip_suffix(" on the battlefield") {
+            f.zone = Some(crate::ir::Zone::Battlefield);
+            s = r.trim();
+            o = o
+                .strip_suffix(" on the battlefield")
+                .or_else(|| o.strip_suffix(" On the battlefield"))
+                .unwrap_or(o)
+                .trim();
+        } else if let Some(r) = s
+            .strip_suffix(" in a graveyard")
+            .or_else(|| s.strip_suffix(" in your graveyard"))
+        {
+            f.zone = Some(crate::ir::Zone::Graveyard);
+            s = r.trim();
+            o = if let Some(x) = o.strip_suffix(" in a graveyard") {
+                x.trim()
+            } else if let Some(x) = o.strip_suffix(" in your graveyard") {
+                x.trim()
+            } else {
+                o
+            };
+        }
+    }
+
+    // Trailing card/spell applies to the whole NP (including type ORs).
+    if let Some(r) = s.strip_suffix(" cards") {
+        f.kind = ObjectKind::Card;
+        s = r.trim();
+        o = o
+            .strip_suffix(" cards")
+            .or_else(|| o.strip_suffix(" Cards"))
+            .unwrap_or(o)
+            .trim();
+    } else if let Some(r) = s.strip_suffix(" card") {
         f.kind = ObjectKind::Card;
         s = r.trim();
         o = o
             .strip_suffix(" card")
             .or_else(|| o.strip_suffix(" Card"))
+            .unwrap_or(o)
+            .trim();
+    } else if let Some(r) = s.strip_suffix(" spells") {
+        f.kind = ObjectKind::Spell;
+        s = r.trim();
+        o = o
+            .strip_suffix(" spells")
+            .or_else(|| o.strip_suffix(" Spells"))
             .unwrap_or(o)
             .trim();
     } else if let Some(r) = s.strip_suffix(" spell") {
@@ -319,37 +440,87 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
             .trim();
     }
 
-    if s.is_empty() || s.contains(',') {
+    if s.is_empty() {
         return None;
     }
 
-    if s.contains(" or ") {
-        let parts: Vec<&str> = s.split(" or ").map(str::trim).collect();
-        if parts.len() == 2 && parts.iter().all(|p| is_card_type(p)) {
-            f.characteristics.types = parts.iter().map(|p| (*p).to_string()).collect();
-            return Some(f);
+    // `instant and/or sorcery` (card kind already stripped).
+    if let Some(types) = parse_and_or_types(s) {
+        f.characteristics.types = types;
+        f.selection.targeted = targeted;
+        return Some(f);
+    }
+
+    // Type OR / list OR — flat types, shared negation, or parent `any_of`.
+    if let Some(parts) = split_disjuncts(s) {
+        if parts.len() >= 2 {
+            if let Some(f_any) = try_any_of_arms(&parts, &f, targeted) {
+                return Some(f_any);
+            }
+            // Flat two-type OR with optional shared negation.
+            if parts.len() == 2 {
+                let mut types = Vec::new();
+                let mut shared_not: Option<String> = None;
+                let mut ok = true;
+                for p in &parts {
+                    let mut piece = p.as_str();
+                    let mut local_not: Option<&str> = None;
+                    if let Some(r) = piece.strip_prefix("noncreature ") {
+                        local_not = Some("creature");
+                        piece = r;
+                    } else if let Some(r) = piece.strip_prefix("nonland ") {
+                        local_not = Some("land");
+                        piece = r;
+                    }
+                    if !is_card_type(piece) {
+                        ok = false;
+                        break;
+                    }
+                    match (&shared_not, local_not) {
+                        (None, Some(n)) => shared_not = Some(n.into()),
+                        (Some(a), Some(b)) if a == b => {}
+                        (Some(_), Some(_)) | (Some(_), None) => {
+                            ok = false;
+                            break;
+                        }
+                        (None, None) => {}
+                    }
+                    types.push(piece.to_string());
+                }
+                if ok {
+                    f.characteristics.types = types;
+                    if let Some(n) = shared_not {
+                        push_unique_str(&mut f.characteristics.not_types, &n);
+                    }
+                    f.selection.targeted = targeted;
+                    return Some(f);
+                }
+            }
+            return None;
         }
-        return None;
     }
 
-    if s == "nonland permanent" || s == "nonland permanents" {
-        f.characteristics.types.push("permanent".into());
-        f.characteristics.not_types.push("land".into());
+    // Bare permanent (possibly after nonland/nontoken peels).
+    if s == "permanent" || s == "permanents" {
+        f.context.bare_plural = s.ends_with('s') && !targeted;
+        f.selection.targeted = targeted;
         return Some(f);
     }
 
     // Bare “spell” after stripping “target ” / demonstratives.
     if s == "spell" || s == "spells" {
         f.kind = ObjectKind::Spell;
+        f.selection.targeted = targeted;
         return Some(f);
     }
     if s == "card" || s == "cards" {
         f.kind = ObjectKind::Card;
+        f.selection.targeted = targeted;
         return Some(f);
     }
 
     // Single-token heads only — multi-word leftovers stay as filter_text.
-    if s.contains(' ') {
+    if s.contains(' ') || s.contains(',') {
         return None;
     }
 
@@ -397,10 +568,108 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
     } else {
         f.characteristics.subtypes.push(printed);
     }
-    if was_plural {
+    if was_plural && !targeted {
         f.context.bare_plural = true;
     }
     Some(f)
+}
+
+fn parse_and_or_types(s: &str) -> Option<Vec<String>> {
+    let (a, b) = s.split_once(" and/or ")?;
+    let a = a.trim();
+    let b = b.trim();
+    if is_card_type(a) && is_card_type(b) {
+        Some(vec![a.to_string(), b.to_string()])
+    } else {
+        None
+    }
+}
+
+fn split_disjuncts(s: &str) -> Option<Vec<String>> {
+    if let Some((head, last)) = s.rsplit_once(", or ") {
+        let mut parts: Vec<String> = head
+            .split(", ")
+            .map(str::trim)
+            .filter(|p| !p.is_empty())
+            .map(str::to_string)
+            .collect();
+        parts.push(last.trim().to_string());
+        if parts.len() >= 2 {
+            return Some(parts);
+        }
+    }
+    if s.contains(" or ") {
+        let parts: Vec<String> = s
+            .split(" or ")
+            .map(str::trim)
+            .filter(|p| !p.is_empty())
+            .map(str::to_string)
+            .collect();
+        if parts.len() >= 2 {
+            return Some(parts);
+        }
+    }
+    None
+}
+
+fn needs_any_of(arms: &[ObjectMatch]) -> bool {
+    if arms.len() > 2 {
+        return true;
+    }
+    arms.iter().any(|a| {
+        a.zone.is_some()
+            || !a.characteristics.not_subtypes.is_empty()
+            || !matches!(a.kind, ObjectKind::Permanent)
+    })
+}
+
+fn try_any_of_arms(
+    parts: &[String],
+    parent_proto: &ObjectMatch,
+    targeted: bool,
+) -> Option<ObjectFilter> {
+    let mut arms = Vec::new();
+    for p in parts {
+        let mut arm = parse_core(p, p, false)?;
+        arm.selection = Selection::default();
+        // Reject nested unresolved text / nested any_of in arms.
+        if arm.text.is_some() || arm.any_of.is_some() {
+            return None;
+        }
+        arms.push(arm);
+    }
+    if !needs_any_of(&arms) {
+        return None;
+    }
+    Some(ObjectMatch {
+        any_of: Some(arms),
+        selection: Selection {
+            targeted,
+            quantity: parent_proto.selection.quantity.clone(),
+        },
+        context: MatchContext {
+            another: parent_proto.context.another,
+            nontoken: parent_proto.context.nontoken,
+            ..MatchContext::default()
+        },
+        ..ObjectMatch::default()
+    })
+}
+
+fn push_unique_str(v: &mut Vec<String>, s: &str) {
+    if !v.iter().any(|x| x == s) {
+        v.push(s.to_string());
+    }
+}
+
+fn strip_prefix_ci<'a>(orig: &'a str, prefix: &str) -> Option<&'a str> {
+    let ol = orig.to_ascii_lowercase();
+    let pl = prefix.to_ascii_lowercase();
+    if ol.starts_with(&pl) {
+        Some(orig.get(prefix.len()..)?.trim())
+    } else {
+        None
+    }
 }
 
 fn normalize_head(lower: &str, orig: &str) -> Option<(String, String)> {
@@ -561,7 +830,7 @@ mod tests {
         assert!(matches!(f.kind, ObjectKind::Card));
         assert_eq!(f.characteristics.types, vec!["creature"]);
         assert!(f.selection.targeted);
-        assert_eq!(f.selection.quantity.as_deref(), Some("up_to_1"));
+        assert_eq!(f.selection.quantity, Some(QuantitySpec::UpTo { n: 1 }));
         assert!(f.text.is_none());
     }
 
@@ -571,7 +840,111 @@ mod tests {
         assert_eq!(f.characteristics.types, vec!["creature"]);
         assert_eq!(f.context.controller, Some(ControllerRef::You));
         assert!(f.selection.targeted);
-        assert_eq!(f.selection.quantity.as_deref(), Some("up_to_1"));
+        assert_eq!(f.selection.quantity, Some(QuantitySpec::UpTo { n: 1 }));
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_each_of_up_to_two_target_creatures() {
+        let f = parse("each of up to two target creatures");
+        assert_eq!(f.characteristics.types, vec!["creature"]);
+        assert!(f.selection.targeted);
+        assert_eq!(f.selection.quantity, Some(QuantitySpec::EachOfUpTo { n: 2 }));
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_up_to_one_target_nonland_nontoken_permanent() {
+        let f = parse("up to one target nonland, nontoken permanent");
+        assert_eq!(f.characteristics.not_types, vec!["land"]);
+        assert!(f.characteristics.types.is_empty());
+        assert!(f.context.nontoken);
+        assert!(f.selection.targeted);
+        assert_eq!(f.selection.quantity, Some(QuantitySpec::UpTo { n: 1 }));
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_another_target_nonland_nontoken_permanent() {
+        let f = parse("another target nonland, nontoken permanent");
+        assert!(f.context.another);
+        assert!(f.context.nontoken);
+        assert!(f.selection.targeted, "{f:?}");
+        assert_eq!(f.characteristics.not_types, vec!["land"]);
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_noncreature_artifact_or_enchantment() {
+        let f = parse("target noncreature artifact or noncreature enchantment");
+        assert_eq!(f.characteristics.types, vec!["artifact", "enchantment"]);
+        assert_eq!(f.characteristics.not_types, vec!["creature"]);
+        assert!(f.selection.targeted);
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_instant_and_or_sorcery_cards() {
+        let f = parse("up to two target instant and/or sorcery cards");
+        assert!(matches!(f.kind, ObjectKind::Card));
+        assert_eq!(f.characteristics.types, vec!["instant", "sorcery"]);
+        assert_eq!(f.selection.quantity, Some(QuantitySpec::UpTo { n: 2 }));
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_creature_card_in_graveyard_arm() {
+        let f = parse("creature card in a graveyard");
+        assert!(matches!(f.kind, ObjectKind::Card), "{f:?}");
+        assert_eq!(f.zone, Some(crate::ir::Zone::Graveyard), "{f:?}");
+        assert_eq!(f.characteristics.types, vec!["creature"]);
+    }
+
+    #[test]
+    fn parse_taskmaster_zone_or() {
+        let f = parse(
+            "up to one target creature on the battlefield or creature card in a graveyard",
+        );
+        let arms = f.any_of.as_ref().expect("any_of");
+        assert_eq!(arms.len(), 2, "{f:?}");
+        assert_eq!(arms[0].zone, Some(crate::ir::Zone::Battlefield), "{:?}", arms[0]);
+        assert_eq!(arms[0].characteristics.types, vec!["creature"]);
+        assert_eq!(arms[1].zone, Some(crate::ir::Zone::Graveyard), "{:?}", arms[1]);
+        assert!(
+            matches!(arms[1].kind, ObjectKind::Card),
+            "arm1={:?}",
+            arms[1]
+        );
+        assert_eq!(f.selection.quantity, Some(QuantitySpec::UpTo { n: 1 }));
+        assert!(f.selection.targeted);
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_absorbing_man_or() {
+        let f = parse("up to one target artifact, non-Aura enchantment, or land");
+        let arms = f.any_of.as_ref().expect("any_of");
+        assert_eq!(arms.len(), 3);
+        assert_eq!(arms[0].characteristics.types, vec!["artifact"]);
+        assert_eq!(arms[1].characteristics.types, vec!["enchantment"]);
+        assert_eq!(arms[1].characteristics.not_subtypes, vec!["Aura"]);
+        assert_eq!(arms[2].characteristics.types, vec!["land"]);
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_creature_other_than_enchanted() {
+        let f = parse("up to one target creature other than enchanted creature");
+        assert_eq!(f.characteristics.types, vec!["creature"]);
+        let tip = f.context.other_than.as_ref().expect("other_than");
+        match tip.as_ref() {
+            ObjectRef::Filter { filter } => {
+                assert_eq!(filter.characteristics.types, vec!["creature"]);
+                assert_eq!(filter.context.status, vec!["enchanted"]);
+                assert!(filter.text.is_none());
+            }
+            other => panic!("expected Filter tip, got {other:?}"),
+        }
         assert!(f.text.is_none());
     }
 

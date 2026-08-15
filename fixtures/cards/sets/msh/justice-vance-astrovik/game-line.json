@@ -62,7 +62,21 @@
                 "what": {
                   "kind": "target",
                   "filter": {
-                    "text": "up to one target nonland, nontoken permanent"
+                    "characteristics": {
+                      "notTypes": [
+                        "land"
+                      ]
+                    },
+                    "context": {
+                      "nontoken": true
+                    },
+                    "selection": {
+                      "targeted": true,
+                      "quantity": {
+                        "kind": "up_to",
+                        "n": 1
+                      }
+                    }
                   }
                 },
                 "from": "battlefield"

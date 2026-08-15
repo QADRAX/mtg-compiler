@@ -68,7 +68,32 @@
                   "source": {
                     "kind": "target",
                     "filter": {
-                      "text": "up to one target creature on the battlefield or creature card in a graveyard"
+                      "selection": {
+                        "targeted": true,
+                        "quantity": {
+                          "kind": "up_to",
+                          "n": 1
+                        }
+                      },
+                      "anyOf": [
+                        {
+                          "zone": "battlefield",
+                          "characteristics": {
+                            "types": [
+                              "creature"
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "card",
+                          "zone": "graveyard",
+                          "characteristics": {
+                            "types": [
+                              "creature"
+                            ]
+                          }
+                        }
+                      ]
                     }
                   },
                   "except": {

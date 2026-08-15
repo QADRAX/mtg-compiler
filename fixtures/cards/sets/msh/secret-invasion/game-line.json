@@ -70,7 +70,42 @@
               {
                 "kind": "exile",
                 "filter": {
-                  "text": "up to one target creature other than enchanted creature until this Aura leaves the battlefield"
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  },
+                  "context": {
+                    "otherThan": {
+                      "kind": "filter",
+                      "filter": {
+                        "characteristics": {
+                          "types": [
+                            "creature"
+                          ]
+                        },
+                        "context": {
+                          "status": [
+                            "enchanted"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "selection": {
+                    "targeted": true,
+                    "quantity": {
+                      "kind": "up_to",
+                      "n": 1
+                    }
+                  }
+                },
+                "duration": {
+                  "kind": "as_long_as",
+                  "condition": {
+                    "kind": "raw_condition",
+                    "text": "this Aura leaves the battlefield"
+                  }
                 }
               },
               {

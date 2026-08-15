@@ -69,9 +69,6 @@
                       "kind": "tap",
                       "filter": {
                         "characteristics": {
-                          "types": [
-                            "permanent"
-                          ],
                           "notTypes": [
                             "land"
                           ]
@@ -92,9 +89,6 @@
                         "kind": "target",
                         "filter": {
                           "characteristics": {
-                            "types": [
-                              "permanent"
-                            ],
                             "notTypes": [
                               "land"
                             ]

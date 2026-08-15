@@ -105,6 +105,8 @@ pub enum Effect {
     },
     Exile {
         filter: ObjectFilter,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        duration: Option<Duration>,
     },
     /// `return that card to the battlefield [tapped] under its owner's control [at …]`.
     ReturnToBattlefield {

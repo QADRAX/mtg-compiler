@@ -134,7 +134,14 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::Destroy { filter } => {
             Some(format!("destroy {}", np_filter(filter)?))
         }
-        Effect::Exile { filter } => Some(format!("exile {}", np_filter(filter)?)),
+        Effect::Exile { filter, duration } => {
+            let mut s = format!("exile {}", np_filter(filter)?);
+            if let Some(d) = duration {
+                s.push(' ');
+                s.push_str(&d.emit_english()?);
+            }
+            Some(s)
+        }
         Effect::Pump {
             power,
             toughness,

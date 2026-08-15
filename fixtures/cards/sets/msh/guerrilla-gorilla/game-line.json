@@ -60,7 +60,18 @@
               {
                 "kind": "destroy",
                 "filter": {
-                  "text": "target noncreature artifact or noncreature enchantment"
+                  "characteristics": {
+                    "types": [
+                      "artifact",
+                      "enchantment"
+                    ],
+                    "notTypes": [
+                      "creature"
+                    ]
+                  },
+                  "selection": {
+                    "targeted": true
+                  }
                 }
               }
             ],

@@ -32,8 +32,8 @@ pub use diagnostic::Diagnostic;
 pub use duration::Duration;
 pub use effect::{Effect, PumpAxis, SearchPut};
 pub use filter::{
-    Characteristics, ControllerRef, Count, MatchContext, ObjectFilter, ObjectKind, ObjectMatch,
-    ObjectRef, Quantity, Recipient, Selection, Zone,
+    Characteristics, ControllerRef, Count, MatchContext, NumPred, ObjectFilter, ObjectKind,
+    ObjectMatch, ObjectRef, Quantity, QuantitySpec, Recipient, Selection, Zone,
 };
 pub use type_change::TypeChange;
 pub use x_def::{CharacteristicKey, XDef};

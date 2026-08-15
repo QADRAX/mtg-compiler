@@ -44,7 +44,24 @@
               {
                 "kind": "exile",
                 "filter": {
-                  "text": "target nonland permanent an opponent controls until this enchantment leaves the battlefield"
+                  "characteristics": {
+                    "notTypes": [
+                      "land"
+                    ]
+                  },
+                  "context": {
+                    "controller": "opponent"
+                  },
+                  "selection": {
+                    "targeted": true
+                  }
+                },
+                "duration": {
+                  "kind": "as_long_as",
+                  "condition": {
+                    "kind": "raw_condition",
+                    "text": "this enchantment leaves the battlefield"
+                  }
                 }
               }
             ]

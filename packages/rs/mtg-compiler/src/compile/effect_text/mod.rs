@@ -218,8 +218,17 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if lower.starts_with("exile ") {
         // Defer to try_and_compound for "exile … and you gain …".
         if !lower.contains(" and you gain ") && !lower.contains(" and draw ") {
+            let rest = text["exile ".len()..].trim().trim_end_matches('.');
+            let rest_l = rest.to_ascii_lowercase();
+            let (filter_s, duration) = if let Some(idx) = rest_l.find(" until ") {
+                let dur = Duration::parse_english(rest[idx + 1..].trim());
+                (rest[..idx].trim().to_string(), dur)
+            } else {
+                (rest.to_string(), None)
+            };
             return Some(vec![Effect::Exile {
-                filter: np::parse(text["exile ".len()..].trim()),
+                filter: np::parse(&filter_s),
+                duration,
             }]);
         }
     }

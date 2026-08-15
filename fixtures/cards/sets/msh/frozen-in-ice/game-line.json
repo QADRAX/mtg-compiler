@@ -67,7 +67,16 @@
               {
                 "kind": "tap",
                 "filter": {
-                  "text": "enchanted creature"
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  },
+                  "context": {
+                    "status": [
+                      "enchanted"
+                    ]
+                  }
                 }
               }
             ]
@@ -83,6 +92,16 @@
           }
         ]
       }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "parse.keep_text_effect",
+      "severity": "warning",
+      "oracleKey": "Frozen in Ice",
+      "message": "Effect kind tagged but payload is keep-text",
+      "path": "playLines[0].asPermanent.abilities[2].effects[0]",
+      "snippet": "Enchanted creature loses all abilities and can't become untapped"
     }
   ],
   "coverage": {

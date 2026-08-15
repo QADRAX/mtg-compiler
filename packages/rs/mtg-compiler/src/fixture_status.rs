@@ -304,7 +304,7 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                 walk_quantity(quantity, out);
             }
             Effect::Destroy { filter }
-            | Effect::Exile { filter }
+            | Effect::Exile { filter, .. }
             | Effect::Enchant { filter }
             | Effect::Tap { filter }
             | Effect::Fight { filter, .. } => {
@@ -346,6 +346,14 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
 fn walk_filter(f: &ObjectFilter, out: &mut Vec<String>) {
     if f.text.as_deref().is_some_and(|t| !t.trim().is_empty()) {
         push_unique(out, "filter_text");
+    }
+    if let Some(arms) = &f.any_of {
+        for arm in arms {
+            walk_filter(arm, out);
+        }
+    }
+    if let Some(other) = &f.context.other_than {
+        walk_object_ref(other, out);
     }
 }
 

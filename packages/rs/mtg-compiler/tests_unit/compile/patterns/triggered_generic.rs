@@ -143,7 +143,10 @@ fn parametric_merfolk_attack_player() {
             assert_eq!(w.event, "attacks");
             assert_eq!(w.player.as_deref(), Some("any"));
             let f = w.filter.as_ref().unwrap();
-            assert_eq!(f.selection.quantity.as_deref(), Some("one_or_more"));
+            assert_eq!(
+                f.selection.quantity,
+                Some(crate::ir::QuantitySpec::OneOrMore)
+            );
             assert_eq!(f.characteristics.subtypes, ["Merfolk"]);
         }
         other => panic!("{other:?}"),

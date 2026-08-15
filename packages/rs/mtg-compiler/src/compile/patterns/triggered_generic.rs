@@ -268,7 +268,7 @@ pub(crate) fn parse_trigger_np(lower: &str, orig: &str) -> Option<ObjectFilter> 
             .trim();
     }
     if let Some(r) = s.strip_prefix("one or more ") {
-        f.selection.quantity = Some("one_or_more".into());
+        f.selection.quantity = Some(crate::ir::QuantitySpec::OneOrMore);
         s = r;
         o = o
             .strip_prefix("one or more ")

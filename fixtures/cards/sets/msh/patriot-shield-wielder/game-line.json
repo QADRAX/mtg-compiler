@@ -71,7 +71,15 @@
                 "to": {
                   "kind": "filter",
                   "filter": {
-                    "text": "Another target creature you control"
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you",
+                      "another": true
+                    }
                   }
                 }
               }

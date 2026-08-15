@@ -60,7 +60,18 @@
               {
                 "kind": "exile",
                 "filter": {
-                  "text": "another target nonland, nontoken permanent"
+                  "characteristics": {
+                    "notTypes": [
+                      "land"
+                    ]
+                  },
+                  "context": {
+                    "another": true,
+                    "nontoken": true
+                  },
+                  "selection": {
+                    "targeted": true
+                  }
                 }
               },
               {

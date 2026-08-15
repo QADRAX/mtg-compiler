@@ -69,7 +69,10 @@
                     },
                     "selection": {
                       "targeted": true,
-                      "quantity": "up_to_1"
+                      "quantity": {
+                        "kind": "up_to",
+                        "n": 1
+                      }
                     }
                   }
                 },
