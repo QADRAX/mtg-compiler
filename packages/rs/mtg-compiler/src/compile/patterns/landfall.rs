@@ -17,8 +17,14 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         TriggerEvent::filtered(
             "etb",
             crate::ir::ObjectFilter {
-                types: vec!["land".into()],
-                controller: Some("you".into()),
+                characteristics: crate::ir::Characteristics {
+                    types: vec!["land".into()],
+                    ..Default::default()
+                },
+                context: crate::ir::MatchContext {
+                    controller: Some(crate::ir::ControllerRef::You),
+                    ..Default::default()
+                },
                 ..Default::default()
             },
         ),

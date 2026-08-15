@@ -76,7 +76,9 @@
                   {
                     "kind": "each",
                     "filter": {
-                      "players": "opponents"
+                      "context": {
+                        "players": "opponents"
+                      }
                     }
                   }
                 ]

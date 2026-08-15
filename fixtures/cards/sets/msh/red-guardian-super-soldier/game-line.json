@@ -60,7 +60,9 @@
             "effects": [
               {
                 "kind": "destroy",
-                "filter": "target creature an opponent controls that dealt damage this turn"
+                "filter": {
+                  "text": "target creature an opponent controls that dealt damage this turn"
+                }
               }
             ]
           }

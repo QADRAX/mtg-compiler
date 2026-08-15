@@ -23,7 +23,10 @@ pub use costs::{
 pub use coverage::Coverage;
 pub use diagnostic::Diagnostic;
 pub use effect::Effect;
-pub use filter::{Count, ObjectFilter, ObjectRef, Quantity, Recipient};
+pub use filter::{
+    Characteristics, ControllerRef, Count, MatchContext, ObjectFilter, ObjectKind, ObjectMatch,
+    ObjectRef, Quantity, Recipient, Selection, Zone,
+};
 pub use game_line::{CompileResult, GameLine, IR_VERSION};
 pub use kinds::Speed;
 pub use object::{AsPermanent, AsPermanentKind, AsSpell, ObjectState};

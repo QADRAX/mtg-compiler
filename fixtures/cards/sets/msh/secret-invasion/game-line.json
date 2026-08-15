@@ -48,7 +48,16 @@
             "effects": [
               {
                 "kind": "enchant",
-                "filter": "creature you control"
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  },
+                  "context": {
+                    "controller": "you"
+                  }
+                }
               }
             ]
           },
@@ -60,7 +69,9 @@
             "effects": [
               {
                 "kind": "exile",
-                "filter": "up to one target creature other than enchanted creature until this Aura leaves the battlefield"
+                "filter": {
+                  "text": "up to one target creature other than enchanted creature until this Aura leaves the battlefield"
+                }
               },
               {
                 "kind": "becomes_copy",

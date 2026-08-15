@@ -49,7 +49,9 @@
                 "keyword": "hexproof",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "Each creature you control that you've put one or more +1/+1 counters on this turn"
+                  "filter": {
+                    "text": "Each creature you control that you've put one or more +1/+1 counters on this turn"
+                  }
                 }
               }
             ]

@@ -43,7 +43,9 @@
             "effects": [
               {
                 "kind": "exile",
-                "filter": "target nonland permanent an opponent controls until this enchantment leaves the battlefield"
+                "filter": {
+                  "text": "target nonland permanent an opponent controls until this enchantment leaves the battlefield"
+                }
               }
             ]
           }

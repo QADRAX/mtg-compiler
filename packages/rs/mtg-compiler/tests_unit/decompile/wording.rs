@@ -350,8 +350,14 @@ fn emits_landfall_put_counters_and() {
         when: Some(crate::ir::TriggerEvent::filtered(
             "etb",
             ObjectFilter {
-                types: vec!["land".into()],
-                controller: Some("you".into()),
+                characteristics: crate::ir::Characteristics {
+                    types: vec!["land".into()],
+                    ..Default::default()
+                },
+                context: crate::ir::MatchContext {
+                    controller: Some(crate::ir::ControllerRef::You),
+                    ..Default::default()
+                },
                 ..Default::default()
             },
         )),
@@ -416,9 +422,15 @@ fn emits_parametric_villain_etb() {
     let when = TriggerEvent::filtered(
         "etb",
         ObjectFilter {
-            subtypes: vec!["Villain".into()],
-            controller: Some("you".into()),
-            another: true,
+            characteristics: crate::ir::Characteristics {
+                subtypes: vec!["Villain".into()],
+                ..Default::default()
+            },
+            context: crate::ir::MatchContext {
+                controller: Some(crate::ir::ControllerRef::You),
+                another: true,
+                ..Default::default()
+            },
             ..Default::default()
         },
     );
@@ -434,8 +446,14 @@ fn emits_parametric_put_counter() {
     let when = TriggerEvent::put_counter(
         "+1/+1",
         ObjectFilter {
-            types: vec!["creature".into()],
-            another: true,
+            characteristics: crate::ir::Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            context: crate::ir::MatchContext {
+                another: true,
+                ..Default::default()
+            },
             ..Default::default()
         },
     );
@@ -451,8 +469,14 @@ fn emits_cast_spell_targeting_creature_you_control() {
     let when = TriggerEvent::cast_spell_targeting(
         None,
         ObjectFilter {
-            types: vec!["creature".into()],
-            controller: Some("you".into()),
+            characteristics: crate::ir::Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            context: crate::ir::MatchContext {
+                controller: Some(crate::ir::ControllerRef::You),
+                ..Default::default()
+            },
             ..Default::default()
         },
     );
@@ -467,11 +491,17 @@ fn emits_instant_sorcery_targeting_artifact_or_land() {
     let ctx = EmitCtx::default();
     let when = TriggerEvent::cast_spell_targeting(
         Some(ObjectFilter {
-            types: vec!["instant".into(), "sorcery".into()],
+            characteristics: crate::ir::Characteristics {
+                types: vec!["instant".into(), "sorcery".into()],
+                ..Default::default()
+            },
             ..Default::default()
         }),
         ObjectFilter {
-            types: vec!["artifact".into(), "land".into()],
+            characteristics: crate::ir::Characteristics {
+                types: vec!["artifact".into(), "land".into()],
+                ..Default::default()
+            },
             ..Default::default()
         },
     );

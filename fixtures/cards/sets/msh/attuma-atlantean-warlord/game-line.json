@@ -50,7 +50,9 @@
                 "toughness": 1,
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "Other Merfolk you control"
+                  "filter": {
+                    "text": "Other Merfolk you control"
+                  }
                 }
               }
             ]
@@ -61,11 +63,17 @@
               "event": "attacks",
               "player": "any",
               "filter": {
-                "subtypes": [
-                  "Merfolk"
-                ],
-                "controller": "you",
-                "quantity": "one_or_more"
+                "characteristics": {
+                  "subtypes": [
+                    "Merfolk"
+                  ]
+                },
+                "context": {
+                  "controller": "you"
+                },
+                "selection": {
+                  "quantity": "one_or_more"
+                }
               }
             },
             "effects": [

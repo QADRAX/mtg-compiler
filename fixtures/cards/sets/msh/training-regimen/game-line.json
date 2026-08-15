@@ -43,7 +43,9 @@
                 "keyword": "trample",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "Creatures you control with +1/+1 counters on them"
+                  "filter": {
+                    "text": "Creatures you control with +1/+1 counters on them"
+                  }
                 }
               }
             ]
@@ -61,10 +63,14 @@
                 "on": {
                   "kind": "target",
                   "filter": {
-                    "types": [
-                      "creature"
-                    ],
-                    "controller": "you"
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you"
+                    }
                   }
                 },
                 "quantity": {

@@ -54,11 +54,15 @@
             "when": {
               "event": "etb",
               "filter": {
-                "types": [
-                  "artifact"
-                ],
-                "controller": "you",
-                "another": true
+                "characteristics": {
+                  "types": [
+                    "artifact"
+                  ]
+                },
+                "context": {
+                  "controller": "you",
+                  "another": true
+                }
               }
             },
             "effects": [

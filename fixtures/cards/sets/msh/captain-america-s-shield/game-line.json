@@ -74,7 +74,19 @@
             "effects": [
               {
                 "kind": "tap",
-                "filter": "target creature defending player controls"
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  },
+                  "context": {
+                    "controller": "defending_player"
+                  },
+                  "selection": {
+                    "targeted": true
+                  }
+                }
               }
             ]
           },

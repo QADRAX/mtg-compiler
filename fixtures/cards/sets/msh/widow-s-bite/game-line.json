@@ -58,7 +58,16 @@
                       "keyword": "deathtouch",
                       "to": {
                         "kind": "filter",
-                        "youAndOther": "target creature"
+                        "filter": {
+                          "characteristics": {
+                            "types": [
+                              "creature"
+                            ]
+                          },
+                          "selection": {
+                            "targeted": true
+                          }
+                        }
                       }
                     }
                   ]
@@ -70,7 +79,16 @@
                       "kind": "pump",
                       "power": -2,
                       "toughness": -2,
-                      "filter": "Target creature",
+                      "filter": {
+                        "characteristics": {
+                          "types": [
+                            "creature"
+                          ]
+                        },
+                        "selection": {
+                          "targeted": true
+                        }
+                      },
                       "untilEndOfTurn": true
                     }
                   ]

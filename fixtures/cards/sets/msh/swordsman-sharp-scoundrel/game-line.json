@@ -52,11 +52,15 @@
             "when": {
               "event": "etb",
               "filter": {
-                "subtypes": [
-                  "Villain"
-                ],
-                "controller": "you",
-                "another": true
+                "characteristics": {
+                  "subtypes": [
+                    "Villain"
+                  ]
+                },
+                "context": {
+                  "controller": "you",
+                  "another": true
+                }
               }
             },
             "effects": [
@@ -71,13 +75,17 @@
             "when": {
               "event": "attacks",
               "filter": {
-                "types": [
-                  "creature"
-                ],
-                "controller": "you",
-                "status": [
-                  "equipped"
-                ]
+                "characteristics": {
+                  "types": [
+                    "creature"
+                  ]
+                },
+                "context": {
+                  "controller": "you",
+                  "status": [
+                    "equipped"
+                  ]
+                }
               }
             },
             "effects": [

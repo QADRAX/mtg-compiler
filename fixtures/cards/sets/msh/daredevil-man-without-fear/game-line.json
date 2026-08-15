@@ -1,0 +1,110 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Daredevil, Man Without Fear",
+  "name": "Daredevil, Man Without Fear",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Hero",
+  "colorIdentity": [
+    "R",
+    "W"
+  ],
+  "keywords": [
+    "Radar Sense",
+    "Vigilance",
+    "Haste"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{R}{W}",
+      "costs": {
+        "manaCost": "{2}{R}{W}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Daredevil, Man Without Fear",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Hero"
+          ],
+          "power": "3",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R",
+            "W"
+          ],
+          "keywords": [
+            "Radar Sense",
+            "Vigilance",
+            "Haste"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_abilities",
+            "keywords": [
+              "vigilance",
+              "haste"
+            ]
+          },
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "look_at_top",
+                "zone": "library",
+                "anytime": true
+              }
+            ],
+            "oracleParagraph": "Radar Sense — You may look at the top card of your library any time."
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "you_attack"
+            },
+            "effects": [
+              {
+                "kind": "clause",
+                "verb": "exile",
+                "text": "you may exile the top card of your library"
+              },
+              {
+                "kind": "pump",
+                "power": 2,
+                "toughness": 1,
+                "filter": {
+                  "text": "If that card is a Hero card, Daredevil"
+                },
+                "untilEndOfTurn": true
+              },
+              {
+                "kind": "clause",
+                "verb": "complex",
+                "text": "You may play that card this turn"
+              }
+            ],
+            "oracleParagraph": "Whenever you attack, you may exile the top card of your library. If that card is a Hero card, Daredevil gets +2/+1 until end of turn. You may play that card this turn."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

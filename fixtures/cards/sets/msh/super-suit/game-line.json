@@ -61,7 +61,9 @@
               },
               {
                 "kind": "untap",
-                "filter": "that creature"
+                "filter": {
+                  "text": "that creature"
+                }
               }
             ]
           },

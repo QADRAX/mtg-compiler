@@ -47,9 +47,11 @@
             "when": {
               "event": "cast_spell",
               "filter": {
-                "subtypes": [
-                  "Villain"
-                ]
+                "characteristics": {
+                  "subtypes": [
+                    "Villain"
+                  ]
+                }
               }
             },
             "effects": [

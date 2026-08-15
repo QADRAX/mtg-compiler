@@ -44,9 +44,11 @@
                 "on": {
                   "kind": "target",
                   "filter": {
-                    "types": [
-                      "creature"
-                    ]
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    }
                   }
                 },
                 "quantity": {
@@ -59,7 +61,9 @@
                 "keyword": "lifelink",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "It"
+                  "filter": {
+                    "text": "It"
+                  }
                 }
               },
               {
@@ -67,7 +71,9 @@
                 "keyword": "indestructible",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "It"
+                  "filter": {
+                    "text": "It"
+                  }
                 }
               }
             ]

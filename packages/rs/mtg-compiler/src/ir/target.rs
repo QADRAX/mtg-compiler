@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::ir::filter::ObjectFilter;
+
 /// A spell/ability target.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
@@ -34,9 +36,7 @@ impl TargetFilter {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
 pub enum EffectTo {
-    Filter {
-        you_and_other: String,
-    },
+    Filter { filter: ObjectFilter },
     EnchantedCreature,
     EquippedCreature,
 }

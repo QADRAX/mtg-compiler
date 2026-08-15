@@ -85,7 +85,9 @@
                 "keyword": "first_strike",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "Attacking creature tokens you control"
+                  "filter": {
+                    "text": "Attacking creature tokens you control"
+                  }
                 }
               }
             ]

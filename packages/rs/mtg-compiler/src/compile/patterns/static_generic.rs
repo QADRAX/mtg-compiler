@@ -1,6 +1,7 @@
 //! Generic static continuous abilities (ability-word optional).
 
 use crate::compile::ability_word::split_ability_word;
+use crate::np;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, Effect, EffectTo, Restriction};
 
@@ -108,7 +109,7 @@ fn parse_effects(body: &str, lower: &str) -> Vec<Effect> {
                     power: p,
                     toughness: t,
                     to: EffectTo::Filter {
-                        you_and_other: subject,
+                        filter: np::parse(&subject),
                     },
                 }];
             }

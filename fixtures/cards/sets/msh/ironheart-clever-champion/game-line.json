@@ -64,7 +64,9 @@
                 "keyword": "improvise",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "Noncreature spells you cast"
+                  "filter": {
+                    "text": "Noncreature spells you cast"
+                  }
                 }
               }
             ]

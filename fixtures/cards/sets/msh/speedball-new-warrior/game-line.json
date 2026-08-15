@@ -53,7 +53,9 @@
                 "kind": "pump",
                 "power": 2,
                 "toughness": 2,
-                "filter": "he",
+                "filter": {
+                  "text": "he"
+                },
                 "untilEndOfTurn": true
               },
               {

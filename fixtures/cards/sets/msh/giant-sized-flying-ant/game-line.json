@@ -67,7 +67,19 @@
                   "effects": [
                     {
                       "kind": "tap",
-                      "filter": "target nonland permanent"
+                      "filter": {
+                        "characteristics": {
+                          "types": [
+                            "permanent"
+                          ],
+                          "notTypes": [
+                            "land"
+                          ]
+                        },
+                        "selection": {
+                          "targeted": true
+                        }
+                      }
                     }
                   ]
                 },
@@ -76,7 +88,19 @@
                   "effects": [
                     {
                       "kind": "untap",
-                      "filter": "target nonland permanent"
+                      "filter": {
+                        "characteristics": {
+                          "types": [
+                            "permanent"
+                          ],
+                          "notTypes": [
+                            "land"
+                          ]
+                        },
+                        "selection": {
+                          "targeted": true
+                        }
+                      }
                     }
                   ]
                 }

@@ -1,5 +1,6 @@
 //! Static grant keyword while a counter is present (layer 6).
 
+use crate::np;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, Condition, Effect, EffectTo};
 
@@ -34,11 +35,11 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             after.len()
         };
         EffectTo::Filter {
-            you_and_other: after[..cut].trim().to_string(),
+            filter: np::parse(after[..cut].trim()),
         }
     } else {
         EffectTo::Filter {
-            you_and_other: "you and other Heroes you control".into(),
+            filter: np::parse("you and other Heroes you control"),
         }
     };
     Some(PatternMatch::abilities(

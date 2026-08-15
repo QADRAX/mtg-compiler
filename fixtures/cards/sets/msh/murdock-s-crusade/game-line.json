@@ -60,7 +60,19 @@
                   "effects": [
                     {
                       "kind": "exile",
-                      "filter": "target creature with toughness 4 or greater"
+                      "filter": {
+                        "characteristics": {
+                          "types": [
+                            "creature"
+                          ],
+                          "keywords": [
+                            "toughness_4_or_greater"
+                          ]
+                        },
+                        "selection": {
+                          "targeted": true
+                        }
+                      }
                     }
                   ]
                 },
@@ -70,7 +82,19 @@
                   "effects": [
                     {
                       "kind": "exile",
-                      "filter": "target enchantment with mana value 4 or greater"
+                      "filter": {
+                        "characteristics": {
+                          "types": [
+                            "enchantment"
+                          ],
+                          "keywords": [
+                            "mana_value_4_or_greater"
+                          ]
+                        },
+                        "selection": {
+                          "targeted": true
+                        }
+                      }
                     }
                   ]
                 }

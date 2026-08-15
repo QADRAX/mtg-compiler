@@ -46,7 +46,16 @@
             "effects": [
               {
                 "kind": "destroy",
-                "filter": "target creature"
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  },
+                  "selection": {
+                    "targeted": true
+                  }
+                }
               },
               {
                 "kind": "surveil",

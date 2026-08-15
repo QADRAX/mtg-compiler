@@ -48,7 +48,13 @@
             "effects": [
               {
                 "kind": "enchant",
-                "filter": "creature"
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  }
+                }
               }
             ]
           },

@@ -48,7 +48,9 @@
                 "kind": "pump",
                 "power": 1,
                 "toughness": 0,
-                "filter": "Target creature you control that's attacking alone",
+                "filter": {
+                  "text": "Target creature you control that's attacking alone"
+                },
                 "untilEndOfTurn": true
               },
               {

@@ -87,7 +87,7 @@ fn once_per_turn_limit() {
         } => {
             assert_eq!(w.event, "put_counter");
             assert_eq!(w.counter.as_deref(), Some("+1/+1"));
-            assert!(w.filter.as_ref().is_some_and(|f| f.types == ["creature"]));
+            assert!(w.filter.as_ref().is_some_and(|f| f.characteristics.types == ["creature"]));
             assert!(restrictions.contains(&crate::ir::Restriction::OncePerTurn));
             assert_eq!(effects.len(), 1);
             assert!(matches!(
@@ -118,9 +118,9 @@ fn parametric_other_villain_etb() {
         } => {
             assert_eq!(w.event, "etb");
             let f = w.filter.as_ref().unwrap();
-            assert!(f.another);
-            assert_eq!(f.subtypes, ["Villain"]);
-            assert_eq!(f.controller.as_deref(), Some("you"));
+            assert!(f.context.another);
+            assert_eq!(f.characteristics.subtypes, ["Villain"]);
+            assert_eq!(f.context.controller, Some(crate::ir::ControllerRef::You));
         }
         other => panic!("{other:?}"),
     }
@@ -143,8 +143,8 @@ fn parametric_merfolk_attack_player() {
             assert_eq!(w.event, "attacks");
             assert_eq!(w.player.as_deref(), Some("any"));
             let f = w.filter.as_ref().unwrap();
-            assert_eq!(f.quantity.as_deref(), Some("one_or_more"));
-            assert_eq!(f.subtypes, ["Merfolk"]);
+            assert_eq!(f.selection.quantity.as_deref(), Some("one_or_more"));
+            assert_eq!(f.characteristics.subtypes, ["Merfolk"]);
         }
         other => panic!("{other:?}"),
     }

@@ -61,9 +61,11 @@
                       "on": {
                         "kind": "target",
                         "filter": {
-                          "types": [
-                            "creature"
-                          ]
+                          "characteristics": {
+                            "types": [
+                              "creature"
+                            ]
+                          }
                         }
                       },
                       "quantity": {
@@ -79,7 +81,19 @@
                     {
                       "kind": "fight",
                       "subject": "Target creature you control",
-                      "filter": "target creature an opponent controls"
+                      "filter": {
+                        "characteristics": {
+                          "types": [
+                            "creature"
+                          ]
+                        },
+                        "context": {
+                          "controller": "opponent"
+                        },
+                        "selection": {
+                          "targeted": true
+                        }
+                      }
                     }
                   ]
                 }

@@ -62,7 +62,9 @@
             "effects": [
               {
                 "kind": "exile",
-                "filter": "up to one target nontoken artifact or creature"
+                "filter": {
+                  "text": "up to one target nontoken artifact or creature"
+                }
               },
               {
                 "kind": "return_to_battlefield",
@@ -76,10 +78,14 @@
             "when": {
               "event": "etb",
               "filter": {
-                "subtypes": [
-                  "Equipment"
-                ],
-                "controller": "you"
+                "characteristics": {
+                  "subtypes": [
+                    "Equipment"
+                  ]
+                },
+                "context": {
+                  "controller": "you"
+                }
               }
             },
             "effects": [

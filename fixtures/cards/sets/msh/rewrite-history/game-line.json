@@ -75,7 +75,9 @@
               },
               {
                 "kind": "return_to_hand",
-                "filter": "up to two target instant and/or sorcery cards",
+                "filter": {
+                  "text": "up to two target instant and/or sorcery cards"
+                },
                 "from": "graveyard"
               }
             ]

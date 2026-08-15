@@ -45,7 +45,17 @@
                   "effects": [
                     {
                       "kind": "return_to_hand",
-                      "filter": "target Villain card",
+                      "filter": {
+                        "kind": "card",
+                        "characteristics": {
+                          "subtypes": [
+                            "Villain"
+                          ]
+                        },
+                        "selection": {
+                          "targeted": true
+                        }
+                      },
                       "from": "graveyard"
                     }
                   ]
@@ -55,7 +65,17 @@
                   "effects": [
                     {
                       "kind": "return_to_hand",
-                      "filter": "target Hero card",
+                      "filter": {
+                        "kind": "card",
+                        "characteristics": {
+                          "subtypes": [
+                            "Hero"
+                          ]
+                        },
+                        "selection": {
+                          "targeted": true
+                        }
+                      },
                       "from": "graveyard"
                     }
                   ]

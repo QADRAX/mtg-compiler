@@ -49,9 +49,9 @@ fn create_predefined_treasure_for_each() {
             ..
         } => {
             assert_eq!(bp.predefined.as_deref(), Some("treasure"));
-            assert_eq!(filter.subtypes, ["Villain"]);
-            assert_eq!(filter.controller.as_deref(), Some("you"));
-            assert_eq!(filter.types, ["creature"]);
+            assert_eq!(filter.characteristics.subtypes, ["Villain"]);
+            assert_eq!(filter.context.controller, Some(crate::ir::ControllerRef::You));
+            assert_eq!(filter.characteristics.types, ["creature"]);
         }
         other => panic!("{other:?}"),
     }
@@ -87,13 +87,13 @@ fn damage_each_creature_and_opponents() {
             assert_eq!(recipients.len(), 2);
             match &recipients[0] {
                 Recipient::Each { filter } => {
-                    assert_eq!(filter.types, ["creature"]);
-                    assert_eq!(filter.not_subtypes, ["Villain"]);
+                    assert_eq!(filter.characteristics.types, ["creature"]);
+                    assert_eq!(filter.characteristics.not_subtypes, ["Villain"]);
                 }
             }
             match &recipients[1] {
                 Recipient::Each { filter } => {
-                    assert_eq!(filter.players.as_deref(), Some("opponents"));
+                    assert_eq!(filter.context.players.as_deref(), Some("opponents"));
                 }
             }
         }
@@ -259,7 +259,7 @@ fn put_counter_on_target_creature() {
             counter,
             on: ObjectRef::Target { filter },
             quantity: Quantity::Fixed { amount: 1 },
-        } if counter == "+1/+1" && filter.types == ["creature"] && filter.controller.is_none()
+        } if counter == "+1/+1" && filter.characteristics.types == ["creature"] && filter.context.controller.is_none()
     ));
 }
 
@@ -323,7 +323,7 @@ fn sacrifice_a_creature() {
         Effect::Sacrifice {
             filter,
             who: None,
-        } if filter == "a creature"
+        } if crate::np::emit(filter, crate::np::VerbNumber::Singular).as_deref() == Some("a creature")
     ));
 }
 
@@ -335,7 +335,9 @@ fn each_player_sacrifices_of_choice() {
         Effect::Sacrifice {
             filter,
             who: Some(who),
-        } if filter == "a creature of their choice" && who == "each player"
+        } if crate::np::emit(filter, crate::np::VerbNumber::Singular).as_deref()
+            == Some("a creature of their choice")
+            && who == "each player"
     ));
 }
 
@@ -398,7 +400,9 @@ fn return_creature_from_gy() {
     assert!(matches!(
         &fx[0],
         Effect::ReturnToHand { filter, from }
-            if filter == "target creature card" && from == "graveyard"
+            if crate::np::emit(filter, crate::np::VerbNumber::Singular).as_deref()
+                == Some("target creature card")
+                && from == "graveyard"
     ));
 }
 

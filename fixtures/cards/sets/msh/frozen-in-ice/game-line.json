@@ -48,7 +48,13 @@
             "effects": [
               {
                 "kind": "enchant",
-                "filter": "creature"
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  }
+                }
               }
             ]
           },
@@ -60,7 +66,9 @@
             "effects": [
               {
                 "kind": "tap",
-                "filter": "enchanted creature"
+                "filter": {
+                  "text": "enchanted creature"
+                }
               }
             ]
           },

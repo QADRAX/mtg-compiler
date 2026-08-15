@@ -54,10 +54,14 @@
             "when": {
               "event": "put_counter",
               "filter": {
-                "types": [
-                  "creature"
-                ],
-                "another": true
+                "characteristics": {
+                  "types": [
+                    "creature"
+                  ]
+                },
+                "context": {
+                  "another": true
+                }
               },
               "counter": "+1/+1"
             },

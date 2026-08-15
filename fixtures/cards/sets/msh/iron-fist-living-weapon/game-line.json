@@ -46,10 +46,14 @@
             "when": {
               "event": "cast_spell",
               "targetFilter": {
-                "types": [
-                  "creature"
-                ],
-                "controller": "you"
+                "characteristics": {
+                  "types": [
+                    "creature"
+                  ]
+                },
+                "context": {
+                  "controller": "you"
+                }
               }
             },
             "effects": [
@@ -58,7 +62,9 @@
                 "text": "{T}: Iron Fist deals damage equal to his power to any other target",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "Iron Fist"
+                  "filter": {
+                    "text": "Iron Fist"
+                  }
                 },
                 "untilEndOfTurn": true
               }

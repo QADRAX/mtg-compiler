@@ -43,13 +43,19 @@ fn parse_spell_np(raw: &str) -> Option<Option<ObjectFilter>> {
     let kind = rest.strip_suffix(" spell")?.trim();
     if kind == "noncreature" {
         return Some(Some(ObjectFilter {
-            not_types: vec!["creature".into()],
+            characteristics: crate::ir::Characteristics {
+                not_types: vec!["creature".into()],
+                ..Default::default()
+            },
             ..Default::default()
         }));
     }
     if kind == "instant or sorcery" {
         return Some(Some(ObjectFilter {
-            types: vec!["instant".into(), "sorcery".into()],
+            characteristics: crate::ir::Characteristics {
+                types: vec!["instant".into(), "sorcery".into()],
+                ..Default::default()
+            },
             ..Default::default()
         }));
     }
@@ -58,7 +64,7 @@ fn parse_spell_np(raw: &str) -> Option<Option<ObjectFilter>> {
         kind,
         "instant" | "sorcery" | "creature" | "artifact" | "enchantment"
     ) {
-        f.types.push(kind.to_string());
+        f.characteristics.types.push(kind.to_string());
     } else {
         let title = {
             let mut c = kind.chars();
@@ -67,7 +73,7 @@ fn parse_spell_np(raw: &str) -> Option<Option<ObjectFilter>> {
                 None => kind.to_string(),
             }
         };
-        f.subtypes.push(title);
+        f.characteristics.subtypes.push(title);
     }
     Some(Some(f))
 }

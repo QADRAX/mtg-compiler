@@ -49,10 +49,14 @@
             "when": {
               "event": "etb",
               "filter": {
-                "types": [
-                  "land"
-                ],
-                "controller": "you"
+                "characteristics": {
+                  "types": [
+                    "land"
+                  ]
+                },
+                "context": {
+                  "controller": "you"
+                }
               }
             },
             "effects": [
@@ -62,10 +66,14 @@
                 "on": {
                   "kind": "target",
                   "filter": {
-                    "types": [
-                      "creature"
-                    ],
-                    "controller": "you"
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you"
+                    }
                   }
                 },
                 "quantity": {
@@ -101,10 +109,14 @@
                 "on": {
                   "kind": "target",
                   "filter": {
-                    "types": [
-                      "creature"
-                    ],
-                    "controller": "you"
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you"
+                    }
                   }
                 },
                 "quantity": {

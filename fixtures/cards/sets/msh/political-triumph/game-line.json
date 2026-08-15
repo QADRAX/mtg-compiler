@@ -48,10 +48,14 @@
             "when": {
               "event": "etb",
               "filter": {
-                "types": [
-                  "creature"
-                ],
-                "controller": "you"
+                "characteristics": {
+                  "types": [
+                    "creature"
+                  ]
+                },
+                "context": {
+                  "controller": "you"
+                }
               }
             },
             "effects": [

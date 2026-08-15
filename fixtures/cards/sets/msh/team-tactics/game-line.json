@@ -53,7 +53,16 @@
                 "keyword": "double_strike",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "target creature"
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "selection": {
+                      "targeted": true
+                    }
+                  }
                 }
               },
               {

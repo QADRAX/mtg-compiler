@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::ir::filter::{ObjectRef, Quantity, Recipient};
+use crate::ir::filter::{ObjectFilter, ObjectRef, Quantity, Recipient};
 use crate::ir::object::AsPermanent;
 use crate::ir::target::{EffectTo, Target};
 
@@ -55,7 +55,7 @@ pub enum Effect {
     Pump {
         power: i64,
         toughness: i64,
-        filter: String,
+        filter: ObjectFilter,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         until_end_of_turn: bool,
     },
@@ -72,10 +72,10 @@ pub enum Effect {
         token_blueprint: Option<Box<AsPermanent>>,
     },
     Destroy {
-        filter: String,
+        filter: ObjectFilter,
     },
     Exile {
-        filter: String,
+        filter: ObjectFilter,
     },
     /// `return that card to the battlefield [tapped] under its owner's control [at …]`.
     ReturnToBattlefield {
@@ -104,7 +104,7 @@ pub enum Effect {
         /// Printed subject (`He` / `it` / card name). Default emit uses none → `fight …`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         subject: Option<String>,
-        filter: String,
+        filter: ObjectFilter,
     },
     Copy {
         text: String,
@@ -131,7 +131,7 @@ pub enum Effect {
         text: Option<String>,
     },
     Enchant {
-        filter: String,
+        filter: ObjectFilter,
     },
     Attach {
         to: String,
@@ -197,14 +197,14 @@ pub enum Effect {
     },
     /// `sacrifice a creature` / `each player sacrifices …` (not self).
     Sacrifice {
-        filter: String,
+        filter: ObjectFilter,
         /// Printed sacrificer when not the default controller (`each player`).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         who: Option<String>,
     },
     /// `Gain control of … until end of turn` / duration text.
     GainControl {
-        filter: String,
+        filter: ObjectFilter,
         duration: String,
     },
     /// `NAME can't be blocked`.
@@ -252,16 +252,16 @@ pub enum Effect {
     },
     /// `return … from your graveyard to your hand`.
     ReturnToHand {
-        filter: String,
+        filter: ObjectFilter,
         from: String,
     },
     /// `tap enchanted creature` / short tap filters.
     Tap {
-        filter: String,
+        filter: ObjectFilter,
     },
     /// `untap it` / short untap filters.
     Untap {
-        filter: String,
+        filter: ObjectFilter,
     },
     /// Compiled opaque clause (oracle text retained; primary verb tagged).
     Clause {

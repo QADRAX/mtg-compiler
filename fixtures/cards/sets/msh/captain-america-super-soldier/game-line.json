@@ -82,7 +82,18 @@
                 "keyword": "hexproof",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "you and other Heroes you control"
+                  "filter": {
+                    "characteristics": {
+                      "subtypes": [
+                        "Hero"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you",
+                      "another": true,
+                      "youAndOther": true
+                    }
+                  }
                 }
               }
             ]

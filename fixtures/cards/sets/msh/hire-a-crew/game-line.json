@@ -78,7 +78,17 @@
                 "kind": "pump",
                 "power": 1,
                 "toughness": 0,
-                "filter": "creatures you control",
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  },
+                  "context": {
+                    "controller": "you",
+                    "barePlural": true
+                  }
+                },
                 "untilEndOfTurn": true
               }
             ]

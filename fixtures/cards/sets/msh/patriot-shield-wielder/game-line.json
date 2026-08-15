@@ -51,7 +51,9 @@
                 "kind": "pump",
                 "power": 2,
                 "toughness": 0,
-                "filter": "Another target creature you control",
+                "filter": {
+                  "text": "Another target creature you control"
+                },
                 "untilEndOfTurn": true
               },
               {
@@ -59,7 +61,9 @@
                 "keyword": "hexproof",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "Another target creature you control"
+                  "filter": {
+                    "text": "Another target creature you control"
+                  }
                 }
               }
             ]

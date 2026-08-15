@@ -210,7 +210,25 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
         } if restrictions.is_empty() && !effects.is_empty() => {
             if let [Effect::Enchant { filter }] = effects.as_slice() {
                 // Oracle enchant lines omit the trailing period.
-                return Some(with_ability_name(name, format!("Enchant {filter}")));
+                return Some(with_ability_name(name, {
+                    if let Some(t) = filter.text.as_deref() {
+                        format!("Enchant {t}")
+                    } else {
+                        let ch = &filter.characteristics;
+                        let head = if ch.types.len() >= 2 {
+                            ch.types.join(" or ")
+                        } else if let Some(st) = ch.subtypes.first() {
+                            st.clone()
+                        } else {
+                            ch.types.first().cloned()?
+                        };
+                        if filter.context.controller == Some(crate::ir::ControllerRef::You) {
+                            format!("Enchant {head} you control")
+                        } else {
+                            format!("Enchant {head}")
+                        }
+                    }
+                }));
             }
             let body = emit_static_grants(effects, ctx)?;
             Some(with_ability_name(name, body))

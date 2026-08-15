@@ -75,7 +75,9 @@
                       "keyword": "double_strike",
                       "to": {
                         "kind": "filter",
-                        "youAndOther": "The Vision"
+                        "filter": {
+                          "text": "The Vision"
+                        }
                       }
                     }
                   ]
@@ -89,7 +91,9 @@
                       "keyword": "indestructible",
                       "to": {
                         "kind": "filter",
-                        "youAndOther": "The Vision"
+                        "filter": {
+                          "text": "The Vision"
+                        }
                       }
                     }
                   ]

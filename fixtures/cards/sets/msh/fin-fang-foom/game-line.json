@@ -56,16 +56,20 @@
             "when": {
               "event": "cast_spell",
               "filter": {
-                "types": [
-                  "instant",
-                  "sorcery"
-                ]
+                "characteristics": {
+                  "types": [
+                    "instant",
+                    "sorcery"
+                  ]
+                }
               },
               "targetFilter": {
-                "types": [
-                  "artifact",
-                  "land"
-                ]
+                "characteristics": {
+                  "types": [
+                    "artifact",
+                    "land"
+                  ]
+                }
               }
             },
             "effects": [

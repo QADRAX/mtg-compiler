@@ -59,7 +59,9 @@
             "effects": [
               {
                 "kind": "exile",
-                "filter": "another target nonland, nontoken permanent"
+                "filter": {
+                  "text": "another target nonland, nontoken permanent"
+                }
               },
               {
                 "kind": "return_to_battlefield",

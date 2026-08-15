@@ -1,5 +1,6 @@
 //! Aura Enchant line + Equipment Equip activated.
 
+use crate::np;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, ActivationCosts, Effect};
 
@@ -27,7 +28,7 @@ pub fn try_parse_enchant(
             layer: None,
             condition: None,
             restrictions: vec![],
-            effects: vec![Effect::Enchant { filter: target }],
+            effects: vec![Effect::Enchant { filter: np::parse(&target) }],
                     oracle_paragraph: None,
         }],
     ))

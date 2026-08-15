@@ -120,17 +120,20 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         } else {
             format!("mill {amount} cards")
         }),
-        Effect::Destroy { filter } => Some(format!("destroy {filter}")),
-        Effect::Exile { filter } => Some(format!("exile {filter}")),
+        Effect::Destroy { filter } => {
+            Some(format!("destroy {}", np_filter(filter)?))
+        }
+        Effect::Exile { filter } => Some(format!("exile {}", np_filter(filter)?)),
         Effect::Pump {
             power,
             toughness,
             filter,
             until_end_of_turn,
         } => {
+            let subj = np_filter(filter)?;
             let pt = format_pt(*power, *toughness);
-            let verb = get_verb(filter);
-            let mut s = format!("{filter} {verb} {pt}");
+            let verb = get_verb(&subj);
+            let mut s = format!("{subj} {verb} {pt}");
             if *until_end_of_turn {
                 s.push_str(" until end of turn");
             }
@@ -230,7 +233,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::MayPay { cost } => Some(format!("you may pay {cost}")),
         Effect::IfYouDo { .. } => None, // joined with preceding may-* via join helpers
         Effect::GainControl { filter, duration } => {
-            Some(format!("gain control of {filter} {duration}"))
+            Some(format!("gain control of {} {duration}", np_filter(filter)?))
         }
         Effect::CantBeBlocked { subject } => Some(format!("{subject} can't be blocked")),
         Effect::TeamworkInstead { text }
@@ -249,16 +252,19 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::Sacrifice {
             filter,
             who: Some(who),
-        } => Some(format!("{who} sacrifices {filter}")),
+        } => Some(format!("{who} sacrifices {}", np_filter(filter)?)),
         Effect::Sacrifice {
             filter,
             who: None,
-        } => Some(format!("sacrifice {filter}")),
-        Effect::ReturnToHand { filter, from } => match from.as_str() {
-            "graveyard" => Some(format!("return {filter} from your graveyard to your hand")),
-            "battlefield" => Some(format!("return {filter} to its owner's hand")),
-            _ => None,
-        },
+        } => Some(format!("sacrifice {}", np_filter(filter)?)),
+        Effect::ReturnToHand { filter, from } => {
+            let f = np_filter(filter)?;
+            match from.as_str() {
+                "graveyard" => Some(format!("return {f} from your graveyard to your hand")),
+                "battlefield" => Some(format!("return {f} to its owner's hand")),
+                _ => None,
+            }
+        }
         Effect::Copy { text } => Some(text.trim().trim_end_matches('.').to_string()),
         Effect::ChooseNewTargets { optional, for_what } => {
             let what = for_what.as_deref().unwrap_or("the copy");
@@ -279,10 +285,10 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             }
             Some(s)
         }
-        Effect::Tap { filter } => Some(format!("tap {filter}")),
-        Effect::Untap { filter } => Some(format!("untap {filter}")),
+        Effect::Tap { filter } => Some(format!("tap {}", np_filter(filter)?)),
+        Effect::Untap { filter } => Some(format!("untap {}", np_filter(filter)?)),
         Effect::Fight { subject, filter } => {
-            let filter = filter.trim();
+            let filter = np_filter(filter)?;
             if filter.is_empty() {
                 return None;
             }
@@ -295,7 +301,25 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             let noun = source_noun(ctx);
             Some(format!("this {noun} enters tapped"))
         }
-        Effect::Enchant { filter } => Some(format!("Enchant {filter}")),
+        Effect::Enchant { filter } => {
+            // Oracle enchant lines omit the indefinite article: `Enchant creature`.
+            if let Some(t) = filter.text.as_deref() {
+                return Some(format!("Enchant {t}"));
+            }
+            let ch = &filter.characteristics;
+            let head = if ch.types.len() >= 2 {
+                ch.types.join(" or ")
+            } else if let Some(st) = ch.subtypes.first() {
+                st.clone()
+            } else {
+                ch.types.first().cloned()?
+            };
+            if filter.context.controller == Some(crate::ir::ControllerRef::You) {
+                Some(format!("Enchant {head} you control"))
+            } else {
+                Some(format!("Enchant {head}"))
+            }
+        }
         Effect::Connive {
             subject,
             optional: true,
@@ -420,17 +444,21 @@ fn emit_each_filter(f: &crate::ir::ObjectFilter) -> Option<String> {
     if let Some(t) = &f.text {
         return Some(format!("each {t}"));
     }
-    if f.players.as_deref() == Some("opponent") || f.players.as_deref() == Some("opponents") {
+    if f.context.players.as_deref() == Some("opponent")
+        || f.context.players.as_deref() == Some("opponents")
+    {
         return Some("each opponent".into());
     }
+    let ch = &f.characteristics;
     // `each non-Villain creature`
-    if f.types.as_slice() == ["creature"] && f.not_subtypes.len() == 1 && f.subtypes.is_empty() {
-        return Some(format!("each non-{} creature", f.not_subtypes[0]));
+    if ch.types.as_slice() == ["creature"] && ch.not_subtypes.len() == 1 && ch.subtypes.is_empty()
+    {
+        return Some(format!("each non-{} creature", ch.not_subtypes[0]));
     }
-    if f.types.as_slice() == ["creature"]
-        && f.subtypes.is_empty()
-        && f.not_subtypes.is_empty()
-        && f.controller.is_none()
+    if ch.types.as_slice() == ["creature"]
+        && ch.subtypes.is_empty()
+        && ch.not_subtypes.is_empty()
+        && f.context.controller.is_none()
     {
         return Some("each creature".into());
     }
@@ -461,8 +489,12 @@ pub(crate) fn emit_effect_to(to: &EffectTo) -> Option<String> {
     match to {
         EffectTo::EnchantedCreature => Some("enchanted creature".into()),
         EffectTo::EquippedCreature => Some("equipped creature".into()),
-        EffectTo::Filter { you_and_other } => Some(you_and_other.clone()),
+        EffectTo::Filter { filter } => np_filter(filter),
     }
+}
+
+fn np_filter(filter: &crate::ir::ObjectFilter) -> Option<String> {
+    crate::np::emit(filter, crate::np::VerbNumber::Singular)
 }
 
 pub(crate) fn emit_add_mana(
@@ -514,19 +546,20 @@ pub(crate) fn emit_for_each_objects(f: &ObjectFilter) -> Option<String> {
     if let Some(t) = &f.text {
         return Some(format!("for each {t}"));
     }
-    if f.subtypes.len() == 1 && f.types.as_slice() == ["creature"] {
-        let ctrl = match f.controller.as_deref() {
-            Some("you") | None => " you control",
+    let ch = &f.characteristics;
+    if ch.subtypes.len() == 1 && ch.types.as_slice() == ["creature"] {
+        let ctrl = match f.context.controller {
+            Some(crate::ir::ControllerRef::You) | None => " you control",
             _ => return None,
         };
-        return Some(format!("for each {}{ctrl}", f.subtypes[0]));
+        return Some(format!("for each {}{ctrl}", ch.subtypes[0]));
     }
-    if f.subtypes.len() == 1 && f.types.is_empty() {
-        let ctrl = match f.controller.as_deref() {
-            Some("you") | None => " you control",
+    if ch.subtypes.len() == 1 && ch.types.is_empty() {
+        let ctrl = match f.context.controller {
+            Some(crate::ir::ControllerRef::You) | None => " you control",
             _ => return None,
         };
-        return Some(format!("for each {}{ctrl}", f.subtypes[0]));
+        return Some(format!("for each {}{ctrl}", ch.subtypes[0]));
     }
     None
 }
@@ -646,40 +679,12 @@ pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String
         ObjectRef::It => Some("it".into()),
         ObjectRef::This => Some(format!("this {}", source_noun(ctx))),
         ObjectRef::You => Some("you".into()),
-        ObjectRef::Target { filter } => emit_target_filter(filter),
-        ObjectRef::Filter {
-            filter: ObjectFilter { text: Some(t), .. },
-        } => Some(t.clone()),
-        ObjectRef::Filter { filter } => emit_typed_filter(filter),
-    }
-}
-
-fn emit_target_filter(f: &ObjectFilter) -> Option<String> {
-    if let Some(t) = &f.text {
-        let t = t.trim();
-        if t.to_ascii_lowercase().starts_with("target ") {
-            return Some(t.to_string());
+        ObjectRef::Target { filter } => {
+            let mut f = filter.clone();
+            f.selection.targeted = true;
+            np_filter(&f)
         }
-        return Some(format!("target {t}"));
+        ObjectRef::Filter { filter } => np_filter(filter),
     }
-    let body = emit_typed_filter(f)?;
-    Some(format!("target {body}"))
 }
 
-pub(crate) fn emit_typed_filter(f: &ObjectFilter) -> Option<String> {
-    if let Some(t) = &f.text {
-        return Some(t.clone());
-    }
-    if f.types.as_slice() == ["creature"]
-        && f.subtypes.is_empty()
-        && f.not_subtypes.is_empty()
-        && f.players.is_none()
-    {
-        return match f.controller.as_deref() {
-            Some("you") => Some("creature you control".into()),
-            None => Some("creature".into()),
-            _ => None,
-        };
-    }
-    None
-}

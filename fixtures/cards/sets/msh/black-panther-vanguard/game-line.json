@@ -48,12 +48,16 @@
             "when": {
               "event": "etb",
               "filter": {
-                "subtypes": [
-                  "Hero"
-                ],
-                "controller": "you",
-                "another": true,
-                "nontoken": true
+                "characteristics": {
+                  "subtypes": [
+                    "Hero"
+                  ]
+                },
+                "context": {
+                  "controller": "you",
+                  "another": true,
+                  "nontoken": true
+                }
               }
             },
             "effects": [],
@@ -99,7 +103,9 @@
                       "kind": "pump",
                       "power": 1,
                       "toughness": 1,
-                      "filter": "Creatures you control",
+                      "filter": {
+                        "text": "Creatures you control"
+                      },
                       "untilEndOfTurn": true
                     }
                   ]

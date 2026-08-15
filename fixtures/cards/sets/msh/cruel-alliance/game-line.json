@@ -50,7 +50,19 @@
             "effects": [
               {
                 "kind": "exile",
-                "filter": "target creature with mana value 3 or less"
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ],
+                    "keywords": [
+                      "mana_value_3_or_less"
+                    ]
+                  },
+                  "selection": {
+                    "targeted": true
+                  }
+                }
               },
               {
                 "kind": "teamwork_instead",

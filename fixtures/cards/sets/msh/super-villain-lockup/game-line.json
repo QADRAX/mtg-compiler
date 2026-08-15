@@ -53,7 +53,9 @@
             "effects": [
               {
                 "kind": "exile",
-                "filter": "target tapped creature an opponent controls until this enchantment leaves the battlefield"
+                "filter": {
+                  "text": "target tapped creature an opponent controls until this enchantment leaves the battlefield"
+                }
               }
             ]
           }

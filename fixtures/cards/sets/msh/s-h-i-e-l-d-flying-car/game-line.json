@@ -63,7 +63,9 @@
             "effects": [
               {
                 "kind": "exile",
-                "filter": "up to one target creature you control"
+                "filter": {
+                  "text": "up to one target creature you control"
+                }
               },
               {
                 "kind": "return_to_battlefield",

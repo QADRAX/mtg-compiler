@@ -57,7 +57,9 @@
             "effects": [
               {
                 "kind": "exile",
-                "filter": "the top card of your library"
+                "filter": {
+                  "text": "the top card of your library"
+                }
               },
               {
                 "kind": "may_play_that_card",

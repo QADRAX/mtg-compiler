@@ -55,7 +55,9 @@
                 "keyword": "flying",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "he"
+                  "filter": {
+                    "text": "he"
+                  }
                 }
               }
             ]

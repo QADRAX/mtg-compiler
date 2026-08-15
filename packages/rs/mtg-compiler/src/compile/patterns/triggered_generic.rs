@@ -182,13 +182,19 @@ fn parse_cast_spell_filter(spell_l: &str, orig_chunk: &str) -> Option<Option<Obj
     let kind = rest.strip_suffix(" spell")?.trim();
     if kind == "noncreature" {
         return Some(Some(ObjectFilter {
-            not_types: vec!["creature".into()],
+            characteristics: crate::ir::Characteristics {
+                not_types: vec!["creature".into()],
+                ..Default::default()
+            },
             ..Default::default()
         }));
     }
     if kind == "instant or sorcery" {
         return Some(Some(ObjectFilter {
-            types: vec!["instant".into(), "sorcery".into()],
+            characteristics: crate::ir::Characteristics {
+                types: vec!["instant".into(), "sorcery".into()],
+                ..Default::default()
+            },
             ..Default::default()
         }));
     }
@@ -229,7 +235,7 @@ fn orig_kind_word(orig_chunk: &str, kind_lower: &str) -> String {
 fn kind_word_to_filter(kind_lower: &str, orig_kind: String) -> Option<ObjectFilter> {
     let mut f = ObjectFilter::default();
     if is_card_type(kind_lower) {
-        f.types.push(kind_lower.to_string());
+        f.characteristics.types.push(kind_lower.to_string());
     } else {
         // Prefer printed casing for subtypes (Villain, Hero, …).
         let printed = if orig_kind.is_empty() {
@@ -237,7 +243,7 @@ fn kind_word_to_filter(kind_lower: &str, orig_kind: String) -> Option<ObjectFilt
         } else {
             orig_kind
         };
-        f.subtypes.push(printed);
+        f.characteristics.subtypes.push(printed);
     }
     Some(f)
 }
@@ -248,12 +254,12 @@ pub(crate) fn parse_trigger_np(lower: &str, orig: &str) -> Option<ObjectFilter> 
     let mut f = ObjectFilter::default();
 
     if let Some(r) = s.strip_prefix("another ") {
-        f.another = true;
+        f.context.another = true;
         s = r;
         o = o.strip_prefix("another ").or_else(|| o.strip_prefix("Another ")).unwrap_or(o).trim();
     }
     if let Some(r) = s.strip_prefix("nontoken ") {
-        f.nontoken = true;
+        f.context.nontoken = true;
         s = r;
         o = o
             .strip_prefix("nontoken ")
@@ -262,7 +268,7 @@ pub(crate) fn parse_trigger_np(lower: &str, orig: &str) -> Option<ObjectFilter> 
             .trim();
     }
     if let Some(r) = s.strip_prefix("one or more ") {
-        f.quantity = Some("one_or_more".into());
+        f.selection.quantity = Some("one_or_more".into());
         s = r;
         o = o
             .strip_prefix("one or more ")
@@ -280,7 +286,7 @@ pub(crate) fn parse_trigger_np(lower: &str, orig: &str) -> Option<ObjectFilter> 
     for st in ["attacking", "equipped"] {
         let pref = format!("{st} ");
         if let Some(r) = s.strip_prefix(&pref) {
-            f.status.push(st.to_string());
+            f.context.status.push(st.to_string());
             s = r;
             let olen = pref.len();
             if o.len() >= olen {
@@ -299,7 +305,7 @@ pub(crate) fn parse_trigger_np(lower: &str, orig: &str) -> Option<ObjectFilter> 
         if kws.is_empty() || kws.len() > 4 {
             return None;
         }
-        f.keywords = kws;
+        f.characteristics.keywords = kws;
         s = head.trim();
         if let Some((oh, _)) = o.to_ascii_lowercase().rsplit_once(" with ") {
             let end = oh.len().min(o.len());
@@ -308,7 +314,7 @@ pub(crate) fn parse_trigger_np(lower: &str, orig: &str) -> Option<ObjectFilter> 
     }
 
     if let Some(r) = s.strip_suffix(" you control") {
-        f.controller = Some("you".into());
+        f.context.controller = Some(crate::ir::ControllerRef::You);
         s = r.trim();
         o = o
             .strip_suffix(" you control")
@@ -329,23 +335,23 @@ pub(crate) fn parse_trigger_np(lower: &str, orig: &str) -> Option<ObjectFilter> 
     if s.contains(" or ") {
         let parts: Vec<&str> = s.split(" or ").map(str::trim).collect();
         if parts.len() == 2 && parts.iter().all(|p| is_card_type(p)) {
-            f.types = parts.iter().map(|p| (*p).to_string()).collect();
+            f.characteristics.types = parts.iter().map(|p| (*p).to_string()).collect();
             return Some(f);
         }
         return None;
     }
 
     if s == "nonland permanent" || s == "nonland permanents" {
-        f.types.push("permanent".into());
-        f.not_types.push("land".into());
+        f.characteristics.types.push("permanent".into());
+        f.characteristics.not_types.push("land".into());
         return Some(f);
     }
 
     let (canon, printed) = normalize_head(s, o)?;
     if is_card_type(&canon) {
-        f.types.push(canon);
+        f.characteristics.types.push(canon);
     } else {
-        f.subtypes.push(printed);
+        f.characteristics.subtypes.push(printed);
     }
     Some(f)
 }

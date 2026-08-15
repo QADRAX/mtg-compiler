@@ -64,9 +64,11 @@
                     "on": {
                       "kind": "target",
                       "filter": {
-                        "types": [
-                          "creature"
-                        ]
+                        "characteristics": {
+                          "types": [
+                            "creature"
+                          ]
+                        }
                       }
                     },
                     "quantity": {
@@ -83,9 +85,11 @@
             "when": {
               "event": "put_counter",
               "filter": {
-                "types": [
-                  "creature"
-                ]
+                "characteristics": {
+                  "types": [
+                    "creature"
+                  ]
+                }
               },
               "counter": "+1/+1"
             },

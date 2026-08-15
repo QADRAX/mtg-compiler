@@ -85,7 +85,9 @@
                 "toughness": -1,
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "Creatures your opponents control"
+                  "filter": {
+                    "text": "Creatures your opponents control"
+                  }
                 }
               }
             ]

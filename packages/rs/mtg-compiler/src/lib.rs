@@ -17,6 +17,7 @@ pub mod harness;
 pub mod honest;
 pub mod ir;
 pub mod lexicon;
+pub mod np;
 pub mod oracle;
 pub mod types;
 

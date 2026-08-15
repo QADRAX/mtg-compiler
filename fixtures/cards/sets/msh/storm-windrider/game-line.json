@@ -66,10 +66,14 @@
             "when": {
               "event": "cast_spell",
               "targetFilter": {
-                "types": [
-                  "creature"
-                ],
-                "quantity": "one_or_more"
+                "characteristics": {
+                  "types": [
+                    "creature"
+                  ]
+                },
+                "selection": {
+                  "quantity": "one_or_more"
+                }
               }
             },
             "effects": [
@@ -78,7 +82,9 @@
                 "keyword": "flying",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "those creatures"
+                  "filter": {
+                    "text": "those creatures"
+                  }
                 }
               }
             ]

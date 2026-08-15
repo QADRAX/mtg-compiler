@@ -61,11 +61,15 @@
             "when": {
               "event": "etb",
               "filter": {
-                "subtypes": [
-                  "Villain"
-                ],
-                "controller": "you",
-                "another": true
+                "characteristics": {
+                  "subtypes": [
+                    "Villain"
+                  ]
+                },
+                "context": {
+                  "controller": "you",
+                  "another": true
+                }
               }
             },
             "restrictions": [

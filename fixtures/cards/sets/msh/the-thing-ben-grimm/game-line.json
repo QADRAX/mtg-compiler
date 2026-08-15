@@ -56,11 +56,17 @@
               "event": "deal_damage",
               "player": "any",
               "filter": {
-                "subtypes": [
-                  "Hero"
-                ],
-                "controller": "you",
-                "quantity": "one_or_more"
+                "characteristics": {
+                  "subtypes": [
+                    "Hero"
+                  ]
+                },
+                "context": {
+                  "controller": "you"
+                },
+                "selection": {
+                  "quantity": "one_or_more"
+                }
               }
             },
             "effects": [

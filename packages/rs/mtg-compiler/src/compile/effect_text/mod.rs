@@ -1,5 +1,6 @@
 //! Shared oracle-effect text → typed `Effect` list (never emits `raw_effect`).
 
+use crate::np;
 use crate::ir::{
     Ability, AsPermanent, Count, Effect, EffectTo, ObjectFilter, ObjectRef, ObjectState, Quantity,
     Recipient, Restriction, Target, TargetFilter,
@@ -200,12 +201,12 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     }
     if lower.starts_with("destroy ") {
         return Some(vec![Effect::Destroy {
-            filter: text["destroy ".len()..].trim().to_string(),
+            filter: np::parse(text["destroy ".len()..].trim()),
         }]);
     }
     if lower.starts_with("exile ") {
         return Some(vec![Effect::Exile {
-            filter: text["exile ".len()..].trim().to_string(),
+            filter: np::parse(text["exile ".len()..].trim()),
         }]);
     }
     if lower.starts_with("counter ") {
@@ -440,7 +441,7 @@ fn try_gain_control(lower: &str, text: &str) -> Option<Effect> {
     };
     let _ = filter_l;
     Some(Effect::GainControl {
-        filter,
+        filter: np::parse(&filter),
         duration: duration.trim().to_string(),
     })
 }
@@ -586,7 +587,7 @@ fn try_sacrifice(lower: &str, text: &str) -> Option<Effect> {
                 .map(|s| s.trim().trim_end_matches('.').to_string())
                 .unwrap_or_else(|| rest.trim().to_string());
             return Some(Effect::Sacrifice {
-                filter,
+                filter: np::parse(&filter),
                 who: Some(who.to_string()),
             });
         }
@@ -603,10 +604,7 @@ fn try_sacrifice(lower: &str, text: &str) -> Option<Effect> {
         return None;
     }
     Some(Effect::Sacrifice {
-        filter: text["sacrifice ".len()..]
-            .trim()
-            .trim_end_matches('.')
-            .to_string(),
+        filter: np::parse(text["sacrifice ".len()..].trim().trim_end_matches('.')),
         who: None,
     })
 }
@@ -658,7 +656,7 @@ fn try_return_to_hand(lower: &str, text: &str) -> Option<Effect> {
             })
             .unwrap_or_else(|| head.to_string());
         return Some(Effect::ReturnToHand {
-            filter,
+            filter: np::parse(&filter),
             from: "graveyard".into(),
         });
     }
@@ -677,7 +675,7 @@ fn try_return_to_hand(lower: &str, text: &str) -> Option<Effect> {
                 })
                 .unwrap_or_else(|| head.to_string());
             return Some(Effect::ReturnToHand {
-                filter,
+                filter: np::parse(&filter),
                 from: "battlefield".into(),
             });
         }
@@ -702,15 +700,15 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
     let after = &lower[idx + needle.len()..];
     let to = match subject.to_ascii_lowercase().as_str() {
         "this creature" | "it" => EffectTo::Filter {
-            you_and_other: subject.to_string(),
+            filter: np::parse(subject),
         },
         "target creature" => EffectTo::Filter {
-            you_and_other: "target creature".into(),
+            filter: np::parse("target creature"),
         },
         "enchanted creature" => EffectTo::EnchantedCreature,
         "equipped creature" => EffectTo::EquippedCreature,
         _ if !subject.is_empty() && subject.len() <= 40 => EffectTo::Filter {
-            you_and_other: subject.to_string(),
+            filter: np::parse(subject),
         },
         _ => return None,
     };
@@ -956,9 +954,15 @@ fn try_create_predefined(_full: &str, amount: i64, rest: &str) -> Option<Effect>
         Quantity::ForEach {
             count: Count::Objects {
                 filter: ObjectFilter {
-                    types: vec!["creature".into()],
-                    subtypes: vec![orig_sub],
-                    controller: Some("you".into()),
+                    characteristics: crate::ir::Characteristics {
+                        types: vec!["creature".into()],
+                        subtypes: vec![orig_sub],
+                        ..Default::default()
+                    },
+                    context: crate::ir::MatchContext {
+                        controller: Some(crate::ir::ControllerRef::You),
+                        ..Default::default()
+                    },
                     ..ObjectFilter::default()
                 },
             },
@@ -1349,7 +1353,7 @@ fn try_pump(lower: &str, text: &str) -> Option<Effect> {
     Some(Effect::Pump {
         power,
         toughness,
-        filter,
+        filter: np::parse(&filter),
         until_end_of_turn: lower.contains("until end of turn"),
     })
 }
@@ -1392,13 +1396,13 @@ fn try_pump_and_gains(lower: &str, text: &str) -> Option<Vec<Effect>> {
         Effect::Pump {
             power,
             toughness,
-            filter: filter.clone(),
+            filter: np::parse(&filter),
             until_end_of_turn: true,
         },
         Effect::GrantKeyword {
             keyword,
             to: EffectTo::Filter {
-                you_and_other: filter,
+                filter: np::parse(&filter),
             },
         },
     ])
@@ -1441,7 +1445,7 @@ fn try_have_keyword(lower: &str, text: &str) -> Option<Effect> {
     Some(Effect::GrantKeyword {
         keyword,
         to: EffectTo::Filter {
-            you_and_other: subject,
+            filter: np::parse(&subject),
         },
     })
 }
@@ -1654,7 +1658,10 @@ fn parse_each_filter(chunk: &str) -> Option<ObjectFilter> {
     let lower = chunk.to_ascii_lowercase();
     if lower == "opponent" || lower == "opponents" {
         return Some(ObjectFilter {
-            players: Some("opponents".into()),
+            context: crate::ir::MatchContext {
+                players: Some("opponents".into()),
+                ..Default::default()
+            },
             ..ObjectFilter::default()
         });
     }
@@ -1665,8 +1672,11 @@ fn parse_each_filter(chunk: &str) -> Option<ObjectFilter> {
         }
         let orig_sub = chunk.get(4..)?.split_whitespace().next()?;
         return Some(ObjectFilter {
-            types: vec!["creature".into()],
-            not_subtypes: vec![orig_sub.to_string()],
+            characteristics: crate::ir::Characteristics {
+                types: vec!["creature".into()],
+                not_subtypes: vec![orig_sub.to_string()],
+                ..Default::default()
+            },
             ..ObjectFilter::default()
         });
     }
@@ -1715,7 +1725,7 @@ fn try_fight(lower: &str, text: &str) -> Option<Effect> {
         }
         return Some(Effect::Fight {
             subject: None,
-            filter,
+            filter: np::parse(&filter),
         });
     }
     // `SUBJECT fights TARGET`
@@ -1737,7 +1747,10 @@ fn try_fight(lower: &str, text: &str) -> Option<Effect> {
         }
     };
     let filter = text[idx + " fights ".len()..].trim().to_string();
-    Some(Effect::Fight { subject, filter })
+    Some(Effect::Fight {
+        subject,
+        filter: np::parse(&filter),
+    })
 }
 
 fn try_tap_untap(lower: &str, text: &str) -> Option<Effect> {
@@ -1755,7 +1768,9 @@ fn try_tap_untap(lower: &str, text: &str) -> Option<Effect> {
         if filter.is_empty() || filter.len() > 48 {
             return None;
         }
-        return Some(Effect::Tap { filter });
+        return Some(Effect::Tap {
+            filter: np::parse(&filter),
+        });
     }
     if let Some(rest) = lower.strip_prefix("untap ") {
         if rest.contains(" and ") || rest.contains(',') {
@@ -1770,7 +1785,9 @@ fn try_tap_untap(lower: &str, text: &str) -> Option<Effect> {
         if filter.is_empty() || filter.len() > 48 {
             return None;
         }
-        return Some(Effect::Untap { filter });
+        return Some(Effect::Untap {
+            filter: np::parse(&filter),
+        });
     }
     None
 }
@@ -1812,6 +1829,6 @@ fn number_after(s: &str) -> Option<i64> {
 }
 
 #[cfg(test)]
-#[path = "../../tests_unit/compile/effect_text.rs"]
+#[path = "../../../tests_unit/compile/effect_text.rs"]
 mod tests;
 

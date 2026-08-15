@@ -56,11 +56,15 @@
             "when": {
               "event": "etb",
               "filter": {
-                "subtypes": [
-                  "Villain"
-                ],
-                "controller": "you",
-                "another": true
+                "characteristics": {
+                  "subtypes": [
+                    "Villain"
+                  ]
+                },
+                "context": {
+                  "controller": "you",
+                  "another": true
+                }
               }
             },
             "effects": [
@@ -68,7 +72,9 @@
                 "kind": "pump",
                 "power": 1,
                 "toughness": 0,
-                "filter": "Yellowjacket",
+                "filter": {
+                  "text": "Yellowjacket"
+                },
                 "untilEndOfTurn": true
               },
               {
@@ -76,7 +82,9 @@
                 "keyword": "lifelink",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "Yellowjacket"
+                  "filter": {
+                    "text": "Yellowjacket"
+                  }
                 }
               }
             ]

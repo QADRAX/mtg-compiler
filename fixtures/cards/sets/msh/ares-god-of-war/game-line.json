@@ -56,19 +56,25 @@
             "when": {
               "event": "dies",
               "filter": {
-                "types": [
-                  "creature"
-                ],
-                "controller": "you",
-                "status": [
-                  "attacking"
-                ]
+                "characteristics": {
+                  "types": [
+                    "creature"
+                  ]
+                },
+                "context": {
+                  "controller": "you",
+                  "status": [
+                    "attacking"
+                  ]
+                }
               }
             },
             "effects": [
               {
                 "kind": "return_to_hand",
-                "filter": "that card",
+                "filter": {
+                  "text": "that card"
+                },
                 "from": "battlefield"
               }
             ]

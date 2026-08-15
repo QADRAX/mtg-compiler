@@ -58,7 +58,9 @@
                 "kind": "pump",
                 "power": 2,
                 "toughness": 0,
-                "filter": "he",
+                "filter": {
+                  "text": "he"
+                },
                 "untilEndOfTurn": true
               },
               {
@@ -66,7 +68,9 @@
                 "keyword": "indestructible",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "he"
+                  "filter": {
+                    "text": "he"
+                  }
                 }
               }
             ]

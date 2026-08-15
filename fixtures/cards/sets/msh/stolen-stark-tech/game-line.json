@@ -64,7 +64,9 @@
                 "keyword": "indestructible",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "That creature"
+                  "filter": {
+                    "text": "That creature"
+                  }
                 }
               }
             ]

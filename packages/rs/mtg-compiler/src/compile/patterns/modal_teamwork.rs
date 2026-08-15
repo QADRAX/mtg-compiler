@@ -119,10 +119,16 @@ fn trigger_when(lower: &str, raw: &str, card_name: &str) -> Option<TriggerEvent>
         return Some(TriggerEvent::filtered(
             "etb",
             crate::ir::ObjectFilter {
-                subtypes: vec!["Hero".into()],
-                controller: Some("you".into()),
-                another: true,
-                nontoken: true,
+                characteristics: crate::ir::Characteristics {
+                    subtypes: vec!["Hero".into()],
+                    ..Default::default()
+                },
+                context: crate::ir::MatchContext {
+                    controller: Some(crate::ir::ControllerRef::You),
+                    another: true,
+                    nontoken: true,
+                    ..Default::default()
+                },
                 ..Default::default()
             },
         ));

@@ -59,7 +59,9 @@
             "effects": [
               {
                 "kind": "destroy",
-                "filter": "target noncreature artifact or noncreature enchantment"
+                "filter": {
+                  "text": "target noncreature artifact or noncreature enchantment"
+                }
               }
             ],
             "timing": "Activate only as a sorcery"

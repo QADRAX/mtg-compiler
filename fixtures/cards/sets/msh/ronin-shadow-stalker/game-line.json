@@ -70,7 +70,16 @@
                 "kind": "pump",
                 "power": -4,
                 "toughness": -4,
-                "filter": "Target creature",
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  },
+                  "selection": {
+                    "targeted": true
+                  }
+                },
                 "untilEndOfTurn": true
               }
             ],

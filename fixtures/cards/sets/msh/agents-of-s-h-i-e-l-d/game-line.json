@@ -49,7 +49,9 @@
                 "kind": "pump",
                 "power": 1,
                 "toughness": 1,
-                "filter": "that creature",
+                "filter": {
+                  "text": "that creature"
+                },
                 "untilEndOfTurn": true
               }
             ]

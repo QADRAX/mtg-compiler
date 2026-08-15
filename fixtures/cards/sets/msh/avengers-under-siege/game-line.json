@@ -98,18 +98,22 @@
                   {
                     "kind": "each",
                     "filter": {
-                      "types": [
-                        "creature"
-                      ],
-                      "notSubtypes": [
-                        "Villain"
-                      ]
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ],
+                        "notSubtypes": [
+                          "Villain"
+                        ]
+                      }
                     }
                   },
                   {
                     "kind": "each",
                     "filter": {
-                      "players": "opponents"
+                      "context": {
+                        "players": "opponents"
+                      }
                     }
                   }
                 ],
@@ -128,13 +132,17 @@
                   "count": {
                     "kind": "objects",
                     "filter": {
-                      "types": [
-                        "creature"
-                      ],
-                      "subtypes": [
-                        "Villain"
-                      ],
-                      "controller": "you"
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ],
+                        "subtypes": [
+                          "Villain"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you"
+                      }
                     }
                   }
                 },

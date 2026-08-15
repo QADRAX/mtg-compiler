@@ -42,7 +42,16 @@
                 "kind": "pump",
                 "power": 3,
                 "toughness": 1,
-                "filter": "Target creature",
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  },
+                  "selection": {
+                    "targeted": true
+                  }
+                },
                 "untilEndOfTurn": true
               }
             ]
@@ -52,7 +61,9 @@
             "effects": [
               {
                 "kind": "exile",
-                "filter": "the top card of your library"
+                "filter": {
+                  "text": "the top card of your library"
+                }
               },
               {
                 "kind": "may_play_that_card",

@@ -1,40 +1,142 @@
-//! Object filters, quantities, refs, and non-targeted recipients.
+//! Object match predicates (CR 109 / 110 / 115), quantities, refs, recipients.
 
 use serde::{Deserialize, Serialize};
 
 /// Predicate over game objects or players (CR 109 / “each” / “for each”).
+///
+/// Layered to mirror CR: kind/zone (109.2), characteristics (109.3),
+/// context (non-characteristics), selection (115 targeting / quantities).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
-pub struct ObjectFilter {
+pub struct ObjectMatch {
+    #[serde(default, skip_serializing_if = "ObjectKind::is_permanent")]
+    pub kind: ObjectKind,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone: Option<Zone>,
+    #[serde(default, skip_serializing_if = "Characteristics::is_empty")]
+    pub characteristics: Characteristics,
+    #[serde(default, skip_serializing_if = "MatchContext::is_empty")]
+    pub context: MatchContext,
+    #[serde(default, skip_serializing_if = "Selection::is_empty")]
+    pub selection: Selection,
+    /// Residual English when a clause cannot be typed yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+
+/// Alias during migration; prefer [`ObjectMatch`].
+pub type ObjectFilter = ObjectMatch;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ObjectKind {
+    #[default]
+    Permanent,
+    Card,
+    Spell,
+    Source,
+    Player,
+    AnyTarget,
+}
+
+impl ObjectKind {
+    pub fn is_permanent(&self) -> bool {
+        matches!(self, Self::Permanent)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Zone {
+    Battlefield,
+    Graveyard,
+    Hand,
+    Library,
+    Exile,
+    Stack,
+    Command,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Characteristics {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub types: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub not_types: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub subtypes: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub not_subtypes: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub not_types: Vec<String>,
+    pub keywords: Vec<String>,
+}
+
+impl Characteristics {
+    pub fn is_empty(&self) -> bool {
+        self.types.is_empty()
+            && self.not_types.is_empty()
+            && self.subtypes.is_empty()
+            && self.not_subtypes.is_empty()
+            && self.keywords.is_empty()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct MatchContext {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub controller: Option<String>,
+    pub controller: Option<ControllerRef>,
+    /// e.g. `"opponent"` / `"opponents"` for “each opponent” damage recipients.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub players: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
-    /// Printed “another …”.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub another: bool,
-    /// Printed “nontoken …”.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub nontoken: bool,
-    /// e.g. `"one_or_more"`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub quantity: Option<String>,
-    /// e.g. `"attacking"`, `"equipped"`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub status: Vec<String>,
-    /// Printed `with flying` / `with deathtouch` (keyword ability names).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub keywords: Vec<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub you_and_other: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bare_plural: bool,
+}
+
+impl MatchContext {
+    pub fn is_empty(&self) -> bool {
+        self.controller.is_none()
+            && self.players.is_none()
+            && !self.another
+            && !self.nontoken
+            && self.status.is_empty()
+            && !self.you_and_other
+            && !self.bare_plural
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ControllerRef {
+    You,
+    Opponent,
+    EachOpponent,
+    DefendingPlayer,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Selection {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub targeted: bool,
+    /// Wave 1: `"one_or_more"` string; typed `QuantitySpec` is wave 2.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quantity: Option<String>,
+}
+
+impl Selection {
+    pub fn is_empty(&self) -> bool {
+        !self.targeted && self.quantity.is_none()
+    }
 }
 
 /// Who an effect applies to (CR 109 `it` / `this` / 115 target).
@@ -62,9 +164,12 @@ impl ObjectRef {
     /// CR 115 `target creature`.
     pub fn target_creature() -> Self {
         Self::Target {
-            filter: ObjectFilter {
-                types: vec!["creature".into()],
-                ..ObjectFilter::default()
+            filter: ObjectMatch {
+                characteristics: Characteristics {
+                    types: vec!["creature".into()],
+                    ..Characteristics::default()
+                },
+                ..ObjectMatch::default()
             },
         }
     }
@@ -72,10 +177,16 @@ impl ObjectRef {
     /// CR 115 `target creature you control`.
     pub fn target_creature_you_control() -> Self {
         Self::Target {
-            filter: ObjectFilter {
-                types: vec!["creature".into()],
-                controller: Some("you".into()),
-                ..ObjectFilter::default()
+            filter: ObjectMatch {
+                characteristics: Characteristics {
+                    types: vec!["creature".into()],
+                    ..Characteristics::default()
+                },
+                context: MatchContext {
+                    controller: Some(ControllerRef::You),
+                    ..MatchContext::default()
+                },
+                ..ObjectMatch::default()
             },
         }
     }
@@ -83,9 +194,9 @@ impl ObjectRef {
     /// Leftover named/other object as filter text.
     pub fn filter_text(text: impl Into<String>) -> Self {
         Self::Filter {
-            filter: ObjectFilter {
+            filter: ObjectMatch {
                 text: Some(text.into()),
-                ..ObjectFilter::default()
+                ..ObjectMatch::default()
             },
         }
     }

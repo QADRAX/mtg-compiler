@@ -65,7 +65,9 @@
             "effects": [
               {
                 "kind": "destroy",
-                "filter": "up to one target artifact or enchantment"
+                "filter": {
+                  "text": "up to one target artifact or enchantment"
+                }
               },
               {
                 "kind": "put_counters",

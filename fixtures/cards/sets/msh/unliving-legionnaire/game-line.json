@@ -58,7 +58,9 @@
             "effects": [
               {
                 "kind": "return_to_hand",
-                "filter": "up to one target creature card",
+                "filter": {
+                  "text": "up to one target creature card"
+                },
                 "from": "graveyard"
               },
               {
