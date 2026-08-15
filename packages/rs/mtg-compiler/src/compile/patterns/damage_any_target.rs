@@ -37,6 +37,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
         vec![Ability::SpellAbility {
             effects: Some(vec![Effect::Damage {
                 amount,
+                x: None,
                 targets: vec![Target::Target {
                     filter: TargetFilter::any_target(),
                 }],

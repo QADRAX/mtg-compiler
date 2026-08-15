@@ -59,14 +59,54 @@
             "effects": [
               {
                 "kind": "grant_ability",
-                "text": "{T}: Iron Fist deals damage equal to his power to any other target",
                 "to": {
                   "kind": "filter",
                   "filter": {
                     "text": "Iron Fist"
                   }
                 },
-                "untilEndOfTurn": true
+                "abilities": [
+                  {
+                    "kind": "activated_ability",
+                    "costs": {
+                      "tap": true
+                    },
+                    "effects": [
+                      {
+                        "kind": "damage",
+                        "amount": 0,
+                        "x": {
+                          "kind": "characteristic",
+                          "of": {
+                            "kind": "filter",
+                            "filter": {
+                              "text": "Iron Fist"
+                            }
+                          },
+                          "which": "power"
+                        },
+                        "targets": [
+                          {
+                            "kind": "target",
+                            "filter": {
+                              "anyTarget": true,
+                              "text": "any other target"
+                            }
+                          }
+                        ],
+                        "dealer": {
+                          "kind": "filter",
+                          "filter": {
+                            "text": "Iron Fist"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "duration": {
+                  "kind": "until_end_of_turn"
+                }
               }
             ]
           }

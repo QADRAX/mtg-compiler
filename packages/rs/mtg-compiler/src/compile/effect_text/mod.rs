@@ -1,7 +1,9 @@
 //! Shared oracle-effect text → typed `Effect` list (never emits `raw_effect`).
 
 mod becomes_effect;
+mod continuous_effect;
 mod copy_effect;
+mod dig_payoff;
 mod zone_effect;
 
 use crate::np;
@@ -269,7 +271,13 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if let Some(fx) = zone_effect::try_look(&lower, text) {
         return Some(vec![fx]);
     }
+    if let Some(fx) = zone_effect::try_reveal_top(&lower, text) {
+        return Some(vec![fx]);
+    }
     if let Some(fx) = zone_effect::try_reveal(&lower, text) {
+        return Some(vec![fx]);
+    }
+    if let Some(fx) = dig_payoff::try_dig_payoff(&lower, text) {
         return Some(vec![fx]);
     }
     if lower.starts_with("look ")
@@ -321,6 +329,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if let Some(fxs) = try_draw_and_lose_life(&lower) {
         return Some(fxs);
     }
+    if let Some(fx) = try_gains_keyword_ueot(&lower, text) {
+        return Some(fx);
+    }
     if let Some(fx) = try_damage(&lower, text) {
         return Some(vec![fx]);
     }
@@ -348,9 +359,6 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     }
     if let Some(fx) = try_discard(&lower) {
         return Some(vec![fx]);
-    }
-    if let Some(fx) = try_gains_keyword_ueot(&lower, text) {
-        return Some(fx);
     }
     if let Some(fx) = copy_effect::try_copy(&lower, text) {
         return Some(vec![fx]);
@@ -512,11 +520,16 @@ fn try_teamwork_instead(lower: &str, text: &str) -> Option<Effect> {
         .strip_prefix("instead ")
         .or_else(|| after_prefix.strip_prefix("Instead "))
     {
-        (true, r.trim())
+        (true, r.trim().to_string())
+    } else if let Some(r) = after_prefix
+        .strip_suffix(" instead")
+        .or_else(|| after_prefix.strip_suffix(" Instead"))
+    {
+        (true, r.trim().to_string())
     } else {
-        (false, after_prefix)
+        (false, after_prefix.to_string())
     };
-    let mut effects = parse_effect_text(rest);
+    let mut effects = parse_effect_text(&rest);
     // Belt-and-suspenders: exile/destroy + gain life compounds.
     if effects.len() == 1 {
         if let Some((left, right)) = rest.split_once(" and you gain ") {
@@ -568,7 +581,7 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
                 | Effect::Search { text: Some(_), .. }
                 | Effect::CounterSpell { text: Some(_), .. }
                 | Effect::IfCast { .. }
-        ) || matches!(e, Effect::GrantAbility { text, .. } if !text.is_empty())
+        ) || matches!(e, Effect::GrantAbility { text: Some(t), .. } if !t.is_empty())
     })
 }
 
@@ -720,17 +733,7 @@ fn try_draw_for(lower: &str, _text: &str) -> Option<Effect> {
 }
 
 fn try_continuous_printed(lower: &str, text: &str) -> Option<Effect> {
-    let lower = lower.trim().trim_end_matches('.');
-    let keep = lower.starts_with("creatures with flying can't attack")
-        || (lower.starts_with("as long as ") && lower.contains("as though they had flash"))
-        || (lower.starts_with("enchanted creature loses ")
-            && lower.contains("can't become untapped"));
-    if !keep {
-        return None;
-    }
-    Some(Effect::Continuous {
-        text: text.trim().trim_end_matches('.').to_string(),
-    })
+    continuous_effect::try_continuous(lower, text)
 }
 
 fn try_discard(lower: &str) -> Option<Effect> {
@@ -933,10 +936,29 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
         if !rest.eq_ignore_ascii_case("until end of turn") {
             return None;
         }
+        if let Some(ab) = super::patterns::parse_activated_line(&inner, None) {
+            let closed = match &ab {
+                Ability::ActivatedAbility {
+                    effects: Some(eff),
+                    ..
+                } if !eff.is_empty() && !eff.iter().any(|e| matches!(e, Effect::Clause { .. })) =>
+                {
+                    true
+                }
+                _ => false,
+            };
+            return Some(vec![Effect::GrantAbility {
+                to,
+                abilities: vec![ab],
+                duration: Some(Duration::UntilEndOfTurn),
+                text: if closed { None } else { Some(inner) },
+            }]);
+        }
         return Some(vec![Effect::GrantAbility {
-            text: inner,
             to,
-            until_end_of_turn: true,
+            abilities: vec![],
+            duration: Some(Duration::UntilEndOfTurn),
+            text: Some(inner),
         }]);
     }
 
@@ -1862,7 +1884,7 @@ fn try_spells_cost_less(lower: &str, text: &str) -> Option<Effect> {
 }
 
 fn try_damage(lower: &str, text: &str) -> Option<Effect> {
-    // deals N damage to …
+    // deals N damage to … / deals damage equal to his|its|their power to …
     let idx = lower.find(" deals ")?;
     let dealer = {
         let d = text[..idx].trim();
@@ -1873,6 +1895,44 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
         }
     };
     let after = &lower[idx + " deals ".len()..];
+    let any_other = lower.contains("to any other target");
+    let any = lower.contains("to any target") || any_other;
+
+    if let Some(rest) = after.strip_prefix("damage equal to ") {
+        let which = if rest.starts_with("his power")
+            || rest.starts_with("its power")
+            || rest.starts_with("their power")
+        {
+            crate::ir::CharacteristicKey::Power
+        } else if rest.starts_with("his toughness")
+            || rest.starts_with("its toughness")
+            || rest.starts_with("their toughness")
+        {
+            crate::ir::CharacteristicKey::Toughness
+        } else {
+            return None;
+        };
+        if !any {
+            return None;
+        }
+        let of = dealer.clone().unwrap_or(ObjectRef::It);
+        let filter = if any_other {
+            TargetFilter {
+                any_target: Some(true),
+                text: Some("any other target".into()),
+            }
+        } else {
+            TargetFilter::any_target()
+        };
+        return Some(Effect::Damage {
+            amount: 0,
+            x: Some(crate::ir::XDef::Characteristic { of, which }),
+            targets: vec![Target::Target { filter }],
+            recipients: vec![],
+            dealer,
+        });
+    }
+
     let amount = if after.starts_with("x damage") {
         -1
     } else {
@@ -1882,13 +1942,19 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
     if !after.contains("damage") {
         return None;
     }
-    let any = lower.contains("to any target");
     if any {
+        let filter = if any_other {
+            TargetFilter {
+                any_target: Some(true),
+                text: Some("any other target".into()),
+            }
+        } else {
+            TargetFilter::any_target()
+        };
         return Some(Effect::Damage {
             amount,
-            targets: vec![Target::Target {
-                filter: TargetFilter::any_target(),
-            }],
+            x: None,
+            targets: vec![Target::Target { filter }],
             recipients: vec![],
             dealer,
         });
@@ -1909,6 +1975,7 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
         if ok && !recipients.is_empty() {
             return Some(Effect::Damage {
                 amount,
+                x: None,
                 targets: vec![],
                 recipients,
                 dealer,
@@ -1917,6 +1984,7 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
     }
     Some(Effect::Damage {
         amount,
+        x: None,
         targets: vec![Target::Target {
             filter: TargetFilter {
                 any_target: None,

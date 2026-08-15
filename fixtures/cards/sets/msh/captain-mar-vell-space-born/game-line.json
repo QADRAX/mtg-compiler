@@ -64,7 +64,15 @@
             "effects": [
               {
                 "kind": "continuous",
-                "text": "As long as an opponent has cast a spell this turn, you may cast spells as though they had flash"
+                "mods": [
+                  {
+                    "kind": "cast_as_though_flash"
+                  }
+                ],
+                "condition": {
+                  "kind": "raw_condition",
+                  "text": "an opponent has cast a spell this turn"
+                }
               }
             ]
           }

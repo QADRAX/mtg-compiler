@@ -182,11 +182,19 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::GrantAbility {
             text,
             to,
-            until_end_of_turn,
+            abilities,
+            duration,
         } => {
             let subject = emit_effect_to(to)?;
-            let body = format!("{subject} gains \"{text}\"");
-            if *until_end_of_turn {
+            let quoted = if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
+                t.clone()
+            } else if let Some(line) = emit_granted_ability_quote(abilities, ctx) {
+                line
+            } else {
+                return None;
+            };
+            let body = format!("{subject} gains \"{quoted}\"");
+            if matches!(duration, Some(crate::ir::Duration::UntilEndOfTurn)) {
                 Some(format!("{body} until end of turn"))
             } else {
                 Some(body)
@@ -320,7 +328,11 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 }
             }?;
             let body = if *instead {
-                format!("instead {body}")
+                if matches!(effects.as_slice(), [Effect::PutFromAmong { .. }]) {
+                    format!("{body} instead")
+                } else {
+                    format!("instead {body}")
+                }
             } else {
                 body
             };
@@ -347,13 +359,121 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             }
             emit_becomes(subject.as_ref(), change, duration.as_ref())
         }
-        Effect::Continuous { text } => {
-            let t = text.trim().trim_end_matches('.');
+        Effect::Continuous {
+            text: Some(t),
+            ..
+        } => {
+            let t = t.trim().trim_end_matches('.');
             if t.is_empty() {
                 None
             } else {
                 Some(t.to_string())
             }
+        }
+        Effect::Continuous {
+            mods,
+            condition,
+            text: None,
+            ..
+        } => emit_continuous_mods(mods, condition.as_ref()),
+        Effect::MayCastFromAmong {
+            optional,
+            without_paying_mana_cost,
+            filter,
+            text,
+        } => {
+            let f = match filter.kind {
+                crate::ir::ObjectKind::Spell
+                    if filter.characteristics.is_empty()
+                        && filter.context.is_empty()
+                        && filter.selection.is_empty()
+                        && filter.text.is_none()
+                        && filter.any_of.is_none() =>
+                {
+                    "a spell".to_string()
+                }
+                _ => np_filter(filter)?,
+            };
+            let mut s = if *optional {
+                format!("you may cast {f} from among them")
+            } else {
+                format!("cast {f} from among them")
+            };
+            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
+                s.push(' ');
+                s.push_str(t.trim());
+            }
+            if *without_paying_mana_cost {
+                s.push_str(" without paying its mana cost");
+            }
+            Some(s)
+        }
+        Effect::PutFromAmong {
+            filter,
+            zone: crate::ir::Zone::Battlefield,
+            optional,
+            quantity,
+        } => {
+            let f = match quantity {
+                Some(crate::ir::QuantitySpec::OneOrMore) => {
+                    let mut tip = filter.clone();
+                    tip.selection.quantity = None;
+                    tip.context.bare_plural = true;
+                    // Force plural card head without article.
+                    if matches!(tip.kind, crate::ir::ObjectKind::Card)
+                        && tip.characteristics.types.as_slice() == ["creature"]
+                    {
+                        "any number of creature cards".to_string()
+                    } else {
+                        let plural = crate::np::emit(&tip, crate::np::VerbNumber::Plural)
+                            .or_else(|| np_filter(filter))?;
+                        let plural = plural
+                            .strip_prefix("a ")
+                            .or_else(|| plural.strip_prefix("an "))
+                            .unwrap_or(&plural);
+                        format!("any number of {plural}")
+                    }
+                }
+                _ => {
+                    let f = np_filter(filter)?;
+                    if f.starts_with("a ") || f.starts_with("an ") {
+                        f
+                    } else {
+                        format!("a {f}")
+                    }
+                }
+            };
+            let qty = f;
+            if *optional {
+                Some(format!("you may put {qty} from among them onto the battlefield"))
+            } else {
+                Some(format!("put {qty} from among them onto the battlefield"))
+            }
+        }
+        Effect::PutRest {
+            zone: crate::ir::Zone::Graveyard,
+        } => Some("Put the rest into your graveyard".into()),
+        Effect::PutOntoBattlefield {
+            filter,
+            from: crate::ir::Zone::Hand,
+            optional,
+            tapped,
+        } => {
+            let f = np_filter(filter)?;
+            let art = if f.starts_with("a ") || f.starts_with("an ") {
+                f
+            } else {
+                format!("a {f}")
+            };
+            let mut s = if *optional {
+                format!("you may put {art} from your hand onto the battlefield")
+            } else {
+                format!("put {art} from your hand onto the battlefield")
+            };
+            if *tapped {
+                s.push_str(" tapped");
+            }
+            Some(s)
         }
         Effect::Sacrifice {
             filter,
@@ -408,7 +528,18 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             }
             Some(s)
         }
-        Effect::Tap { filter } => Some(format!("tap {}", np_filter(filter)?)),
+        Effect::Tap { filter } => {
+            if filter.characteristics.types.as_slice() == ["creature"]
+                && filter.context.status.as_slice() == ["enchanted"]
+                && filter.context.controller.is_none()
+                && filter.selection.is_empty()
+                && filter.text.is_none()
+            {
+                Some("tap enchanted creature".into())
+            } else {
+                Some(format!("tap {}", np_filter(filter)?))
+            }
+        }
         Effect::Untap { what } => Some(format!("untap {}", emit_object_ref_np(what)?)),
         Effect::Fight { subject, filter } => {
             let filter = np_filter(filter)?;
@@ -489,6 +620,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         }
         Effect::Reveal {
             filter,
+            count,
             to_hand,
             optional,
             text,
@@ -496,14 +628,23 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
                 return Some(t.trim().trim_end_matches('.').to_string());
             }
-            let f = np_filter(filter)?;
+            if let Some(n) = count {
+                let cards = match *n {
+                    1 => "card".to_string(),
+                    8 => "eight cards".to_string(),
+                    6 => "six cards".to_string(),
+                    other => format!("{other} cards"),
+                };
+                return Some(format!("Reveal the top {cards} of your library"));
+            }
+            let np = np_filter(filter)?;
             let mut s = if *optional {
-                format!("you may reveal {f}")
+                format!("you may reveal {np} from among them")
             } else {
-                format!("reveal {f}")
+                format!("reveal {np} from among them")
             };
             if *to_hand {
-                s.push_str(" from among them and put it into your hand");
+                s.push_str(" and put it into your hand");
             }
             Some(s)
         }
@@ -581,6 +722,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         }
         Effect::Damage {
             amount,
+            x: None,
             targets,
             recipients,
             dealer,
@@ -588,7 +730,8 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             emit_damage_recipients(*amount, recipients, dealer.as_ref())
         }
         Effect::Damage {
-            amount,
+            amount: _,
+            x: Some(xdef),
             targets,
             recipients,
             dealer,
@@ -599,7 +742,36 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                         .as_ref()
                         .and_then(|d| d.emit_short())
                         .or_else(|| ctx.source_name.map(|n| n.split(',').next().unwrap_or(n).trim().to_string()))?;
-                    return Some(format!("{name} deals {amount} damage to any target"));
+                    let target_phrase = if filter.text.as_deref() == Some("any other target") {
+                        "any other target"
+                    } else {
+                        "any target"
+                    };
+                    let amt = emit_damage_x_amount(xdef, dealer.as_ref())?;
+                    return Some(format!("{name} deals {amt} to {target_phrase}"));
+                }
+            }
+            None
+        }
+        Effect::Damage {
+            amount,
+            x: None,
+            targets,
+            recipients,
+            dealer,
+        } if recipients.is_empty() => {
+            if let [Target::Target { filter }] = targets.as_slice() {
+                if filter.any_target == Some(true) {
+                    let name = dealer
+                        .as_ref()
+                        .and_then(|d| d.emit_short())
+                        .or_else(|| ctx.source_name.map(|n| n.split(',').next().unwrap_or(n).trim().to_string()))?;
+                    let target_phrase = if filter.text.as_deref() == Some("any other target") {
+                        "any other target"
+                    } else {
+                        "any target"
+                    };
+                    return Some(format!("{name} deals {amount} damage to {target_phrase}"));
                 }
             }
             None
@@ -658,16 +830,33 @@ fn emit_each_filter(f: &crate::ir::ObjectFilter) -> Option<String> {
 pub(crate) fn emit_spell_effects(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
     if let [Effect::Damage {
         amount,
+        x,
         targets,
         recipients,
-        ..
+        dealer,
     }] = fx
     {
         if recipients.is_empty() {
             if let [Target::Target { filter }] = targets.as_slice() {
                 if filter.any_target == Some(true) {
-                    let name = ctx.source_name?;
-                    return Some(format!("{name} deals {amount} damage to any target."));
+                    let name = dealer
+                        .as_ref()
+                        .and_then(|d| d.emit_short())
+                        .or_else(|| {
+                            ctx.source_name.map(|n| {
+                                n.split(',').next().unwrap_or(n).trim().to_string()
+                            })
+                        })?;
+                    let target_phrase = if filter.text.as_deref() == Some("any other target") {
+                        "any other target"
+                    } else {
+                        "any target"
+                    };
+                    if let Some(xdef) = x {
+                        let amt = emit_damage_x_amount(xdef, dealer.as_ref())?;
+                        return Some(format!("{name} deals {amt} to {target_phrase}"));
+                    }
+                    return Some(format!("{name} deals {amount} damage to {target_phrase}."));
                 }
             }
         }
@@ -1149,6 +1338,97 @@ fn emit_copy_except(ex: &CopyExcept) -> Option<String> {
         chunks.push(last);
         Some(chunks.join(", "))
     }
+}
+
+fn emit_continuous_mods(
+    mods: &[crate::ir::ContinuousMod],
+    condition: Option<&crate::ir::Condition>,
+) -> Option<String> {
+    use crate::ir::ContinuousMod;
+    if mods.is_empty() {
+        return None;
+    }
+    if mods.len() == 2
+        && matches!(mods[0], ContinuousMod::LoseAllAbilities { .. })
+        && matches!(mods[1], ContinuousMod::CantBecomeUntapped { .. })
+    {
+        return Some(
+            "Enchanted creature loses all abilities and can't become untapped".into(),
+        );
+    }
+    if mods.len() == 2
+        && matches!(mods[0], ContinuousMod::CantAttackYou { .. })
+        && matches!(mods[1], ContinuousMod::CantBlockCreaturesYouControl { .. })
+    {
+        return Some(
+            "Creatures with flying can't attack you or block creatures you control".into(),
+        );
+    }
+    if matches!(mods, [ContinuousMod::CastAsThoughFlash]) {
+        let cond = match condition {
+            Some(crate::ir::Condition::RawCondition { text }) => text.as_str(),
+            _ => return None,
+        };
+        return Some(format!(
+            "As long as {cond}, you may cast spells as though they had flash"
+        ));
+    }
+    None
+}
+
+fn emit_damage_x_amount(x: &XDef, dealer: Option<&ObjectRef>) -> Option<String> {
+    match x {
+        XDef::Characteristic { which, .. } => {
+            let char_word = match which {
+                CharacteristicKey::Power => "power",
+                CharacteristicKey::Toughness => "toughness",
+                CharacteristicKey::ManaValue => "mana value",
+            };
+            // Named dealers in grants often use "his" (Iron Fist); anaphora use "its".
+            let poss = match dealer {
+                Some(ObjectRef::It | ObjectRef::This) | None => "its",
+                Some(ObjectRef::Filter { .. }) => "his",
+                _ => "its",
+            };
+            Some(format!("damage equal to {poss} {char_word}"))
+        }
+        XDef::Count { .. } => None,
+    }
+}
+
+fn emit_granted_ability_quote(abilities: &[crate::ir::Ability], ctx: &EmitCtx<'_>) -> Option<String> {
+    use crate::ir::Ability;
+    let [Ability::ActivatedAbility {
+        costs: Some(costs),
+        effects: Some(effects),
+        ..
+    }] = abilities
+    else {
+        return None;
+    };
+    let mut cost_parts = Vec::new();
+    if let Some(m) = &costs.mana_cost {
+        cost_parts.push(m.clone());
+    }
+    if costs.tap == Some(true) {
+        cost_parts.push("{T}".into());
+    }
+    if let Some(extra) = &costs.extra {
+        cost_parts.extend(extra.iter().cloned());
+    }
+    if cost_parts.is_empty() {
+        return None;
+    }
+    let cost = cost_parts.join(", ");
+    let body = emit_spell_effects(effects, ctx)?
+        .trim()
+        .trim_end_matches('.')
+        .to_string();
+    if body.is_empty() {
+        return None;
+    }
+    // Nested damage already includes dealer name; strip trailing period from emit_spell_effects.
+    Some(format!("{cost}: {body}"))
 }
 
 fn emit_xdef_where(x: &XDef) -> Option<String> {

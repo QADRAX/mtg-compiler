@@ -2,14 +2,27 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::ir::ability::Ability;
 use crate::ir::cast_condition::CastCondition;
+use crate::ir::condition::Condition;
 use crate::ir::copy_spec::CopySpec;
 use crate::ir::duration::Duration;
-use crate::ir::filter::{ObjectFilter, ObjectRef, Quantity, Recipient, Zone};
+use crate::ir::filter::{ObjectFilter, ObjectRef, Quantity, QuantitySpec, Recipient, Zone};
 use crate::ir::object::AsPermanent;
 use crate::ir::target::{EffectTo, Target};
 use crate::ir::type_change::TypeChange;
 use crate::ir::x_def::XDef;
+
+/// One continuous restriction / grant inside [`Effect::Continuous`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+pub enum ContinuousMod {
+    LoseAllAbilities { on: ObjectRef },
+    CantBecomeUntapped { on: ObjectRef },
+    CantAttackYou { who: ObjectFilter },
+    CantBlockCreaturesYouControl { who: ObjectFilter },
+    CastAsThoughFlash,
+}
 
 /// Where a library search puts the found card.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -37,6 +50,9 @@ pub enum PumpAxis {
 pub enum Effect {
     Damage {
         amount: i64,
+        /// When set, amount is ignored on emit (`damage equal to … power`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        x: Option<XDef>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         targets: Vec<Target>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -63,12 +79,16 @@ pub enum Effect {
         keyword: String,
         to: EffectTo,
     },
-    /// `NAME gains "{T}: …" until end of turn` — quoted granted ability text.
+    /// `NAME gains "{T}: …" until end of turn` — nested ability when closed.
     GrantAbility {
-        text: String,
         to: EffectTo,
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        until_end_of_turn: bool,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        abilities: Vec<Ability>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        duration: Option<Duration>,
+        /// Residual only if quoted body cannot parse.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
     },
     /// Continuous power/toughness modification (Aura/Equipment grants).
     ModifyPt {
@@ -146,9 +166,13 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         text: Option<String>,
     },
-    /// `you may reveal … from among them and put it into your hand`.
+    /// `you may reveal … from among them…` / `Reveal the top N cards of your library`.
     Reveal {
+        #[serde(default)]
         filter: ObjectFilter,
+        /// Dig: top N of library (filter empty).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        count: Option<i64>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         to_hand: bool,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -228,6 +252,39 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         random: bool,
     },
+    /// `You may cast a spell from among them …`.
+    MayCastFromAmong {
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        optional: bool,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        without_paying_mana_cost: bool,
+        #[serde(default)]
+        filter: ObjectFilter,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
+    },
+    /// `You may put a … card from among them onto the battlefield`.
+    PutFromAmong {
+        filter: ObjectFilter,
+        zone: Zone,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        optional: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        quantity: Option<QuantitySpec>,
+    },
+    /// `Put the rest into your graveyard` (not library bottom).
+    PutRest {
+        zone: Zone,
+    },
+    /// `you may put a land card from your hand onto the battlefield tapped`.
+    PutOntoBattlefield {
+        filter: ObjectFilter,
+        from: Zone,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        optional: bool,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        tapped: bool,
+    },
     /// `Until the end of your next turn, you may play that card.`
     MayPlay {
         what: ObjectRef,
@@ -302,9 +359,16 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         text: Option<String>,
     },
-    /// Continuous static English kept through strip (restrictions / as-long-as).
+    /// Continuous static effects (restrictions / as-long-as); residual `text` only.
     Continuous {
-        text: String,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        mods: Vec<ContinuousMod>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        duration: Option<Duration>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        condition: Option<Condition>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
     },
     /// `return … from your graveyard to your hand` / `return that card to its owner's hand`.
     ReturnToHand {

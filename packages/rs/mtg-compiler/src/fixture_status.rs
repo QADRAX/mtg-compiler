@@ -221,7 +221,6 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             Effect::MayPlay { what, .. } => walk_object_ref(what, out),
             Effect::GainControl { filter, .. } => walk_filter(filter, out),
             Effect::CantBeBlocked { subject } => walk_object_ref(subject, out),
-            Effect::GrantAbility { to, .. } => walk_effect_to(to, out),
             Effect::GrantKeyword { to, .. }
             | Effect::ModifyPt { to, .. }
             | Effect::CantAttackOrBlock { to } => walk_effect_to(to, out),
@@ -268,7 +267,32 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                     walk_object_ref(s, out);
                 }
             }
-            Effect::Continuous { text } => mark_swallowed(text, out),
+            Effect::Continuous { text: Some(t), .. } => mark_swallowed(t, out),
+            Effect::Continuous { .. } => {}
+            Effect::GrantAbility {
+                to,
+                abilities,
+                text,
+                ..
+            } => {
+                walk_effect_to(to, out);
+                if let Some(t) = text {
+                    mark_swallowed(t, out);
+                }
+                for a in abilities {
+                    walk_ability(a, out);
+                }
+            }
+            Effect::MayCastFromAmong { filter, text, .. } => {
+                walk_filter(filter, out);
+                if let Some(t) = text {
+                    mark_swallowed(t, out);
+                }
+            }
+            Effect::PutFromAmong { filter, .. } | Effect::PutOntoBattlefield { filter, .. } => {
+                walk_filter(filter, out);
+            }
+            Effect::PutRest { .. } => {}
             Effect::Pump {
                 on,
                 x,

@@ -308,7 +308,7 @@ pub(crate) fn looks_like_then_chain(fx: &[Effect]) -> bool {
                 at_next_end_step: false,
                 ..
             }
-        ]
+        ] | [Effect::DrawCards { .. }, Effect::PutOntoBattlefield { .. }]
     )
 }
 
@@ -358,6 +358,22 @@ pub(crate) fn looks_like_sentence_chain(fx: &[Effect]) -> bool {
                 Effect::PutCounters { .. }
             ]
             | [Effect::Pump { .. }, Effect::ChooseNewTargets { .. }]
+            | [
+                Effect::Look { .. },
+                Effect::MayCastFromAmong { .. },
+                Effect::PutRestOnBottom { .. }
+            ]
+            | [
+                Effect::Reveal { count: Some(_), .. },
+                Effect::PutFromAmong { .. },
+                Effect::PutRest { .. }
+            ]
+            | [
+                Effect::Reveal { count: Some(_), .. },
+                Effect::PutFromAmong { .. },
+                Effect::IfCast { .. },
+                Effect::PutRest { .. }
+            ]
             | [Effect::Look { .. }, Effect::PutRestOnBottom { .. }]
             | [
                 Effect::Look { .. },

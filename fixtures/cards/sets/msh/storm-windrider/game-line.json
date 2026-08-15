@@ -57,7 +57,40 @@
             "effects": [
               {
                 "kind": "continuous",
-                "text": "Creatures with flying can't attack you or block creatures you control"
+                "mods": [
+                  {
+                    "kind": "cant_attack_you",
+                    "who": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ],
+                        "keywords": [
+                          "flying"
+                        ]
+                      },
+                      "context": {
+                        "barePlural": true
+                      }
+                    }
+                  },
+                  {
+                    "kind": "cant_block_creatures_you_control",
+                    "who": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ],
+                        "keywords": [
+                          "flying"
+                        ]
+                      },
+                      "context": {
+                        "barePlural": true
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -100,16 +133,6 @@
           }
         ]
       }
-    }
-  ],
-  "diagnostics": [
-    {
-      "code": "parse.keep_text_effect",
-      "severity": "warning",
-      "oracleKey": "Storm, Windrider",
-      "message": "Effect kind tagged but payload is keep-text",
-      "path": "playLines[0].asPermanent.abilities[1].effects[0]",
-      "snippet": "Creatures with flying can't attack you or block creatures you control"
     }
   ],
   "coverage": {

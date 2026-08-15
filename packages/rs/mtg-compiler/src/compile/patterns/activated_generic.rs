@@ -7,6 +7,15 @@ use crate::ir::{Ability, ActivationCosts, Effect};
 /// Parses a generic activated ability with typed costs and best-effort effects.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
     let (ability_name, body) = split_ability_word(stripped);
+    let ability = parse_activated_line(body, ability_name)?;
+    Some(PatternMatch::abilities("", vec![ability]))
+}
+
+/// Parse `{costs}: effects` into an [`Ability::ActivatedAbility`] (also used for grant quotes).
+pub(crate) fn parse_activated_line(
+    body: &str,
+    ability_name: Option<String>,
+) -> Option<Ability> {
     let colon = body.find(':')?;
     let before = body[..colon].trim();
     let after = body[colon + 1..].trim();
@@ -16,19 +25,16 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     let costs = parse_costs(before)?;
     let (effect_text, timing) = split_timing(after);
     let effects = parse_effects(&effect_text);
-    Some(PatternMatch::abilities(
-        "",
-        vec![Ability::ActivatedAbility {
-            name: ability_name,
-            costs: Some(costs),
-            effects: Some(effects),
-            tags: None,
-            limits: None,
-            oracle_snippet: None,
-            timing,
-            oracle_paragraph: None,
-        }],
-    ))
+    Some(Ability::ActivatedAbility {
+        name: ability_name,
+        costs: Some(costs),
+        effects: Some(effects),
+        tags: None,
+        limits: None,
+        oracle_snippet: None,
+        timing,
+        oracle_paragraph: None,
+    })
 }
 
 fn looks_like_cost(before: &str) -> bool {

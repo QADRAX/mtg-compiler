@@ -53,14 +53,22 @@
             "kind": "spell_ability",
             "effects": [
               {
-                "kind": "look",
-                "zone": "library",
-                "text": "Reveal the top eight cards of your library"
+                "kind": "reveal",
+                "filter": {},
+                "count": 8
               },
               {
-                "kind": "look",
-                "zone": "library",
-                "text": "You may put a creature card from among them onto the battlefield"
+                "kind": "put_from_among",
+                "filter": {
+                  "kind": "card",
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  }
+                },
+                "zone": "battlefield",
+                "optional": true
               },
               {
                 "kind": "if_cast",
@@ -68,52 +76,33 @@
                   "kind": "additional_paid",
                   "id": "teamwork"
                 },
-                "effects": [],
-                "text": "If this spell was cast using teamwork, put any number of creature cards from among them onto the battlefield instead"
+                "instead": true,
+                "effects": [
+                  {
+                    "kind": "put_from_among",
+                    "filter": {
+                      "kind": "card",
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      }
+                    },
+                    "zone": "battlefield",
+                    "quantity": {
+                      "kind": "one_or_more"
+                    }
+                  }
+                ]
               },
               {
-                "kind": "look",
-                "zone": "library",
-                "text": "Put the rest into your graveyard"
+                "kind": "put_rest",
+                "zone": "graveyard"
               }
             ]
           }
         ]
       }
-    }
-  ],
-  "diagnostics": [
-    {
-      "code": "parse.keep_text_effect",
-      "severity": "warning",
-      "oracleKey": "Earth's Mightiest Heroes",
-      "message": "Effect kind tagged but payload is keep-text",
-      "path": "playLines[0].asSpell.abilities[0].effects[0]",
-      "snippet": "Reveal the top eight cards of your library"
-    },
-    {
-      "code": "parse.keep_text_effect",
-      "severity": "warning",
-      "oracleKey": "Earth's Mightiest Heroes",
-      "message": "Effect kind tagged but payload is keep-text",
-      "path": "playLines[0].asSpell.abilities[0].effects[1]",
-      "snippet": "You may put a creature card from among them onto the battlefield"
-    },
-    {
-      "code": "parse.keep_text_effect",
-      "severity": "warning",
-      "oracleKey": "Earth's Mightiest Heroes",
-      "message": "Effect kind tagged but payload is keep-text",
-      "path": "playLines[0].asSpell.abilities[0].effects[2]",
-      "snippet": "If this spell was cast using teamwork, put any number of creature cards from amo"
-    },
-    {
-      "code": "parse.keep_text_effect",
-      "severity": "warning",
-      "oracleKey": "Earth's Mightiest Heroes",
-      "message": "Effect kind tagged but payload is keep-text",
-      "path": "playLines[0].asSpell.abilities[0].effects[3]",
-      "snippet": "Put the rest into your graveyard"
     }
   ],
   "coverage": {

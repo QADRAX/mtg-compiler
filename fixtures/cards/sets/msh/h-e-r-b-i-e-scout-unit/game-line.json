@@ -55,24 +55,23 @@
                 "amount": 1
               },
               {
-                "kind": "look",
-                "zone": "library",
-                "text": "you may put a land card from your hand onto the battlefield tapped"
+                "kind": "put_onto_battlefield",
+                "filter": {
+                  "kind": "card",
+                  "characteristics": {
+                    "types": [
+                      "land"
+                    ]
+                  }
+                },
+                "from": "hand",
+                "optional": true,
+                "tapped": true
               }
             ]
           }
         ]
       }
-    }
-  ],
-  "diagnostics": [
-    {
-      "code": "parse.keep_text_effect",
-      "severity": "warning",
-      "oracleKey": "H.E.R.B.I.E. Scout Unit",
-      "message": "Effect kind tagged but payload is keep-text",
-      "path": "playLines[0].asPermanent.abilities[1].effects[1]",
-      "snippet": "you may put a land card from your hand onto the battlefield tapped"
     }
   ],
   "coverage": {

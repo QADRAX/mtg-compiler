@@ -1,6 +1,7 @@
 //! Pattern registry: ordered try_parse → typed Ability / UseLine / CostPatch.
 
 mod activated_generic;
+pub(crate) use activated_generic::parse_activated_line;
 mod aura_equip_grant;
 mod begin_combat;
 mod cast_targets;

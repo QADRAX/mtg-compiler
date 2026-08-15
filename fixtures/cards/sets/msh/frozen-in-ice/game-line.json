@@ -86,22 +86,31 @@
             "effects": [
               {
                 "kind": "continuous",
-                "text": "Enchanted creature loses all abilities and can't become untapped"
+                "mods": [
+                  {
+                    "kind": "lose_all_abilities",
+                    "on": {
+                      "kind": "filter",
+                      "filter": {
+                        "text": "enchanted creature"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "cant_become_untapped",
+                    "on": {
+                      "kind": "filter",
+                      "filter": {
+                        "text": "enchanted creature"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
         ]
       }
-    }
-  ],
-  "diagnostics": [
-    {
-      "code": "parse.keep_text_effect",
-      "severity": "warning",
-      "oracleKey": "Frozen in Ice",
-      "message": "Effect kind tagged but payload is keep-text",
-      "path": "playLines[0].asPermanent.abilities[2].effects[0]",
-      "snippet": "Enchanted creature loses all abilities and can't become untapped"
     }
   ],
   "coverage": {

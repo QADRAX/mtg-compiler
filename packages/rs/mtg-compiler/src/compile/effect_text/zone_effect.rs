@@ -1,6 +1,6 @@
 //! Compile look / reveal / search / counter into typed IR.
 
-use crate::ir::{CastCondition, Effect, ObjectRef, SearchPut, Zone};
+use crate::ir::{CastCondition, Effect, ObjectFilter, ObjectRef, SearchPut, Zone};
 use crate::np;
 
 pub(super) fn try_look(lower: &str, text: &str) -> Option<Effect> {
@@ -31,10 +31,36 @@ pub(super) fn try_look(lower: &str, text: &str) -> Option<Effect> {
     })
 }
 
+/// `Reveal the top N cards of your library`.
+pub(super) fn try_reveal_top(lower: &str, text: &str) -> Option<Effect> {
+    let lower = lower.trim().trim_end_matches('.');
+    let _ = text;
+    let rest = lower.strip_prefix("reveal the top ")?;
+    let (count, after) = if rest.starts_with("card ") {
+        (Some(1i64), rest.strip_prefix("card ")?)
+    } else if let Some((n_s, rem)) = rest.split_once(" cards ") {
+        let n: i64 = n_s.trim().parse().ok().or_else(|| word_number(n_s.trim()))?;
+        (Some(n), rem)
+    } else {
+        return None;
+    };
+    let after = after.strip_prefix("of ")?.trim();
+    if !(after.starts_with("your library") || after == "your library") {
+        return None;
+    }
+    Some(Effect::Reveal {
+        filter: ObjectFilter::default(),
+        count,
+        to_hand: false,
+        optional: false,
+        text: None,
+    })
+}
+
 pub(super) fn try_reveal(lower: &str, text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
     let text = text.trim().trim_end_matches('.');
-    // Typed Reveal is “reveal … from among them …”; plain “reveal the top N …” stays residual.
+    // Typed Reveal is “reveal … from among them …”; plain “reveal the top N …” → try_reveal_top.
     if !lower.contains("from among them") {
         return None;
     }
@@ -77,6 +103,7 @@ pub(super) fn try_reveal(lower: &str, text: &str) -> Option<Effect> {
     }
     Some(Effect::Reveal {
         filter: np::parse(filter_t),
+        count: None,
         to_hand,
         optional,
         text: None,

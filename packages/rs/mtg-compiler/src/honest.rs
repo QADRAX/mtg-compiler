@@ -146,17 +146,40 @@ fn strip_effect(e: &mut Effect) {
         }
         // Typed operands kept through strip.
         Effect::Fight { .. }
-        | Effect::GrantAbility { .. }
         | Effect::ReturnToBattlefield { .. }
         | Effect::ChooseNewTargets { .. }
         | Effect::SpellsCostLess { .. }
         | Effect::PutRestOnBottom { .. }
+        | Effect::PutRest { .. }
         | Effect::MayPlay { .. }
-        | Effect::Continuous { .. }
         | Effect::MaySacrificeOrDiscard { .. }
         | Effect::MayPay { .. }
         | Effect::GainControl { .. }
         | Effect::CantBeBlocked { .. } => {}
+        Effect::GrantAbility {
+            abilities,
+            text,
+            ..
+        } => {
+            if !abilities.is_empty() {
+                *text = None;
+            }
+            strip_abilities(abilities);
+        }
+        Effect::Continuous {
+            mods,
+            text,
+            ..
+        } => {
+            if !mods.is_empty() {
+                *text = None;
+            }
+        }
+        Effect::MayCastFromAmong { text, filter: _, .. } => {
+            // Keep residual MV text; clear only when fully closed (filter closed + no text needed).
+            let _ = text;
+        }
+        Effect::PutFromAmong { .. } | Effect::PutOntoBattlefield { .. } => {}
         // Look residuals (dig / put-from-among / reveal-top) keep `text` until typed.
         Effect::Look {
             text,
@@ -240,7 +263,9 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
         matches!(
             e,
             Effect::Clause { .. }
-                | Effect::Continuous { .. }
+                | Effect::Continuous { text: Some(_), .. }
+                | Effect::GrantAbility { text: Some(_), .. }
+                | Effect::MayCastFromAmong { text: Some(_), .. }
                 | Effect::Look { text: Some(_), .. }
                 | Effect::Reveal { text: Some(_), .. }
                 | Effect::Search { text: Some(_), .. }

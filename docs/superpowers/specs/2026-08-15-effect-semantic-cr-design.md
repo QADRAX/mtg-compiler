@@ -143,7 +143,7 @@ This separates **pipeline pass** from **semantic typedness** without breaking ho
 | **3** | `CopySpec` → `BecomesCopy` / `Copy` | Absorbing Man, Taskmaster, Shuri, Secret Invasion; Fin Fang Foom, Echo |
 | **4** | `TypeChange` → `Becomes`; Continuous slices | Iron Man Armor, Reptil; Frozen in Ice, Storm Windrider, Captain Mar-Vell |
 | **5** | Zone verbs: Look / Reveal / Search / Return / Counter | H.E.R.B.I.E., Cosmic Cube, Avengers Tower; Chord of Calling, Evolving Wilds |
-| **6** | `GrantAbility` nested; residual Continuous / Clause triage | gaps-topk driven |
+| **6** | `GrantAbility` nested; Continuous mods; dig payoffs (MSH) | Iron Fist; Frozen/Storm/Mar-Vell; Cosmic, EMH, HERBIE — **detail:** [wave 6 design](./2026-08-15-effect-semantic-cr-wave6-design.md) |
 
 Per wave: compile closes shape → structural emitter → strip clears `text` → rewrite touched goldens → `cargo test` + `check-baseline msh`.
 

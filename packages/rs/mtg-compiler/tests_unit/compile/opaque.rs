@@ -44,6 +44,7 @@ fn any_target_damage_not_opaque() {
     let pl = dummy_permanent(vec![Ability::SpellAbility {
         effects: Some(vec![Effect::Damage {
             amount: 2,
+            x: None,
             targets: vec![Target::Target {
                 filter: TargetFilter::any_target(),
             }],
@@ -62,6 +63,7 @@ fn text_filter_damage_is_opaque() {
         chapter: 2,
         effects: vec![Effect::Damage {
             amount: 2,
+            x: None,
             targets: vec![Target::Target {
                 filter: TargetFilter {
                     any_target: None,

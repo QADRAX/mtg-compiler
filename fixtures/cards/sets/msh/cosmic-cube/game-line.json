@@ -52,9 +52,13 @@
                 "count": 6
               },
               {
-                "kind": "look",
-                "zone": "library",
-                "text": "You may cast a spell from among them with mana value less than or equal to the greatest power among attacking creatures you control without paying its mana cost"
+                "kind": "may_cast_from_among",
+                "optional": true,
+                "withoutPayingManaCost": true,
+                "filter": {
+                  "kind": "spell"
+                },
+                "text": "with mana value less than or equal to the greatest power among attacking creatures you control"
               },
               {
                 "kind": "put_rest_on_bottom",
@@ -73,7 +77,7 @@
       "oracleKey": "Cosmic Cube",
       "message": "Effect kind tagged but payload is keep-text",
       "path": "playLines[0].asPermanent.abilities[1].effects[1]",
-      "snippet": "You may cast a spell from among them with mana value less than or equal to the g"
+      "snippet": "with mana value less than or equal to the greatest power among attacking creatur"
     }
   ],
   "coverage": {

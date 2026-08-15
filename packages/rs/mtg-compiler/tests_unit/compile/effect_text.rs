@@ -755,3 +755,165 @@ fn gains_flying_ueot() {
         Effect::GrantKeyword { keyword, .. } if keyword == "flying"
     ));
 }
+
+#[test]
+fn grant_quoted_tap_damage_equal_power() {
+    use crate::ir::{Ability, CharacteristicKey, Duration, XDef};
+    let fx = parse_effect_text(
+        "Iron Fist gains \"{T}: Iron Fist deals damage equal to his power to any other target\" until end of turn.",
+    );
+    match &fx[0] {
+        Effect::GrantAbility {
+            text: None,
+            duration: Some(Duration::UntilEndOfTurn),
+            abilities,
+            ..
+        } => {
+            assert_eq!(abilities.len(), 1);
+            match &abilities[0] {
+                Ability::ActivatedAbility {
+                    costs: Some(c),
+                    effects: Some(eff),
+                    ..
+                } => {
+                    assert_eq!(c.tap, Some(true));
+                    assert!(matches!(
+                        &eff[0],
+                        Effect::Damage {
+                            x: Some(XDef::Characteristic {
+                                which: CharacteristicKey::Power,
+                                ..
+                            }),
+                            ..
+                        }
+                    ));
+                }
+                other => panic!("{other:?}"),
+            }
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn continuous_frozen_in_ice() {
+    use crate::ir::ContinuousMod;
+    let fx = parse_effect_text(
+        "Enchanted creature loses all abilities and can't become untapped.",
+    );
+    match &fx[0] {
+        Effect::Continuous {
+            mods,
+            text: None,
+            ..
+        } => {
+            assert_eq!(mods.len(), 2);
+            assert!(matches!(mods[0], ContinuousMod::LoseAllAbilities { .. }));
+            assert!(matches!(mods[1], ContinuousMod::CantBecomeUntapped { .. }));
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn continuous_storm_flying() {
+    let fx = parse_effect_text(
+        "Creatures with flying can't attack you or block creatures you control.",
+    );
+    match &fx[0] {
+        Effect::Continuous {
+            mods,
+            text: None,
+            ..
+        } => assert_eq!(mods.len(), 2),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn continuous_mar_vell_flash() {
+    use crate::ir::ContinuousMod;
+    let fx = parse_effect_text(
+        "As long as an opponent has cast a spell this turn, you may cast spells as though they had flash.",
+    );
+    match &fx[0] {
+        Effect::Continuous {
+            mods,
+            condition: Some(_),
+            text: None,
+            ..
+        } => assert!(matches!(mods[0], ContinuousMod::CastAsThoughFlash)),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn reveal_top_eight() {
+    let fx = parse_effect_text("Reveal the top eight cards of your library");
+    assert!(matches!(
+        &fx[0],
+        Effect::Reveal {
+            count: Some(8),
+            text: None,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn may_cast_from_among() {
+    let fx = parse_effect_text(
+        "You may cast a spell from among them with mana value less than or equal to the greatest power among attacking creatures you control without paying its mana cost",
+    );
+    match &fx[0] {
+        Effect::MayCastFromAmong {
+            optional: true,
+            without_paying_mana_cost: true,
+            text: Some(t),
+            ..
+        } => assert!(t.contains("mana value")),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn put_from_among_creature() {
+    let fx = parse_effect_text(
+        "You may put a creature card from among them onto the battlefield",
+    );
+    assert!(matches!(
+        &fx[0],
+        Effect::PutFromAmong {
+            optional: true,
+            zone: crate::ir::Zone::Battlefield,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn put_rest_graveyard() {
+    let fx = parse_effect_text("Put the rest into your graveyard");
+    assert!(matches!(
+        &fx[0],
+        Effect::PutRest {
+            zone: crate::ir::Zone::Graveyard
+        }
+    ));
+}
+
+#[test]
+fn put_land_from_hand() {
+    let fx = parse_effect_text(
+        "you may put a land card from your hand onto the battlefield tapped",
+    );
+    assert!(matches!(
+        &fx[0],
+        Effect::PutOntoBattlefield {
+            from: crate::ir::Zone::Hand,
+            optional: true,
+            tapped: true,
+            ..
+        }
+    ));
+}
