@@ -36,5 +36,5 @@ fn keyword_line_drops_reminder() {
     assert!(m
         .abilities
         .iter()
-        .all(|a| !matches!(a, Ability::KeywordLine { .. })));
+        .all(|a| !matches!(a, Ability::Unknown { .. })));
 }

@@ -46,8 +46,7 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "attacks_named",
-              "text": "Ant-Man"
+              "event": "attacks_named"
             },
             "effects": [
               {

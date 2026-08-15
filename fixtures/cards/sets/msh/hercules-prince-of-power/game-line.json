@@ -48,72 +48,33 @@
         },
         "abilities": [
           {
-            "kind": "activated_ability",
-            "costs": {
-              "manaCost": "{4}{G}"
-            },
-            "effects": [
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Hercules"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              },
-              {
-                "kind": "grant_keyword",
-                "keyword": "vigilance",
-                "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "He"
-                  }
-                }
-              },
-              {
-                "kind": "grant_keyword",
-                "keyword": "indestructible",
-                "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "He"
-                  }
-                }
-              },
-              {
-                "kind": "grant_keyword",
-                "keyword": "haste",
-                "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "He"
-                  }
-                }
-              }
-            ],
-            "tags": [
-              "power_up"
-            ],
-            "limits": {
-              "once": true,
-              "powerUp": true
-            },
-            "oracleSnippet": "Power-up — {4}{G}: Put a +1/+1 counter on Hercules. He gains vigilance, indestructible, and haste until end of turn."
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Hercules, Prince of Power",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Power-up — {4}{G}: Put a +1/+1 counter on Hercules. He gains vigilance, indestru"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Hercules, Prince of Power",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 8,
+    "typedRatio": 0.0
   }
 }

@@ -31,7 +31,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             let idx = lower_full.find(follow)?;
             let orig_follow = trimmed[idx..].trim().trim_end_matches('.').trim();
             let extra = crate::compile::parse_effect_text(orig_follow);
-            if extra.iter().any(|e| matches!(e, Effect::Clause { .. })) {
+            if extra.iter().any(|e| matches!(e, Effect::Unknown)) {
                 return None;
             }
             effects.extend(extra);

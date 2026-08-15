@@ -102,13 +102,15 @@ pub struct TypeChange {
 
 ### Honesty / opaque policy
 
-| Node state | Honest strip | `parse.opaque_effect` |
-|------------|--------------|------------------------|
-| Structured fields present; optional residual `text` | Clear recoverable `text` | No (unless residual marks partial) |
-| Keep-text only (`text` is the payload) | **Keep** `text` (pipeline) | **Yes** |
-| `Clause` | Clear (as today) | Via leftover `clause` |
+**Superseded for recoverable English:** see [Typed-only GameLine](./2026-08-15-typed-only-gameline-design.md). Residual `text` / keep-text Bucket A are **not** an IR strategy; untyped material is `Unknown` (empty). Diagnostics may carry snippets for humans.
 
-This separates **pipeline pass** from **semantic typedness** without breaking honest cards mid-migration.
+| Node state | Honest strip | Leftover |
+|------------|--------------|----------|
+| Fully structured | N/A (no recoverable text) | none |
+| `Unknown` | N/A | `unknown` → not honest |
+| `Clause` / keep-text | **removed from IR** | — |
+
+This separates **pipeline pass** from **semantic typedness** by requiring structure for both.
 
 ### Collapse rule
 

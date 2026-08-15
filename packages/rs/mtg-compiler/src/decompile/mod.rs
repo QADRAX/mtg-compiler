@@ -178,13 +178,8 @@ fn emit_oracle_text(abilities: &[Ability], ctx: &EmitCtx<'_>) -> Option<String> 
             i += 1;
             continue;
         }
-        if let Ability::KeywordLine { text } = &abilities[i] {
-            let t = text.trim();
-            if !t.is_empty() {
-                paras.push(t.to_string());
-            }
-            i += 1;
-            continue;
+        if let Ability::Unknown = &abilities[i] {
+            return None;
         }
         // Typed emitters first (honest round-trip).
         if let Some(typed) = wording::emit_ability(&abilities[i], ctx) {
@@ -192,21 +187,11 @@ fn emit_oracle_text(abilities: &[Ability], ctx: &EmitCtx<'_>) -> Option<String> 
             i += 1;
             continue;
         }
-        if let Ability::RawClause { text } = &abilities[i] {
-            let t = text.trim();
-            if !t.is_empty() {
-                paras.push(t.to_string());
-            }
-            i += 1;
-            continue;
+        if let Ability::Unknown = &abilities[i] {
+            return None;
         }
-        if let Some(p) = abilities[i].oracle_paragraph() {
-            let t = p.trim();
-            if !t.is_empty() {
-                paras.push(t.to_string());
-            }
-        }
-        i += 1;
+        // Untyped / non-emittable ability — fail the card emit.
+        return None;
     }
     if paras.is_empty() {
         None
@@ -222,25 +207,8 @@ fn keyword_covered_by_abilities(slug: &str, abilities: &[Ability]) -> bool {
     })
 }
 
-fn keyword_covered_by_line(slug: &str, abilities: &[Ability]) -> bool {
-    let Some(title) = wording::emit_keyword_slug(slug) else {
-        return false;
-    };
-    let title_l = title.to_ascii_lowercase();
-    let slug_l = slug.replace('_', " ");
-    abilities.iter().any(|a| {
-        let Ability::KeywordLine { text } = a else {
-            return false;
-        };
-        let line = text.to_ascii_lowercase().replace('-', " ");
-        line.split(',').any(|part| {
-            let p = part.trim();
-            p == title_l
-                || p == slug_l
-                || p.starts_with(&format!("{title_l} "))
-                || p.starts_with(&format!("{slug_l} "))
-        }) || line.contains(&title_l)
-    })
+fn keyword_covered_by_line(_slug: &str, _abilities: &[Ability]) -> bool {
+    false
 }
 
 trait PlayLineDecompile {

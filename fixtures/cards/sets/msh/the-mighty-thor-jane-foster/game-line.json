@@ -56,8 +56,7 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "attacks_named",
-              "text": "The Mighty Thor"
+              "event": "attacks_named"
             },
             "effects": [
               {

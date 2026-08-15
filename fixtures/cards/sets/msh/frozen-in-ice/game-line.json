@@ -91,18 +91,14 @@
                     "kind": "lose_all_abilities",
                     "on": {
                       "kind": "filter",
-                      "filter": {
-                        "text": "enchanted creature"
-                      }
+                      "filter": {}
                     }
                   },
                   {
                     "kind": "cant_become_untapped",
                     "on": {
                       "kind": "filter",
-                      "filter": {
-                        "text": "enchanted creature"
-                      }
+                      "filter": {}
                     }
                   }
                 ]

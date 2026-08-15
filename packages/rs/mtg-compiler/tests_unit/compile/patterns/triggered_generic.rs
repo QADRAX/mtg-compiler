@@ -52,7 +52,7 @@ fn parses_enrage() {
         } => {
             assert_eq!(name.as_deref(), Some("Enrage"));
             assert_eq!(w.event, "dealt_damage_named");
-            assert_eq!(w.text.as_deref(), Some("Red Hulk"));
+            
         }
         other => panic!("{other:?}"),
     }
@@ -164,7 +164,6 @@ fn classifies_this_creature_enters_as_etb() {
             when: Some(w), ..
         } => {
             assert_eq!(w.event, "etb");
-            assert!(w.text.is_none());
         }
         other => panic!("{other:?}"),
     }
@@ -231,7 +230,7 @@ fn classifies_short_name_etb() {
             when: Some(w), ..
         } => {
             assert_eq!(w.event, "etb_named");
-            assert_eq!(w.text.as_deref(), Some("Bullseye"));
+            
         }
         other => panic!("{other:?}"),
     }

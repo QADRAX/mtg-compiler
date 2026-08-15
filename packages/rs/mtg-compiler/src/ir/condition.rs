@@ -10,7 +10,7 @@ pub enum Condition {
         counter: String,
         on: String,
     },
-    RawCondition {
-        text: String,
-    },
+    ThisAuraLeavesBattlefield,
+    ThisEnchantmentLeavesBattlefield,
+    OpponentHasCastSpellThisTurn,
 }

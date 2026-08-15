@@ -23,7 +23,6 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         vec![Ability::ReplacementEffect {
             when: "enters".into(),
             effects: vec![Effect::EntersTapped],
-            oracle_paragraph: None,
         }],
     ))
 }

@@ -51,35 +51,33 @@
             "keyword": "vigilance"
           },
           {
-            "kind": "activated_ability",
-            "costs": {
-              "manaCost": "{1}",
-              "tap": true
-            },
-            "effects": [
-              {
-                "kind": "copy",
-                "what": {
-                  "kind": "target",
-                  "filter": {
-                    "text": "target activated or triggered ability you control from a creature source"
-                  }
-                }
-              },
-              {
-                "kind": "choose_new_targets",
-                "optional": true,
-                "forWhat": "the copy"
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Echo, Perceptive Prodigy",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "{1}, {T}: Copy target activated or triggered ability you control from a creature"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Echo, Perceptive Prodigy",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

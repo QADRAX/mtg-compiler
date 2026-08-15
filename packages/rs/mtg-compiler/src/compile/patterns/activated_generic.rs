@@ -25,15 +25,16 @@ pub(crate) fn parse_activated_line(
     let costs = parse_costs(before)?;
     let (effect_text, timing) = split_timing(after);
     let effects = parse_effects(&effect_text);
+    // Activate-only English is gone from IR → whole ability Unknown.
+    if timing.is_some() {
+        return Some(Ability::Unknown);
+    }
     Some(Ability::ActivatedAbility {
         name: ability_name,
         costs: Some(costs),
         effects: Some(effects),
         tags: None,
         limits: None,
-        oracle_snippet: None,
-        timing,
-        oracle_paragraph: None,
     })
 }
 

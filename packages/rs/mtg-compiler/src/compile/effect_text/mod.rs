@@ -128,14 +128,11 @@ fn sentence_after_quote(chars: &[char], mut i: usize) -> bool {
     chars.get(i).is_some_and(|c| c.is_ascii_uppercase())
 }
 
-fn clause(text: &str) -> Effect {
-    Effect::Clause {
-        verb: Some(detect_verb(text)),
-        text: text.trim().trim_end_matches('.').to_string(),
-    }
+fn clause(_text: &str) -> Effect {
+    Effect::Unknown
 }
 
-fn detect_verb(text: &str) -> String {
+fn _detect_verb(text: &str) -> String {
     let l = text.to_ascii_lowercase();
     for (needle, verb) in [
         ("create ", "create"),
@@ -347,9 +344,7 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         }]);
     }
     if lower.starts_with("transform ") {
-        return Some(vec![Effect::TransformPermanent {
-            text: Some(text.to_string()),
-        }]);
+        return Some(vec![Effect::TransformPermanent]);
     }
     if lower.starts_with("sacrifice this") || lower == "sacrifice it" {
         return Some(vec![Effect::SacrificeSelf]);
@@ -403,11 +398,11 @@ fn try_may_then_you_do(text: &str, lower: &str) -> Option<Vec<Effect>> {
     let may_text = text[..may_end].trim();
     let payoff = text[payoff_start..].trim().trim_end_matches('.');
     let may_fx = try_one(may_text)?;
-    if may_fx.iter().any(|e| matches!(e, Effect::Clause { .. })) {
+    if may_fx.iter().any(|e| matches!(e, Effect::Unknown)) {
         return None;
     }
     let payoff_fx = parse_effect_text(payoff);
-    if payoff_fx.is_empty() || payoff_fx.iter().any(|e| matches!(e, Effect::Clause { .. })) {
+    if payoff_fx.is_empty() || payoff_fx.iter().any(|e| matches!(e, Effect::Unknown)) {
         return None;
     }
     let mut out = may_fx;
@@ -537,8 +532,8 @@ fn try_teamwork_instead(lower: &str, text: &str) -> Option<Effect> {
             let right_fx = parse_effect_text(&format!("you gain {right}"));
             if left_fx.len() == 1
                 && right_fx.len() == 1
-                && !matches!(left_fx[0], Effect::Clause { .. })
-                && !matches!(right_fx[0], Effect::Clause { .. })
+                && !matches!(left_fx[0], Effect::Unknown)
+                && !matches!(right_fx[0], Effect::Unknown)
             {
                 effects = left_fx;
                 effects.extend(right_fx);
@@ -552,14 +547,12 @@ fn try_teamwork_instead(lower: &str, text: &str) -> Option<Effect> {
             when: CastCondition::additional_paid("teamwork"),
             effects: vec![],
             instead,
-            text: Some(full),
         });
     }
     Some(Effect::IfCast {
         when: CastCondition::additional_paid("teamwork"),
         effects,
         instead,
-        text: None,
     })
 }
 
@@ -567,22 +560,7 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
     if effects.is_empty() {
         return false;
     }
-    !effects.iter().any(|e| {
-        matches!(
-            e,
-            Effect::Clause { .. }
-                | Effect::Becomes { text: Some(_), .. }
-                | Effect::Pump { text: Some(_), .. }
-                | Effect::BecomesCopy { text: Some(_), .. }
-                | Effect::Copy { text: Some(_), .. }
-                | Effect::Continuous { .. }
-                | Effect::Look { text: Some(_), .. }
-                | Effect::Reveal { text: Some(_), .. }
-                | Effect::Search { text: Some(_), .. }
-                | Effect::CounterSpell { text: Some(_), .. }
-                | Effect::IfCast { .. }
-        ) || matches!(e, Effect::GrantAbility { text: Some(t), .. } if !t.is_empty())
-    })
+    !effects.iter().any(|e| matches!(e, Effect::Unknown))
 }
 
 fn try_variable_pump(lower: &str, text: &str) -> Option<Effect> {
@@ -621,13 +599,16 @@ fn try_variable_pump(lower: &str, text: &str) -> Option<Effect> {
         return None;
     }
     let full = text.to_string();
+    if !ok {
+        let _ = full;
+        return Some(Effect::Unknown);
+    }
     Some(Effect::Pump {
         power,
         toughness,
         on: subject_object_ref(&filter),
         x: Some(xdef),
         until_end_of_turn: ueot,
-        text: if ok { None } else { Some(full) },
     })
 }
 
@@ -941,25 +922,23 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
                 Ability::ActivatedAbility {
                     effects: Some(eff),
                     ..
-                } if !eff.is_empty() && !eff.iter().any(|e| matches!(e, Effect::Clause { .. })) =>
+                } if !eff.is_empty() && !eff.iter().any(|e| matches!(e, Effect::Unknown)) =>
                 {
                     true
                 }
                 _ => false,
             };
-            return Some(vec![Effect::GrantAbility {
-                to,
-                abilities: vec![ab],
-                duration: Some(Duration::UntilEndOfTurn),
-                text: if closed { None } else { Some(inner) },
-            }]);
+            return Some(if closed {
+                vec![Effect::GrantAbility {
+                    to,
+                    abilities: vec![ab],
+                    duration: Some(Duration::UntilEndOfTurn),
+                }]
+            } else {
+                vec![Effect::Unknown]
+            });
         }
-        return Some(vec![Effect::GrantAbility {
-            to,
-            abilities: vec![],
-            duration: Some(Duration::UntilEndOfTurn),
-            text: Some(inner),
-        }]);
+        return Some(vec![Effect::Unknown]);
     }
 
     let kw_part = after.strip_suffix(" until end of turn")?;
@@ -1074,7 +1053,6 @@ fn try_create_custom(_full: &str, amount: i64, rest: &str) -> Option<Effect> {
                     condition: None,
                     restrictions: vec![Restriction::MustAttack],
                     effects: vec![],
-                    oracle_paragraph: None,
                 });
             } else if super::keywords_702::is_keyword(trimmed) {
                 let slug = trimmed.to_ascii_lowercase().replace(' ', "_");
@@ -1086,7 +1064,6 @@ fn try_create_custom(_full: &str, amount: i64, rest: &str) -> Option<Effect> {
         }
     }
     Some(Effect::CreateToken {
-        text: None,
         quantity: Some(Quantity::Fixed { amount }),
         token_blueprint: Some(Box::new(AsPermanent::token(
             ObjectState {
@@ -1205,7 +1182,6 @@ fn try_create_predefined(_full: &str, amount: i64, rest: &str) -> Option<Effect>
         Quantity::Fixed { amount }
     };
     Some(Effect::CreateToken {
-        text: None,
         quantity: Some(quantity),
         token_blueprint: Some(Box::new(AsPermanent::predefined_token(slug))),
     })
@@ -1252,8 +1228,8 @@ fn try_and_compound(text: &str, lower: &str) -> Option<Vec<Effect>> {
             let right = text[idx + " and ".len()..].trim();
             let mut left_fx = try_one(left)?;
             let right_fx = try_one(right)?;
-            if left_fx.iter().any(|e| matches!(e, Effect::Clause { .. }))
-                || right_fx.iter().any(|e| matches!(e, Effect::Clause { .. }))
+            if left_fx.iter().any(|e| matches!(e, Effect::Unknown))
+                || right_fx.iter().any(|e| matches!(e, Effect::Unknown))
             {
                 return None;
             }
@@ -1917,10 +1893,7 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
         }
         let of = dealer.clone().unwrap_or(ObjectRef::It);
         let filter = if any_other {
-            TargetFilter {
-                any_target: Some(true),
-                text: Some("any other target".into()),
-            }
+            TargetFilter::any_other_target()
         } else {
             TargetFilter::any_target()
         };
@@ -1944,10 +1917,7 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
     }
     if any {
         let filter = if any_other {
-            TargetFilter {
-                any_target: Some(true),
-                text: Some("any other target".into()),
-            }
+            TargetFilter::any_other_target()
         } else {
             TargetFilter::any_target()
         };
@@ -1988,7 +1958,7 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
         targets: vec![Target::Target {
             filter: TargetFilter {
                 any_target: None,
-                text: Some(text.to_string()),
+                other: false,
             },
         }],
         recipients: vec![],

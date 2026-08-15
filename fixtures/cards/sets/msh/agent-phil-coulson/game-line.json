@@ -52,34 +52,33 @@
             "keyword": "vigilance"
           },
           {
-            "kind": "activated_ability",
-            "costs": {
-              "tap": true
-            },
-            "effects": [
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "each other Hero you control"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Agent Phil Coulson",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "{T}: Put a +1/+1 counter on each other Hero you control."
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Agent Phil Coulson",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

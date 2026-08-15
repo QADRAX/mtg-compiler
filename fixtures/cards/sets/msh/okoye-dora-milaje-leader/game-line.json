@@ -44,8 +44,7 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb_named",
-              "text": "Okoye"
+              "event": "etb_named"
             },
             "effects": [
               {
@@ -78,27 +77,33 @@
             ]
           },
           {
-            "kind": "static_ability",
-            "effects": [
-              {
-                "kind": "grant_keyword",
-                "keyword": "first_strike",
-                "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Attacking creature tokens you control"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Okoye, Dora Milaje Leader",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Attacking creature tokens you control have first strike."
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Okoye, Dora Milaje Leader",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

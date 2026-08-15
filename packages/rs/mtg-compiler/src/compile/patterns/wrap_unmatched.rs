@@ -19,7 +19,6 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
             vec![Ability::SpellAbility {
                 effects: Some(effects),
                 modal: None,
-                        oracle_paragraph: None,
         }],
         ));
     }
@@ -31,7 +30,6 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
             condition: None,
             restrictions: vec![],
             effects,
-                    oracle_paragraph: None,
         }],
     ))
 }

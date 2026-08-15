@@ -60,49 +60,33 @@
             ]
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "attacks_named",
-              "text": "Captain America"
-            },
-            "effects": [
-              {
-                "kind": "pump",
-                "power": {
-                  "kind": "x",
-                  "sign": 1
-                },
-                "toughness": {
-                  "kind": "x",
-                  "sign": 1
-                },
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "each other Hero you control"
-                  }
-                },
-                "x": {
-                  "kind": "characteristic",
-                  "of": {
-                    "kind": "filter",
-                    "filter": {
-                      "text": "Captain America"
-                    }
-                  },
-                  "which": "toughness"
-                },
-                "untilEndOfTurn": true
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Captain America, Wings of Freedom",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever Captain America attacks, each other Hero you control gets +X/+X until e"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Captain America, Wings of Freedom",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

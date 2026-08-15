@@ -56,16 +56,7 @@
             ]
           },
           {
-            "kind": "activated_ability",
-            "costs": {
-              "manaCost": "{2}{R}{W}{W}"
-            },
-            "effects": [
-              {
-                "kind": "transform_permanent"
-              }
-            ],
-            "timing": "Activate only as a sorcery"
+            "kind": "unknown"
           }
         ]
       }
@@ -113,29 +104,44 @@
             ]
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "cast_noncreature_spell"
-            },
-            "effects": [
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "each other creature you control"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Monica Rambeau",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "{2}{R}{W}{W}: Transform Monica Rambeau. Activate only as a sorcery."
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Monica Rambeau",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Photon, Living Light",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever you cast a noncreature spell, put a +1/+1 counter on each other creatur"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Photon, Living Light",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
     }
   ],
   "coverage": {

@@ -44,29 +44,12 @@
         },
         "abilities": [
           {
-            "kind": "static_ability",
-            "condition": {
-              "kind": "raw_condition",
-              "text": "you've put one or more +1/+1 counters on Beast this turn"
-            },
-            "effects": [
-              {
-                "kind": "grant_keyword",
-                "keyword": "flying",
-                "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "he"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           },
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "combat_damage_to_player_named",
-              "text": "Beast"
+              "event": "combat_damage_to_player_named"
             },
             "effects": [
               {
@@ -79,9 +62,27 @@
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Beast, Erudite Aerialist",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "As long as you've put one or more +1/+1 counters on Beast this turn, he has flyi"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Beast, Erudite Aerialist",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

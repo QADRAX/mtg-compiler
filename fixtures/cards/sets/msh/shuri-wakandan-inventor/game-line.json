@@ -52,45 +52,33 @@
             ]
           },
           {
-            "kind": "activated_ability",
-            "costs": {
-              "manaCost": "{1}",
-              "tap": true
-            },
-            "effects": [
-              {
-                "kind": "becomes_copy",
-                "subject": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Target artifact you control"
-                  }
-                },
-                "spec": {
-                  "source": {
-                    "kind": "target",
-                    "filter": {
-                      "text": "a second target artifact you control"
-                    }
-                  },
-                  "except": {
-                    "setLegendary": false
-                  },
-                  "duration": {
-                    "kind": "until_end_of_turn"
-                  }
-                }
-              }
-            ],
-            "timing": "Activate only as a sorcery"
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Shuri, Wakandan Inventor",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "{1}, {T}: Target artifact you control becomes a copy of a second target artifact"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Shuri, Wakandan Inventor",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

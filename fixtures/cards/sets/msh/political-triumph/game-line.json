@@ -78,41 +78,33 @@
             ]
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "plan_counter_4"
-            },
-            "effects": [
-              {
-                "kind": "sacrifice_self"
-              },
-              {
-                "kind": "draw_cards",
-                "amount": 1
-              },
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "each creature you control"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Political Triumph",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "When the fourth plan counter is put on this enchantment, sacrifice it, draw a ca"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Political Triumph",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

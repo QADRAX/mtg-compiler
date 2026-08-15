@@ -48,25 +48,33 @@
             ]
           },
           {
-            "kind": "activated_ability",
-            "costs": {
-              "tap": true
-            },
-            "effects": [
-              {
-                "kind": "add_mana",
-                "mana": "{W} or {U}"
-              }
-            ],
-            "timing": "Activate only if this land entered this turn or if you control a basic land"
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Gleaming Bastion",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "{T}: Add {W} or {U}. Activate only if this land entered this turn or if you cont"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Gleaming Bastion",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

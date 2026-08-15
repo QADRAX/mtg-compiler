@@ -17,9 +17,9 @@ pub enum Target {
 pub struct TargetFilter {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub any_target: Option<bool>,
-    /// Free-text filter when not fully typed.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
+    /// Printed `any other target`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub other: bool,
 }
 
 impl TargetFilter {
@@ -27,7 +27,15 @@ impl TargetFilter {
     pub fn any_target() -> Self {
         Self {
             any_target: Some(true),
-            text: None,
+            other: false,
+        }
+    }
+
+    /// “any other target”.
+    pub fn any_other_target() -> Self {
+        Self {
+            any_target: Some(true),
+            other: true,
         }
     }
 }

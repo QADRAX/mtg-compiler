@@ -53,89 +53,33 @@
             "keyword": "vigilance"
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "your_first_main"
-            },
-            "effects": [
-              {
-                "kind": "becomes_copy",
-                "subject": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Absorbing Man"
-                  }
-                },
-                "spec": {
-                  "source": {
-                    "kind": "target",
-                    "filter": {
-                      "selection": {
-                        "targeted": true,
-                        "quantity": {
-                          "kind": "up_to",
-                          "n": 1
-                        }
-                      },
-                      "anyOf": [
-                        {
-                          "characteristics": {
-                            "types": [
-                              "artifact"
-                            ]
-                          }
-                        },
-                        {
-                          "characteristics": {
-                            "types": [
-                              "enchantment"
-                            ],
-                            "notSubtypes": [
-                              "Aura"
-                            ]
-                          }
-                        },
-                        {
-                          "characteristics": {
-                            "types": [
-                              "land"
-                            ]
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  "except": {
-                    "name": "Absorbing Man",
-                    "setLegendary": true,
-                    "power": "4",
-                    "toughness": "4",
-                    "types": [
-                      "creature"
-                    ],
-                    "subtypes": [
-                      "Human",
-                      "Villain"
-                    ],
-                    "inAdditionToOtherTypes": true,
-                    "keywords": [
-                      "vigilance"
-                    ]
-                  },
-                  "duration": {
-                    "kind": "until_your_next_turn"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Absorbing Man",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "At the beginning of your first main phase, until your next turn, Absorbing Man b"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Absorbing Man",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

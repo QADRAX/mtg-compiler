@@ -256,15 +256,11 @@ fn keyword_abilities_from_printed_line(stripped: &str) -> Vec<Ability> {
         if crate::compile::spine::is_stamped_keyword(&slug) {
             keywords.push(slug);
         } else {
-            return vec![Ability::KeywordLine {
-                text: stripped.to_string(),
-            }];
+            return vec![Ability::Unknown];
         }
     }
     if keywords.is_empty() {
-        return vec![Ability::KeywordLine {
-            text: stripped.to_string(),
-        }];
+        return vec![Ability::Unknown];
     }
     if keywords.len() == 1 {
         vec![Ability::keyword(keywords.pop().unwrap())]

@@ -72,8 +72,7 @@
             "limits": {
               "once": true,
               "powerUp": true
-            },
-            "oracleSnippet": "Power-up — {5}{U}: Put a +1/+1 counter on this creature and draw two cards."
+            }
           }
         ]
       }

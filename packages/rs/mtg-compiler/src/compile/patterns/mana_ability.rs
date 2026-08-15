@@ -6,6 +6,9 @@ use crate::ir::{Ability, ActivationCosts, Effect};
 /// Parses a tap-for-mana activated ability (optional mana cost before tap).
 pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
     let (costs, mana, spend_only, cant_spend_to, timing) = parse_add_mana(raw, stripped)?;
+    if timing.is_some() {
+        return Some(PatternMatch::abilities("", vec![Ability::Unknown]));
+    }
     Some(PatternMatch::abilities(
         "",
         vec![Ability::ActivatedAbility {
@@ -18,9 +21,6 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
             }]),
             tags: None,
             limits: None,
-            oracle_snippet: None,
-            timing,
-            oracle_paragraph: None,
         }],
     ))
 }

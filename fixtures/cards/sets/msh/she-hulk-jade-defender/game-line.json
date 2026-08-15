@@ -58,60 +58,33 @@
             ]
           },
           {
-            "kind": "activated_ability",
-            "costs": {
-              "manaCost": "{4}{G}{G}"
-            },
-            "effects": [
-              {
-                "kind": "destroy",
-                "filter": {
-                  "characteristics": {
-                    "types": [
-                      "artifact",
-                      "enchantment"
-                    ]
-                  },
-                  "selection": {
-                    "targeted": true,
-                    "quantity": {
-                      "kind": "up_to",
-                      "n": 1
-                    }
-                  }
-                }
-              },
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "She-Hulk"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              }
-            ],
-            "tags": [
-              "power_up"
-            ],
-            "limits": {
-              "once": true,
-              "powerUp": true
-            },
-            "oracleSnippet": "Power-up — {4}{G}{G}: Destroy up to one target artifact or enchantment. Put a +1/+1 counter on She-Hulk."
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "She-Hulk, Jade Defender",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Power-up — {4}{G}{G}: Destroy up to one target artifact or enchantment. Put a +1"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "She-Hulk, Jade Defender",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

@@ -54,49 +54,33 @@
             "keyword": "flying"
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "begin_combat",
-              "player": "you"
-            },
-            "effects": [
-              {
-                "kind": "pump",
-                "power": {
-                  "kind": "x",
-                  "sign": 1
-                },
-                "toughness": {
-                  "kind": "fixed",
-                  "n": 0
-                },
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "another target creature you control"
-                  }
-                },
-                "x": {
-                  "kind": "characteristic",
-                  "of": {
-                    "kind": "filter",
-                    "filter": {
-                      "text": "War Machine"
-                    }
-                  },
-                  "which": "power"
-                },
-                "untilEndOfTurn": true
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "War Machine, Legacy of Iron",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "At the beginning of combat on your turn, another target creature you control get"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "War Machine, Legacy of Iron",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

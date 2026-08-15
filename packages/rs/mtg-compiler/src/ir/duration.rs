@@ -23,14 +23,10 @@ impl Duration {
                 Some(Self::UntilYourNextTurn)
             }
             "until this aura leaves the battlefield" => Some(Self::AsLongAs {
-                condition: Condition::RawCondition {
-                    text: "this Aura leaves the battlefield".into(),
-                },
+                condition: Condition::ThisAuraLeavesBattlefield,
             }),
             "until this enchantment leaves the battlefield" => Some(Self::AsLongAs {
-                condition: Condition::RawCondition {
-                    text: "this enchantment leaves the battlefield".into(),
-                },
+                condition: Condition::ThisEnchantmentLeavesBattlefield,
             }),
             _ => None,
         }
@@ -42,18 +38,11 @@ impl Duration {
             Self::UntilEndOfTurn => Some("until end of turn".into()),
             Self::UntilYourNextTurn => Some("until your next turn".into()),
             Self::AsLongAs {
-                condition: Condition::RawCondition { text },
-            } if text.eq_ignore_ascii_case("this Aura leaves the battlefield")
-                || text.eq_ignore_ascii_case("this aura leaves the battlefield") =>
-            {
-                Some("until this Aura leaves the battlefield".into())
-            }
+                condition: Condition::ThisAuraLeavesBattlefield,
+            } => Some("until this Aura leaves the battlefield".into()),
             Self::AsLongAs {
-                condition: Condition::RawCondition { text },
-            } if text.eq_ignore_ascii_case("this enchantment leaves the battlefield") =>
-            {
-                Some("until this enchantment leaves the battlefield".into())
-            }
+                condition: Condition::ThisEnchantmentLeavesBattlefield,
+            } => Some("until this enchantment leaves the battlefield".into()),
             Self::AsLongAs { .. } => None,
         }
     }

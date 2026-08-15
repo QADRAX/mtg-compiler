@@ -11,12 +11,9 @@ pub use parse::parse;
 
 use crate::ir::ObjectFilter;
 
-/// Escape hatch: opaque English NP (emit prints as-is).
-pub fn filter_text(s: impl Into<String>) -> ObjectFilter {
-    ObjectFilter {
-        text: Some(s.into()),
-        ..ObjectFilter::default()
-    }
+/// Escape hatch: opaque English NP — empty filter; callers should promote to Unknown.
+pub fn filter_text(_s: impl Into<String>) -> ObjectFilter {
+    ObjectFilter::default()
 }
 
 impl From<&str> for ObjectFilter {

@@ -56,17 +56,11 @@ pub(super) fn try_becomes(lower: &str, text: &str) -> Option<Effect> {
         subject,
         change,
         duration,
-        text: None,
     })
 }
 
-fn keep_becomes(text: &str) -> Effect {
-    Effect::Becomes {
-        subject: None,
-        change: TypeChange::default(),
-        duration: None,
-        text: Some(text.to_string()),
-    }
+fn keep_becomes(_text: &str) -> Effect {
+    Effect::Unknown
 }
 
 fn peel_leading_duration<'a>(before_l: &'a str, before_t: &'a str) -> (Option<Duration>, &'a str, &'a str) {

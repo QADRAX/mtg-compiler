@@ -57,68 +57,33 @@
             "keyword": "trample"
           },
           {
-            "kind": "activated_ability",
-            "costs": {
-              "manaCost": "{5}{R/G}{R/G}"
-            },
-            "effects": [
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Abomination"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              },
-              {
-                "kind": "fight",
-                "subject": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "He"
-                  }
-                },
-                "filter": {
-                  "characteristics": {
-                    "types": [
-                      "creature"
-                    ]
-                  },
-                  "context": {
-                    "controller": "opponent"
-                  },
-                  "selection": {
-                    "targeted": true,
-                    "quantity": {
-                      "kind": "up_to",
-                      "n": 1
-                    }
-                  }
-                }
-              }
-            ],
-            "tags": [
-              "power_up"
-            ],
-            "limits": {
-              "once": true,
-              "powerUp": true
-            },
-            "oracleSnippet": "Power-up — {5}{R/G}{R/G}: Put a +1/+1 counter on Abomination. He fights up to one target creature an opponent controls."
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Abomination, Terrifying Titan",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Power-up — {5}{R/G}{R/G}: Put a +1/+1 counter on Abomination. He fights up to on"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Abomination, Terrifying Titan",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

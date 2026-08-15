@@ -70,38 +70,17 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
         match try_match_paragraph(para, &ctx) {
             Some((m, diags)) => {
                 diagnostics.extend(diags);
-                let mut stamped: Vec<_> = m
-                    .abilities
-                    .into_iter()
-                    .map(|a| {
-                        if can_emit_ability(&a, &emit_ctx) {
-                            a
-                        } else {
-                            a.with_oracle_paragraph(para.clone())
-                        }
-                    })
-                    .collect();
-                let has_recoverable = stamped.iter().any(|a| a.oracle_paragraph().is_some());
-                if !has_recoverable
-                    && (!stamped.is_empty()
-                        || !m.use_lines.is_empty()
-                        || m.cost_patch.is_some())
-                {
-                    // Cost-only paragraphs (Teamwork / This spell costs…) live on Costs —
-                    // do not park a KeywordLine sidecar that honest strip would drop.
-                    let cost_only = stamped.is_empty()
-                        && m.use_lines.is_empty()
-                        && m.cost_patch.is_some();
-                    if !cost_only && !stamped.iter().any(|a| can_emit_ability(a, &emit_ctx)) {
-                        let line = crate::compile::paragraph::strip_reminders(para);
-                        if !line.is_empty() {
-                            stamped.insert(
-                                0,
-                                Ability::KeywordLine {
-                                    text: line,
-                                },
-                            );
-                        }
+                let mut stamped = Vec::new();
+                for a in m.abilities {
+                    if can_emit_ability(&a, &emit_ctx) {
+                        stamped.push(a);
+                    } else {
+                        diagnostics.push(crate::ir::Diagnostic::unknown_ability(
+                            &card.oracle_key,
+                            path,
+                            para,
+                        ));
+                        stamped.push(Ability::Unknown);
                     }
                 }
                 abilities.extend(stamped);

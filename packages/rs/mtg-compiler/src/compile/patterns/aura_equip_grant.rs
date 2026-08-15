@@ -28,7 +28,6 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             condition: None,
             restrictions: vec![],
             effects,
-            oracle_paragraph: None,
         }],
     ))
 }
@@ -76,11 +75,8 @@ fn parse_grants(rest: &str, to: EffectTo) -> Option<Vec<Effect>> {
                 to: to.clone(),
             });
         }
-        if let Some(text) = type_clause {
-            effects.push(Effect::Clause {
-                verb: Some("is".into()),
-                text,
-            });
+        if type_clause.is_some() {
+            effects.push(Effect::Unknown);
         }
         rem = "";
     }

@@ -49,77 +49,52 @@
         },
         "abilities": [
           {
-            "kind": "activated_ability",
-            "name": "Brontosaurus",
-            "costs": {
-              "manaCost": "{3}"
-            },
-            "effects": [
-              {
-                "kind": "becomes",
-                "subject": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Reptil"
-                  }
-                },
-                "change": {
-                  "subtypes": [
-                    "Dinosaur",
-                    "Hero"
-                  ],
-                  "power": "3",
-                  "toughness": "5",
-                  "keywords": [
-                    "reach",
-                    "vigilance"
-                  ]
-                },
-                "duration": {
-                  "kind": "until_end_of_turn"
-                }
-              }
-            ]
+            "kind": "unknown"
           },
           {
-            "kind": "activated_ability",
-            "name": "Tyrannosaurus Rex",
-            "costs": {
-              "manaCost": "{6}"
-            },
-            "effects": [
-              {
-                "kind": "becomes",
-                "subject": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Reptil"
-                  }
-                },
-                "change": {
-                  "subtypes": [
-                    "Dinosaur",
-                    "Hero"
-                  ],
-                  "power": "6",
-                  "toughness": "6",
-                  "keywords": [
-                    "trample"
-                  ]
-                },
-                "duration": {
-                  "kind": "until_end_of_turn"
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Reptil, Dinomorpher",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Brontosaurus — {3}: Until end of turn, Reptil becomes a Dinosaur Hero with base "
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Reptil, Dinomorpher",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Tyrannosaurus Rex — {6}: Until end of turn, Reptil becomes a Dinosaur Hero with "
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Reptil, Dinomorpher",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "unknown"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Reptil, Dinomorpher",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 16,
+    "typedRatio": 0.0
   }
 }

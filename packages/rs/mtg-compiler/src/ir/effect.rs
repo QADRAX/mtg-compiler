@@ -48,6 +48,8 @@ pub enum PumpAxis {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
 pub enum Effect {
+    /// Untyped material — empty; English lives only in diagnostics.
+    Unknown,
     Damage {
         amount: i64,
         /// When set, amount is ignored on emit (`damage equal to … power`).
@@ -86,9 +88,6 @@ pub enum Effect {
         abilities: Vec<Ability>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         duration: Option<Duration>,
-        /// Residual only if quoted body cannot parse.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
     /// Continuous power/toughness modification (Aura/Equipment grants).
     ModifyPt {
@@ -105,16 +104,11 @@ pub enum Effect {
         x: Option<XDef>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         until_end_of_turn: bool,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
     CantAttackOrBlock {
         to: EffectTo,
     },
     CreateToken {
-        /// Opaque create keeps recoverable English; typed blueprint creates omit this.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         quantity: Option<Quantity>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -140,8 +134,6 @@ pub enum Effect {
         what: ObjectRef,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         unless_pays: Option<String>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
     Mill {
         amount: i64,
@@ -153,8 +145,6 @@ pub enum Effect {
         put: SearchPut,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         shuffle: bool,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
     /// `look at the top N cards of …` (absorbs former LookAtTop).
     Look {
@@ -163,8 +153,6 @@ pub enum Effect {
         count: Option<i64>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         anytime: bool,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
     /// `you may reveal … from among them…` / `Reveal the top N cards of your library`.
     Reveal {
@@ -177,8 +165,6 @@ pub enum Effect {
         to_hand: bool,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         optional: bool,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
     Fight {
         /// Printed subject (`He` / `it` / card name). Default emit uses none → `fight …`.
@@ -188,8 +174,6 @@ pub enum Effect {
     },
     Copy {
         what: ObjectRef,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
     /// `You may choose new targets for the copy`.
     ChooseNewTargets {
@@ -208,10 +192,7 @@ pub enum Effect {
     OpponentsCantCast {
         during: String,
     },
-    TransformPermanent {
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
-    },
+    TransformPermanent,
     Enchant {
         filter: ObjectFilter,
     },
@@ -260,8 +241,6 @@ pub enum Effect {
         without_paying_mana_cost: bool,
         #[serde(default)]
         filter: ObjectFilter,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
     /// `You may put a … card from among them onto the battlefield`.
     PutFromAmong {
@@ -338,16 +317,12 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         instead: bool,
         effects: Vec<Effect>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
-    /// `… becomes a copy of …` ([`CopySpec`]; residual `text` only on parse failure).
+    /// `… becomes a copy of …` ([`CopySpec`]).
     BecomesCopy {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         subject: Option<ObjectRef>,
         spec: CopySpec,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
     /// `NAME becomes a …` / `it becomes a N/M …` ([`TypeChange`]).
     Becomes {
@@ -356,10 +331,8 @@ pub enum Effect {
         change: TypeChange,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         duration: Option<Duration>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
-    /// Continuous static effects (restrictions / as-long-as); residual `text` only.
+    /// Continuous static effects (restrictions / as-long-as).
     Continuous {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         mods: Vec<ContinuousMod>,
@@ -367,8 +340,6 @@ pub enum Effect {
         duration: Option<Duration>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         condition: Option<Condition>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
     },
     /// `return … from your graveyard to your hand` / `return that card to its owner's hand`.
     ReturnToHand {
@@ -383,22 +354,12 @@ pub enum Effect {
     Untap {
         what: ObjectRef,
     },
-    /// Compiled opaque clause (oracle text retained; primary verb tagged).
-    Clause {
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        verb: Option<String>,
-        text: String,
-    },
 }
 
 impl Effect {
-    /// Opaque create (verb tagged, payload not typed).
-    pub fn create_token_opaque(text: impl Into<String>) -> Self {
-        Self::CreateToken {
-            text: Some(text.into()),
-            quantity: None,
-            token_blueprint: None,
-        }
+    /// Opaque create → Unknown (no English on the graph).
+    pub fn create_token_opaque(_text: impl Into<String>) -> Self {
+        Self::Unknown
     }
 
     /// Draw a fixed number of cards (no `for each`).
@@ -442,7 +403,6 @@ impl Effect {
             on,
             x: None,
             until_end_of_turn,
-            text: None,
         }
     }
 

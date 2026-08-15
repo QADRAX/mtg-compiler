@@ -53,8 +53,7 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb_named",
-              "text": "Justice"
+              "event": "etb_named"
             },
             "effects": [
               {
@@ -84,34 +83,33 @@
             ]
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "other_nonland_returned_to_hand"
-            },
-            "effects": [
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Justice"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Justice, Vance Astrovik",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever another nonland permanent you control is returned to its owner's hand, "
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Justice, Vance Astrovik",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[2]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 24,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 16,
+    "rawChars": 8,
+    "typedRatio": 0.6666666666666666
   }
 }

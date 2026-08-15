@@ -29,7 +29,6 @@ pub fn try_parse_enchant(
             condition: None,
             restrictions: vec![],
             effects: vec![Effect::Enchant { filter: np::parse(&target) }],
-                    oracle_paragraph: None,
         }],
     ))
 }
@@ -65,9 +64,6 @@ pub fn try_parse_equip(
             }]),
             tags: Some(vec!["equip".into()]),
             limits: None,
-            oracle_snippet: None,
-            timing: None,
-            oracle_paragraph: None,
         }],
     ))
 }

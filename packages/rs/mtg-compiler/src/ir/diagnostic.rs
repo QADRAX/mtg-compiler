@@ -17,13 +17,13 @@ pub struct Diagnostic {
 }
 
 impl Diagnostic {
-    /// Builds a warning for an unmatched oracle paragraph stored as `raw_clause`.
+    /// Builds a warning for an unmatched oracle paragraph stored as `Unknown`.
     pub fn unmatched_paragraph(oracle_key: &str, path: &str, paragraph: &str) -> Self {
         Self {
             code: "parse.unmatched_paragraph".into(),
             severity: "warning".into(),
             oracle_key: oracle_key.into(),
-            message: "Paragraph stored as raw_clause".into(),
+            message: "Paragraph stored as unknown ability".into(),
             path: Some(path.into()),
             snippet: Some(paragraph.chars().take(80).collect()),
         }
@@ -41,13 +41,25 @@ impl Diagnostic {
         }
     }
 
-    /// Verb-tagged keep-text (bucket A): pipeline may still be honest; semantic depth missing.
-    pub fn keep_text_effect(oracle_key: &str, path: &str, snippet: &str) -> Self {
+    /// Untyped effect — English only in the diagnostic snippet.
+    pub fn unknown_effect(oracle_key: &str, path: &str, snippet: &str) -> Self {
         Self {
-            code: "parse.keep_text_effect".into(),
+            code: "parse.unknown_effect".into(),
             severity: "warning".into(),
             oracle_key: oracle_key.into(),
-            message: "Effect kind tagged but payload is keep-text".into(),
+            message: "Effect stored as unknown".into(),
+            path: Some(path.into()),
+            snippet: Some(snippet.chars().take(80).collect()),
+        }
+    }
+
+    /// Untyped ability — English only in the diagnostic snippet.
+    pub fn unknown_ability(oracle_key: &str, path: &str, snippet: &str) -> Self {
+        Self {
+            code: "parse.unknown_ability".into(),
+            severity: "warning".into(),
+            oracle_key: oracle_key.into(),
+            message: "Ability stored as unknown".into(),
             path: Some(path.into()),
             snippet: Some(snippet.chars().take(80).collect()),
         }

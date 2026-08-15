@@ -16,7 +16,6 @@ pub(super) fn try_continuous(lower: &str, text: &str) -> Option<Effect> {
             ],
             duration: None,
             condition: None,
-            text: None,
         });
     }
 
@@ -29,7 +28,6 @@ pub(super) fn try_continuous(lower: &str, text: &str) -> Option<Effect> {
             ],
             duration: None,
             condition: None,
-            text: None,
         });
     }
 
@@ -42,10 +40,7 @@ pub(super) fn try_continuous(lower: &str, text: &str) -> Option<Effect> {
                 return Some(Effect::Continuous {
                     mods: vec![ContinuousMod::CastAsThoughFlash],
                     duration: None,
-                    condition: Some(Condition::RawCondition {
-                        text: cond.to_string(),
-                    }),
-                    text: None,
+                    condition: Some(Condition::OpponentHasCastSpellThisTurn),
                 });
             }
         }

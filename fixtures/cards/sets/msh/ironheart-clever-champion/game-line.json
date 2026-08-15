@@ -57,27 +57,33 @@
             "keyword": "flying"
           },
           {
-            "kind": "static_ability",
-            "effects": [
-              {
-                "kind": "grant_keyword",
-                "keyword": "improvise",
-                "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Noncreature spells you cast"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Ironheart, Clever Champion",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Noncreature spells you cast have improvise."
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Ironheart, Clever Champion",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

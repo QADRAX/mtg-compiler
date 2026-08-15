@@ -53,12 +53,9 @@ Comparison is the **full** `CardOracle` / `CardFace` document:
 ## Anti-cheat rules
 
 1. **No oracle sidecar** on `GameLine` (no `sourceOracle`, no full-text dump at root used only for decompile).
-2. **Recoverable text is allowed only at ability/effect granularity** where the compiler did not produce faithful typed wording:
-   - `Ability::RawClause { text }`
-   - `Effect::Clause { verb?, text }`
-   - existing `oracle_snippet` on abilities that already carry it
-3. If an ability cannot emit wording and has no recoverable text → **round-trip fail** (do not invent paragraphs).
-4. Depth metrics (`clause` / `raw_*` counts) measure **understanding**, not pipeline pass/fail.
+2. **No recoverable English on the graph** — see [Typed-only GameLine](./2026-08-15-typed-only-gameline-design.md). Untyped material is empty `Ability::Unknown` / `Effect::Unknown`. Debug snippets belong in diagnostics only, never as decompile source.
+3. If an ability cannot emit wording from structured fields → **round-trip fail** (do not invent paragraphs; do not echo Unknown).
+4. Depth metrics (`unknown` / typed-kind coverage) measure **understanding**, not pipeline pass/fail alone.
 
 ## `normalize_oracle`
 

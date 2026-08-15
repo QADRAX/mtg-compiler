@@ -67,7 +67,6 @@ pub fn try_parse_modal(raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Optio
                 effects: vec![],
                 modal: Some(modal),
                 limits: None,
-                oracle_paragraph: None,
             }],
         ));
     }
@@ -77,7 +76,6 @@ pub fn try_parse_modal(raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Optio
         vec![Ability::SpellAbility {
             effects: None,
             modal: Some(modal),
-            oracle_paragraph: None,
         }],
     ))
 }
@@ -145,7 +143,7 @@ fn trigger_when(lower: &str, raw: &str, card_name: &str) -> Option<TriggerEvent>
     }
     if header.starts_with("whenever ") || header.starts_with("when ") || header.starts_with("at the ")
     {
-        return Some(TriggerEvent::raw(header.trim().trim_end_matches(',')));
+        return None;
     }
     None
 }
@@ -183,7 +181,7 @@ fn named_etb_modal(header_lower: &str, header_orig: &str, card_name: &str) -> Op
     if orig_chars.len() < when_chars + suf_chars {
         return None;
     }
-    let subj: String = orig_chars[when_chars..orig_chars.len() - suf_chars]
+    let _subj: String = orig_chars[when_chars..orig_chars.len() - suf_chars]
         .iter()
         .collect::<String>()
         .trim()
@@ -193,7 +191,6 @@ fn named_etb_modal(header_lower: &str, header_orig: &str, card_name: &str) -> Op
         player: None,
         filter: None,
         target_filter: None,
-        text: Some(subj),
         counter: None,
     })
 }

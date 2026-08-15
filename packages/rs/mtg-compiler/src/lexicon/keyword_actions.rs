@@ -83,11 +83,11 @@ fn subject_english(subject: Option<&ObjectRef>) -> Option<String> {
         None | Some(ObjectRef::It) => Some("it".into()),
         Some(ObjectRef::This) => Some("this".into()),
         Some(ObjectRef::You) => Some("you".into()),
-        Some(ObjectRef::Filter { filter })
-        | Some(ObjectRef::Target { filter })
-        | Some(ObjectRef::That { filter })
-        | Some(ObjectRef::Those { filter })
-        | Some(ObjectRef::The { filter }) => filter.text.clone(),
+        Some(ObjectRef::Filter { filter: _ })
+        | Some(ObjectRef::Target { filter: _ })
+        | Some(ObjectRef::That { filter: _ })
+        | Some(ObjectRef::Those { filter: _ })
+        | Some(ObjectRef::The { filter: _ }) => None::<String>,
     }
 }
 

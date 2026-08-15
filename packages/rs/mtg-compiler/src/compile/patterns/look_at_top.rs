@@ -22,9 +22,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
                 zone: Zone::Library,
                 count: None,
                 anytime: true,
-                text: None,
             }],
-            oracle_paragraph: None,
         }],
     ))
 }

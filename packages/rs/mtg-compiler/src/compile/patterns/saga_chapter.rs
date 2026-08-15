@@ -21,7 +21,6 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         vec![Ability::SagaChapter {
             chapter: chapter.0,
             effects,
-                    oracle_paragraph: None,
         }],
     ))
 }

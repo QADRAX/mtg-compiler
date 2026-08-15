@@ -66,14 +66,14 @@ pub(crate) fn emit_trigger_event(when: &TriggerEvent, ctx: &EmitCtx<'_>) -> Opti
         return None;
     }
     if when.event == "begin_combat" && when.player.as_deref() == Some("you") {
-        if when.text.is_some() || when.filter.is_some() {
+        if when.filter.is_some() {
             return None;
         }
         return Some("At the beginning of combat on your turn, ".into());
     }
-    // Self-name events store the printed subject in `text` (operand, not raw when).
+    // Self-name events use the card source name.
     if when.event.ends_with("_named") {
-        let n = when.text.as_deref()?;
+        let n = ctx.source_name.map(|s| s.split(',').next().unwrap_or(s).trim())?;
         return Some(match when.event.as_str() {
             "etb_named" => format!("When {n} enters, "),
             "dies_named" => format!("When {n} dies, "),
@@ -99,7 +99,7 @@ pub(crate) fn emit_trigger_event(when: &TriggerEvent, ctx: &EmitCtx<'_>) -> Opti
         return emit_parametric_trigger(when, when.filter.as_ref());
     }
 
-    if when.text.is_some() || when.counter.is_some() {
+    if when.counter.is_some() {
         return None;
     }
     let noun = source_noun(ctx);

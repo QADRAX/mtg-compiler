@@ -59,8 +59,7 @@
                 "duration": {
                   "kind": "as_long_as",
                   "condition": {
-                    "kind": "raw_condition",
-                    "text": "this enchantment leaves the battlefield"
+                    "kind": "this_enchantment_leaves_battlefield"
                   }
                 }
               }

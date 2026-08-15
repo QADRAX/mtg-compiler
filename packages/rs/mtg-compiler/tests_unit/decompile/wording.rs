@@ -26,13 +26,11 @@ fn alien_effects() -> Vec<Effect> {
                 condition: None,
                 restrictions: vec![Restriction::MustAttack],
                 effects: vec![],
-                oracle_paragraph: None,
             },
         ],
     );
     vec![
         Effect::CreateToken {
-            text: None,
             quantity: Some(Quantity::Fixed { amount: 1 }),
             token_blueprint: Some(Box::new(bp)),
         },
@@ -110,9 +108,6 @@ fn emits_tap_add_white() {
         }]),
         tags: None,
         limits: None,
-        oracle_snippet: None,
-        timing: None,
-        oracle_paragraph: None,
     };
     let ctx = EmitCtx::default();
     assert_eq!(emit_ability(&a, &ctx).as_deref(), Some("{T}: Add {W}."));
@@ -128,7 +123,6 @@ fn emits_named_etb_draw() {
         effects: vec![Effect::draw_cards(1)],
         modal: None,
         limits: None,
-        oracle_paragraph: None,
     };
     let types = vec!["creature".into()];
     let ctx = EmitCtx {
@@ -148,7 +142,6 @@ fn emits_draw_spell() {
     let a = Ability::SpellAbility {
         effects: Some(vec![Effect::draw_cards(2)]),
         modal: None,
-        oracle_paragraph: None,
     };
     let ctx = EmitCtx::default();
     assert_eq!(emit_ability(&a, &ctx).as_deref(), Some("Draw two cards."));
@@ -158,7 +151,6 @@ fn emits_draw_spell() {
 fn emits_food_token() {
     let bp = AsPermanent::predefined_token("food");
     let e = Effect::CreateToken {
-        text: None,
         quantity: Some(Quantity::Fixed { amount: 1 }),
         token_blueprint: Some(Box::new(bp)),
     };
@@ -184,7 +176,6 @@ fn emits_two_colorless_creatures() {
         vec![],
     );
     let e = Effect::CreateToken {
-        text: None,
         quantity: Some(Quantity::Fixed { amount: 2 }),
         token_blueprint: Some(Box::new(bp)),
     };
@@ -236,7 +227,6 @@ fn emits_pacifism_static() {
         effects: vec![Effect::CantAttackOrBlock {
             to: EffectTo::EnchantedCreature,
         }],
-        oracle_paragraph: None,
     };
     let ctx = EmitCtx::default();
     assert_eq!(
@@ -275,7 +265,6 @@ fn emits_dies_create() {
         condition: None,
         restrictions: vec![],
         effects: vec![Effect::CreateToken {
-            text: None,
             quantity: Some(Quantity::Fixed { amount: 1 }),
             token_blueprint: Some(Box::new(AsPermanent::token(
                 ObjectState {
@@ -295,7 +284,6 @@ fn emits_dies_create() {
         }],
         modal: None,
         limits: None,
-        oracle_paragraph: None,
     };
     assert_eq!(
         emit_ability(&a, &ctx).as_deref(),
@@ -314,9 +302,6 @@ fn emits_equip_and_enters_tapped() {
         }]),
         tags: Some(vec!["equip".into()]),
         limits: None,
-        oracle_snippet: None,
-        timing: None,
-        oracle_paragraph: None,
     };
     assert_eq!(emit_ability(&equip, &ctx).as_deref(), Some("Equip {2}"));
 
@@ -330,7 +315,6 @@ fn emits_equip_and_enters_tapped() {
     let tapped = Ability::ReplacementEffect {
         when: "enters".into(),
         effects: vec![Effect::EntersTapped],
-        oracle_paragraph: None,
     };
     assert_eq!(
         emit_ability(&tapped, &land_ctx).as_deref(),
@@ -371,7 +355,6 @@ fn emits_landfall_put_counters_and() {
         restrictions: vec![],
         modal: None,
         limits: None,
-        oracle_paragraph: None,
     };
     assert_eq!(
         emit_ability(&a, &ctx).as_deref(),
@@ -408,7 +391,6 @@ fn emits_creatures_become_tapped_draw_discard_put() {
         restrictions: vec![],
         modal: None,
         limits: None,
-        oracle_paragraph: None,
     };
     assert_eq!(
         emit_ability(&a, &ctx).as_deref(),

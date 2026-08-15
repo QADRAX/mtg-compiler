@@ -14,13 +14,13 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
             &lower["whenever ".len()..],
             &body["whenever ".len()..],
             &ctx.card.name,
-        )
+        )?
     } else if lower.starts_with("when ") {
         classify_trigger(
             &lower["when ".len()..],
             &body["when ".len()..],
             &ctx.card.name,
-        )
+        )?
     } else if lower.starts_with("at the beginning of ") {
         let rest_l = &lower["at the beginning of ".len()..];
         if rest_l.starts_with("combat on your turn") {
@@ -30,14 +30,14 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
                 rest_l,
                 &body["at the beginning of ".len()..],
                 &ctx.card.name,
-            )
+            )?
         }
     } else if lower.starts_with("at the beginning ") {
         classify_trigger(
             &lower["at the beginning ".len()..],
             &body["at the beginning ".len()..],
             &ctx.card.name,
-        )
+        )?
     } else {
         return None;
     };
@@ -57,13 +57,12 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
             effects,
             modal: None,
             limits: None,
-            oracle_paragraph: None,
         }],
     ))
 }
 
-/// Classifies a when/whenever/at chunk into a named event, or `raw` if unknown.
-fn classify_trigger(lower_after: &str, orig_after: &str, card_name: &str) -> TriggerEvent {
+/// Classifies a when/whenever/at chunk into a named event, or `None` if unknown.
+fn classify_trigger(lower_after: &str, orig_after: &str, card_name: &str) -> Option<TriggerEvent> {
     let stop = lower_after
         .find(',')
         .or_else(|| lower_after.find('.'))
@@ -71,23 +70,22 @@ fn classify_trigger(lower_after: &str, orig_after: &str, card_name: &str) -> Tri
     let chunk = lower_after[..stop].trim();
     let orig_chunk = orig_after[..orig_after.len().min(stop)].trim();
 
-    if let Some((ev, subject)) = self_named_trigger(chunk, orig_chunk, card_name) {
-        return TriggerEvent {
+    if let Some((ev, _subject)) = self_named_trigger(chunk, orig_chunk, card_name) {
+        return Some(TriggerEvent {
             event: ev.into(),
             player: None,
             filter: None,
             target_filter: None,
-            text: Some(subject),
             counter: None,
-        };
+        });
     }
     if let Some(ev) = parametric_trigger(chunk, orig_chunk) {
-        return ev;
+        return Some(ev);
     }
     if let Some(ev) = named_trigger(chunk) {
-        return TriggerEvent::named(ev);
+        return Some(TriggerEvent::named(ev));
     }
-    TriggerEvent::raw(orig_chunk)
+    None
 }
 
 /// Type/subtype/controller-parametric board & spell triggers.
@@ -119,7 +117,6 @@ fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerEvent> {
             player: Some("any".into()),
             filter: Some(filter),
             target_filter: None,
-            text: None,
             counter: None,
         });
     }
@@ -132,7 +129,6 @@ fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerEvent> {
             player: Some("any".into()),
             filter: Some(filter),
             target_filter: None,
-            text: None,
             counter: None,
         });
     }

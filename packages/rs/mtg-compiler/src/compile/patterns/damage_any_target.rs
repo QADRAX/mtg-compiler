@@ -45,7 +45,6 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
                 dealer: None,
             }]),
             modal: None,
-            oracle_paragraph: None,
         }],
     ))
 }

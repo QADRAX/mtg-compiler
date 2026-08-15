@@ -88,13 +88,13 @@ pub(crate) fn emit_effect_parts(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option
 pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
     match e {
         Effect::CreateToken {
-            text: None,
             quantity,
             token_blueprint: Some(bp),
         } => emit_create_token(quantity.as_ref(), bp),
         Effect::CreateToken {
-            text: Some(text), ..
-        } => Some(text.trim().trim_end_matches('.').to_string()),
+            token_blueprint: None,
+            ..
+        } => None,
         Effect::PutCounters {
             counter,
             on,
@@ -148,11 +148,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             on,
             x,
             until_end_of_turn,
-            text,
         } => {
-            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
-                return Some(t.trim().trim_end_matches('.').to_string());
-            }
             let subj = emit_object_ref_np(on)?;
             let pt = format_pump_axes(power, toughness)?;
             let verb = get_verb(&subj);
@@ -180,19 +176,12 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             Some(format!("{subject} {verb} {kw} until end of turn"))
         }
         Effect::GrantAbility {
-            text,
             to,
             abilities,
             duration,
         } => {
             let subject = emit_effect_to(to)?;
-            let quoted = if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
-                t.clone()
-            } else if let Some(line) = emit_granted_ability_quote(abilities, ctx) {
-                line
-            } else {
-                return None;
-            };
+            let quoted = emit_granted_ability_quote(abilities, ctx)?;
             let body = format!("{subject} gains \"{quoted}\"");
             if matches!(duration, Some(crate::ir::Duration::UntilEndOfTurn)) {
                 Some(format!("{body} until end of turn"))
@@ -283,11 +272,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             when,
             effects,
             instead,
-            text,
         } => {
-            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
-                return Some(t.trim().trim_end_matches('.').to_string());
-            }
             // WSTN-style: “… instead if this spell was cast using teamwork”
             if *instead {
                 if let (
@@ -295,7 +280,6 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                     [Effect::CounterSpell {
                         what,
                         unless_pays: Some(mana),
-                        text: None,
                     }],
                 ) = (when, effects.as_slice())
                 {
@@ -341,53 +325,27 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::BecomesCopy {
             subject,
             spec,
-            text,
-        } => {
-            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
-                return Some(t.trim().trim_end_matches('.').to_string());
-            }
-            emit_becomes_copy(subject.as_ref(), spec)
-        }
+        } => emit_becomes_copy(subject.as_ref(), spec),
         Effect::Becomes {
             subject,
             change,
             duration,
-            text,
-        } => {
-            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
-                return Some(t.trim().trim_end_matches('.').to_string());
-            }
-            emit_becomes(subject.as_ref(), change, duration.as_ref())
-        }
-        Effect::Continuous {
-            text: Some(t),
-            ..
-        } => {
-            let t = t.trim().trim_end_matches('.');
-            if t.is_empty() {
-                None
-            } else {
-                Some(t.to_string())
-            }
-        }
+        } => emit_becomes(subject.as_ref(), change, duration.as_ref()),
         Effect::Continuous {
             mods,
             condition,
-            text: None,
             ..
         } => emit_continuous_mods(mods, condition.as_ref()),
         Effect::MayCastFromAmong {
             optional,
             without_paying_mana_cost,
             filter,
-            text,
         } => {
             let f = match filter.kind {
                 crate::ir::ObjectKind::Spell
                     if filter.characteristics.is_empty()
                         && filter.context.is_empty()
                         && filter.selection.is_empty()
-                        && filter.text.is_none()
                         && filter.any_of.is_none() =>
                 {
                     "a spell".to_string()
@@ -399,10 +357,6 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             } else {
                 format!("cast {f} from among them")
             };
-            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
-                s.push(' ');
-                s.push_str(t.trim());
-            }
             if *without_paying_mana_cost {
                 s.push_str(" without paying its mana cost");
             }
@@ -502,10 +456,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 _ => None,
             }
         }
-        Effect::Copy { what, text } => {
-            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
-                return Some(t.trim().trim_end_matches('.').to_string());
-            }
+        Effect::Copy { what } => {
             let w = emit_copy_what(what)?;
             Some(format!("copy {w}"))
         }
@@ -533,8 +484,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 && filter.context.status.as_slice() == ["enchanted"]
                 && filter.context.controller.is_none()
                 && filter.selection.is_empty()
-                && filter.text.is_none()
-            {
+                            {
                 Some("tap enchanted creature".into())
             } else {
                 Some(format!("tap {}", np_filter(filter)?))
@@ -557,9 +507,6 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         }
         Effect::Enchant { filter } => {
             // Oracle enchant lines omit the indefinite article: `Enchant creature`.
-            if let Some(t) = filter.text.as_deref() {
-                return Some(format!("Enchant {t}"));
-            }
             let ch = &filter.characteristics;
             let head = if ch.types.len() >= 2 {
                 ch.types.join(" or ")
@@ -611,23 +558,13 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             zone,
             count,
             anytime,
-            text,
-        } => {
-            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
-                return Some(t.trim().trim_end_matches('.').to_string());
-            }
-            emit_look(*zone, *count, *anytime)
-        }
+        } => emit_look(*zone, *count, *anytime),
         Effect::Reveal {
             filter,
             count,
             to_hand,
             optional,
-            text,
         } => {
-            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
-                return Some(t.trim().trim_end_matches('.').to_string());
-            }
             if let Some(n) = count {
                 let cards = match *n {
                     1 => "card".to_string(),
@@ -653,11 +590,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             filter,
             put,
             shuffle,
-            text,
         } => {
-            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
-                return Some(t.trim().trim_end_matches('.').to_string());
-            }
             let f = np_filter(filter)?;
             let mut s = format!("search your library for {f}");
             match put {
@@ -679,11 +612,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::CounterSpell {
             what,
             unless_pays,
-            text,
         } => {
-            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
-                return Some(t.trim().trim_end_matches('.').to_string());
-            }
             let mut s = format!("counter {}", emit_object_ref_np(what)?);
             if let Some(m) = unless_pays {
                 s.push_str(&format!(" unless its controller pays {m}"));
@@ -696,17 +625,9 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::LoseLife { amount, who } => {
             Some(format!("{} loses {amount} life", who.emit_who()?))
         }
-        Effect::TransformPermanent { text: None } => {
+        Effect::TransformPermanent => {
             let name = short_source_name(ctx)?;
             Some(format!("Transform {name}"))
-        }
-        Effect::TransformPermanent { text: Some(t) } => {
-            let t = t.trim().trim_end_matches('.');
-            if t.is_empty() {
-                None
-            } else {
-                Some(t.to_string())
-            }
         }
         Effect::Attach { to } => {
             if to == "target_creature_you_control" {
@@ -742,7 +663,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                         .as_ref()
                         .and_then(|d| d.emit_short())
                         .or_else(|| ctx.source_name.map(|n| n.split(',').next().unwrap_or(n).trim().to_string()))?;
-                    let target_phrase = if filter.text.as_deref() == Some("any other target") {
+                    let target_phrase = if filter.other {
                         "any other target"
                     } else {
                         "any target"
@@ -766,7 +687,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                         .as_ref()
                         .and_then(|d| d.emit_short())
                         .or_else(|| ctx.source_name.map(|n| n.split(',').next().unwrap_or(n).trim().to_string()))?;
-                    let target_phrase = if filter.text.as_deref() == Some("any other target") {
+                    let target_phrase = if filter.other {
                         "any other target"
                     } else {
                         "any target"
@@ -777,7 +698,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             None
         }
         // Clause retains recoverable English — never treat as typed emit.
-        Effect::Clause { .. } => None,
+        Effect::Unknown => None,
         _ => None,
     }
 }
@@ -803,9 +724,6 @@ pub(crate) fn emit_damage_recipients(
 }
 
 fn emit_each_filter(f: &crate::ir::ObjectFilter) -> Option<String> {
-    if let Some(t) = &f.text {
-        return Some(format!("each {t}"));
-    }
     if f.context.players.as_deref() == Some("opponent")
         || f.context.players.as_deref() == Some("opponents")
     {
@@ -847,7 +765,7 @@ pub(crate) fn emit_spell_effects(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<Str
                                 n.split(',').next().unwrap_or(n).trim().to_string()
                             })
                         })?;
-                    let target_phrase = if filter.text.as_deref() == Some("any other target") {
+                    let target_phrase = if filter.other {
                         "any other target"
                     } else {
                         "any target"
@@ -887,7 +805,7 @@ fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
             let mut f = filter.clone();
             f.selection.targeted = true;
             // Prefer structured NP; fall back to residual text.
-            np_filter(&f).or_else(|| filter.text.clone())
+            np_filter(&f)
         }
         ObjectRef::Filter { filter } => np_filter(filter),
         ObjectRef::That { filter } => Some(format!("that {}", emit_anaphor_tip(filter)?)),
@@ -979,9 +897,6 @@ pub(crate) fn emit_add_mana(
 
 
 pub(crate) fn emit_for_each_objects(f: &ObjectFilter) -> Option<String> {
-    if let Some(t) = &f.text {
-        return Some(format!("for each {t}"));
-    }
     let ch = &f.characteristics;
     if ch.subtypes.len() == 1 && ch.types.as_slice() == ["creature"] {
         let ctrl = match f.context.controller {
@@ -1366,7 +1281,9 @@ fn emit_continuous_mods(
     }
     if matches!(mods, [ContinuousMod::CastAsThoughFlash]) {
         let cond = match condition {
-            Some(crate::ir::Condition::RawCondition { text }) => text.as_str(),
+            Some(crate::ir::Condition::OpponentHasCastSpellThisTurn) => {
+                "an opponent has cast a spell this turn"
+            }
             _ => return None,
         };
         return Some(format!(

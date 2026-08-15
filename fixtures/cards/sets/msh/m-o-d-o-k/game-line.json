@@ -60,51 +60,52 @@
             ]
           },
           {
-            "kind": "activated_ability",
-            "name": "Mental Organism",
-            "costs": {
-              "extra": [
-                "Pay 3 life"
-              ]
-            },
-            "effects": [
-              {
-                "kind": "keyword_action",
-                "id": "connive",
-                "subject": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "M.O.D.O.K."
-                  }
-                }
-              }
-            ],
-            "timing": "Activate only during your turn"
+            "kind": "unknown"
           },
           {
-            "kind": "static_ability",
-            "name": "Designed Only for Killing",
-            "effects": [
-              {
-                "kind": "modify_pt",
-                "power": -1,
-                "toughness": -1,
-                "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Creatures your opponents control"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "M.O.D.O.K.",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Mental Organism — Pay 3 life: M.O.D.O.K. connives. Activate only during your tur"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "M.O.D.O.K.",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Designed Only for Killing — Creatures your opponents control get -1/-1."
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "M.O.D.O.K.",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "M.O.D.O.K.",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[2]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 24,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 16,
+    "typedRatio": 0.3333333333333333
   }
 }

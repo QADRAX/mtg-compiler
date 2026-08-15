@@ -42,20 +42,7 @@
         },
         "abilities": [
           {
-            "kind": "static_ability",
-            "effects": [
-              {
-                "kind": "modify_pt",
-                "power": 1,
-                "toughness": 1,
-                "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Other Merfolk you control"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           },
           {
             "kind": "triggered_ability",
@@ -89,9 +76,27 @@
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Attuma, Atlantean Warlord",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Other Merfolk you control get +1/+1."
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Attuma, Atlantean Warlord",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

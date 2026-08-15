@@ -42,39 +42,33 @@
         },
         "abilities": [
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "tapped_teamwork_named",
-              "text": "Agent Maria Hill"
-            },
-            "effects": [
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "her"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              },
-              {
-                "kind": "draw_cards",
-                "amount": 1
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Agent Maria Hill",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever Agent Maria Hill becomes tapped to pay a teamwork cost, put a +1/+1 cou"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Agent Maria Hill",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 8,
+    "typedRatio": 0.0
   }
 }

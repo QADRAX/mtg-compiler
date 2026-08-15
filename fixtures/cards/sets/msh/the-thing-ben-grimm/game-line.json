@@ -51,50 +51,33 @@
             "keyword": "trample"
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "deal_damage",
-              "player": "any",
-              "filter": {
-                "characteristics": {
-                  "subtypes": [
-                    "Hero"
-                  ]
-                },
-                "context": {
-                  "controller": "you"
-                },
-                "selection": {
-                  "quantity": {
-                    "kind": "one_or_more"
-                  }
-                }
-              }
-            },
-            "effects": [
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "The Thing"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 2
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "The Thing, Ben Grimm",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever one or more Heroes you control deal damage to a player, put two +1/+1 c"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "The Thing, Ben Grimm",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

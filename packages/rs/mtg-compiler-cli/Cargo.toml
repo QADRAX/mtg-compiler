@@ -11,6 +11,18 @@ rust-version.workspace = true
 name = "mtg-compiler"
 path = "src/main.rs"
 
+[[bin]]
+name = "retype-goldens"
+path = "src/bin/retype_goldens.rs"
+
+[[bin]]
+name = "honest-hist"
+path = "src/bin/honest_hist.rs"
+
+[[bin]]
+name = "debug-mismatch"
+path = "src/bin/debug_mismatch.rs"
+
 [dependencies]
 mtg-compiler = { workspace = true }
 serde_json = { workspace = true }

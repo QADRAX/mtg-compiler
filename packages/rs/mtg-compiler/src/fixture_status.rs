@@ -1,7 +1,6 @@
 //! Candidate vs golden classification (machine leftovers ≠ model review).
 
 use crate::compile::keywords_702;
-use crate::compile::split_instructions;
 use crate::ir::{
     Ability, CompileResult, Count, Effect, EffectTo, GameLine, ObjectFilter, ObjectRef, PlayLine,
     Quantity, Recipient, TriggerEvent, XDef,
@@ -52,8 +51,7 @@ pub fn classify(result: &CompileResult, compile_golden: bool) -> FixtureStatus {
     FixtureStatus { class, leftovers }
 }
 
-/// Machine leftovers: opaque diagnostics, raw_clause, clause, swallowed text, unknown keywords,
-/// and residual [`ObjectFilter::text`] (structure still hidden behind English).
+/// Machine leftovers: opaque / unknown diagnostics, Unknown graph nodes, unknown keywords.
 pub fn leftovers(result: &CompileResult) -> Vec<String> {
     let mut out = Vec::new();
     for d in result
@@ -64,8 +62,11 @@ pub fn leftovers(result: &CompileResult) -> Vec<String> {
         if d.code == "parse.opaque_effect" {
             push_unique(&mut out, "opaque_effect");
         }
-        if d.code == "parse.unmatched_paragraph" {
-            push_unique(&mut out, "raw_clause");
+        if d.code == "parse.unmatched_paragraph"
+            || d.code == "parse.unknown_ability"
+            || d.code == "parse.unknown_effect"
+        {
+            push_unique(&mut out, "unknown");
         }
     }
     walk_graph(&result.graph, &mut out);
@@ -86,7 +87,7 @@ fn walk_play_line(pl: &PlayLine, out: &mut Vec<String>) {
 
 fn walk_ability(ab: &Ability, out: &mut Vec<String>) {
     match ab {
-        Ability::RawClause { .. } => push_unique(out, "raw_clause"),
+        Ability::Unknown => push_unique(out, "unknown"),
         Ability::KeywordAbility { keyword } => {
             if !known_keyword(keyword) {
                 push_unique(out, &format!("unknown_keyword:{keyword}"));
@@ -99,7 +100,6 @@ fn walk_ability(ab: &Ability, out: &mut Vec<String>) {
                 }
             }
         }
-        Ability::KeywordLine { .. } => {}
         Ability::SpellAbility { effects, modal, .. } => {
             walk_effects(effects.as_deref().unwrap_or(&[]), out);
             if let Some(m) = modal {
@@ -147,16 +147,12 @@ fn walk_trigger(when: &TriggerEvent, out: &mut Vec<String>) {
 fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
     for e in effects {
         match e {
-            Effect::Clause { .. } => push_unique(out, "clause"),
+            Effect::Unknown => push_unique(out, "unknown"),
             Effect::CreateToken {
-                text,
                 quantity,
                 token_blueprint,
                 ..
             } => {
-                if let Some(text) = text {
-                    mark_swallowed(text, out);
-                }
                 if let Some(q) = quantity {
                     walk_quantity(q, out);
                 }
@@ -166,45 +162,12 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                     }
                 }
             }
-            Effect::CounterSpell {
-                what,
-                text: Some(text),
-                ..
-            } => {
-                walk_object_ref(what, out);
-                mark_swallowed(text, out);
-            }
             Effect::CounterSpell { what, .. } => walk_object_ref(what, out),
-            Effect::Search {
-                filter,
-                text: Some(text),
-                ..
-            } => {
-                walk_filter(filter, out);
-                mark_swallowed(text, out);
-            }
             Effect::Search { filter, .. } => walk_filter(filter, out),
-            Effect::Look { text: Some(text), .. } => mark_swallowed(text, out),
             Effect::Look { .. } => {}
-            Effect::Reveal {
-                filter,
-                text: Some(text),
-                ..
-            } => {
-                walk_filter(filter, out);
-                mark_swallowed(text, out);
-            }
             Effect::Reveal { filter, .. } => walk_filter(filter, out),
-            Effect::Copy {
-                what,
-                text: Some(text),
-            } => {
-                walk_object_ref(what, out);
-                mark_swallowed(text, out);
-            }
             Effect::Copy { what, .. } => walk_object_ref(what, out),
-            Effect::TransformPermanent { text: Some(text) } => mark_swallowed(text, out),
-            Effect::TransformPermanent { .. } => {}
+            Effect::TransformPermanent => {}
             Effect::ChooseNewTargets { .. }
             | Effect::SpellsCostLess { .. }
             | Effect::PutRestOnBottom { .. }
@@ -224,27 +187,8 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             Effect::GrantKeyword { to, .. }
             | Effect::ModifyPt { to, .. }
             | Effect::CantAttackOrBlock { to } => walk_effect_to(to, out),
-            Effect::IfYouDo { effects, .. } => walk_effects(effects, out),
-            Effect::IfCast {
-                text,
-                effects,
-                ..
-            } => {
+            Effect::IfYouDo { effects, .. } | Effect::IfCast { effects, .. } => {
                 walk_effects(effects, out);
-                if let Some(t) = text.as_deref() {
-                    mark_swallowed(t, out);
-                }
-            }
-            Effect::BecomesCopy {
-                subject,
-                spec,
-                text: Some(text),
-            } => {
-                if let Some(s) = subject {
-                    walk_object_ref(s, out);
-                }
-                walk_object_ref(&spec.source, out);
-                mark_swallowed(text, out);
             }
             Effect::BecomesCopy { subject, spec, .. } => {
                 if let Some(s) = subject {
@@ -252,59 +196,27 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                 }
                 walk_object_ref(&spec.source, out);
             }
-            Effect::Becomes {
-                subject,
-                text: Some(text),
-                ..
-            } => {
-                if let Some(s) = subject {
-                    walk_object_ref(s, out);
-                }
-                mark_swallowed(text, out);
-            }
             Effect::Becomes { subject, .. } => {
                 if let Some(s) = subject {
                     walk_object_ref(s, out);
                 }
             }
-            Effect::Continuous { text: Some(t), .. } => mark_swallowed(t, out),
             Effect::Continuous { .. } => {}
             Effect::GrantAbility {
                 to,
                 abilities,
-                text,
                 ..
             } => {
                 walk_effect_to(to, out);
-                if let Some(t) = text {
-                    mark_swallowed(t, out);
-                }
                 for a in abilities {
                     walk_ability(a, out);
                 }
             }
-            Effect::MayCastFromAmong { filter, text, .. } => {
-                walk_filter(filter, out);
-                if let Some(t) = text {
-                    mark_swallowed(t, out);
-                }
-            }
+            Effect::MayCastFromAmong { filter, .. } => walk_filter(filter, out),
             Effect::PutFromAmong { filter, .. } | Effect::PutOntoBattlefield { filter, .. } => {
                 walk_filter(filter, out);
             }
             Effect::PutRest { .. } => {}
-            Effect::Pump {
-                on,
-                x,
-                text: Some(t),
-                ..
-            } => {
-                walk_object_ref(on, out);
-                if let Some(xd) = x {
-                    walk_xdef(xd, out);
-                }
-                mark_swallowed(t, out);
-            }
             Effect::Pump { on, x, .. } => {
                 walk_object_ref(on, out);
                 if let Some(xd) = x {
@@ -368,9 +280,6 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
 }
 
 fn walk_filter(f: &ObjectFilter, out: &mut Vec<String>) {
-    if f.text.as_deref().is_some_and(|t| !t.trim().is_empty()) {
-        push_unique(out, "filter_text");
-    }
     if let Some(arms) = &f.any_of {
         for arm in arms {
             walk_filter(arm, out);
@@ -445,12 +354,6 @@ fn known_keyword(slug: &str) -> bool {
         }
     }
     false
-}
-
-fn mark_swallowed(text: &str, out: &mut Vec<String>) {
-    if split_instructions(text).len() > 1 {
-        push_unique(out, "swallowed");
-    }
 }
 
 fn push_unique(out: &mut Vec<String>, code: &str) {

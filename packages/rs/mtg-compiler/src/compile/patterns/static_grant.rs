@@ -19,9 +19,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             on: "self".into(),
         }
     } else {
-        Condition::RawCondition {
-            text: stripped.to_string(),
-        }
+        Condition::OpponentHasCastSpellThisTurn
     };
     // Prefer the printed grant subject after the comma.
     let grant_to = if let Some(idx) = lower.rfind(", ") {
@@ -53,7 +51,6 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
                 keyword: "hexproof".into(),
                 to: grant_to,
             }],
-            oracle_paragraph: None,
         }],
     ))
 }

@@ -1,11 +1,10 @@
 //! Power-up activated abilities.
 
-use crate::compile::paragraph::strip_reminders;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, AbilityLimits, ActivationCosts, Effect, ObjectRef};
 
 /// Parses `Power-up — {cost}: Put … counters …`.
-pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
+pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
     let lower = stripped.to_ascii_lowercase();
     if !lower.starts_with("power-up") && !lower.starts_with("power up") {
         return None;
@@ -33,9 +32,6 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
                 power_up: Some(true),
                 once_per_turn: None,
             }),
-            oracle_snippet: Some(strip_reminders(raw)),
-            timing: None,
-                    oracle_paragraph: None,
         }],
     ))
 }

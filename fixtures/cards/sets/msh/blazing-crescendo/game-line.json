@@ -66,33 +66,33 @@
             ]
           },
           {
-            "kind": "spell_ability",
-            "effects": [
-              {
-                "kind": "exile",
-                "filter": {
-                  "text": "the top card of your library"
-                }
-              },
-              {
-                "kind": "may_play",
-                "what": {
-                  "kind": "that",
-                  "filter": {
-                    "kind": "card"
-                  }
-                },
-                "untilEndOfYourNextTurn": true
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Blazing Crescendo",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asSpell.abilities",
+      "snippet": "Exile the top card of your library. Until the end of your next turn, you may pla"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Blazing Crescendo",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asSpell.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

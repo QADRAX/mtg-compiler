@@ -1,5 +1,5 @@
 use super::*;
-use crate::ir::{Ability, AsPermanent, Effect, ObjectRef, ObjectState, PlayLine, Speed, Target, TargetFilter};
+use crate::ir::{Ability, AsPermanent, Effect, ObjectState, PlayLine, Speed, Target, TargetFilter};
 
 fn dummy_permanent(abilities: Vec<Ability>) -> PlayLine {
     PlayLine::cast_permanent(
@@ -25,18 +25,16 @@ fn dummy_permanent(abilities: Vec<Ability>) -> PlayLine {
     )
 }
 
-
 #[test]
 fn opaque_create_token_emits() {
+    // Opaque create is now Unknown — diagnostic is unknown_effect.
     let pl = dummy_permanent(vec![Ability::SagaChapter {
         chapter: 1,
         effects: vec![Effect::create_token_opaque("Create two goblins")],
-        oracle_paragraph: None,
     }]);
     let diags = collect_opaque(&pl, "Test");
     assert_eq!(diags.len(), 1);
-    assert_eq!(diags[0].code, "parse.opaque_effect");
-    assert!(diags[0].path.as_deref().unwrap().contains("effects[0]"));
+    assert_eq!(diags[0].code, "parse.unknown_effect");
 }
 
 #[test]
@@ -52,13 +50,12 @@ fn any_target_damage_not_opaque() {
             dealer: None,
         }]),
         modal: None,
-        oracle_paragraph: None,
     }]);
     assert!(collect_opaque(&pl, "Shock").is_empty());
 }
 
 #[test]
-fn text_filter_damage_is_opaque() {
+fn non_any_target_damage_is_opaque() {
     let pl = dummy_permanent(vec![Ability::SagaChapter {
         chapter: 2,
         effects: vec![Effect::Damage {
@@ -67,39 +64,28 @@ fn text_filter_damage_is_opaque() {
             targets: vec![Target::Target {
                 filter: TargetFilter {
                     any_target: None,
-                    text: Some("each creature".into()),
+                    other: false,
                 },
             }],
             recipients: vec![],
             dealer: None,
         }],
-        oracle_paragraph: None,
     }]);
     assert_eq!(collect_opaque(&pl, "Saga").len(), 1);
 }
 
 #[test]
-fn becomes_copy_keep_text_is_opaque() {
+fn unknown_effect_emits_diagnostic() {
     let pl = dummy_permanent(vec![Ability::TriggeredAbility {
         name: None,
         when: None,
         condition: None,
         restrictions: vec![],
-        effects: vec![Effect::BecomesCopy {
-            subject: None,
-            spec: crate::ir::CopySpec {
-                source: ObjectRef::filter_text("target artifact"),
-                except: Default::default(),
-                duration: None,
-            },
-            text: Some("until your next turn, it becomes a copy of target artifact".into()),
-        }],
+        effects: vec![Effect::Unknown],
         modal: None,
         limits: None,
-        oracle_paragraph: None,
     }]);
     let diags = collect_opaque(&pl, "Absorbing");
     assert_eq!(diags.len(), 1);
-    assert_eq!(diags[0].code, "parse.keep_text_effect");
-    assert!(diags[0].snippet.as_deref().unwrap().contains("becomes a copy"));
+    assert_eq!(diags[0].code, "parse.unknown_effect");
 }

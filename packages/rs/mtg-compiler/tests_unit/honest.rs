@@ -25,6 +25,61 @@ fn load_oracle(slug: &str) -> CardOracle {
 }
 
 #[test]
+fn unknown_effect_is_not_honest() {
+    use crate::ir::{
+        Ability, AsPermanent, Costs, Coverage, Effect, GameLine, ObjectState, PlayLine, Speed,
+        IR_VERSION,
+    };
+    let pl = PlayLine::cast_permanent(
+        None,
+        Costs::from_card(None, 0.0, vec![]),
+        Speed::Sorcery,
+        AsPermanent::new(
+            ObjectState {
+                name: "T".into(),
+                supertypes: vec![],
+                types: vec!["creature".into()],
+                subtypes: vec![],
+                power: Some("1".into()),
+                toughness: Some("1".into()),
+                loyalty: None,
+                defense: None,
+                colors: None,
+                keywords: vec![],
+            },
+            vec![Ability::SpellAbility {
+                effects: Some(vec![Effect::Unknown]),
+                modal: None,
+            }],
+        ),
+        None,
+    );
+    let graph = GameLine {
+        ir_version: IR_VERSION.into(),
+        oracle_key: "T".into(),
+        name: Some("T".into()),
+        layout: "normal".into(),
+        type_line: Some("Creature".into()),
+        color_identity: vec![],
+        keywords: vec![],
+        play_lines: vec![pl],
+        use_lines: None,
+        diagnostics: None,
+        coverage: Some(Coverage {
+            typed_chars: Some(0),
+            raw_chars: Some(8),
+            typed_ratio: Some(0.0),
+        }),
+    };
+    let leftovers = crate::fixture_status::leftovers(&crate::ir::CompileResult {
+        graph: graph.clone(),
+        diagnostics: vec![],
+        coverage: None,
+    });
+    assert!(leftovers.iter().any(|s| s == "unknown"), "{leftovers:?}");
+}
+
+#[test]
 fn alien_invasion_is_honest() {
     let card = load_oracle("alien-invasion");
     let report = honest_ok(&card).unwrap();

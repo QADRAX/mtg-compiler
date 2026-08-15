@@ -58,66 +58,33 @@
             ]
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "cast_noncreature_spell"
-            },
-            "effects": [],
-            "modal": {
-              "choose": "one_not_chosen_this_turn",
-              "modes": [
-                {
-                  "kind": "mode",
-                  "name": "Solar Beam",
-                  "effects": [
-                    {
-                      "kind": "grant_keyword",
-                      "keyword": "double_strike",
-                      "to": {
-                        "kind": "filter",
-                        "filter": {
-                          "text": "The Vision"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "kind": "mode",
-                  "name": "Density Control",
-                  "effects": [
-                    {
-                      "kind": "grant_keyword",
-                      "keyword": "indestructible",
-                      "to": {
-                        "kind": "filter",
-                        "filter": {
-                          "text": "The Vision"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "kind": "mode",
-                  "name": "Technopathy",
-                  "effects": [
-                    {
-                      "kind": "draw_cards",
-                      "amount": 1
-                    }
-                  ]
-                }
-              ]
-            }
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "The Vision",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever you cast a noncreature spell, choose one that hasn't been chosen this t"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "The Vision",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

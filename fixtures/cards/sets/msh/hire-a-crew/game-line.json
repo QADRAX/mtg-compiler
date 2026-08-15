@@ -36,71 +36,33 @@
         },
         "abilities": [
           {
-            "kind": "static_ability",
-            "effects": [
-              {
-                "kind": "create_token",
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                },
-                "tokenBlueprint": {
-                  "kind": "token_blueprint",
-                  "state": {
-                    "name": "Villain",
-                    "supertypes": [],
-                    "types": [
-                      "creature"
-                    ],
-                    "subtypes": [
-                      "Villain"
-                    ],
-                    "power": "2",
-                    "toughness": "1",
-                    "loyalty": null,
-                    "defense": null,
-                    "colors": [
-                      "B"
-                    ],
-                    "keywords": [
-                      "menace"
-                    ]
-                  },
-                  "abilities": [
-                    {
-                      "kind": "keyword_ability",
-                      "keyword": "menace"
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "pump",
-                "power": {
-                  "kind": "fixed",
-                  "n": 1
-                },
-                "toughness": {
-                  "kind": "fixed",
-                  "n": 0
-                },
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "creatures you control"
-                  }
-                },
-                "untilEndOfTurn": true
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Hire a Crew",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asSpell.abilities",
+      "snippet": "Create a 2/1 black Villain creature token with menace, then creatures you contro"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Hire a Crew",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asSpell.abilities[0]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 8,
+    "typedRatio": 0.0
   }
 }

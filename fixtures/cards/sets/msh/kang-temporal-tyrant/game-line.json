@@ -49,23 +49,7 @@
         },
         "abilities": [
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "attacks_named",
-              "text": "Kang"
-            },
-            "effects": [
-              {
-                "kind": "keyword_action",
-                "id": "connive",
-                "subject": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "he"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           },
           {
             "kind": "triggered_ability",
@@ -83,9 +67,27 @@
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Kang, Temporal Tyrant",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever Kang attacks, he connives. (Draw a card, then discard a card. If you di"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Kang, Temporal Tyrant",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

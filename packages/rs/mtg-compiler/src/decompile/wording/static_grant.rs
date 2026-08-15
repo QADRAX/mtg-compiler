@@ -44,9 +44,7 @@ pub(crate) fn emit_static_grants(effects: &[Effect], ctx: &EmitCtx<'_>) -> Optio
     };
     let mut body = rest;
     let mut has_keywords = false;
-    let has_type_clause = effects.iter().any(|e| {
-        matches!(e, Effect::Clause { text, .. } if text.to_ascii_lowercase().starts_with("is a"))
-    });
+    let has_type_clause = false;
     for e in effects.iter().skip(1) {
         match e {
             Effect::GrantKeyword { keyword, to: t2 } => {
@@ -68,11 +66,7 @@ pub(crate) fn emit_static_grants(effects: &[Effect], ctx: &EmitCtx<'_>) -> Optio
                     has_keywords = true;
                 }
             }
-            Effect::Clause { text, .. } => {
-                let t = text.trim().trim_end_matches('.');
-                body.push_str(", and ");
-                body.push_str(&lowercase_first(t));
-            }
+            Effect::Unknown => return None,
             Effect::ModifyPt { .. } => return None,
             _ => {
                 let frag = emit_effect(e, ctx)?;
@@ -114,18 +108,14 @@ pub(crate) fn emit_condition(cond: &crate::ir::Condition, ctx: &EmitCtx<'_>) -> 
                 "{subject} has a {counter} counter on him"
             ))
         }
-        Condition::RawCondition { text } => {
-            let t = text
-                .trim()
-                .trim_start_matches("As long as ")
-                .trim_start_matches("as long as ")
-                .trim_end_matches('.')
-                .to_string();
-            if t.is_empty() {
-                None
-            } else {
-                Some(t)
-            }
+        Condition::ThisAuraLeavesBattlefield => {
+            Some("this Aura leaves the battlefield".into())
+        }
+        Condition::ThisEnchantmentLeavesBattlefield => {
+            Some("this enchantment leaves the battlefield".into())
+        }
+        Condition::OpponentHasCastSpellThisTurn => {
+            Some("an opponent has cast a spell this turn".into())
         }
         _ => None,
     }

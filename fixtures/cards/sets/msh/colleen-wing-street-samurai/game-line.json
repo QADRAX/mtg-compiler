@@ -48,49 +48,33 @@
         },
         "abilities": [
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "cast_spell",
-              "targetFilter": {
-                "characteristics": {
-                  "types": [
-                    "creature"
-                  ]
-                },
-                "context": {
-                  "controller": "you"
-                }
-              }
-            },
-            "effects": [
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Colleen Wing"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              },
-              {
-                "kind": "keyword_action",
-                "id": "scry",
-                "amount": 1
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Colleen Wing, Street Samurai",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever you cast a spell that targets a creature you control, put a +1/+1 count"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Colleen Wing, Street Samurai",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 8,
+    "typedRatio": 0.0
   }
 }

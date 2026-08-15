@@ -81,11 +81,7 @@ fn parses_gets_has_and_is_types() {
                     ..
                 } if keyword == "vigilance"
             ));
-            assert!(matches!(
-                &effects[3],
-                Effect::Clause { text, .. }
-                    if text == "is a legendary Soldier in addition to its other types"
-            ));
+            assert!(matches!(&effects[3], Effect::Unknown));
         }
         _ => panic!("expected static"),
     }

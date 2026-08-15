@@ -58,7 +58,6 @@ pub(super) fn try_becomes_copy(lower: &str, text: &str) -> Option<Effect> {
             except,
             duration,
         },
-        text: None,
     })
 }
 
@@ -77,26 +76,16 @@ pub(super) fn try_copy(lower: &str, text: &str) -> Option<Effect> {
     if rest_l.is_empty() {
         return Some(Effect::Copy {
             what: ObjectRef::filter_text(""),
-            text: Some(text.to_string()),
         });
     }
     let what = parse_copy_source(rest_l, rest_t);
     Some(Effect::Copy {
         what,
-        text: None,
     })
 }
 
-fn keep_becomes_copy(text: &str) -> Effect {
-    Effect::BecomesCopy {
-        subject: None,
-        spec: CopySpec {
-            source: ObjectRef::filter_text(""),
-            except: CopyExcept::default(),
-            duration: None,
-        },
-        text: Some(text.to_string()),
-    }
+fn keep_becomes_copy(_text: &str) -> Effect {
+    Effect::Unknown
 }
 
 fn split_except<'a>(

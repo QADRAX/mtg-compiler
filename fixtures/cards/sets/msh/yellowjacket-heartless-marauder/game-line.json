@@ -52,59 +52,33 @@
             "keyword": "flying"
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "etb",
-              "filter": {
-                "characteristics": {
-                  "subtypes": [
-                    "Villain"
-                  ]
-                },
-                "context": {
-                  "controller": "you",
-                  "another": true
-                }
-              }
-            },
-            "effects": [
-              {
-                "kind": "pump",
-                "power": {
-                  "kind": "fixed",
-                  "n": 1
-                },
-                "toughness": {
-                  "kind": "fixed",
-                  "n": 0
-                },
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Yellowjacket"
-                  }
-                },
-                "untilEndOfTurn": true
-              },
-              {
-                "kind": "grant_keyword",
-                "keyword": "lifelink",
-                "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Yellowjacket"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Yellowjacket, Heartless Marauder",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever another Villain you control enters, Yellowjacket gets +1/+0 and gains l"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Yellowjacket, Heartless Marauder",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

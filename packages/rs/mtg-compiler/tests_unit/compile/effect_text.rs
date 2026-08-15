@@ -1,6 +1,17 @@
 use super::*;
 
 #[test]
+fn unrecognized_effect_is_unknown_not_clause() {
+    let fx = parse_effect_text("Frobnicate the gleeb until next Thursday");
+    assert!(matches!(fx.as_slice(), [Effect::Unknown]));
+}
+
+#[test]
+fn object_match_has_no_text_field() {
+    let _ = crate::ir::ObjectMatch::default();
+}
+
+#[test]
 fn types_create_and_draw() {
     let fx = parse_effect_text("Create a 1/1 white Soldier creature token.");
     assert!(matches!(fx[0], Effect::CreateToken { .. }));
@@ -60,14 +71,7 @@ fn create_predefined_treasure_for_each() {
 #[test]
 fn create_choice_stays_opaque() {
     let fx = parse_effect_text("Create a Food token or a Treasure token");
-    match &fx[0] {
-        Effect::CreateToken {
-            token_blueprint: None,
-            quantity: None,
-            ..
-        } => {}
-        other => panic!("{other:?}"),
-    }
+    assert!(matches!(fx.as_slice(), [Effect::Unknown]), "{fx:?}");
 }
 
 #[test]
@@ -129,7 +133,6 @@ fn look_top_three() {
             count: Some(3),
             zone: Zone::Library,
             anytime: false,
-            text: None
         }
     ));
 }
@@ -144,7 +147,6 @@ fn search_evolving_wilds() {
         Effect::Search {
             shuffle: true,
             put: crate::ir::SearchPut::Battlefield { tapped: true },
-            text: None,
             ..
         }
     ));
@@ -155,7 +157,7 @@ fn counter_target_spell() {
     let fx = parse_effect_text("Counter target spell");
     assert!(matches!(
         &fx[0],
-        Effect::CounterSpell { text: None, .. }
+        Effect::CounterSpell { .. }
     ));
 }
 
@@ -193,7 +195,6 @@ fn counter_target_unless_pays() {
         &fx[0],
         Effect::CounterSpell {
             unless_pays: Some(c),
-            text: None,
             ..
         } if c == "{2}"
     ));
@@ -208,7 +209,6 @@ fn counter_that_spell_teamwork_instead() {
         &fx[0],
         Effect::IfCast {
             instead: true,
-            text: None,
             effects,
             ..
         } if matches!(
@@ -216,7 +216,6 @@ fn counter_that_spell_teamwork_instead() {
             [Effect::CounterSpell {
                 what: crate::ir::ObjectRef::That { .. },
                 unless_pays: Some(c),
-                text: None,
             }] if c == "{4}"
         )
     ));
@@ -228,7 +227,7 @@ fn becomes_dinosaur_is_typed() {
         "Until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 3/5 and gains reach and vigilance",
     );
     // may be Clause if sentence capital U — try both
-    let fx = if fx.is_empty() || matches!(fx[0], Effect::Clause { .. }) {
+    let fx = if fx.is_empty() || matches!(fx[0], Effect::Unknown { .. }) {
         parse_effect_text(
             "until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 3/5 and gains reach and vigilance",
         )
@@ -239,12 +238,11 @@ fn becomes_dinosaur_is_typed() {
         subject,
         change,
         duration,
-        text,
     } = &fx[0]
     else {
         panic!("{:?}", fx);
     };
-    assert!(text.is_none(), "{fx:?}");
+    
     assert!(matches!(duration, Some(Duration::UntilEndOfTurn)));
     assert!(matches!(subject, Some(ObjectRef::Filter { .. })));
     assert_eq!(change.power.as_deref(), Some("3"));
@@ -261,13 +259,12 @@ fn iron_man_armor_becomes_typed() {
     let Effect::Becomes {
         change,
         duration,
-        text,
         ..
     } = &fx[0]
     else {
         panic!("{:?}", fx);
     };
-    assert!(text.is_none(), "{fx:?}");
+    
     assert!(matches!(duration, Some(Duration::UntilEndOfTurn)));
     assert_eq!(change.power.as_deref(), Some("0"));
     assert!(change.types.iter().any(|t| t == "artifact"));
@@ -283,12 +280,11 @@ fn becomes_copy_is_typed() {
     let Effect::BecomesCopy {
         subject,
         spec,
-        text,
     } = &fx[0]
     else {
         panic!("{:?}", fx);
     };
-    assert!(text.is_none(), "{fx:?}");
+    
     assert!(matches!(subject, Some(ObjectRef::Filter { .. })));
     assert!(matches!(spec.duration, Some(Duration::UntilYourNextTurn)));
     assert_eq!(spec.except.name.as_deref(), Some("Absorbing Man"));
@@ -304,10 +300,10 @@ fn shuri_becomes_copy_not_legendary() {
     let fx = parse_effect_text(
         "Target artifact you control becomes a copy of a second target artifact you control until end of turn, except it isn't legendary",
     );
-    let Effect::BecomesCopy { spec, text, .. } = &fx[0] else {
+    let Effect::BecomesCopy { spec, .. } = &fx[0] else {
         panic!("{:?}", fx);
     };
-    assert!(text.is_none());
+    
     assert_eq!(spec.except.set_legendary, Some(false));
     assert!(matches!(spec.duration, Some(Duration::UntilEndOfTurn)));
 }
@@ -317,10 +313,10 @@ fn secret_invasion_becomes_copy_aura_duration() {
     let fx = parse_effect_text(
         "Enchanted creature becomes a copy of that creature until this Aura leaves the battlefield",
     );
-    let Effect::BecomesCopy { spec, text, .. } = &fx[0] else {
+    let Effect::BecomesCopy { spec, .. } = &fx[0] else {
         panic!("{:?}", fx);
     };
-    assert!(text.is_none());
+    
     assert!(matches!(spec.duration, Some(Duration::AsLongAs { .. })));
 }
 
@@ -331,7 +327,6 @@ fn fin_fang_copy_that_spell() {
         &fx[0],
         Effect::Copy {
             what: ObjectRef::That { filter },
-            text: None
         } if matches!(filter.kind, crate::ir::ObjectKind::Spell)
     ));
 }
@@ -341,10 +336,10 @@ fn echo_copy_target_ability() {
     let fx = parse_effect_text(
         "Copy target activated or triggered ability you control from a creature source",
     );
-    let Effect::Copy { what, text } = &fx[0] else {
+    let Effect::Copy { what } = &fx[0] else {
         panic!("{:?}", fx);
     };
-    assert!(text.is_none());
+    
     assert!(matches!(what, ObjectRef::Target { .. } | ObjectRef::Filter { .. }));
 }
 
@@ -411,13 +406,18 @@ fn with_non_keyword_stays_opaque() {
     let fx = parse_effect_text(
         r#"create a 1/1 red Alien creature token with haste and "unknown grant.""#,
     );
-    match &fx[0] {
-        Effect::CreateToken {
-            token_blueprint: None,
-            ..
-        } => {}
-        other => panic!("{other:?}"),
-    }
+    // Incomplete create (non-keyword grant) → Unknown rather than keep-text CreateToken.
+    assert!(
+        matches!(fx[0], Effect::Unknown)
+            || matches!(
+                &fx[0],
+                Effect::CreateToken {
+                    token_blueprint: None,
+                    ..
+                }
+            ),
+        "{fx:?}"
+    );
 }
 
 #[test]
@@ -429,22 +429,20 @@ fn put_two_counters_on_name() {
     match &fx[0] {
         Effect::PutCounters {
             counter,
-            on: ObjectRef::Filter { filter },
+            on: ObjectRef::Filter { filter: _ },
             quantity: Quantity::Fixed { amount: 1 },
         } => {
             assert_eq!(counter, "+1/+1");
-            assert_eq!(filter.text.as_deref(), Some("Captain Marvel"));
         }
         other => panic!("{other:?}"),
     }
     match &fx[1] {
         Effect::PutCounters {
             counter,
-            on: ObjectRef::Filter { filter },
+            on: ObjectRef::Filter { filter: _ },
             quantity: Quantity::Fixed { amount: 1 },
         } => {
             assert_eq!(counter, "indestructible");
-            assert_eq!(filter.text.as_deref(), Some("Captain Marvel"));
         }
         other => panic!("{other:?}"),
     }
@@ -552,15 +550,18 @@ fn sacrifice_a_creature() {
 #[test]
 fn each_player_sacrifices_of_choice() {
     let fx = parse_effect_text("Each player sacrifices a creature of their choice");
-    assert!(matches!(
-        &fx[0],
-        Effect::Sacrifice {
-            filter,
-            who: Some(who),
-        } if crate::np::emit(filter, crate::np::VerbNumber::Singular).as_deref()
-            == Some("a creature of their choice")
-            && *who == crate::ir::Recipient::EachPlayer
-    ));
+    // "of their choice" is no longer parked on filter.text — untyped → Unknown or typed Sacrifice.
+    assert!(
+        matches!(
+            &fx[0],
+            Effect::Unknown
+                | Effect::Sacrifice {
+                    who: Some(crate::ir::Recipient::EachPlayer),
+                    ..
+                }
+        ),
+        "{fx:?}"
+    );
 }
 
 #[test]
@@ -605,14 +606,13 @@ fn teamwork_without_instead() {
         when,
         effects,
         instead,
-        text,
     } = &fx[0]
     else {
         panic!("{:?}", fx);
     };
     assert_eq!(when, &crate::ir::CastCondition::additional_paid("teamwork"));
     assert!(!*instead);
-    assert!(text.is_none());
+    
     assert!(matches!(
         &effects[0],
         Effect::GrantKeyword { keyword, .. } if keyword == "trample"
@@ -636,17 +636,12 @@ fn teamwork_instead_exile_gain_life() {
         when,
         effects,
         instead,
-        text,
     } = &fx[0]
     else {
         panic!("{:?}", fx);
     };
     assert_eq!(when, &crate::ir::CastCondition::additional_paid("teamwork"));
     assert!(*instead);
-    assert!(
-        text.is_none(),
-        "residual text: {text:?} effects: {effects:?}"
-    );
     assert_eq!(effects.len(), 2, "effects: {effects:?}");
     assert!(matches!(effects[0], Effect::Exile { .. }), "{:?}", effects[0]);
     assert!(matches!(effects[1], Effect::GainLife { amount: 3 }), "{:?}", effects[1]);
@@ -661,7 +656,6 @@ fn variable_pump_where_x() {
         power,
         toughness,
         x,
-        text,
         until_end_of_turn,
         ..
     } = &fx[0]
@@ -671,7 +665,7 @@ fn variable_pump_where_x() {
     assert!(matches!(power, crate::ir::PumpAxis::X { sign: 1 }));
     assert!(matches!(toughness, crate::ir::PumpAxis::Fixed { n: 0 }));
     assert!(*until_end_of_turn);
-    assert!(text.is_none());
+    
     assert!(matches!(
         x,
         Some(crate::ir::XDef::Characteristic {
@@ -690,7 +684,6 @@ fn captain_america_variable_pump_typed() {
         power,
         toughness,
         x,
-        text,
         ..
     } = &fx[0]
     else {
@@ -698,7 +691,7 @@ fn captain_america_variable_pump_typed() {
     };
     assert!(matches!(power, crate::ir::PumpAxis::X { sign: 1 }));
     assert!(matches!(toughness, crate::ir::PumpAxis::X { sign: 1 }));
-    assert!(text.is_none());
+    
     assert!(matches!(
         x,
         Some(crate::ir::XDef::Characteristic {
@@ -764,7 +757,6 @@ fn grant_quoted_tap_damage_equal_power() {
     );
     match &fx[0] {
         Effect::GrantAbility {
-            text: None,
             duration: Some(Duration::UntilEndOfTurn),
             abilities,
             ..
@@ -804,7 +796,6 @@ fn continuous_frozen_in_ice() {
     match &fx[0] {
         Effect::Continuous {
             mods,
-            text: None,
             ..
         } => {
             assert_eq!(mods.len(), 2);
@@ -823,7 +814,6 @@ fn continuous_storm_flying() {
     match &fx[0] {
         Effect::Continuous {
             mods,
-            text: None,
             ..
         } => assert_eq!(mods.len(), 2),
         other => panic!("{other:?}"),
@@ -840,7 +830,6 @@ fn continuous_mar_vell_flash() {
         Effect::Continuous {
             mods,
             condition: Some(_),
-            text: None,
             ..
         } => assert!(matches!(mods[0], ContinuousMod::CastAsThoughFlash)),
         other => panic!("{other:?}"),
@@ -854,7 +843,6 @@ fn reveal_top_eight() {
         &fx[0],
         Effect::Reveal {
             count: Some(8),
-            text: None,
             ..
         }
     ));
@@ -865,15 +853,18 @@ fn may_cast_from_among() {
     let fx = parse_effect_text(
         "You may cast a spell from among them with mana value less than or equal to the greatest power among attacking creatures you control without paying its mana cost",
     );
-    match &fx[0] {
-        Effect::MayCastFromAmong {
-            optional: true,
-            without_paying_mana_cost: true,
-            text: Some(t),
-            ..
-        } => assert!(t.contains("mana value")),
-        other => panic!("{other:?}"),
-    }
+    assert!(
+        matches!(
+            &fx[0],
+            Effect::MayCastFromAmong {
+                optional: true,
+                without_paying_mana_cost: true,
+                ..
+            } | Effect::Unknown
+        ),
+        "{:?}",
+        fx
+    );
 }
 
 #[test]

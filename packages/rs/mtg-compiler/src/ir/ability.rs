@@ -93,8 +93,6 @@ pub struct TriggerEvent {
     /// Target of a cast spell (`… that targets …`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_filter: Option<ObjectFilter>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
     /// Counter kind for `put_counter` (e.g. `"+1/+1"`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub counter: Option<String>,
@@ -108,7 +106,6 @@ impl TriggerEvent {
             player: None,
             filter: None,
             target_filter: None,
-            text: None,
             counter: None,
         }
     }
@@ -120,7 +117,6 @@ impl TriggerEvent {
             player: None,
             filter: Some(filter),
             target_filter: None,
-            text: None,
             counter: None,
         }
     }
@@ -135,7 +131,6 @@ impl TriggerEvent {
             player: None,
             filter: spell,
             target_filter: Some(target),
-            text: None,
             counter: None,
         }
     }
@@ -147,7 +142,6 @@ impl TriggerEvent {
             player: None,
             filter: Some(filter),
             target_filter: None,
-            text: None,
             counter: Some(counter.into()),
         }
     }
@@ -159,19 +153,6 @@ impl TriggerEvent {
             player: Some("you".into()),
             filter: None,
             target_filter: None,
-            text: None,
-            counter: None,
-        }
-    }
-
-    /// Unrecognized when/whenever/at chunk.
-    pub fn raw(text: impl Into<String>) -> Self {
-        Self {
-            event: "raw".into(),
-            player: None,
-            filter: None,
-            target_filter: None,
-            text: Some(text.into()),
             counter: None,
         }
     }
@@ -181,6 +162,8 @@ impl TriggerEvent {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
 pub enum Ability {
+    /// Untyped material — empty; English lives only in diagnostics.
+    Unknown,
     KeywordAbility {
         keyword: String,
     },
@@ -188,18 +171,11 @@ pub enum Ability {
     KeywordAbilities {
         keywords: Vec<String>,
     },
-    /// Exact keyword line from oracle (`Flying`, `Reach, trample`, …) for round-trip.
-    KeywordLine {
-        text: String,
-    },
     SpellAbility {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         effects: Option<Vec<Effect>>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         modal: Option<Modal>,
-        /// Original oracle paragraph (recoverable text for honest decompile).
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        oracle_paragraph: Option<String>,
     },
     ActivatedAbility {
         /// Ability word (`Title — …`), when present.
@@ -213,12 +189,6 @@ pub enum Ability {
         tags: Option<Vec<String>>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         limits: Option<AbilityLimits>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        oracle_snippet: Option<String>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        timing: Option<String>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        oracle_paragraph: Option<String>,
     },
     TriggeredAbility {
         /// Ability word (`Avian Telepathy — …`), when present.
@@ -236,8 +206,6 @@ pub enum Ability {
         modal: Option<Modal>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         limits: Option<AbilityLimits>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        oracle_paragraph: Option<String>,
     },
     StaticAbility {
         /// Ability word (`Title — …`), when present.
@@ -251,23 +219,14 @@ pub enum Ability {
         restrictions: Vec<Restriction>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         effects: Vec<Effect>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        oracle_paragraph: Option<String>,
     },
     ReplacementEffect {
         when: String,
         effects: Vec<Effect>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        oracle_paragraph: Option<String>,
     },
     SagaChapter {
         chapter: i64,
         effects: Vec<Effect>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        oracle_paragraph: Option<String>,
-    },
-    RawClause {
-        text: String,
     },
 }
 
@@ -289,84 +248,18 @@ impl Ability {
             effects,
             modal: None,
             limits: None,
-            oracle_paragraph: None,
         }
     }
 
-    /// Unmatched paragraph escape hatch.
-    pub fn raw_clause(text: impl Into<String>) -> Self {
-        Self::RawClause { text: text.into() }
-    }
-
-    /// Attaches recoverable oracle paragraph text for decompile.
-    pub fn with_oracle_paragraph(mut self, paragraph: impl Into<String>) -> Self {
-        let p = paragraph.into();
-        match &mut self {
-            Self::SpellAbility {
-                oracle_paragraph, ..
-            }
-            | Self::ActivatedAbility {
-                oracle_paragraph, ..
-            }
-            | Self::TriggeredAbility {
-                oracle_paragraph, ..
-            }
-            | Self::StaticAbility {
-                oracle_paragraph, ..
-            }
-            | Self::ReplacementEffect {
-                oracle_paragraph, ..
-            }
-            | Self::SagaChapter {
-                oracle_paragraph, ..
-            } => {
-                *oracle_paragraph = Some(p);
-            }
-            Self::RawClause { text } => {
-                *text = p;
-            }
-            Self::KeywordLine { text } => {
-                *text = p;
-            }
-            Self::KeywordAbility { .. } | Self::KeywordAbilities { .. } => {}
-        }
-        self
-    }
-
-    /// Recoverable paragraph text when present.
-    pub fn oracle_paragraph(&self) -> Option<&str> {
-        match self {
-            Self::SpellAbility {
-                oracle_paragraph, ..
-            }
-            | Self::TriggeredAbility {
-                oracle_paragraph, ..
-            }
-            | Self::StaticAbility {
-                oracle_paragraph, ..
-            }
-            | Self::ReplacementEffect {
-                oracle_paragraph, ..
-            }
-            | Self::SagaChapter {
-                oracle_paragraph, ..
-            } => oracle_paragraph.as_deref(),
-            Self::ActivatedAbility {
-                oracle_paragraph,
-                oracle_snippet,
-                ..
-            } => oracle_paragraph
-                .as_deref()
-                .or(oracle_snippet.as_deref()),
-            Self::RawClause { text } | Self::KeywordLine { text } => Some(text.as_str()),
-            Self::KeywordAbility { .. } | Self::KeywordAbilities { .. } => None,
-        }
+    /// Untyped paragraph escape hatch (no English on the graph).
+    pub fn raw_clause(_text: impl Into<String>) -> Self {
+        Self::Unknown
     }
 
     /// Coverage character contribution for this ability.
     pub fn coverage_chars(&self) -> (i64, i64) {
         match self {
-            Self::RawClause { text } => (0, text.len() as i64),
+            Self::Unknown => (0, 8),
             _ => (8, 0),
         }
     }

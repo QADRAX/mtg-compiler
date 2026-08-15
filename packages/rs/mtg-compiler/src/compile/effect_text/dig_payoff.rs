@@ -47,29 +47,26 @@ fn try_may_cast_from_among(lower: &str, text: &str) -> Option<Effect> {
         np::parse(filter_part)
     };
     let after_among = after_among.trim();
-    let residual = {
-        let mut t = after_among.to_string();
-        for suffix in [
-            " without paying its mana cost",
-            " without paying their mana costs",
-        ] {
-            if let Some(stripped) = t.strip_suffix(suffix) {
-                t = stripped.trim().to_string();
-                break;
-            }
+    // Residual MV / other text → Unknown (no English on the graph).
+    let mut residual = after_among.to_string();
+    for suffix in [
+        " without paying its mana cost",
+        " without paying their mana costs",
+    ] {
+        if let Some(stripped) = residual.strip_suffix(suffix) {
+            residual = stripped.trim().to_string();
+            break;
         }
-        if t.is_empty() {
-            None
-        } else {
-            Some(t.trim_start_matches(',').trim().to_string())
-        }
-    };
+    }
+    let residual = residual.trim_start_matches(',').trim();
+    if !residual.is_empty() {
+        return Some(Effect::Unknown);
+    }
     let _ = text;
     Some(Effect::MayCastFromAmong {
         optional,
         without_paying_mana_cost: without,
         filter,
-        text: residual,
     })
 }
 

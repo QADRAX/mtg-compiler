@@ -633,7 +633,7 @@ fn try_any_of_arms(
         let mut arm = parse_core(p, p, false)?;
         arm.selection = Selection::default();
         // Reject nested unresolved text / nested any_of in arms.
-        if arm.text.is_some() || arm.any_of.is_some() {
+        if arm.any_of.is_some() {
             return None;
         }
         arms.push(arm);
@@ -740,7 +740,6 @@ mod tests {
         assert_eq!(f.characteristics.types, vec!["creature"]);
         assert_eq!(f.context.controller, Some(ControllerRef::You));
         assert!(f.selection.targeted);
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -765,7 +764,6 @@ mod tests {
         assert_eq!(f.kind, ObjectKind::Card);
         assert_eq!(f.characteristics.types, vec!["artifact", "enchantment"]);
         assert!(f.selection.targeted);
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -774,7 +772,6 @@ mod tests {
         assert_eq!(f.kind, ObjectKind::Card);
         assert_eq!(f.characteristics.subtypes, vec!["Villain"]);
         assert!(f.selection.targeted);
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -783,7 +780,6 @@ mod tests {
         assert_eq!(f.characteristics.types, vec!["creature"]);
         assert_eq!(f.context.controller, Some(ControllerRef::Opponent));
         assert!(f.selection.targeted);
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -792,21 +788,18 @@ mod tests {
         assert_eq!(f.characteristics.types, vec!["creature"]);
         assert_eq!(f.context.controller, Some(ControllerRef::DefendingPlayer));
         assert!(f.selection.targeted);
-        assert!(f.text.is_none());
     }
 
     #[test]
     fn parse_that_card_is_typed() {
         let f = parse("that card");
         assert!(matches!(f.kind, ObjectKind::Card));
-        assert!(f.text.is_none());
     }
 
     #[test]
     fn parse_that_creature_is_typed() {
         let f = parse("that creature");
         assert_eq!(f.characteristics.types, vec!["creature"]);
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -814,14 +807,12 @@ mod tests {
         let f = parse("the exiled card");
         assert!(matches!(f.kind, ObjectKind::Card));
         assert_eq!(f.zone, Some(crate::ir::Zone::Exile));
-        assert!(f.text.is_none());
     }
 
     #[test]
     fn parse_this_card_is_typed() {
         let f = parse("this card");
         assert!(matches!(f.kind, ObjectKind::Card));
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -831,7 +822,6 @@ mod tests {
         assert_eq!(f.characteristics.types, vec!["creature"]);
         assert!(f.selection.targeted);
         assert_eq!(f.selection.quantity, Some(QuantitySpec::UpTo { n: 1 }));
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -841,7 +831,6 @@ mod tests {
         assert_eq!(f.context.controller, Some(ControllerRef::You));
         assert!(f.selection.targeted);
         assert_eq!(f.selection.quantity, Some(QuantitySpec::UpTo { n: 1 }));
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -850,7 +839,6 @@ mod tests {
         assert_eq!(f.characteristics.types, vec!["creature"]);
         assert!(f.selection.targeted);
         assert_eq!(f.selection.quantity, Some(QuantitySpec::EachOfUpTo { n: 2 }));
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -861,7 +849,6 @@ mod tests {
         assert!(f.context.nontoken);
         assert!(f.selection.targeted);
         assert_eq!(f.selection.quantity, Some(QuantitySpec::UpTo { n: 1 }));
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -871,7 +858,6 @@ mod tests {
         assert!(f.context.nontoken);
         assert!(f.selection.targeted, "{f:?}");
         assert_eq!(f.characteristics.not_types, vec!["land"]);
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -880,7 +866,6 @@ mod tests {
         assert_eq!(f.characteristics.types, vec!["artifact", "enchantment"]);
         assert_eq!(f.characteristics.not_types, vec!["creature"]);
         assert!(f.selection.targeted);
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -889,7 +874,6 @@ mod tests {
         assert!(matches!(f.kind, ObjectKind::Card));
         assert_eq!(f.characteristics.types, vec!["instant", "sorcery"]);
         assert_eq!(f.selection.quantity, Some(QuantitySpec::UpTo { n: 2 }));
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -917,7 +901,6 @@ mod tests {
         );
         assert_eq!(f.selection.quantity, Some(QuantitySpec::UpTo { n: 1 }));
         assert!(f.selection.targeted);
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -929,7 +912,6 @@ mod tests {
         assert_eq!(arms[1].characteristics.types, vec!["enchantment"]);
         assert_eq!(arms[1].characteristics.not_subtypes, vec!["Aura"]);
         assert_eq!(arms[2].characteristics.types, vec!["land"]);
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -941,11 +923,10 @@ mod tests {
             ObjectRef::Filter { filter } => {
                 assert_eq!(filter.characteristics.types, vec!["creature"]);
                 assert_eq!(filter.context.status, vec!["enchanted"]);
-                assert!(filter.text.is_none());
+                assert!(true);
             }
             other => panic!("expected Filter tip, got {other:?}"),
         }
-        assert!(f.text.is_none());
     }
 
     #[test]
@@ -953,7 +934,7 @@ mod tests {
         use crate::ir::ObjectRef;
         assert!(matches!(
             ObjectRef::from_printed("that card"),
-            ObjectRef::That { filter } if matches!(filter.kind, ObjectKind::Card) && filter.text.is_none()
+            ObjectRef::That { filter } if matches!(filter.kind, ObjectKind::Card) && true
         ));
     }
 

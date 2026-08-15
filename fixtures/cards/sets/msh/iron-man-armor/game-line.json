@@ -71,17 +71,7 @@
             ]
           },
           {
-            "kind": "activated_ability",
-            "costs": {
-              "manaCost": "{2}"
-            },
-            "effects": [
-              {
-                "kind": "becomes",
-                "change": {},
-                "text": "If this Equipment isn't a creature, it becomes a 0/0 Construct Hero artifact creature with flying and \"This creature gets +1/+1 for each artifact you control\" until end of turn"
-              }
-            ]
+            "kind": "unknown"
           },
           {
             "kind": "activated_ability",
@@ -104,17 +94,25 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.keep_text_effect",
+      "code": "parse.unknown_ability",
       "severity": "warning",
       "oracleKey": "Iron Man Armor",
-      "message": "Effect kind tagged but payload is keep-text",
-      "path": "playLines[0].asPermanent.abilities[2].effects[0]",
-      "snippet": "If this Equipment isn't a creature, it becomes a 0/0 Construct Hero artifact cre"
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "{2}: If this Equipment isn't a creature, it becomes a 0/0 Construct Hero artifac"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Iron Man Armor",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[2]",
+      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 32,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 24,
+    "rawChars": 8,
+    "typedRatio": 0.75
   }
 }

@@ -22,9 +22,6 @@ pub struct ObjectMatch {
     /// Disjoint / uneven-modifier arms. Selection lives on the parent; children are predicates.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub any_of: Option<Vec<ObjectMatch>>,
-    /// Residual English when a clause cannot be typed yet.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
 }
 
 /// Alias during migration; prefer [`ObjectMatch`].
@@ -232,14 +229,18 @@ impl ObjectRef {
         }
     }
 
-    /// Leftover named/other object as filter text.
-    pub fn filter_text(text: impl Into<String>) -> Self {
+    /// Untyped named/other object — callers should prefer parent [`crate::ir::effect::Effect::Unknown`].
+    /// Returns empty Filter only when a typed NP is not available.
+    pub fn filter_untyped() -> Self {
         Self::Filter {
-            filter: ObjectMatch {
-                text: Some(text.into()),
-                ..ObjectMatch::default()
-            },
+            filter: ObjectMatch::default(),
         }
+    }
+
+    /// Legacy alias: ignores English and returns an empty filter.
+    /// Prefer promoting the enclosing effect/ability to [`crate::ir::effect::Effect::Unknown`].
+    pub fn filter_text(_text: impl Into<String>) -> Self {
+        Self::filter_untyped()
     }
 
     /// Anaphoric `that card`.
@@ -327,13 +328,7 @@ impl Recipient {
             Self::EachPlayer => "each player".into(),
             Self::TargetOpponent => "target opponent".into(),
             Self::TargetPlayer => "target player".into(),
-            Self::Each { filter } => {
-                if let Some(t) = &filter.text {
-                    format!("each {t}")
-                } else {
-                    return None;
-                }
-            }
+            Self::Each { .. } => return None,
         })
     }
 }
@@ -366,7 +361,8 @@ impl ObjectRef {
                 return Self::The { filter };
             }
         }
-        Self::filter_text(t)
+        let _ = t;
+        Self::filter_untyped()
     }
 
     fn demonstrative_noun_tip(rest: &str) -> Option<ObjectMatch> {
@@ -409,16 +405,17 @@ impl ObjectRef {
         }
     }
 
-    /// Short English for dealer / fight subject / cant-be-blocked (anaphora or residual text).
+    /// Short English for dealer / fight subject / cant-be-blocked (anaphora only).
     pub fn emit_short(&self) -> Option<String> {
         match self {
             Self::It => Some("it".into()),
             Self::This => Some("this".into()),
             Self::You => Some("you".into()),
-            Self::Filter { filter } | Self::Target { filter } => filter.text.clone(),
-            Self::That { filter } | Self::Those { filter } | Self::The { filter } => {
-                filter.text.clone()
-            }
+            Self::Filter { .. }
+            | Self::Target { .. }
+            | Self::That { .. }
+            | Self::Those { .. }
+            | Self::The { .. } => None,
         }
     }
 }

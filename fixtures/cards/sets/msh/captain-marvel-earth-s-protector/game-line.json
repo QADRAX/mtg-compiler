@@ -65,56 +65,33 @@
             ]
           },
           {
-            "kind": "activated_ability",
-            "costs": {
-              "manaCost": "{5}{W}{W}"
-            },
-            "effects": [
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Captain Marvel"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              },
-              {
-                "kind": "put_counters",
-                "counter": "indestructible",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Captain Marvel"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              }
-            ],
-            "tags": [
-              "power_up"
-            ],
-            "limits": {
-              "once": true,
-              "powerUp": true
-            },
-            "oracleSnippet": "Power-up — {5}{W}{W}: Put a +1/+1 counter and an indestructible counter on Captain Marvel."
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Captain Marvel, Earth's Protector",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Power-up — {5}{W}{W}: Put a +1/+1 counter and an indestructible counter on Capta"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Captain Marvel, Earth's Protector",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[2]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 24,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 16,
+    "rawChars": 8,
+    "typedRatio": 0.6666666666666666
   }
 }

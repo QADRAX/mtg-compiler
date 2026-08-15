@@ -56,27 +56,33 @@
             "keyword": "flash"
           },
           {
-            "kind": "static_ability",
-            "name": "Intangibility",
-            "effects": [
-              {
-                "kind": "cant_be_blocked",
-                "subject": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Ghost"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Ghost, Spectral Saboteur",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Intangibility — Ghost can't be blocked."
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Ghost, Spectral Saboteur",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

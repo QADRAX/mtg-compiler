@@ -46,8 +46,7 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb_named",
-              "text": "Bullseye"
+              "event": "etb_named"
             },
             "effects": [
               {
@@ -72,9 +71,7 @@
                     ],
                     "dealer": {
                       "kind": "filter",
-                      "filter": {
-                        "text": "Bullseye"
-                      }
+                      "filter": {}
                     }
                   }
                 ]
@@ -104,9 +101,7 @@
                 ],
                 "dealer": {
                   "kind": "filter",
-                  "filter": {
-                    "text": "Bullseye"
-                  }
+                  "filter": {}
                 }
               }
             ]

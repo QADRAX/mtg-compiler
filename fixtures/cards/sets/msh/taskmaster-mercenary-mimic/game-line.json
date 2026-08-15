@@ -50,78 +50,33 @@
         },
         "abilities": [
           {
-            "kind": "triggered_ability",
-            "name": "Photographic Reflexes",
-            "when": {
-              "event": "your_first_main"
-            },
-            "effects": [
-              {
-                "kind": "becomes_copy",
-                "subject": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Taskmaster"
-                  }
-                },
-                "spec": {
-                  "source": {
-                    "kind": "target",
-                    "filter": {
-                      "selection": {
-                        "targeted": true,
-                        "quantity": {
-                          "kind": "up_to",
-                          "n": 1
-                        }
-                      },
-                      "anyOf": [
-                        {
-                          "zone": "battlefield",
-                          "characteristics": {
-                            "types": [
-                              "creature"
-                            ]
-                          }
-                        },
-                        {
-                          "kind": "card",
-                          "zone": "graveyard",
-                          "characteristics": {
-                            "types": [
-                              "creature"
-                            ]
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  "except": {
-                    "name": "Taskmaster, Mercenary Mimic",
-                    "setLegendary": true,
-                    "types": [
-                      "creature"
-                    ],
-                    "subtypes": [
-                      "Human",
-                      "Mercenary",
-                      "Villain"
-                    ]
-                  },
-                  "duration": {
-                    "kind": "until_your_next_turn"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Taskmaster, Mercenary Mimic",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Photographic Reflexes — At the beginning of your first main phase, until your ne"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Taskmaster, Mercenary Mimic",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 8,
+    "typedRatio": 0.0
   }
 }

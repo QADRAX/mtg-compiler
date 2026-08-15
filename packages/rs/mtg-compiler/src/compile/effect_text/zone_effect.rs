@@ -27,7 +27,6 @@ pub(super) fn try_look(lower: &str, text: &str) -> Option<Effect> {
         zone,
         count,
         anytime: false,
-        text: None,
     })
 }
 
@@ -53,7 +52,6 @@ pub(super) fn try_reveal_top(lower: &str, text: &str) -> Option<Effect> {
         count,
         to_hand: false,
         optional: false,
-        text: None,
     })
 }
 
@@ -106,7 +104,6 @@ pub(super) fn try_reveal(lower: &str, text: &str) -> Option<Effect> {
         count: None,
         to_hand,
         optional,
-        text: None,
     })
 }
 
@@ -131,7 +128,6 @@ pub(super) fn try_search(lower: &str, text: &str) -> Option<Effect> {
             filter: np::parse(""),
             put: SearchPut::Hand,
             shuffle,
-            text: Some(text.to_string()),
         });
     };
     // Filter between "for " and ", put"
@@ -162,7 +158,6 @@ pub(super) fn try_search(lower: &str, text: &str) -> Option<Effect> {
         filter: np::parse(filter_t),
         put,
         shuffle,
-        text: None,
     })
 }
 
@@ -190,7 +185,6 @@ pub(super) fn try_counter_teamwork_instead(lower: &str, text: &str) -> Option<Ef
     let Effect::CounterSpell {
         what,
         unless_pays,
-        text: None,
     } = inner
     else {
         return None;
@@ -201,9 +195,7 @@ pub(super) fn try_counter_teamwork_instead(lower: &str, text: &str) -> Option<Ef
         effects: vec![Effect::CounterSpell {
             what,
             unless_pays,
-            text: None,
         }],
-        text: None,
     })
 }
 
@@ -244,18 +236,12 @@ pub(super) fn try_counter(lower: &str, text: &str) -> Option<Effect> {
     Some(Effect::CounterSpell {
         what,
         unless_pays,
-        text: None,
     })
 }
 
-/// Fallback: keep full look/reveal/cast-from-among English as Look residual or Clause via caller.
-pub(super) fn look_reveal_keep_text(text: &str) -> Effect {
-    Effect::Look {
-        zone: Zone::Library,
-        count: None,
-        anytime: false,
-        text: Some(text.trim().trim_end_matches('.').to_string()),
-    }
+/// Fallback for untyped look/reveal English → Unknown.
+pub(super) fn look_reveal_keep_text(_text: &str) -> Effect {
+    Effect::Unknown
 }
 
 fn word_number(s: &str) -> Option<i64> {

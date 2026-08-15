@@ -44,7 +44,7 @@ pub fn can_emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> bool {
         Ability::KeywordAbilities { keywords } => keywords
             .iter()
             .all(|k| emit_keyword_slug(k).is_some()),
-        Ability::KeywordLine { text } => !text.trim().is_empty(),
+        Ability::Unknown => false,
         _ => emit_ability(a, ctx).is_some(),
     }
 }
@@ -83,14 +83,7 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             let slugs: Vec<&str> = keywords.iter().map(|s| s.as_str()).collect();
             emit_keyword_line(&slugs)
         }
-        Ability::KeywordLine { text } => {
-            let t = text.trim();
-            if t.is_empty() {
-                None
-            } else {
-                Some(t.to_string())
-            }
-        }
+        Ability::Unknown => None,
         Ability::TriggeredAbility {
             name,
             when: Some(when),
@@ -104,7 +97,7 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             || restrictions.as_slice() == [Restriction::DoThisOnlyOncePerTurn] =>
         {
             if when.event == "etb"
-                && when.text.is_none()
+                
                 && matches!(
                     effects.as_slice(),
                     [Effect::KeywordAction {
@@ -161,10 +154,8 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             effects: Some(fx),
             limits,
             tags,
-            timing,
             ..
-        } if can_emit_activated(limits.as_ref(), tags.as_ref())
-            && timing_ok(timing.as_deref()) =>
+        } if can_emit_activated(limits.as_ref(), tags.as_ref()) =>
         {
             if tags
                 .as_ref()
@@ -181,10 +172,6 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
                 name.clone()
             };
             let mut s = with_ability_name(&display_name, format!("{prefix}{body}"));
-            if let Some(t) = timing {
-                let t = t.trim().trim_end_matches('.');
-                s = format!("{}. {t}.", s.trim_end_matches('.'));
-            }
             if is_basic_land(ctx) && display_name.is_none() {
                 s = format!("({s})");
             }
@@ -213,22 +200,18 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             if let [Effect::Enchant { filter }] = effects.as_slice() {
                 // Oracle enchant lines omit the trailing period.
                 return Some(with_ability_name(name, {
-                    if let Some(t) = filter.text.as_deref() {
-                        format!("Enchant {t}")
+                    let ch = &filter.characteristics;
+                    let head = if ch.types.len() >= 2 {
+                        ch.types.join(" or ")
+                    } else if let Some(st) = ch.subtypes.first() {
+                        st.clone()
                     } else {
-                        let ch = &filter.characteristics;
-                        let head = if ch.types.len() >= 2 {
-                            ch.types.join(" or ")
-                        } else if let Some(st) = ch.subtypes.first() {
-                            st.clone()
-                        } else {
-                            ch.types.first().cloned()?
-                        };
-                        if filter.context.controller == Some(crate::ir::ControllerRef::You) {
-                            format!("Enchant {head} you control")
-                        } else {
-                            format!("Enchant {head}")
-                        }
+                        ch.types.first().cloned()?
+                    };
+                    if filter.context.controller == Some(crate::ir::ControllerRef::You) {
+                        format!("Enchant {head} you control")
+                    } else {
+                        format!("Enchant {head}")
                     }
                 }));
             }
@@ -298,7 +281,7 @@ fn is_power_up(limits: Option<&crate::ir::AbilityLimits>, tags: Option<&Vec<Stri
         || tags.is_some_and(|t| t.iter().any(|x| x == "power_up"))
 }
 
-fn timing_ok(timing: Option<&str>) -> bool {
+fn _timing_ok(timing: Option<&str>) -> bool {
     match timing {
         None => true,
         Some(t) => {

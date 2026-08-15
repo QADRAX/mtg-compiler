@@ -82,8 +82,7 @@
             "limits": {
               "once": true,
               "powerUp": true
-            },
-            "oracleSnippet": "Power-up — {4}{B}: Each opponent discards a card. Put a +1/+1 counter on this creature."
+            }
           }
         ]
       }

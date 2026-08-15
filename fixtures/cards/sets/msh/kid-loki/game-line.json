@@ -42,49 +42,52 @@
         },
         "abilities": [
           {
-            "kind": "static_ability",
-            "effects": [
-              {
-                "kind": "grant_keyword",
-                "keyword": "hexproof",
-                "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Each creature you control that you've put one or more +1/+1 counters on this turn"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "draw_second_card"
-            },
-            "effects": [
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Kid Loki"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 1
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Kid Loki",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Each creature you control that you've put one or more +1/+1 counters on this tur"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Kid Loki",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever you draw your second card each turn, put a +1/+1 counter on Kid Loki."
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Kid Loki",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "unknown"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Kid Loki",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 16,
+    "typedRatio": 0.0
   }
 }

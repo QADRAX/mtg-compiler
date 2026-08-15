@@ -52,64 +52,33 @@
             "keyword": "flying"
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "cast_spell",
-              "filter": {
-                "characteristics": {
-                  "types": [
-                    "instant",
-                    "sorcery"
-                  ]
-                }
-              },
-              "targetFilter": {
-                "characteristics": {
-                  "types": [
-                    "artifact",
-                    "land"
-                  ]
-                }
-              }
-            },
-            "effects": [
-              {
-                "kind": "copy",
-                "what": {
-                  "kind": "that",
-                  "filter": {
-                    "kind": "spell"
-                  }
-                }
-              },
-              {
-                "kind": "choose_new_targets",
-                "optional": true,
-                "forWhat": "the copy"
-              },
-              {
-                "kind": "put_counters",
-                "counter": "+1/+1",
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Fin Fang Foom"
-                  }
-                },
-                "quantity": {
-                  "kind": "fixed",
-                  "amount": 2
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Fin Fang Foom",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever you cast an instant or sorcery spell that targets an artifact or land, "
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Fin Fang Foom",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

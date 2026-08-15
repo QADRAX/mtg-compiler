@@ -46,33 +46,33 @@
             "keyword": "flash"
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "etb"
-            },
-            "effects": [
-              {
-                "kind": "exile",
-                "filter": {
-                  "text": "target tapped creature an opponent controls"
-                },
-                "duration": {
-                  "kind": "as_long_as",
-                  "condition": {
-                    "kind": "raw_condition",
-                    "text": "this enchantment leaves the battlefield"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Super Villain Lockup",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "When this enchantment enters, exile target tapped creature an opponent controls "
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Super Villain Lockup",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

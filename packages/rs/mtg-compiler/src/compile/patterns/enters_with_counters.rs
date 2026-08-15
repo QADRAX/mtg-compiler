@@ -14,7 +14,6 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         vec![Ability::ReplacementEffect {
             when: "enters".into(),
             effects: vec![Effect::put_n_counters(counter_kind, ObjectRef::this(), count)],
-                    oracle_paragraph: None,
         }],
     ))
 }

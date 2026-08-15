@@ -44,37 +44,33 @@
         },
         "abilities": [
           {
-            "kind": "activated_ability",
-            "costs": {
-              "extra": [
-                "Pay 2 life"
-              ]
-            },
-            "effects": [
-              {
-                "kind": "copy",
-                "what": {
-                  "kind": "target",
-                  "filter": {
-                    "text": "target activated or triggered ability you control from an artifact source"
-                  }
-                }
-              },
-              {
-                "kind": "choose_new_targets",
-                "optional": true,
-                "forWhat": "the copy"
-              }
-            ],
-            "timing": "Activate only during your turn and only once each turn"
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Scientist Supreme of A.I.M.",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Pay 2 life: Copy target activated or triggered ability you control from an artif"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Scientist Supreme of A.I.M.",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 8,
+    "typedRatio": 0.0
   }
 }

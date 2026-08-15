@@ -24,7 +24,6 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             condition: None,
             restrictions: vec![],
             effects,
-            oracle_paragraph: None,
         }],
     ))
 }
@@ -49,7 +48,6 @@ fn try_must_attack(body: &str, lower: &str, name: Option<String>) -> Option<Abil
         condition: None,
         restrictions: vec![Restriction::MustAttack],
         effects: vec![],
-        oracle_paragraph: None,
     })
 }
 

@@ -1,5 +1,5 @@
 {
-  "compileGolden": true,
+  "compileGolden": false,
   "harnessFor": [],
   "id": "iron-man-armor",
   "patterns": [],

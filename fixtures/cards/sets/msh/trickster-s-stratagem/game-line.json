@@ -42,27 +42,33 @@
         },
         "abilities": [
           {
-            "kind": "spell_ability",
-            "effects": [
-              {
-                "kind": "keyword_action",
-                "id": "connive",
-                "subject": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "The owner of target creature an opponent controls puts it into their library second from the top or on the bottom. Then up to one target creature you control"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Trickster's Stratagem",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asSpell.abilities",
+      "snippet": "The owner of target creature an opponent controls puts it into their library sec"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Trickster's Stratagem",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asSpell.abilities[0]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 8,
+    "typedRatio": 0.0
   }
 }

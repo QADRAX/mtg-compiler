@@ -70,8 +70,7 @@
                   }
                 ],
                 "condition": {
-                  "kind": "raw_condition",
-                  "text": "an opponent has cast a spell this turn"
+                  "kind": "opponent_has_cast_spell_this_turn"
                 }
               }
             ]

@@ -20,7 +20,6 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             effects: vec![Effect::OpponentsCantCast {
                 during: "your_turn".into(),
             }],
-                    oracle_paragraph: None,
         }],
     ))
 }

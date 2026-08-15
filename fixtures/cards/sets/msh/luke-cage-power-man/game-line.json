@@ -47,50 +47,33 @@
         },
         "abilities": [
           {
-            "kind": "triggered_ability",
-            "name": "Unbreakable Skin",
-            "when": {
-              "event": "attacks_alone_named",
-              "text": "Luke Cage"
-            },
-            "effects": [
-              {
-                "kind": "pump",
-                "power": {
-                  "kind": "fixed",
-                  "n": 2
-                },
-                "toughness": {
-                  "kind": "fixed",
-                  "n": 0
-                },
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "he"
-                  }
-                },
-                "untilEndOfTurn": true
-              },
-              {
-                "kind": "grant_keyword",
-                "keyword": "indestructible",
-                "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "he"
-                  }
-                }
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Luke Cage, Power Man",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Unbreakable Skin — Whenever Luke Cage attacks alone, he gets +2/+0 and gains ind"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Luke Cage, Power Man",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "unknown"
+    }
+  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 8,
+    "typedRatio": 0.0
   }
 }

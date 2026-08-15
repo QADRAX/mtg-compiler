@@ -9,14 +9,8 @@ pub enum VerbNumber {
     Plural,
 }
 
-/// Emit a printed NP. Prefer structured fields; fall back to `filter.text`.
+/// Emit a printed NP from structured fields only.
 pub fn emit(filter: &ObjectFilter, number: VerbNumber) -> Option<String> {
-    if let Some(t) = filter.text.as_deref() {
-        let t = t.trim();
-        if !t.is_empty() {
-            return Some(t.to_string());
-        }
-    }
     emit_structured(filter, number)
 }
 
@@ -392,14 +386,11 @@ mod tests {
 
     #[test]
     fn emit_text_escape() {
+        // Free-text NP escape hatch is gone; empty filter does not invent English.
         let f = ObjectMatch {
-            text: Some("target creature an opponent controls".into()),
             ..Default::default()
         };
-        assert_eq!(
-            emit(&f, VerbNumber::Singular).as_deref(),
-            Some("target creature an opponent controls")
-        );
+        assert!(emit(&f, VerbNumber::Singular).is_none());
     }
 
     #[test]

@@ -41,30 +41,7 @@
             "keyword": "ward_2"
           },
           {
-            "kind": "triggered_ability",
-            "when": {
-              "event": "you_attack"
-            },
-            "effects": [
-              {
-                "kind": "look",
-                "zone": "library",
-                "count": 6
-              },
-              {
-                "kind": "may_cast_from_among",
-                "optional": true,
-                "withoutPayingManaCost": true,
-                "filter": {
-                  "kind": "spell"
-                },
-                "text": "with mana value less than or equal to the greatest power among attacking creatures you control"
-              },
-              {
-                "kind": "put_rest_on_bottom",
-                "random": true
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
@@ -72,17 +49,25 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.keep_text_effect",
+      "code": "parse.unknown_ability",
       "severity": "warning",
       "oracleKey": "Cosmic Cube",
-      "message": "Effect kind tagged but payload is keep-text",
-      "path": "playLines[0].asPermanent.abilities[1].effects[1]",
-      "snippet": "with mana value less than or equal to the greatest power among attacking creatur"
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities",
+      "snippet": "Whenever you attack, look at the top six cards of your library. You may cast a s"
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Cosmic Cube",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

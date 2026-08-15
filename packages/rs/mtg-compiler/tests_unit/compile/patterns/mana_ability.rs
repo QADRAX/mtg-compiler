@@ -29,10 +29,8 @@ fn parses_basic_mana() {
     match &m.abilities[0] {
         Ability::ActivatedAbility {
             effects: Some(fx),
-            timing,
             ..
         } => {
-            assert!(timing.is_none());
             match &fx[0] {
                 Effect::AddMana {
                     mana,
@@ -90,25 +88,8 @@ fn parses_or_mana_with_activate_only() {
     let pctx = PatternCtx { card: &card };
     let text = "{T}: Add {B} or {R}. Activate only if this land entered this turn or if you control a basic land.";
     let m = try_parse(text, text, &pctx).unwrap();
-    match &m.abilities[0] {
-        Ability::ActivatedAbility {
-            effects: Some(fx),
-            timing,
-            ..
-        } => {
-            assert_eq!(
-                timing.as_deref(),
-                Some(
-                    "Activate only if this land entered this turn or if you control a basic land"
-                )
-            );
-            match &fx[0] {
-                Effect::AddMana { mana, .. } => assert_eq!(mana, "{B} or {R}"),
-                _ => panic!("expected AddMana"),
-            }
-        }
-        _ => panic!("expected ActivatedAbility"),
-    }
+    // Activate-only timing English is gone → ability Unknown.
+    assert!(matches!(m.abilities[0], Ability::Unknown), "{:?}", m.abilities[0]);
 }
 
 #[test]

@@ -86,9 +86,7 @@
                       "kind": "fight",
                       "subject": {
                         "kind": "filter",
-                        "filter": {
-                          "text": "Target creature you control"
-                        }
+                        "filter": {}
                       },
                       "filter": {
                         "characteristics": {
