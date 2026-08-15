@@ -1,0 +1,13 @@
+{
+  "compileGolden": true,
+  "harnessFor": [
+    "trigger.begin_combat",
+    "effect.create_token",
+    "effect.put_counters"
+  ],
+  "id": "alien-invasion",
+  "notes": "Shared operand tagging 0.2.0 — first re-golden.",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

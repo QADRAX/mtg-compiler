@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "training-compound",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

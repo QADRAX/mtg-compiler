@@ -1,9 +1,0 @@
-{
-  "id": "shang-chi-master-of-kung-fu",
-  "harnessFor": ["ability.mana_tap"],
-  "patterns": ["ability.mana_tap"],
-  "notes": "Two mana of any one color + spend restriction.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["605"]
-}

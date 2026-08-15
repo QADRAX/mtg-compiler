@@ -11,8 +11,10 @@ Contract SSOT remains repo-root `schema/` + `fixtures/`. See [runtime architectu
 ```bash
 cd packages/rs
 cargo test -p mtg-compiler
-cargo run -p mtg-compiler-cli -- validate ../../fixtures/cards/plains/game-line.json
-cargo run -p mtg-compiler-cli -- compile ../../fixtures/cards/plains/oracle.json
+cargo run -p mtg-compiler-cli -- validate ../../fixtures/cards/core/plains/game-line.json
+cargo run -p mtg-compiler-cli -- compile ../../fixtures/cards/sets/msh/alien-invasion/oracle.json
+cargo run -p mtg-compiler-cli -- promote-set msh --dry-run
+cargo run -p mtg-compiler-cli -- check-baseline msh
 ```
 
 WASM (when `wasm-pack` is installed):

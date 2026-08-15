@@ -1,7 +1,7 @@
 //! `At the beginning of combat on your turn, …`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect};
+use crate::ir::{Ability, Effect, ObjectRef, TriggerEvent};
 
 /// Parses beginning-of-combat triggers on your turn.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -15,23 +15,18 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     });
     Some(PatternMatch::abilities(
         "",
-        vec![Ability::TriggeredAbility {
-            when: Some("begin_combat_your_turn".into()),
-            effects,
-            modal: None,
-                    oracle_paragraph: None,
-        }],
+        vec![Ability::triggered(TriggerEvent::begin_combat_you(), effects)],
     ))
 }
 
 fn parse_put_p1p1_target(rest: &str) -> Option<Vec<Effect>> {
     let rest = rest.trim().trim_end_matches('.');
     if rest.starts_with("put a +1/+1 counter on target creature you control") {
-        return Some(vec![Effect::PutCounters {
-            counter: "+1/+1".into(),
-            amount: 1,
-            on: "target_creature_you_control".into(),
-        }]);
+        return Some(vec![Effect::put_n_counters(
+            "+1/+1",
+            ObjectRef::target_creature_you_control(),
+            1,
+        )]);
     }
     None
 }

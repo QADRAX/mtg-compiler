@@ -4,13 +4,16 @@
 
 mod effect_text;
 mod fallback;
+pub(crate) mod keywords_702;
+mod opaque;
 mod paragraph;
 mod patterns;
+mod predefined_tokens;
 pub mod spine;
 
-pub use effect_text::parse_effect_text;
+pub use effect_text::{parse_effect_text, split_instructions};
 
-use crate::decompile as decompile_mod;
+use crate::decompile::{can_emit_ability, EmitCtx};
 use crate::ir::{Ability, CompileResult, Coverage, CostPatch, GameLine, PlayLine, IR_VERSION};
 use crate::oracle::CardOracle;
 use crate::Result;
@@ -55,6 +58,10 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
     };
 
     let ctx = PatternCtx { card };
+    let source_types = parts.types.clone();
+    let emit_ctx = EmitCtx {
+        source_types: &source_types,
+    };
     for para in &paragraphs {
         match try_match_paragraph(para, &ctx) {
             Some((m, diags)) => {
@@ -62,7 +69,13 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
                 let mut stamped: Vec<_> = m
                     .abilities
                     .into_iter()
-                    .map(|a| a.with_oracle_paragraph(para.clone()))
+                    .map(|a| {
+                        if can_emit_ability(&a, &emit_ctx) {
+                            a
+                        } else {
+                            a.with_oracle_paragraph(para.clone())
+                        }
+                    })
                     .collect();
                 let has_recoverable = stamped.iter().any(|a| a.oracle_paragraph().is_some());
                 if !has_recoverable
@@ -70,12 +83,15 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
                         || !m.use_lines.is_empty()
                         || m.cost_patch.is_some())
                 {
-                    stamped.insert(
-                        0,
-                        Ability::KeywordLine {
-                            text: para.clone(),
-                        },
-                    );
+                    // Fully typed abilities need no KeywordLine sidecar.
+                    if !stamped.iter().any(|a| can_emit_ability(a, &emit_ctx)) {
+                        stamped.insert(
+                            0,
+                            Ability::KeywordLine {
+                                text: para.clone(),
+                            },
+                        );
+                    }
                 }
                 abilities.extend(stamped);
                 extra_use.extend(m.use_lines);
@@ -110,6 +126,8 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
     if let Some(idx) = face_index {
         play_line.set_face_index(idx);
     }
+
+    diagnostics.extend(opaque::collect_opaque(&play_line, &card.oracle_key));
 
     let coverage = Coverage::from_abilities(play_line.ability_slice());
     let use_lines = if extra_use.is_empty() {
@@ -190,5 +208,5 @@ fn compile_multiface(
 
 /// Best-effort decompile toward CardOracle fields.
 pub fn decompile(graph: &GameLine) -> Result<CardOracle> {
-    decompile_mod::decompile(graph)
+    crate::decompile::decompile(graph)
 }

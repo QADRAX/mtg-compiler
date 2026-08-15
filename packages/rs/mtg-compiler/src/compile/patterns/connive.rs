@@ -1,7 +1,7 @@
 //! `When this creature enters, it connives.`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect};
+use crate::ir::{Ability, Effect, TriggerEvent};
 
 /// Parses ETB connive keyword action.
 pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -17,10 +17,6 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     }
     Some(PatternMatch::abilities(
         "",
-        vec![Ability::TriggeredAbility {
-            when: Some("etb_self".into()),
-            effects: vec![Effect::Connive], modal: None,
-                    oracle_paragraph: None,
-        }],
+        vec![Ability::triggered(TriggerEvent::named("etb"), vec![Effect::Connive])],
     ))
 }

@@ -21,6 +21,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             condition: Some(Condition::RawCondition {
                 text: cond.to_string(),
             }),
+            restrictions: vec![],
             effects: parse_effect_text(payoff),
                     oracle_paragraph: None,
         }],

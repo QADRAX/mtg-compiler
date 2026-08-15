@@ -1,9 +1,0 @@
-{
-  "id": "mister-hyde-monster-within",
-  "harnessFor": ["spell.modal_choose"],
-  "patterns": ["spell.modal_choose"],
-  "notes": "Upkeep choose one — modal trigger.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["700.2", "603"]
-}

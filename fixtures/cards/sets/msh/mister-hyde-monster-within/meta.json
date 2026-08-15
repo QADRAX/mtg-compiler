@@ -1,0 +1,17 @@
+{
+  "id": "mister-hyde-monster-within",
+  "harnessFor": [
+    "spell.modal_choose"
+  ],
+  "patterns": [
+    "spell.modal_choose"
+  ],
+  "notes": "Upkeep choose one \u2014 modal trigger.",
+  "roundTrip": "partial",
+  "compileGolden": false,
+  "crRefs": [
+    "700.2",
+    "603"
+  ],
+  "setCode": "msh"
+}

@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::ir::condition::Condition;
 use crate::ir::costs::ActivationCosts;
 use crate::ir::effect::Effect;
+use crate::ir::filter::ObjectFilter;
 
 /// Modal choose block on a spell ability.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -53,6 +54,61 @@ pub struct AbilityLimits {
     pub once: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub power_up: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub once_per_turn: Option<bool>,
+}
+
+/// Ability-level restriction (508 attack requirement, 603 once-per-turn, …).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Restriction {
+    MustAttack,
+    OncePerTurn,
+}
+
+/// CR 603.2 trigger event (never a 6-word slug).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TriggerEvent {
+    pub event: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub player: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter: Option<ObjectFilter>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+
+impl TriggerEvent {
+    /// Named event with no player/filter (`etb`, `landfall`, …).
+    pub fn named(event: impl Into<String>) -> Self {
+        Self {
+            event: event.into(),
+            player: None,
+            filter: None,
+            text: None,
+        }
+    }
+
+    /// `At the beginning of combat on your turn`.
+    pub fn begin_combat_you() -> Self {
+        Self {
+            event: "begin_combat".into(),
+            player: Some("you".into()),
+            filter: None,
+            text: None,
+        }
+    }
+
+    /// Unrecognized when/whenever/at chunk.
+    pub fn raw(text: impl Into<String>) -> Self {
+        Self {
+            event: "raw".into(),
+            player: None,
+            filter: None,
+            text: Some(text.into()),
+        }
+    }
 }
 
 /// Typed ability kinds used by harness patterns.
@@ -92,13 +148,18 @@ pub enum Ability {
         oracle_paragraph: Option<String>,
     },
     TriggeredAbility {
-        /// Stable trigger id when known (`etb_self`, `plan_counter_n`, …).
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        when: Option<String>,
+        when: Option<TriggerEvent>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        condition: Option<Condition>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        restrictions: Vec<Restriction>,
         effects: Vec<Effect>,
         /// Modal choose attached to a triggered ability (`When …, choose one —`).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         modal: Option<Modal>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        limits: Option<AbilityLimits>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         oracle_paragraph: Option<String>,
     },
@@ -107,6 +168,9 @@ pub enum Ability {
         layer: Option<i64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         condition: Option<Condition>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        restrictions: Vec<Restriction>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
         effects: Vec<Effect>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         oracle_paragraph: Option<String>,
@@ -133,6 +197,19 @@ impl Ability {
     pub fn keyword(keyword: impl Into<String>) -> Self {
         Self::KeywordAbility {
             keyword: keyword.into(),
+        }
+    }
+
+    /// Triggered ability with a typed event and no extra slots.
+    pub fn triggered(when: TriggerEvent, effects: Vec<Effect>) -> Self {
+        Self::TriggeredAbility {
+            when: Some(when),
+            condition: None,
+            restrictions: vec![],
+            effects,
+            modal: None,
+            limits: None,
+            oracle_paragraph: None,
         }
     }
 

@@ -1,9 +1,0 @@
-{
-  "id": "hawkeye-master-marksman",
-  "harnessFor": ["spell.modal_choose"],
-  "patterns": ["spell.modal_choose"],
-  "notes": "Becomes tapped → choose up to that many named modes.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["700.2", "603"]
-}

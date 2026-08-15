@@ -30,12 +30,15 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             "",
             vec![Ability::TriggeredAbility {
                 when: None,
+                condition: None,
+                restrictions: vec![],
                 effects: vec![Effect::TransformPermanent {
                     text: Some(stripped.to_string()),
                 }],
                 modal: None,
-                        oracle_paragraph: None,
-        }],
+                limits: None,
+                oracle_paragraph: None,
+            }],
         ));
     }
     None

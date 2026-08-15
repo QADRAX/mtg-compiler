@@ -121,11 +121,11 @@ impl PlayLine {
             Self::Cast {
                 as_permanent: Some(p),
                 ..
-            } => Some(&p.state),
+            } => p.state.as_ref(),
             Self::Cast {
                 as_spell: Some(s), ..
             } => Some(&s.state),
-            Self::PlayLand { as_permanent, .. } => Some(&as_permanent.state),
+            Self::PlayLand { as_permanent, .. } => as_permanent.state.as_ref(),
             Self::Cast { .. } => None,
         }
     }

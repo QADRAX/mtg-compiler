@@ -1,9 +1,0 @@
-{
-  "id": "avengers-tower",
-  "harnessFor": ["ability.mana_tap"],
-  "patterns": ["ability.mana_tap"],
-  "notes": "Tap for C + any-color mana with spend restriction.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["605"]
-}

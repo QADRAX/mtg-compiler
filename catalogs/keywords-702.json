@@ -15,6 +15,11 @@
     "deathtouch": { "crCategory": "static", "cr": "702.2" },
     "indestructible": { "crCategory": "static", "cr": "702.12" },
     "equip": { "crCategory": "activated", "cr": "702.6" },
+    "crew": {
+      "crCategory": "activated",
+      "cr": "702.122",
+      "notes": "Valued keyword compiles as crew_N."
+    },
     "enchant": { "crCategory": "static", "cr": "702.5" },
     "flashback": {
       "crCategory": "static",

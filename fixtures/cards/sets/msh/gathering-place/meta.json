@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "gathering-place",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

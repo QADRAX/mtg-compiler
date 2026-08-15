@@ -1,9 +1,0 @@
-{
-  "id": "the-vision",
-  "harnessFor": ["spell.modal_choose"],
-  "patterns": ["spell.modal_choose"],
-  "notes": "Cast noncreature → choose one not chosen this turn.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["700.2", "603"]
-}

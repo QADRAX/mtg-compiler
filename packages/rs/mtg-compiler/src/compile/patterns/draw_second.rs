@@ -1,7 +1,7 @@
 //! `Whenever you draw your second card each turn, …`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect};
+use crate::ir::{Ability, Effect, ObjectRef, TriggerEvent};
 
 /// Parses the draw-second-card triggered ability template.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -15,12 +15,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     });
     Some(PatternMatch::abilities(
         "",
-        vec![Ability::TriggeredAbility {
-            when: Some("draw_second_card".into()),
-            effects,
-            modal: None,
-                    oracle_paragraph: None,
-        }],
+        vec![Ability::triggered(TriggerEvent::named("draw_second_card"), effects)],
     ))
 }
 
@@ -29,11 +24,7 @@ fn parse_put_p1p1_on_self(rest: &str) -> Option<Vec<Effect>> {
     if rest.starts_with("put a +1/+1 counter on this creature")
         || rest.starts_with("put a +1/+1 counter on it")
     {
-        return Some(vec![Effect::PutCounters {
-            counter: "+1/+1".into(),
-            amount: 1,
-            on: "self".into(),
-        }]);
+        return Some(vec![Effect::put_n_counters("+1/+1", ObjectRef::this(), 1)]);
     }
     None
 }

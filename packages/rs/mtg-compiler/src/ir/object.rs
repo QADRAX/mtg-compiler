@@ -50,11 +50,12 @@ impl ObjectState {
     }
 }
 
-/// Wire marker for `as_permanent`.
+/// Wire marker for `as_permanent` / nested token.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AsPermanentKind {
     AsPermanent,
+    TokenBlueprint,
 }
 
 impl Default for AsPermanentKind {
@@ -63,12 +64,16 @@ impl Default for AsPermanentKind {
     }
 }
 
-/// Permanent template after cast/play_land.
+/// Permanent template after cast/play_land, or a nested token (CR 111).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AsPermanent {
     pub kind: AsPermanentKind,
-    pub state: ObjectState,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub predefined: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<ObjectState>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub abilities: Vec<Ability>,
 }
 
@@ -77,8 +82,29 @@ impl AsPermanent {
     pub fn new(state: ObjectState, abilities: Vec<Ability>) -> Self {
         Self {
             kind: AsPermanentKind::AsPermanent,
-            state,
+            predefined: None,
+            state: Some(state),
             abilities,
+        }
+    }
+
+    /// Custom creature token (CR 111).
+    pub fn token(state: ObjectState, abilities: Vec<Ability>) -> Self {
+        Self {
+            kind: AsPermanentKind::TokenBlueprint,
+            predefined: None,
+            state: Some(state),
+            abilities,
+        }
+    }
+
+    /// Predefined token slug only (CR 111.10).
+    pub fn predefined_token(slug: impl Into<String>) -> Self {
+        Self {
+            kind: AsPermanentKind::TokenBlueprint,
+            predefined: Some(slug.into()),
+            state: None,
+            abilities: vec![],
         }
     }
 }
@@ -115,3 +141,4 @@ impl AsSpell {
         }
     }
 }
+

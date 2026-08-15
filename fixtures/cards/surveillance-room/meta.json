@@ -1,9 +1,0 @@
-{
-  "id": "surveillance-room",
-  "harnessFor": ["ability.mana_tap", "trigger.etb_surveil"],
-  "patterns": ["trigger.etb_surveil", "ability.mana_tap"],
-  "notes": "ETB surveil + tap C + {1},{T} any color.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["701.42", "605"]
-}

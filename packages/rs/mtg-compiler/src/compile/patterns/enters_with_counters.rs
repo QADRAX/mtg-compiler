@@ -1,7 +1,7 @@
 //! Enters-with-counters replacement (not an ETB trigger).
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect};
+use crate::ir::{Ability, Effect, ObjectRef};
 
 /// Parses `NAME enters with a COUNTER counter on …`.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -13,11 +13,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         "",
         vec![Ability::ReplacementEffect {
             when: "enters".into(),
-            effects: vec![Effect::PutCounters {
-                counter: counter_kind,
-                amount: count,
-                on: "self".into(),
-            }],
+            effects: vec![Effect::put_n_counters(counter_kind, ObjectRef::this(), count)],
                     oracle_paragraph: None,
         }],
     ))

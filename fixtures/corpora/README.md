@@ -1,34 +1,46 @@
 # Scryfall corpora
 
 Bulk dumps and set caches are **not** committed (see root `.gitignore`).
+Baselines under `fixtures/corpora/baselines/` **are** committed.
 
 ## Tooling
 
-Use the Node package (no npm deps):
-
-See [`packages/js/mtg-scryfall/README.md`](../../packages/js/mtg-scryfall/README.md).
-
 ```bash
 node packages/js/mtg-scryfall/scripts/ingest-bulk.mjs          # optional bulk
-node packages/js/mtg-scryfall/scripts/corpus.mjs --set msh     # set corpus + reports
-node packages/js/mtg-scryfall/scripts/fetch-card.mjs "Name"    # harness oracle
+node packages/js/mtg-scryfall/scripts/corpus.mjs --set msh     # report + honestOk
+node packages/js/mtg-scryfall/scripts/fetch-card.mjs "Name" --set msh
+
+# Auto-register honest goldens for a set
+cargo run -p mtg-compiler-cli --manifest-path packages/rs/Cargo.toml -- promote-set msh --dry-run
+cargo run -p mtg-compiler-cli --manifest-path packages/rs/Cargo.toml -- promote-set msh
+cargo run -p mtg-compiler-cli --manifest-path packages/rs/Cargo.toml -- check-baseline msh
 ```
 
-## Layout (gitignored)
+## Layout
 
 ```
-fixtures/corpora/data/
-  meta.json                 # bulk ingest meta
-  bulk/oracle_cards.json
-  sets/msh/cards.jsonl      # set search cache
+fixtures/cards/
+  core/<slug>/              # harnesses not tied to active set work
+  sets/<setCode>/<slug>/    # set goldens (compileGolden)
+
+fixtures/corpora/data/      # gitignored caches
+  sets/msh/cards.jsonl
+
+fixtures/corpora/baselines/ # committed pins
+  msh.json                  # honestOk + goldenCount ratchet
 
 reports/<runId>/
-  summary.json | summary.md | gaps-topk.md
-  trees/index.md            # all cards
-  trees/<slug>.md           # Oracle + compiled GameLine + decompiled Oracle
+  summary.json              # includes honestOk + eligible[]
 ```
+
+## Metrics
+
+| Metric | Meaning |
+|---|---|
+| `roundTripOk` | pipeline (may use recoverable English) |
+| `honestOk` | promotable: typed tree emits oracle without recoverable text |
+| baseline pin | CI fails if live honestOk/goldenCount fall below pin |
 
 ## Filters
 
 - Set corpus: Scryfall `set:<code>` + `unique=cards` (oracle-unique).
-- Bulk `oracle_cards` is for future large filters; MSH corpus uses search cache first.

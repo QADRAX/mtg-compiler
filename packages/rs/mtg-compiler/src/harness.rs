@@ -24,6 +24,9 @@ pub struct HarnessMeta {
     /// When true, CI golden runner asserts compile(oracle) == game-line.json
     #[serde(default)]
     pub compile_golden: bool,
+    /// Scryfall set code when under `fixtures/cards/sets/<code>/`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_code: Option<String>,
     #[serde(default)]
     pub expected_coverage: Option<serde_json::Value>,
 }

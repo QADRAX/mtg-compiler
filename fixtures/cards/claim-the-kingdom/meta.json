@@ -1,9 +1,0 @@
-{
-  "id": "claim-the-kingdom",
-  "harnessFor": ["trigger.plan_threshold", "trigger.landfall"],
-  "patterns": ["trigger.landfall", "trigger.plan_threshold"],
-  "notes": "MSH Plan: landfall puts counters + fourth plan counter threshold.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["702"]
-}

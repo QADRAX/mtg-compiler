@@ -1,13 +1,35 @@
 {
   "harnessFor": {
+    "ability.crew": [
+      "s-h-i-e-l-d-flying-car"
+    ],
     "ability.enchant": [
       "pacifism"
+    ],
+    "ability.enters_tapped": [
+      "a-i-m-labs"
+    ],
+    "ability.mana_tap": [
+      "a-i-m-labs",
+      "avengers-tower",
+      "doc-samson-super-psychiatrist",
+      "shang-chi-master-of-kung-fu",
+      "surveillance-room"
     ],
     "ability.saga_chapter": [
       "avengers-under-siege"
     ],
+    "ability.trigger_once_per_turn": [
+      "ant-man-colony-commander"
+    ],
     "activated.equip": [
       "bonesplitter"
+    ],
+    "activated.generic": [
+      "baxter-building",
+      "kingpin-s-enforcers",
+      "misty-knight-hero-for-hire",
+      "stark-industries-executive"
     ],
     "activated.power_up": [
       "brave-brawler"
@@ -18,14 +40,14 @@
     "as_spell": [
       "shock"
     ],
-    "aura": [
-      "pacifism"
-    ],
     "cast.creature": [
       "grizzly-bears"
     ],
     "cast_alt": [
       "think-twice"
+    ],
+    "cost.reduction": [
+      "depower"
     ],
     "cost.teamwork": [
       "go-nuts"
@@ -37,10 +59,18 @@
       "chord-of-calling"
     ],
     "effect.create_token": [
+      "alien-invasion",
+      "ant-man-colony-commander",
       "avengers-under-siege"
     ],
     "effect.damage": [
       "shock"
+    ],
+    "effect.damage_each": [
+      "avengers-under-siege"
+    ],
+    "effect.put_counters": [
+      "alien-invasion"
     ],
     "effect.transform_permanent": [
       "jennifer-walters-she-hulk"
@@ -75,11 +105,70 @@
     "speed.instant": [
       "shock"
     ],
+    "spell.draw_card": [
+      "opt"
+    ],
     "spell.modal_choose": [
-      "go-nuts"
+      "black-panther-vanguard",
+      "go-nuts",
+      "hawkeye-master-marksman",
+      "mister-hyde-monster-within",
+      "the-vision",
+      "white-widow-free-agent"
+    ],
+    "spell.scry": [
+      "opt"
+    ],
+    "static.as_long_as": [
+      "killmonger-scourge-of-wakanda"
+    ],
+    "static.aura_equip_grant": [
+      "bonesplitter",
+      "falcon-s-wing-harness",
+      "pacifism"
     ],
     "static.grant_hexproof_while_counter": [
       "captain-america-super-soldier"
+    ],
+    "static.look_at_top": [
+      "daredevil-man-without-fear"
+    ],
+    "static.opponents_cant_cast": [
+      "jennifer-walters-she-hulk"
+    ],
+    "trigger.begin_combat": [
+      "alien-invasion"
+    ],
+    "trigger.begin_combat_your_turn": [
+      "training-regimen"
+    ],
+    "trigger.cast_spell_targets": [
+      "colleen-wing-street-samurai"
+    ],
+    "trigger.draw_second_card": [
+      "atlantean-cavalry"
+    ],
+    "trigger.equipment_etb_attach": [
+      "falcon-s-wing-harness"
+    ],
+    "trigger.etb_connive": [
+      "red-room-recruit"
+    ],
+    "trigger.etb_gain_life": [
+      "a-i-m-labs",
+      "radiant-fountain"
+    ],
+    "trigger.etb_surveil": [
+      "surveillance-room"
+    ],
+    "trigger.landfall": [
+      "claim-the-kingdom"
+    ],
+    "trigger.plan_threshold": [
+      "claim-the-kingdom"
+    ],
+    "use.basic_landcycling": [
+      "a-i-m-scientists"
     ],
     "use.flashback": [
       "think-twice"

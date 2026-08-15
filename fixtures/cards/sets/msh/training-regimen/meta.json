@@ -1,0 +1,16 @@
+{
+  "id": "training-regimen",
+  "harnessFor": [
+    "trigger.begin_combat_your_turn"
+  ],
+  "patterns": [
+    "trigger.begin_combat_your_turn"
+  ],
+  "notes": "Begin combat on your turn \u2192 +1/+1 on target creature you control.",
+  "roundTrip": "partial",
+  "compileGolden": false,
+  "crRefs": [
+    "603"
+  ],
+  "setCode": "msh"
+}

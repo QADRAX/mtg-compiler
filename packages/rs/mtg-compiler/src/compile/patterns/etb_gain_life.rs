@@ -1,7 +1,7 @@
 //! `When this land enters, you gain N life.`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect};
+use crate::ir::{Ability, Effect, TriggerEvent};
 
 /// Parses simple ETB gain-life triggers.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -22,11 +22,10 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     let amount = parse_you_gain_life(rest)?;
     Some(PatternMatch::abilities(
         "",
-        vec![Ability::TriggeredAbility {
-            when: Some("etb_self".into()),
-            effects: vec![Effect::GainLife { amount }], modal: None,
-                    oracle_paragraph: None,
-        }],
+        vec![Ability::triggered(
+            TriggerEvent::named("etb"),
+            vec![Effect::GainLife { amount }],
+        )],
     ))
 }
 
@@ -38,35 +37,6 @@ fn parse_you_gain_life(s: &str) -> Option<i64> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::oracle::CardOracle;
+#[path = "../../../tests_unit/compile/patterns/etb_gain_life.rs"]
+mod tests;
 
-    fn land() -> CardOracle {
-        CardOracle {
-            oracle_key: "X".into(),
-            name: "X".into(),
-            mana_cost: None,
-            cmc: Some(0.0),
-            type_line: Some("Land".into()),
-            oracle_text: None,
-            colors: None,
-            color_identity: vec![],
-            keywords: vec![],
-            power: None,
-            toughness: None,
-            loyalty: None,
-            defense: None,
-            layout: "normal".into(),
-            faces: None,
-        }
-    }
-
-    #[test]
-    fn parses_gain_1() {
-        let c = land();
-        let ctx = PatternCtx { card: &c };
-        let m = try_parse("", "When this land enters, you gain 1 life.", &ctx).unwrap();
-        assert_eq!(m.abilities.len(), 1);
-    }
-}

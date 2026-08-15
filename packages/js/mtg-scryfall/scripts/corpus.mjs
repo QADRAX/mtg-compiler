@@ -78,17 +78,23 @@ await mkdir(treesDir, { recursive: true });
 const gapCounts = new Map();
 /** @type {Map<string, number>} */
 const rawEffectGapCounts = new Map();
+/** @type {Map<string, number>} */
+const opaqueGapCounts = new Map();
 let cardsN = 0;
 let validateOk = 0;
 let roundTripOk = 0;
+let honestOk = 0;
 let withRaw = 0;
 let withRawEffect = 0;
 let withClause = 0;
+let withOpaqueEffect = 0;
 let typedSum = 0;
 const failures = [];
 const cardLines = [];
-/** @type {Array<{slug: string, oracleKey: string, roundTripOk?: boolean, validateOk?: boolean, hasClause?: boolean, typedRatio?: number}>} */
+/** @type {Array<{slug: string, oracleKey: string, roundTripOk?: boolean, honestOk?: boolean, validateOk?: boolean, hasClause?: boolean, typedRatio?: number}>} */
 const treeIndex = [];
+/** @type {string[]} */
+const eligible = [];
 /** @type {Map<string, number>} */
 const fieldDiffCounts = new Map();
 
@@ -183,6 +189,17 @@ try {
     if (rawEffects.length) withRawEffect++;
     if (hasClause) withClause++;
 
+    const diags = result.diagnostics ?? graph.diagnostics ?? [];
+    const hasOpaqueEffect = diags.some((d) => d.code === "parse.opaque_effect");
+    if (hasOpaqueEffect) {
+      withOpaqueEffect++;
+      for (const d of diags) {
+        if (d.code !== "parse.opaque_effect" || !d.snippet) continue;
+        const key = String(d.snippet).split(/\s+/).slice(0, 8).join(" ").slice(0, 80);
+        opaqueGapCounts.set(key, (opaqueGapCounts.get(key) ?? 0) + 1);
+      }
+    }
+
     const rt = spawnSync(bin, ["round-trip", oraclePath], {
       encoding: "utf8",
       maxBuffer: 8 * 1024 * 1024,
@@ -220,10 +237,16 @@ try {
     }
 
     const slug = slugify(oracle.oracleKey) || String(cardsN);
+    const cardHonestOk = result.honestOk === true;
+    if (cardHonestOk) {
+      honestOk++;
+      eligible.push(slug);
+    }
     treeIndex.push({
       slug,
       oracleKey: oracle.oracleKey,
       roundTripOk: rtOk,
+      honestOk: cardHonestOk,
       validateOk: ok,
       hasClause,
       typedRatio,
@@ -238,6 +261,7 @@ try {
         validateOk: ok,
         hasClause,
         hasRawClause: hasRaw,
+        hasOpaqueEffect,
       }),
       "utf8",
     );
@@ -251,6 +275,7 @@ try {
         hasClause,
         validateOk: ok,
         roundTripOk: rtOk,
+        honestOk: cardHonestOk,
         tree: `trees/${slug}.md`,
         diagnostics: (result.diagnostics ?? graph.diagnostics ?? []).length,
       }),
@@ -274,16 +299,20 @@ const summary = {
   totals: {
     cards: cardsN,
     roundTripOk,
+    honestOk,
     validateOk,
     typedRatioAvg: typedAvg,
     withRawClause: withRaw,
     withRawEffect,
     withClause,
+    withOpaqueEffect,
   },
+  eligible,
   bySet: {
     [set]: {
       cards: cardsN,
       roundTripOk,
+      honestOk,
       typedRatioAvg: typedAvg,
     },
   },
@@ -295,10 +324,14 @@ const gapsSorted = [...gapCounts.entries()].sort(
 const rawFxSorted = [...rawEffectGapCounts.entries()].sort(
   (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
 );
+const opaqueSorted = [...opaqueGapCounts.entries()].sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+);
 const gapsMd =
   "# Gaps top-k\n\n" +
   `roundTripOk: **${roundTripOk}** (${((roundTripOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) · ` +
-  `withRawClause: **${withRaw}** · withClause: **${withClause}** · withRawEffect: **${withRawEffect}**\n\n` +
+  `honestOk: **${honestOk}** (${((honestOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) · ` +
+  `withRawClause: **${withRaw}** · withClause: **${withClause}** · withRawEffect: **${withRawEffect}** · withOpaqueEffect: **${withOpaqueEffect}**\n\n` +
   "## round-trip failures\n\n| count | code |\n|---:|---|\n" +
   ([...fieldDiffCounts.entries()]
     .sort((a, b) => b[1] - a[1])
@@ -318,19 +351,29 @@ const gapsMd =
         .map(([s, c]) => `| ${c} | \`${s.replace(/\|/g, "\\|")}\` |`)
         .join("\n")
     : "| 0 | _(none)_ |") +
+  "\n\n## opaque effect snippets (`parse.opaque_effect`)\n\n| count | sample |\n|---:|---|\n" +
+  (opaqueSorted.length
+    ? opaqueSorted
+        .slice(0, 40)
+        .map(([s, c]) => `| ${c} | \`${s.replace(/\|/g, "\\|")}\` |`)
+        .join("\n")
+    : "| 0 | _(none)_ |") +
   "\n";
 
 const summaryMd = `# Corpus ${set}
 
 - cards: **${cardsN}**
-- roundTripOk: **${roundTripOk}** (${((roundTripOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) ← primary
+- roundTripOk: **${roundTripOk}** (${((roundTripOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) ← pipeline
+- honestOk: **${honestOk}** (${((honestOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) ← promotable goldens
 - validateOk: **${validateOk}** (${((validateOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%)
 - typedRatioAvg: **${typedAvg.toFixed(3)}**
 - withClause: **${withClause}** (depth)
+- withOpaqueEffect: **${withOpaqueEffect}** (depth)
 - withRawClause: **${withRaw}** / withRawEffect: **${withRawEffect}**
+- eligible: **${eligible.length}** (\`promote-set ${set}\`)
 
 See \`trees/index.md\` for per-card reports: Oracle input, compiled GameLine (tree + JSON), and decompiled Oracle.
-See \`gaps-topk.md\` for triage. Pipeline pass = full-card \`normalize(decompile(compile(oracle)))\`.
+See \`gaps-topk.md\` for triage. Honest gate = round-trip without recoverable English.
 `;
 
 await writeFile(
@@ -352,7 +395,7 @@ await writeFile(join(reportRoot, "cards.jsonl"), cardLines.join("\n") + (cardLin
 
 console.error(`wrote ${reportRoot}`);
 console.error(
-  `baseline: cards=${cardsN} roundTripOk=${roundTripOk} validateOk=${validateOk} typedRatioAvg=${typedAvg.toFixed(3)} withClause=${withClause} withRaw=${withRaw}`,
+  `baseline: cards=${cardsN} roundTripOk=${roundTripOk} honestOk=${honestOk} validateOk=${validateOk} typedRatioAvg=${typedAvg.toFixed(3)} withClause=${withClause} withOpaqueEffect=${withOpaqueEffect} withRaw=${withRaw}`,
 );
 
 function pct(n, d) {

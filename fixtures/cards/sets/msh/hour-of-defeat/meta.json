@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "hour-of-defeat",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

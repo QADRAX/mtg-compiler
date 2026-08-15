@@ -1,7 +1,7 @@
 //! Landfall — `Whenever a land you control enters, …`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect};
+use crate::ir::{Ability, Effect, ObjectRef, TriggerEvent};
 
 /// Parses landfall triggers (ability word optional).
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -14,12 +14,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     });
     Some(PatternMatch::abilities(
         "",
-        vec![Ability::TriggeredAbility {
-            when: Some("landfall".into()),
-            effects,
-            modal: None,
-                    oracle_paragraph: None,
-        }],
+        vec![Ability::triggered(TriggerEvent::named("landfall"), effects)],
     ))
 }
 
@@ -41,33 +36,25 @@ fn parse_put_effects(rest: &str) -> Option<Vec<Effect>> {
     {
         if let Some(counter) = after.strip_suffix(" counter on this enchantment") {
             return Some(vec![
-                Effect::PutCounters {
-                    counter: "+1/+1".into(),
-                    amount: 1,
-                    on: "target_creature_you_control".into(),
-                },
-                Effect::PutCounters {
-                    counter: counter.trim().into(),
-                    amount: 1,
-                    on: "self".into(),
-                },
+                Effect::put_n_counters(
+                    "+1/+1",
+                    ObjectRef::target_creature_you_control(),
+                    1,
+                ),
+                Effect::put_n_counters(counter.trim(), ObjectRef::this(), 1),
             ]);
         }
     }
     if rest.starts_with("put a +1/+1 counter on target creature you control") {
-        return Some(vec![Effect::PutCounters {
-            counter: "+1/+1".into(),
-            amount: 1,
-            on: "target_creature_you_control".into(),
-        }]);
+        return Some(vec![Effect::put_n_counters(
+            "+1/+1",
+            ObjectRef::target_creature_you_control(),
+            1,
+        )]);
     }
     if rest.starts_with("put a +1/+1 counter on ") {
         // e.g. Zabu token text
-        return Some(vec![Effect::PutCounters {
-            counter: "+1/+1".into(),
-            amount: 1,
-            on: "self".into(),
-        }]);
+        return Some(vec![Effect::put_n_counters("+1/+1", ObjectRef::this(), 1)]);
     }
     None
 }

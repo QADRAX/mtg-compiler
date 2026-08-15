@@ -25,6 +25,7 @@ pub fn try_parse_enchant(
         vec![Ability::StaticAbility {
             layer: None,
             condition: None,
+            restrictions: vec![],
             effects: vec![Effect::Enchant { filter: target }],
                     oracle_paragraph: None,
         }],

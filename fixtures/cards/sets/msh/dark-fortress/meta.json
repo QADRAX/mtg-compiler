@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "dark-fortress",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

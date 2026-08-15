@@ -1,5 +1,9 @@
 //! GameLine → CardOracle reconstruction (full-card round-trip).
 
+mod wording;
+
+pub use wording::{can_emit_ability, emit_ability, EmitCtx};
+
 use crate::ir::{Ability, Effect, GameLine, PlayLine};
 use crate::oracle::{CardFace, CardOracle};
 use crate::Result;
@@ -87,7 +91,9 @@ fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -
     let mana_cost = pl.mana_cost_shorthand().map(str::to_string);
     let cmc = costs.map(|c| c.mana_value);
     let abilities = pl.ability_slice();
-    let oracle_text = emit_oracle_text(abilities);
+    let source_types = state.map(|s| s.types.as_slice()).unwrap_or(&[]);
+    let ctx = EmitCtx { source_types };
+    let oracle_text = emit_oracle_text(abilities, &ctx);
 
     CardOracle {
         oracle_key: graph.oracle_key.clone(),
@@ -108,7 +114,7 @@ fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -
     }
 }
 
-fn emit_oracle_text(abilities: &[Ability]) -> Option<String> {
+fn emit_oracle_text(abilities: &[Ability], ctx: &EmitCtx<'_>) -> Option<String> {
     let mut paras = Vec::new();
     for a in abilities {
         // KeywordAbility is IR-only; wording comes from KeywordLine / other paragraphs.
@@ -120,6 +126,11 @@ fn emit_oracle_text(abilities: &[Ability]) -> Option<String> {
             if !t.is_empty() {
                 paras.push(t.to_string());
             }
+            continue;
+        }
+        // Typed emitters first (honest round-trip / Alien oleada).
+        if let Some(typed) = wording::emit_ability(a, ctx) {
+            paras.push(typed);
             continue;
         }
         if let Some(p) = a.oracle_paragraph() {
@@ -186,7 +197,6 @@ fn emit_effects(fx: &[Effect]) -> Option<String> {
 fn emit_effect(e: &Effect) -> Option<String> {
     match e {
         Effect::Clause { text, .. }
-        | Effect::CreateToken { text }
         | Effect::LookOrReveal { text }
         | Effect::SearchLibrary { text }
         | Effect::Return { text }
@@ -195,6 +205,10 @@ fn emit_effect(e: &Effect) -> Option<String> {
         | Effect::CounterSpell { text } => {
             Some(text.trim().trim_end_matches('.').to_string() + ".")
         }
+        Effect::CreateToken {
+            text: Some(text), ..
+        } => Some(text.trim().trim_end_matches('.').to_string() + "."),
+        Effect::CreateToken { text: None, .. } => None,
         Effect::Destroy { filter } | Effect::Exile { filter } => {
             let verb = if matches!(e, Effect::Destroy { .. }) {
                 "Destroy"

@@ -1,0 +1,9 @@
+{
+  "tokens": {
+    "treasure": {
+      "name": "Treasure",
+      "types": ["artifact"],
+      "subtypes": ["Treasure"]
+    }
+  }
+}

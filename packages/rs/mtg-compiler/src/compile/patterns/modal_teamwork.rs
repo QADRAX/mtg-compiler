@@ -1,7 +1,7 @@
 //! Teamwork additional cost + modal choose (spell or triggered).
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, AdditionalCost, CostPatch, Mode, Modal};
+use crate::ir::{Ability, AdditionalCost, CostPatch, Mode, Modal, TriggerEvent};
 
 /// Parses `Teamwork N` into a cost patch (not an ability).
 pub fn try_parse_teamwork(
@@ -60,10 +60,13 @@ pub fn try_parse_modal(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Opti
             "",
             vec![Ability::TriggeredAbility {
                 when: Some(when),
+                condition: None,
+                restrictions: vec![],
                 effects: vec![],
                 modal: Some(modal),
-                        oracle_paragraph: None,
-        }],
+                limits: None,
+                oracle_paragraph: None,
+            }],
         ));
     }
 
@@ -100,29 +103,27 @@ fn choose_kind(lower: &str) -> String {
     }
 }
 
-fn trigger_when(lower: &str) -> Option<String> {
-    // Header line only (before first bullet), already lowercased full raw.
+fn trigger_when(lower: &str) -> Option<TriggerEvent> {
     let header = lower.split('•').next().unwrap_or(lower);
     if header.contains("whenever you cast a noncreature spell") {
-        return Some("cast_noncreature_spell".into());
+        return Some(TriggerEvent::named("cast_noncreature_spell"));
     }
     if header.contains("whenever another nontoken hero you control enters") {
-        return Some("etb_other_nontoken_hero".into());
+        return Some(TriggerEvent::named("etb_other_nontoken_hero"));
     }
     if header.contains("becomes tapped") {
-        return Some("becomes_tapped".into());
+        return Some(TriggerEvent::named("becomes_tapped"));
     }
     if header.contains("at the beginning of your upkeep") {
-        return Some("upkeep".into());
+        return Some(TriggerEvent::named("upkeep"));
     }
     if header.contains("when ") && header.contains(" enters") {
-        return Some("etb_self".into());
+        return Some(TriggerEvent::named("etb"));
     }
     if header.starts_with("whenever ") || header.starts_with("when ") || header.starts_with("at the ")
     {
-        return Some("trigger".into());
+        return Some(TriggerEvent::raw(header.trim().trim_end_matches(',')));
     }
-    // Spell-only "Choose one." / "Choose one —" without trigger framing.
     None
 }
 

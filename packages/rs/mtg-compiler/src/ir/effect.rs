@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::ir::filter::{ObjectRef, Quantity, Recipient};
+use crate::ir::object::AsPermanent;
 use crate::ir::target::{EffectTo, Target};
 
 /// Typed effect kinds produced by the pattern registry.
@@ -10,7 +12,10 @@ use crate::ir::target::{EffectTo, Target};
 pub enum Effect {
     Damage {
         amount: i64,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
         targets: Vec<Target>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        recipients: Vec<Recipient>,
     },
     AddMana {
         mana: String,
@@ -20,8 +25,8 @@ pub enum Effect {
     },
     PutCounters {
         counter: String,
-        amount: i64,
-        on: String,
+        on: ObjectRef,
+        quantity: Quantity,
     },
     GrantKeyword {
         keyword: String,
@@ -45,7 +50,13 @@ pub enum Effect {
         to: EffectTo,
     },
     CreateToken {
-        text: String,
+        /// Opaque create keeps recoverable English; typed blueprint creates omit this.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        quantity: Option<Quantity>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        token_blueprint: Option<Box<AsPermanent>>,
     },
     Destroy {
         filter: String,
@@ -113,4 +124,24 @@ pub enum Effect {
         verb: Option<String>,
         text: String,
     },
+}
+
+impl Effect {
+    /// Opaque create (verb tagged, payload not typed).
+    pub fn create_token_opaque(text: impl Into<String>) -> Self {
+        Self::CreateToken {
+            text: Some(text.into()),
+            quantity: None,
+            token_blueprint: None,
+        }
+    }
+
+    /// Put N counters of `counter` on `on`.
+    pub fn put_n_counters(counter: impl Into<String>, on: ObjectRef, amount: i64) -> Self {
+        Self::PutCounters {
+            counter: counter.into(),
+            on,
+            quantity: Quantity::Fixed { amount },
+        }
+    }
 }

@@ -28,6 +28,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
         vec![Ability::StaticAbility {
             layer: None,
             condition: None,
+            restrictions: vec![],
             effects,
                     oracle_paragraph: None,
         }],

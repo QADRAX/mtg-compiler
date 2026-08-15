@@ -1,0 +1,20 @@
+{
+  "id": "jennifer-walters-she-hulk",
+  "harnessFor": [
+    "layout.transform",
+    "static.opponents_cant_cast",
+    "effect.transform_permanent"
+  ],
+  "patterns": [
+    "static.opponents_cant_cast",
+    "effect.transform_permanent"
+  ],
+  "notes": "DFC: opponents can't cast on both faces + activated transform.",
+  "roundTrip": "partial",
+  "compileGolden": false,
+  "crRefs": [
+    "712",
+    "611"
+  ],
+  "setCode": "msh"
+}

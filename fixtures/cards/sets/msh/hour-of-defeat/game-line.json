@@ -1,0 +1,67 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Hour of Defeat",
+  "name": "Hour of Defeat",
+  "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Surveil"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{B}",
+      "costs": {
+        "manaCost": "{3}{B}",
+        "manaValue": 4.0
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Hour of Defeat",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Surveil"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "destroy",
+                "filter": "target creature"
+              },
+              {
+                "kind": "surveil",
+                "amount": 1
+              }
+            ],
+            "oracleParagraph": "Destroy target creature. Surveil 1. (Look at the top card of your library. You may put it into your graveyard.)"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "oracleKey": "Gathering Place",
+  "name": "Gathering Place",
+  "manaCost": "",
+  "cmc": 0.0,
+  "typeLine": "Land",
+  "oracleText": "{T}: Add {C}.\n{T}: Add {G} or {W}. Activate only if this land entered this turn or if you control a basic land.",
+  "colors": [],
+  "colorIdentity": [
+    "G",
+    "W"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

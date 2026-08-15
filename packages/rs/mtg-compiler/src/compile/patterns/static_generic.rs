@@ -16,6 +16,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         vec![Ability::StaticAbility {
             layer: None,
             condition: None,
+            restrictions: vec![],
             effects,
                     oracle_paragraph: None,
         }],
@@ -95,35 +96,6 @@ fn parse_pt_token(s: &str) -> Option<(i64, i64)> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::oracle::CardOracle;
+#[path = "../../../tests_unit/compile/patterns/static_generic.rs"]
+mod tests;
 
-    fn ctx() -> CardOracle {
-        CardOracle {
-            oracle_key: "Test".into(),
-            name: "Test".into(),
-            mana_cost: None,
-            cmc: Some(1.0),
-            type_line: Some("Creature".into()),
-            oracle_text: None,
-            colors: None,
-            color_identity: vec![],
-            keywords: vec![],
-            power: None,
-            toughness: None,
-            loyalty: None,
-            defense: None,
-            layout: "normal".into(),
-            faces: None,
-        }
-    }
-
-    #[test]
-    fn parses_heroes_pump() {
-        let card = ctx();
-        let pctx = PatternCtx { card: &card };
-        let text = "Heroes you control get +2/+2.";
-        assert!(try_parse(text, text, &pctx).is_some());
-    }
-}

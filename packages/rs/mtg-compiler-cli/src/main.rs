@@ -1,11 +1,15 @@
 //! Minimal CLI: local compile / validate / fixture helpers (no network).
 
+mod fixtures;
+
 use std::env;
 use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use serde_json::{json, Map, Value};
+
+use fixtures::Flags;
 
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
@@ -14,43 +18,25 @@ fn main() -> ExitCode {
         return ExitCode::from(2);
     };
 
+    if cmd == "--help" || cmd == "-h" {
+        usage();
+        return ExitCode::SUCCESS;
+    }
+
+    let flags = fixtures::parse_flags(args);
+
     match cmd.as_str() {
-        "compile" => {
-            let Some(path) = args.next() else {
-                eprintln!("missing path");
-                return ExitCode::from(2);
-            };
-            run_compile(&path)
-        }
-        "validate" => {
-            let Some(path) = args.next() else {
-                eprintln!("missing path");
-                return ExitCode::from(2);
-            };
-            run_validate(&path)
-        }
-        "decompile" => {
-            let Some(path) = args.next() else {
-                eprintln!("missing path");
-                return ExitCode::from(2);
-            };
-            run_decompile(&path)
-        }
-        "round-trip" => {
-            let Some(path) = args.next() else {
-                eprintln!("missing path");
-                return ExitCode::from(2);
-            };
-            run_round_trip(&path)
-        }
-        "write-golden" => {
-            let Some(slug) = args.next() else {
-                eprintln!("Usage: mtg-compiler write-golden <slug|--all>");
-                return ExitCode::from(2);
-            };
-            run_write_golden(&slug)
-        }
-        "harness-index" => run_harness_index(),
+        "compile" => run_with_path("compile", flags, help_compile, run_compile),
+        "validate" => run_with_path("validate", flags, help_validate, run_validate),
+        "decompile" => run_with_path("decompile", flags, help_decompile, run_decompile),
+        "round-trip" => run_with_path("round-trip", flags, help_round_trip, run_round_trip),
+        "write-golden" => fixtures::run_write_golden(fixtures_cards_dir(), flags),
+        "fixture-status" => fixtures::run_status(fixtures_cards_dir(), flags),
+        "snapshot-candidates" => fixtures::run_snapshot_candidates(fixtures_cards_dir(), flags),
+        "promote-golden" => fixtures::run_promote_golden(fixtures_cards_dir(), flags),
+        "promote-set" => fixtures::run_promote_set(fixtures_cards_dir(), flags),
+        "check-baseline" => fixtures::run_check_baseline(fixtures_cards_dir(), flags),
+        "harness-index" => run_harness_index(flags),
         other => {
             eprintln!("unknown command: {other}");
             usage();
@@ -61,8 +47,115 @@ fn main() -> ExitCode {
 
 fn usage() {
     eprintln!(
-        "Usage:\n  mtg-compiler compile <oracle.json>\n  mtg-compiler validate <game-line.json>\n  mtg-compiler decompile <game-line.json>\n  mtg-compiler round-trip <oracle.json>\n  mtg-compiler write-golden <slug|--all>\n  mtg-compiler harness-index\n\nScryfall / corpus: use packages/js/mtg-scryfall (Node scripts)."
+        "\
+Usage:
+  mtg-compiler <command> [options]
+
+Commands:
+  compile <oracle.json>
+  validate <game-line.json>
+  decompile <game-line.json>
+  round-trip <oracle.json>
+  fixture-status [--json]
+  snapshot-candidates [--dry-run]
+  promote-golden <slug> [<slug>...] [--dry-run]
+  promote-set <setCode> [--dry-run]
+  check-baseline <setCode>
+  write-golden <slug>
+  harness-index
+
+Run `mtg-compiler <command> --help` for examples.
+Scryfall / corpus: packages/js/mtg-scryfall (Node scripts)."
     );
+}
+
+fn help_compile() {
+    eprintln!(
+        "\
+Usage:
+  mtg-compiler compile <oracle.json>
+
+Compile Oracle JSON to a GameLine tree (stdout).
+
+  Examples:
+  mtg-compiler compile fixtures/cards/core/shock/oracle.json"
+    );
+}
+
+fn help_validate() {
+    eprintln!(
+        "\
+Usage:
+  mtg-compiler validate <game-line.json>
+
+Structural check for irVersion / playLines.
+
+Examples:
+  mtg-compiler validate fixtures/cards/alien-invasion/game-line.json"
+    );
+}
+
+fn help_decompile() {
+    eprintln!(
+        "\
+Usage:
+  mtg-compiler decompile <game-line.json>
+
+Decompile a GameLine toward CardOracle fields (stdout).
+
+Examples:
+  mtg-compiler decompile fixtures/cards/alien-invasion/game-line.json"
+    );
+}
+
+fn help_round_trip() {
+    eprintln!(
+        "\
+Usage:
+  mtg-compiler round-trip <oracle.json>
+
+Compile then decompile; print ok + decompiled JSON.
+
+Examples:
+  mtg-compiler round-trip fixtures/cards/shock/oracle.json"
+    );
+}
+
+fn help_harness_index() {
+    eprintln!(
+        "\
+Usage:
+  mtg-compiler harness-index
+
+Rewrite fixtures/harness-index.json from meta.json harnessFor arrays.
+
+Examples:
+  mtg-compiler harness-index"
+    );
+}
+
+fn run_with_path(
+    cmd: &str,
+    flags: Flags,
+    help: fn(),
+    run: fn(&str) -> ExitCode,
+) -> ExitCode {
+    if let Some(c) = fixtures::reject_unknown(cmd, &flags) {
+        return c;
+    }
+    if flags.help {
+        help();
+        return ExitCode::SUCCESS;
+    }
+    let Some(path) = flags.rest.first() else {
+        eprintln!("Error: missing path.\n  mtg-compiler {cmd} <file.json>\n  mtg-compiler {cmd} --help");
+        return ExitCode::from(2);
+    };
+    if flags.rest.len() > 1 {
+        eprintln!("Error: unexpected argument {}.\n  mtg-compiler {cmd} --help", flags.rest[1]);
+        return ExitCode::from(2);
+    }
+    run(path)
 }
 
 fn run_compile(path: &str) -> ExitCode {
@@ -73,10 +166,43 @@ fn run_compile(path: &str) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    match mtg_compiler::compile_json(&json) {
-        Ok(out) => {
-            println!("{out}");
-            ExitCode::SUCCESS
+    let card: mtg_compiler::CardOracle = match serde_json::from_str(&json) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    match mtg_compiler::compile(&card) {
+        Ok(result) => {
+            let honest = match mtg_compiler::honest_ok(&card) {
+                Ok(h) => h,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            let mut out = match serde_json::to_value(&result) {
+                Ok(v) => v,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            if let Some(obj) = out.as_object_mut() {
+                obj.insert("honestOk".into(), json!(honest.ok));
+                obj.insert("honestFailReasons".into(), json!(honest.reasons));
+            }
+            match serde_json::to_string(&out) {
+                Ok(s) => {
+                    println!("{s}");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    ExitCode::FAILURE
+                }
+            }
         }
         Err(e) => {
             eprintln!("{e}");
@@ -181,71 +307,32 @@ fn run_round_trip(path: &str) -> ExitCode {
     }
 }
 
-fn run_write_golden(slug: &str) -> ExitCode {
-    let root = fixtures_cards_dir();
-    let slugs: Vec<String> = if slug == "--all" {
-        match fs::read_dir(&root) {
-            Ok(rd) => rd
-                .flatten()
-                .filter(|e| e.file_type().map(|t| t.is_dir()).unwrap_or(false))
-                .filter(|e| e.path().join("oracle.json").exists())
-                .map(|e| e.file_name().to_string_lossy().into_owned())
-                .collect(),
-            Err(e) => {
-                eprintln!("{e}");
-                return ExitCode::FAILURE;
-            }
-        }
-    } else {
-        vec![slug.to_string()]
-    };
-    for s in slugs {
-        let dir = root.join(&s);
-        let oracle_path = dir.join("oracle.json");
-        let json = match fs::read_to_string(&oracle_path) {
-            Ok(j) => j,
-            Err(e) => {
-                eprintln!("{s}: {e}");
-                return ExitCode::FAILURE;
-            }
-        };
-        let card: mtg_compiler::CardOracle = match serde_json::from_str(&json) {
-            Ok(c) => c,
-            Err(e) => {
-                eprintln!("{s}: {e}");
-                return ExitCode::FAILURE;
-            }
-        };
-        let result = match mtg_compiler::compile(&card) {
-            Ok(r) => r,
-            Err(e) => {
-                eprintln!("{s}: {e}");
-                return ExitCode::FAILURE;
-            }
-        };
-        let out = serde_json::to_string_pretty(&result.graph).unwrap() + "\n";
-        let path = dir.join("game-line.json");
-        if let Err(e) = fs::write(&path, out) {
-            eprintln!("{s}: {e}");
-            return ExitCode::FAILURE;
-        }
-        eprintln!("wrote {}", path.display());
+fn run_harness_index(flags: Flags) -> ExitCode {
+    if let Some(c) = fixtures::reject_unknown("harness-index", &flags) {
+        return c;
     }
-    ExitCode::SUCCESS
-}
-
-fn run_harness_index() -> ExitCode {
+    if flags.help {
+        help_harness_index();
+        return ExitCode::SUCCESS;
+    }
+    if !flags.rest.is_empty() {
+        eprintln!(
+            "Error: unexpected argument {}.\n  mtg-compiler harness-index --help",
+            flags.rest[0]
+        );
+        return ExitCode::from(2);
+    }
     let root = fixtures_cards_dir();
     let mut by_harness: Map<String, Value> = Map::new();
-    let Ok(entries) = fs::read_dir(&root) else {
-        eprintln!("missing {}", root.display());
-        return ExitCode::FAILURE;
-    };
-    for entry in entries.flatten() {
-        if !entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
-            continue;
+    let fixtures = match mtg_compiler::discover_fixtures(&root) {
+        Ok(f) => f,
+        Err(e) => {
+            eprintln!("discover {}: {e}", root.display());
+            return ExitCode::FAILURE;
         }
-        let meta_path = entry.path().join("meta.json");
+    };
+    for fx in fixtures {
+        let meta_path = fx.path.join("meta.json");
         let Ok(text) = fs::read_to_string(&meta_path) else {
             continue;
         };
@@ -256,7 +343,7 @@ fn run_harness_index() -> ExitCode {
             .get("id")
             .and_then(|v| v.as_str())
             .map(str::to_string)
-            .unwrap_or_else(|| entry.file_name().to_string_lossy().into_owned());
+            .unwrap_or_else(|| fx.slug.clone());
         let id = id_owned.as_str();
         if let Some(arr) = meta.get("harnessFor").and_then(|v| v.as_array()) {
             for h in arr {

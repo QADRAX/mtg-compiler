@@ -29,7 +29,8 @@
         "roundTripOk": { "type": "integer", "minimum": 0 },
         "validateOk": { "type": "integer", "minimum": 0 },
         "typedRatioAvg": { "type": "number", "minimum": 0, "maximum": 1 },
-        "withRawClause": { "type": "integer", "minimum": 0 }
+        "withRawClause": { "type": "integer", "minimum": 0 },
+        "withOpaqueEffect": { "type": "integer", "minimum": 0 }
       }
     },
     "bySet": {

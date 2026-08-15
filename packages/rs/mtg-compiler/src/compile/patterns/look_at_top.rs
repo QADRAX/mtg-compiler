@@ -15,6 +15,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         vec![Ability::StaticAbility {
             layer: None,
             condition: None,
+            restrictions: vec![],
             effects: vec![Effect::LookAtTop {
                 zone: "library".into(),
                 anytime: true,

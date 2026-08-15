@@ -28,4 +28,16 @@ impl Diagnostic {
             snippet: Some(paragraph.chars().take(80).collect()),
         }
     }
+
+    /// Kind tagged but payload not typed (`create_token` without blueprint, etc.).
+    pub fn opaque_effect(oracle_key: &str, path: &str, snippet: &str) -> Self {
+        Self {
+            code: "parse.opaque_effect".into(),
+            severity: "warning".into(),
+            oracle_key: oracle_key.into(),
+            message: "Effect kind tagged but payload not typed".into(),
+            path: Some(path.into()),
+            snippet: Some(snippet.chars().take(80).collect()),
+        }
+    }
 }

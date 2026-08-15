@@ -1,9 +1,0 @@
-{
-  "id": "s-h-i-e-l-d-flying-car",
-  "harnessFor": ["ability.crew"],
-  "patterns": ["ability.crew"],
-  "notes": "Crew N valued keyword on Vehicle.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["702.122"]
-}

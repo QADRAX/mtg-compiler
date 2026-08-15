@@ -1,9 +1,0 @@
-{
-  "id": "white-widow-free-agent",
-  "harnessFor": ["spell.modal_choose"],
-  "patterns": ["spell.modal_choose"],
-  "notes": "ETB choose one — modal trigger with coalesced bullets.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["700.2", "603"]
-}

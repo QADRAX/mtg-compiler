@@ -1,9 +1,0 @@
-{
-  "id": "opt",
-  "harnessFor": ["spell.scry", "spell.draw_card"],
-  "patterns": ["spell.scry", "spell.draw_card"],
-  "notes": "Scry N + Draw a card one-shots.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["701.17", "120"]
-}

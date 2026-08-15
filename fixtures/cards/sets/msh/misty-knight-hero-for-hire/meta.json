@@ -1,0 +1,16 @@
+{
+  "id": "misty-knight-hero-for-hire",
+  "harnessFor": [
+    "activated.generic"
+  ],
+  "patterns": [
+    "activated.generic"
+  ],
+  "notes": "Activated with discard extra cost + draw (complex payoff \u2192 raw_effect).",
+  "roundTrip": "partial",
+  "compileGolden": false,
+  "crRefs": [
+    "602"
+  ],
+  "setCode": "msh"
+}

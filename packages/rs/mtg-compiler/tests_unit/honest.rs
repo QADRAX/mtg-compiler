@@ -1,0 +1,44 @@
+use super::*;
+use std::fs;
+use std::path::PathBuf;
+
+fn fixtures_cards() -> PathBuf {
+    let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    path.push("../../../fixtures/cards");
+    path
+}
+
+fn load_oracle(slug: &str) -> CardOracle {
+    // Prefer new layout; fall back to flat during migration.
+    let root = fixtures_cards();
+    let candidates = [
+        root.join("sets/msh").join(slug).join("oracle.json"),
+        root.join("core").join(slug).join("oracle.json"),
+        root.join(slug).join("oracle.json"),
+    ];
+    for p in &candidates {
+        if p.is_file() {
+            return serde_json::from_str(&fs::read_to_string(p).unwrap()).unwrap();
+        }
+    }
+    panic!("oracle not found for {slug}");
+}
+
+#[test]
+fn alien_invasion_is_honest() {
+    let card = load_oracle("alien-invasion");
+    let report = honest_ok(&card).unwrap();
+    assert!(
+        report.ok,
+        "alien-invasion should be honest: {:?}",
+        report.reasons
+    );
+}
+
+#[test]
+fn raw_gap_example_is_not_honest() {
+    let card = load_oracle("raw-gap-example");
+    let report = honest_ok(&card).unwrap();
+    assert!(!report.ok);
+    assert!(!report.reasons.is_empty());
+}

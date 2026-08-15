@@ -11,6 +11,7 @@
       "enum": [
         "parse.unmatched_paragraph",
         "parse.partial_effect",
+        "parse.opaque_effect",
         "parse.failed",
         "validate.invariant",
         "roundtrip.mismatch",

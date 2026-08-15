@@ -1,9 +1,0 @@
-{
-  "id": "atlantean-cavalry",
-  "harnessFor": ["trigger.draw_second_card"],
-  "patterns": ["trigger.draw_second_card"],
-  "notes": "Draw-second-card each turn → +1/+1 on self.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["603"]
-}

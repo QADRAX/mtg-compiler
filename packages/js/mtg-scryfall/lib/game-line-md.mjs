@@ -12,6 +12,7 @@
  *   validateOk?: boolean,
  *   hasClause?: boolean,
  *   hasRawClause?: boolean,
+ *   hasOpaqueEffect?: boolean,
  * }} [meta]
  */
 export function renderGameLineMd(graph, meta = {}) {
@@ -21,6 +22,7 @@ export function renderGameLineMd(graph, meta = {}) {
     flag("validate", meta.validateOk),
     meta.hasClause ? "clause" : null,
     meta.hasRawClause ? "raw_clause" : null,
+    meta.hasOpaqueEffect ? "opaque" : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -206,10 +208,23 @@ function abilityNode(ab) {
   }
 
   const labelBits = [kind];
-  if (ab.when) labelBits.push(`when=${ab.when}`);
+  if (ab.when) {
+    if (typeof ab.when === "object") {
+      labelBits.push(`when=${ab.when.event}`);
+      if (ab.when.player) labelBits.push(`player=${ab.when.player}`);
+    } else {
+      labelBits.push(`when=${ab.when}`);
+    }
+  }
   if (ab.chapter != null) labelBits.push(`chapter=${ab.chapter}`);
   if (ab.timing) labelBits.push(`timing=${ab.timing}`);
   if (ab.tags?.length) labelBits.push(`tags=${ab.tags.join(",")}`);
+  if (ab.restrictions?.length) {
+    labelBits.push(
+      `restrictions=${ab.restrictions.map((r) => r.kind ?? summarize(r)).join(",")}`,
+    );
+  }
+  if (ab.limits?.oncePerTurn) labelBits.push("limits=oncePerTurn");
   const kids = [];
   if (ab.oracleParagraph) kids.push(leaf(`oracle ${q(ab.oracleParagraph)}`));
   if (ab.costs) kids.push(leaf(`cost ${formatActCost(ab.costs)}`));
@@ -231,6 +246,11 @@ function effectNode(e) {
   const k = e?.kind ?? "?";
   switch (k) {
     case "damage":
+      if (e.recipients?.length) {
+        return leaf(
+          `damage ${e.amount} → ${e.recipients.map(recipientLabel).join(", ")}`,
+        );
+      }
       return leaf(
         `damage ${e.amount} → ${targetsLabel(e.targets)}`,
       );
@@ -247,7 +267,11 @@ function effectNode(e) {
         `add_mana ${e.mana}${e.spendOnly ? ` spendOnly ${q(e.spendOnly)}` : ""}`,
       );
     case "put_counters":
-      return leaf(`put_counters ${e.amount}×${e.counter} on ${e.on}`);
+      return leaf(
+        `put_counters ${e.counter} ${quantityLabel(e.quantity)} on=${objectRefLabel(e.on)}`
+          .replace(/\s+/g, " ")
+          .trim(),
+      );
     case "pump":
       return leaf(
         `pump ${signed(e.power)}/${signed(e.toughness)} ${e.filter}${e.untilEndOfTurn ? " UEOT" : ""}`,
@@ -258,8 +282,14 @@ function effectNode(e) {
       );
     case "grant_keyword":
       return leaf(`grant ${e.keyword} → ${e.to ?? "?"}`);
-    case "create_token":
-      return leaf(`create_token ${q(e.text)}`);
+    case "create_token": {
+      const label = createTokenLabel(e);
+      const abs = e.tokenBlueprint?.abilities;
+      if (abs?.length) {
+        return node(label, abs.map(abilityNode));
+      }
+      return leaf(label);
+    }
     case "destroy":
       return leaf(`destroy ${e.filter}`);
     case "exile":
@@ -315,6 +345,64 @@ function formatActCost(c) {
   if (c.tap) parts.push("{T}");
   if (c.extra?.length) parts.push(...c.extra);
   return parts.join(", ") || "{}";
+}
+
+function createTokenLabel(e) {
+  const bp = e.tokenBlueprint;
+  if (!bp) return `create_token ${q(e.text)}`;
+  const qty = quantityLabel(e.quantity);
+  if (bp.predefined) {
+    return `create_token ${qty} predefined=${bp.predefined}`.trim();
+  }
+  const st = bp.state ?? {};
+  const pt =
+    st.power != null || st.toughness != null
+      ? `${st.power ?? "?"}/${st.toughness ?? "?"}`
+      : "";
+  const sub = (st.subtypes ?? []).join(" ");
+  const col = st.colors?.length ? st.colors.join("") : "";
+  return `create_token ${qty} ${sub} ${pt} ${col}`.replace(/\s+/g, " ").trim();
+}
+
+function quantityLabel(q) {
+  if (!q) return "";
+  if (q.kind === "fixed") return `×${q.amount}`;
+  if (q.kind === "for_each") {
+    const c = q.count;
+    if (c?.kind === "objects") return `for_each ${filterLabel(c.filter)}`;
+    if (c?.kind === "counters") {
+      return `for_each counters=${c.counter} on=${objectRefLabel(c.on)}`;
+    }
+    if (q.filter) return `for_each ${filterLabel(q.filter)}`;
+  }
+  return "";
+}
+
+function objectRefLabel(on) {
+  if (!on) return "?";
+  if (typeof on === "string") return on;
+  if (on.kind === "it" || on.kind === "this" || on.kind === "you") return on.kind;
+  if (on.kind === "target") return `target ${filterLabel(on.filter)}`;
+  if (on.kind === "filter") return filterLabel(on.filter);
+  return summarize(on);
+}
+
+function recipientLabel(r) {
+  if (r?.kind === "each") return `each ${filterLabel(r.filter)}`;
+  return summarize(r);
+}
+
+function filterLabel(f) {
+  if (!f) return "?";
+  if (f.players) return f.players;
+  const bits = [
+    ...(f.types ?? []),
+    ...(f.subtypes ?? []).map((s) => s),
+    ...(f.notSubtypes ?? []).map((s) => `non-${s}`),
+    f.controller ? `controller=${f.controller}` : null,
+    f.text ?? null,
+  ].filter(Boolean);
+  return bits.join(" ") || summarize(f);
 }
 
 function targetsLabel(targets) {

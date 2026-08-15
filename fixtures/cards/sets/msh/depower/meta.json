@@ -1,0 +1,17 @@
+{
+  "id": "depower",
+  "harnessFor": [
+    "cost.reduction"
+  ],
+  "patterns": [
+    "cost.reduction",
+    "spell.draw_card"
+  ],
+  "notes": "Conditional {2} less + draw.",
+  "roundTrip": "partial",
+  "compileGolden": false,
+  "crRefs": [
+    "118.7"
+  ],
+  "setCode": "msh"
+}

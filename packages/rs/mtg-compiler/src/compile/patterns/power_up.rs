@@ -2,7 +2,7 @@
 
 use crate::compile::paragraph::strip_reminders;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, AbilityLimits, ActivationCosts, Effect};
+use crate::ir::{Ability, AbilityLimits, ActivationCosts, Effect, ObjectRef};
 
 /// Parses `Power-up — {cost}: Put … counters …`.
 pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -26,6 +26,7 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
             limits: Some(AbilityLimits {
                 once: Some(true),
                 power_up: Some(true),
+                once_per_turn: None,
             }),
             oracle_snippet: Some(strip_reminders(raw)),
             timing: None,
@@ -56,9 +57,5 @@ fn parse_put_counters(text: &str) -> Option<Vec<Effect>> {
     if !rest.contains("+1/+1") {
         return None;
     }
-    Some(vec![Effect::PutCounters {
-        counter: "+1/+1".into(),
-        amount: count,
-        on: "self".into(),
-    }])
+    Some(vec![Effect::put_n_counters("+1/+1", ObjectRef::this(), count)])
 }

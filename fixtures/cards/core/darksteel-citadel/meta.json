@@ -1,0 +1,11 @@
+{
+  "id": "darksteel-citadel",
+  "harnessFor": ["play_line.play_land", "land.artifact_305.9"],
+  "patterns": ["ability.mana_tap", "keyword_line"],
+  "scryfallId": "2ba7597d-6d76-45b8-b172-342999e401bd",
+  "scryfallUri": "https://scryfall.com/card/c21/285/darksteel-citadel",
+  "crRefs": ["305.9", "702.12"],
+  "notes": "Artifact land: still play_land only (305.9).",
+  "roundTrip": "strict",
+  "compileGolden": false
+}

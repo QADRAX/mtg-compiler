@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Hour of Defeat",
+  "name": "Hour of Defeat",
+  "manaCost": "{3}{B}",
+  "cmc": 4.0,
+  "typeLine": "Instant",
+  "oracleText": "Destroy target creature. Surveil 1. (Look at the top card of your library. You may put it into your graveyard.)",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Surveil"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

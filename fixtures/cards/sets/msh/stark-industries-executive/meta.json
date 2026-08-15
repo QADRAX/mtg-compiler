@@ -1,0 +1,16 @@
+{
+  "id": "stark-industries-executive",
+  "harnessFor": [
+    "activated.generic"
+  ],
+  "patterns": [
+    "activated.generic"
+  ],
+  "notes": "Create Treasure token via activated.generic.",
+  "roundTrip": "partial",
+  "compileGolden": false,
+  "crRefs": [
+    "602"
+  ],
+  "setCode": "msh"
+}

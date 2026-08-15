@@ -1,0 +1,16 @@
+{
+  "id": "daredevil-man-without-fear",
+  "harnessFor": [
+    "static.look_at_top"
+  ],
+  "patterns": [
+    "static.look_at_top"
+  ],
+  "notes": "Radar Sense \u2014 look at top any time.",
+  "roundTrip": "partial",
+  "compileGolden": false,
+  "crRefs": [
+    "611"
+  ],
+  "setCode": "msh"
+}

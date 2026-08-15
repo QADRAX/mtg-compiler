@@ -1,9 +1,0 @@
-{
-  "id": "radiant-fountain",
-  "harnessFor": ["trigger.etb_gain_life"],
-  "patterns": ["trigger.etb_gain_life", "ability.mana_tap"],
-  "notes": "ETB gain life (amount 2) + tap for C.",
-  "roundTrip": "partial",
-  "compileGolden": true,
-  "crRefs": ["603"]
-}

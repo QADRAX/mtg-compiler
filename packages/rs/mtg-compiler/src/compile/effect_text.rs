@@ -1,6 +1,9 @@
 //! Shared oracle-effect text → typed `Effect` list (never emits `raw_effect`).
 
-use crate::ir::{Effect, Target, TargetFilter};
+use crate::ir::{
+    Ability, AsPermanent, Count, Effect, ObjectFilter, ObjectRef, ObjectState, Quantity, Recipient,
+    Restriction, Target, TargetFilter,
+};
 
 /// Parses one or more effect sentences into typed IR.
 ///
@@ -10,25 +13,94 @@ pub fn parse_effect_text(text: &str) -> Vec<Effect> {
     if text.is_empty() {
         return vec![];
     }
-    // Single-pass: try whole text, else split sentences.
-    if let Some(fx) = try_one(text) {
-        return fx;
+    let parts = split_instructions(text);
+    if parts.len() > 1 {
+        return parts.into_iter().flat_map(|p| parse_effect_text(&p)).collect();
     }
-    let parts: Vec<&str> = text
-        .split(". ")
-        .map(|s| s.trim().trim_end_matches('.'))
+    try_one(text).unwrap_or_else(|| vec![clause(text)])
+}
+
+/// Splits on `. ` / ` then ` outside double quotes; also after `."` + new sentence.
+pub fn split_instructions(text: &str) -> Vec<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut parts = Vec::new();
+    let mut start = 0usize;
+    let mut i = 0usize;
+    let mut in_quotes = false;
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '"' {
+            if in_quotes {
+                in_quotes = false;
+                if sentence_after_quote(&chars, i + 1) {
+                    parts.push(slice_chars(&chars, start, i + 1));
+                    i += 1;
+                    while i < chars.len() && chars[i] == ' ' {
+                        i += 1;
+                    }
+                    start = i;
+                    continue;
+                }
+            } else {
+                in_quotes = true;
+            }
+            i += 1;
+            continue;
+        }
+        if !in_quotes {
+            if c == '.' && i + 1 < chars.len() && chars[i + 1] == ' ' {
+                parts.push(slice_chars(&chars, start, i));
+                i += 2;
+                start = i;
+                continue;
+            }
+            if starts_at(&chars, i, ", then ") {
+                parts.push(slice_chars(&chars, start, i));
+                i += ", then ".chars().count();
+                start = i;
+                continue;
+            }
+            if starts_at(&chars, i, " then ") && i > 0 && chars[i - 1] != ',' {
+                parts.push(slice_chars(&chars, start, i));
+                i += " then ".chars().count();
+                start = i;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    if start < chars.len() {
+        parts.push(slice_chars(&chars, start, chars.len()));
+    }
+    let parts: Vec<String> = parts
+        .into_iter()
+        .map(|s| s.trim().trim_end_matches('.').trim().to_string())
         .filter(|s| !s.is_empty())
         .collect();
-    if parts.len() > 1 {
-        let mut out = Vec::new();
-        for p in parts {
-            out.extend(parse_effect_text(p));
-        }
-        if !out.is_empty() {
-            return out;
-        }
+    if parts.is_empty() {
+        vec![text.to_string()]
+    } else {
+        parts
     }
-    vec![clause(text)]
+}
+
+fn slice_chars(chars: &[char], start: usize, end: usize) -> String {
+    chars[start..end].iter().collect()
+}
+
+fn starts_at(chars: &[char], i: usize, needle: &str) -> bool {
+    let n: Vec<char> = needle.chars().collect();
+    if i + n.len() > chars.len() {
+        return false;
+    }
+    chars[i..i + n.len()] == n[..]
+}
+
+fn sentence_after_quote(chars: &[char], mut i: usize) -> bool {
+    while i < chars.len() && chars[i] == ' ' {
+        i += 1;
+    }
+    chars.get(i).is_some_and(|c| c.is_ascii_uppercase())
 }
 
 fn clause(text: &str) -> Effect {
@@ -102,9 +174,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         return Some(vec![Effect::Connive]);
     }
     if lower.starts_with("create ") {
-        return Some(vec![Effect::CreateToken {
-            text: text.to_string(),
-        }]);
+        return Some(vec![try_create(text).unwrap_or_else(|| {
+            Effect::create_token_opaque(text)
+        })]);
     }
     if lower.starts_with("destroy ") {
         return Some(vec![Effect::Destroy {
@@ -182,6 +254,213 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     None
 }
 
+fn try_create(text: &str) -> Option<Effect> {
+    let text = text.trim().trim_end_matches('.').trim();
+    let lower = text.to_ascii_lowercase();
+    let after = lower.strip_prefix("create ")?;
+    let orig_after = text.get(text.len() - after.len()..)?;
+    let orig_after = orig_after.trim();
+    let (qty_word, rest_orig) = split_first(orig_after)?;
+    let amount = number_after(qty_word)?;
+    let rest_orig = rest_orig.trim();
+    if let Some(fx) = try_create_custom(text, amount, rest_orig) {
+        return Some(fx);
+    }
+    try_create_predefined(text, amount, rest_orig)
+}
+
+fn split_first(s: &str) -> Option<(&str, &str)> {
+    let s = s.trim();
+    let idx = s.find(char::is_whitespace)?;
+    Some((&s[..idx], s[idx..].trim()))
+}
+
+fn try_create_custom(_full: &str, amount: i64, rest: &str) -> Option<Effect> {
+    let (power, toughness, after_pt) = parse_pt(rest)?;
+    let after_pt = after_pt.trim();
+    let (color_word, after_color) = split_first(after_pt)?;
+    let color = color_letter(color_word)?;
+    let (subtype, after_sub) = split_first(after_color)?;
+    if subtype.is_empty() || !subtype.chars().next()?.is_uppercase() {
+        return None;
+    }
+    let after_sub_orig = after_sub.trim();
+    let after_sub_l = after_sub_orig.to_ascii_lowercase();
+    let (body, with_orig) = match after_sub_l.find(" with ") {
+        Some(i) => (
+            after_sub_l[..i].trim(),
+            Some(after_sub_orig[i + " with ".len()..].trim()),
+        ),
+        None => (after_sub_l.as_str(), None),
+    };
+    if body != "creature token" && body != "creature tokens" {
+        return None;
+    }
+    let mut keywords = Vec::new();
+    let mut abilities = Vec::new();
+    if let Some(w) = with_orig {
+        for part in split_with_list(w) {
+            let trimmed = part.trim();
+            if trimmed.is_empty() {
+                return None;
+            }
+            if trimmed.starts_with('"') || is_must_attack_grant(trimmed) {
+                if !is_must_attack_grant(trimmed) {
+                    return None;
+                }
+                let oracle = trimmed
+                    .trim_matches('"')
+                    .trim()
+                    .trim_end_matches('.')
+                    .trim();
+                debug_assert!(!oracle.is_empty());
+                abilities.push(Ability::StaticAbility {
+                    layer: None,
+                    condition: None,
+                    restrictions: vec![Restriction::MustAttack],
+                    effects: vec![],
+                    oracle_paragraph: None,
+                });
+            } else if super::keywords_702::is_keyword(trimmed) {
+                let slug = trimmed.to_ascii_lowercase().replace(' ', "_");
+                keywords.push(slug.clone());
+                abilities.push(Ability::keyword(slug));
+            } else {
+                return None;
+            }
+        }
+    }
+    Some(Effect::CreateToken {
+        text: None,
+        quantity: Some(Quantity::Fixed { amount }),
+        token_blueprint: Some(Box::new(AsPermanent::token(
+            ObjectState {
+                name: subtype.to_string(),
+                supertypes: vec![],
+                types: vec!["creature".into()],
+                subtypes: vec![subtype.to_string()],
+                power: Some(power.to_string()),
+                toughness: Some(toughness.to_string()),
+                loyalty: None,
+                defense: None,
+                colors: Some(vec![color]),
+                keywords,
+            },
+            abilities,
+        ))),
+    })
+}
+
+fn split_with_list(w: &str) -> Vec<String> {
+    let chars: Vec<char> = w.chars().collect();
+    let mut parts = Vec::new();
+    let mut start = 0usize;
+    let mut i = 0usize;
+    let mut in_quotes = false;
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '"' {
+            in_quotes = !in_quotes;
+            i += 1;
+            continue;
+        }
+        if !in_quotes {
+            if c == ',' {
+                parts.push(chars[start..i].iter().collect());
+                i += 1;
+                while i < chars.len() && chars[i] == ' ' {
+                    i += 1;
+                }
+                start = i;
+                continue;
+            }
+            if starts_at(&chars, i, " and ") {
+                parts.push(chars[start..i].iter().collect());
+                i += " and ".chars().count();
+                start = i;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    if start < chars.len() {
+        parts.push(chars[start..].iter().collect());
+    }
+    parts
+}
+
+fn is_must_attack_grant(s: &str) -> bool {
+    s.trim()
+        .trim_matches('"')
+        .trim()
+        .trim_end_matches('.')
+        .trim()
+        .eq_ignore_ascii_case("this token attacks each combat if able")
+}
+
+fn try_create_predefined(_full: &str, amount: i64, rest: &str) -> Option<Effect> {
+    let (name, after_name) = split_first(rest)?;
+    let slug = super::predefined_tokens::is_predefined(name)?;
+    let after = after_name.trim().to_ascii_lowercase();
+    let (body, for_each) = match after.split_once(" for each ") {
+        Some((b, f)) => (b.trim(), Some(f.trim())),
+        None => (after.as_str(), None),
+    };
+    if body != "token" && body != "tokens" {
+        return None;
+    }
+    let quantity = if let Some(fe) = for_each {
+        let fe = fe
+            .strip_suffix(" you control")
+            .or_else(|| fe.strip_suffix(" you control."))?;
+        let subtype = fe.trim();
+        if subtype.is_empty() {
+            return None;
+        }
+        // Preserve original subtype casing from `rest`.
+        let orig_fe = rest
+            .to_ascii_lowercase()
+            .find(" for each ")
+            .and_then(|i| rest.get(i + " for each ".len()..))
+            .unwrap_or(subtype);
+        let orig_sub = orig_fe
+            .trim()
+            .strip_suffix(" you control")
+            .unwrap_or(orig_fe)
+            .trim()
+            .trim_end_matches('.')
+            .to_string();
+        Quantity::ForEach {
+            count: Count::Objects {
+                filter: ObjectFilter {
+                    types: vec!["creature".into()],
+                    subtypes: vec![orig_sub],
+                    controller: Some("you".into()),
+                    ..ObjectFilter::default()
+                },
+            },
+        }
+    } else {
+        Quantity::Fixed { amount }
+    };
+    Some(Effect::CreateToken {
+        text: None,
+        quantity: Some(quantity),
+        token_blueprint: Some(Box::new(AsPermanent::predefined_token(slug))),
+    })
+}
+
+fn color_letter(word: &str) -> Option<String> {
+    match word.to_ascii_lowercase().as_str() {
+        "white" => Some("W".into()),
+        "blue" => Some("U".into()),
+        "black" => Some("B".into()),
+        "red" => Some("R".into()),
+        "green" => Some("G".into()),
+        _ => None,
+    }
+}
+
 fn try_draw(lower: &str) -> Option<Effect> {
     if lower == "draw a card" || lower.starts_with("draw a card.") {
         return Some(Effect::DrawCards { amount: 1 });
@@ -242,7 +521,9 @@ fn try_put_counters(lower: &str, _text: &str) -> Option<Effect> {
     if !lower.starts_with("put ") || !lower.contains("counter") {
         return None;
     }
-    // put a +1/+1 counter on X / put two +1/+1 counters on X
+    if lower.contains(" and draw") || lower.contains(" and you") {
+        return None;
+    }
     let amount = if lower.starts_with("put a ") || lower.starts_with("put an ") {
         1
     } else if lower.starts_with("put two ") {
@@ -252,40 +533,69 @@ fn try_put_counters(lower: &str, _text: &str) -> Option<Effect> {
     } else {
         return None;
     };
-    let counter = if lower.contains("+1/+1") {
-        "+1/+1"
-    } else if lower.contains("plan counter") {
-        "plan"
-    } else if lower.contains("shield counter") {
-        "shield"
-    } else if lower.contains("lore counter") {
-        "lore"
-    } else {
-        return None;
+    let after_put = lower
+        .strip_prefix("put a ")
+        .or_else(|| lower.strip_prefix("put an "))
+        .or_else(|| lower.strip_prefix("put two "))
+        .or_else(|| lower.strip_prefix("put three "))?;
+    let (counter_phrase, rest) = after_put.split_once(" on ")?;
+    let counter = parse_counter_name(counter_phrase)?;
+    let (on_chunk, for_each) = match rest.split_once(" for each ") {
+        Some((on, fe)) => (on.trim(), Some(fe.trim())),
+        None => (rest.trim(), None),
     };
-    let on = if lower.contains(" on each ") {
-        "each"
-    } else if lower.contains(" on target ") {
-        "target"
-    } else if lower.contains(" on this ")
-        || lower.contains(" on it")
-        || lower.contains(" on him")
-        || lower.contains(" on her")
-        || lower.contains(" on them")
-    {
-        "self"
+    let on = parse_object_ref_on(on_chunk)?;
+    let quantity = if let Some(fe) = for_each {
+        let fe = fe.trim().trim_end_matches('.');
+        let (cnt_phrase, on_fe) = fe.split_once(" on ")?;
+        let counted = parse_counter_name(cnt_phrase)?;
+        let on_ref = parse_object_ref_on(on_fe)?;
+        Quantity::ForEach {
+            count: Count::Counters {
+                counter: counted,
+                on: on_ref,
+            },
+        }
     } else {
-        "other"
+        Quantity::Fixed { amount }
     };
-    // Multi-clause "put … and draw" → leave to splitter / clause
-    if lower.contains(" and draw") || lower.contains(" and you") {
+    Some(Effect::PutCounters {
+        counter,
+        on,
+        quantity,
+    })
+}
+
+fn parse_counter_name(phrase: &str) -> Option<String> {
+    let p = phrase
+        .trim()
+        .trim_end_matches(" counters")
+        .trim_end_matches(" counter")
+        .trim();
+    if p.is_empty() {
         return None;
     }
-    Some(Effect::PutCounters {
-        counter: counter.into(),
-        amount,
-        on: on.into(),
-    })
+    if p == "+1/+1" {
+        return Some("+1/+1".into());
+    }
+    Some(p.to_string())
+}
+
+fn parse_object_ref_on(chunk: &str) -> Option<ObjectRef> {
+    let c = chunk.trim().trim_end_matches('.');
+    if c == "it" || c.starts_with("it ") {
+        return Some(ObjectRef::it());
+    }
+    if c.starts_with("this ") || c == "this" {
+        return Some(ObjectRef::this());
+    }
+    if c.starts_with("target creature you control") {
+        return Some(ObjectRef::target_creature_you_control());
+    }
+    if c == "him" || c == "her" || c == "them" {
+        return Some(ObjectRef::this());
+    }
+    None
 }
 
 fn try_pump(lower: &str, text: &str) -> Option<Effect> {
@@ -331,21 +641,84 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
         return None;
     }
     let any = lower.contains("to any target");
+    if any {
+        return Some(Effect::Damage {
+            amount,
+            targets: vec![Target::Target {
+                filter: TargetFilter::any_target(),
+            }],
+            recipients: vec![],
+        });
+    }
+    if let Some(idx) = lower.find(" to each ") {
+        let orig_after = text.get(idx + " to each ".len()..).unwrap_or("");
+        let chunks = split_and_each(orig_after);
+        let mut recipients = Vec::new();
+        let mut ok = true;
+        for chunk in &chunks {
+            if let Some(filter) = parse_each_filter(chunk) {
+                recipients.push(Recipient::Each { filter });
+            } else {
+                ok = false;
+                break;
+            }
+        }
+        if ok && !recipients.is_empty() {
+            return Some(Effect::Damage {
+                amount,
+                targets: vec![],
+                recipients,
+            });
+        }
+    }
     Some(Effect::Damage {
         amount,
-        targets: if any {
-            vec![Target::Target {
-                filter: TargetFilter::any_target(),
-            }]
-        } else {
-            vec![Target::Target {
-                filter: TargetFilter {
-                    any_target: None,
-                    text: Some(text.to_string()),
-                },
-            }]
-        },
+        targets: vec![Target::Target {
+            filter: TargetFilter {
+                any_target: None,
+                text: Some(text.to_string()),
+            },
+        }],
+        recipients: vec![],
     })
+}
+
+fn parse_each_filter(chunk: &str) -> Option<ObjectFilter> {
+    let chunk = chunk.trim().trim_end_matches('.').trim();
+    let lower = chunk.to_ascii_lowercase();
+    if lower == "opponent" || lower == "opponents" {
+        return Some(ObjectFilter {
+            players: Some("opponents".into()),
+            ..ObjectFilter::default()
+        });
+    }
+    if let Some(rest) = lower.strip_prefix("non-") {
+        let (_sub, ty) = rest.split_once(' ')?;
+        if ty != "creature" {
+            return None;
+        }
+        let orig_sub = chunk.get(4..)?.split_whitespace().next()?;
+        return Some(ObjectFilter {
+            types: vec!["creature".into()],
+            not_subtypes: vec![orig_sub.to_string()],
+            ..ObjectFilter::default()
+        });
+    }
+    None
+}
+
+fn split_and_each(s: &str) -> Vec<&str> {
+    let lower = s.to_ascii_lowercase();
+    let needle = " and each ";
+    let mut out = Vec::new();
+    let mut start = 0;
+    while let Some(rel) = lower.get(start..).and_then(|t| t.find(needle)) {
+        let abs = start + rel;
+        out.push(s[start..abs].trim());
+        start = abs + needle.len();
+    }
+    out.push(s[start..].trim().trim_end_matches('.').trim());
+    out
 }
 
 fn try_gain_life(lower: &str) -> Option<Effect> {
@@ -398,22 +771,6 @@ fn number_after(s: &str) -> Option<i64> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
+#[path = "../../tests_unit/compile/effect_text.rs"]
+mod tests;
 
-    #[test]
-    fn types_create_and_draw() {
-        let fx = parse_effect_text("Create a 1/1 white Soldier creature token.");
-        assert!(matches!(fx[0], Effect::CreateToken { .. }));
-        let fx = parse_effect_text("Draw a card");
-        assert!(matches!(fx[0], Effect::DrawCards { amount: 1 }));
-    }
-
-    #[test]
-    fn opaque_becomes_clause() {
-        let fx = parse_effect_text(
-            "until your next turn, Absorbing Man becomes a copy of up to one target artifact",
-        );
-        assert!(matches!(fx[0], Effect::Clause { .. }));
-    }
-}

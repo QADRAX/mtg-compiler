@@ -27,6 +27,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         vec![Ability::StaticAbility {
             layer: Some(6),
             condition: Some(condition),
+            restrictions: vec![],
             effects: vec![Effect::GrantKeyword {
                 keyword: "hexproof".into(),
                 to: EffectTo::Filter {

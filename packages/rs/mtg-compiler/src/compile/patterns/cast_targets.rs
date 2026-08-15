@@ -1,7 +1,7 @@
 //! `Whenever you cast a spell that targets …`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect};
+use crate::ir::{Ability, Effect, ObjectRef, TriggerEvent};
 
 /// Parses cast-a-spell-that-targets triggers.
 pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -17,27 +17,16 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     });
     Some(PatternMatch::abilities(
         "",
-        vec![Ability::TriggeredAbility {
-            when: Some(format!("cast_spell_targets_{}", slug(filter.trim()))),
+        vec![Ability::triggered(
+            TriggerEvent {
+                event: "cast".into(),
+                player: None,
+                filter: None,
+                text: Some(filter.trim().to_string()),
+            },
             effects,
-            modal: None,
-                    oracle_paragraph: None,
-        }],
+        )],
     ))
-}
-
-fn slug(s: &str) -> String {
-    s.chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() {
-                c.to_ascii_lowercase()
-            } else {
-                '_'
-            }
-        })
-        .collect::<String>()
-        .trim_matches('_')
-        .to_string()
 }
 
 fn parse_payoff(payoff: &str, card_name: &str) -> Option<Vec<Effect>> {
@@ -53,17 +42,14 @@ fn parse_payoff(payoff: &str, card_name: &str) -> Option<Vec<Effect>> {
         };
         let on = if target.eq_ignore_ascii_case(card_name)
             || target.eq_ignore_ascii_case("this creature")
-            || target.eq_ignore_ascii_case("it")
         {
-            "self"
+            ObjectRef::this()
+        } else if target.eq_ignore_ascii_case("it") {
+            ObjectRef::it()
         } else {
-            target
+            ObjectRef::filter_text(target)
         };
-        effects.push(Effect::PutCounters {
-            counter: "+1/+1".into(),
-            amount: 1,
-            on: on.into(),
-        });
+        effects.push(Effect::put_n_counters("+1/+1", on, 1));
         rem = next.to_string();
     }
 

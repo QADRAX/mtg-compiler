@@ -1,34 +1,71 @@
 //! Generic When/Whenever/At-the-beginning triggers (ability-word optional).
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect};
+use crate::ir::{Ability, Effect, Restriction, TriggerEvent};
 
 /// Parses unmatched triggered abilities into a typed frame + best-effort effects.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
     let body = strip_ability_word(stripped);
+    let (body, once_per_turn) = strip_once_per_turn(body);
     let lower = body.to_ascii_lowercase();
     let when = if lower.starts_with("whenever ") {
-        when_slug(&lower["whenever ".len()..])
+        trigger_event(&lower["whenever ".len()..], &body["whenever ".len()..])
     } else if lower.starts_with("when ") {
-        when_slug(&lower["when ".len()..])
+        trigger_event(&lower["when ".len()..], &body["when ".len()..])
     } else if lower.starts_with("at the beginning of ") {
-        when_slug(&lower["at the beginning of ".len()..])
+        let rest_l = &lower["at the beginning of ".len()..];
+        if rest_l.starts_with("combat on your turn") {
+            TriggerEvent::begin_combat_you()
+        } else {
+            trigger_event(rest_l, &body["at the beginning of ".len()..])
+        }
     } else if lower.starts_with("at the beginning ") {
-        when_slug(&lower["at the beginning ".len()..])
+        trigger_event(
+            &lower["at the beginning ".len()..],
+            &body["at the beginning ".len()..],
+        )
     } else {
         return None;
     };
 
-    let effects = payoff_effects(body);
+    let effects = payoff_effects(&body);
+    let restrictions = if once_per_turn {
+        vec![Restriction::OncePerTurn]
+    } else {
+        vec![]
+    };
     Some(PatternMatch::abilities(
         "",
         vec![Ability::TriggeredAbility {
             when: Some(when),
+            condition: None,
+            restrictions,
             effects,
             modal: None,
-                    oracle_paragraph: None,
+            limits: None,
+            oracle_paragraph: None,
         }],
     ))
+}
+
+fn trigger_event(_lower_after: &str, orig_after: &str) -> TriggerEvent {
+    let stop = orig_after
+        .find(',')
+        .or_else(|| orig_after.find('.'))
+        .unwrap_or(orig_after.len());
+    let chunk = orig_after[..stop].trim();
+    TriggerEvent::raw(chunk)
+}
+
+fn strip_once_per_turn(s: &str) -> (String, bool) {
+    let lower = s.to_ascii_lowercase();
+    const PHRASE: &str = "this ability triggers only once each turn";
+    if let Some(idx) = lower.rfind(PHRASE) {
+        let head = s[..idx].trim().trim_end_matches('.').trim().to_string();
+        (head, true)
+    } else {
+        (s.to_string(), false)
+    }
 }
 
 fn strip_ability_word(s: &str) -> &str {
@@ -55,30 +92,6 @@ fn is_roman(s: &str) -> bool {
     !s.is_empty() && s.chars().all(|c| matches!(c, 'I' | 'V' | 'X'))
 }
 
-fn when_slug(after: &str) -> String {
-    let stop = after
-        .find(',')
-        .or_else(|| after.find('.'))
-        .unwrap_or(after.len().min(48));
-    let chunk = after[..stop].trim();
-    let mut out = String::new();
-    for (i, w) in chunk.split_whitespace().take(6).enumerate() {
-        if i > 0 {
-            out.push('_');
-        }
-        for c in w.chars() {
-            if c.is_ascii_alphanumeric() {
-                out.push(c.to_ascii_lowercase());
-            }
-        }
-    }
-    if out.is_empty() {
-        "trigger".into()
-    } else {
-        out
-    }
-}
-
 fn payoff_effects(body: &str) -> Vec<Effect> {
     let lower = body.to_ascii_lowercase();
     let payoff = if let Some(idx) = body.find(',') {
@@ -91,40 +104,6 @@ fn payoff_effects(body: &str) -> Vec<Effect> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::oracle::CardOracle;
+#[path = "../../../tests_unit/compile/patterns/triggered_generic.rs"]
+mod tests;
 
-    fn ctx() -> CardOracle {
-        CardOracle {
-            oracle_key: "Test".into(),
-            name: "Test".into(),
-            mana_cost: None,
-            cmc: Some(1.0),
-            type_line: Some("Creature".into()),
-            oracle_text: None,
-            colors: None,
-            color_identity: vec![],
-            keywords: vec![],
-            power: None,
-            toughness: None,
-            loyalty: None,
-            defense: None,
-            layout: "normal".into(),
-            faces: None,
-        }
-    }
-
-    #[test]
-    fn parses_enrage() {
-        let card = ctx();
-        let pctx = PatternCtx { card: &card };
-        let text =
-            "Enrage — Whenever Red Hulk is dealt damage, put two +1/+1 counters on him.";
-        let m = try_parse(text, text, &pctx).unwrap();
-        assert!(matches!(
-            &m.abilities[0],
-            Ability::TriggeredAbility { when: Some(w), .. } if w.contains("dealt")
-        ));
-    }
-}

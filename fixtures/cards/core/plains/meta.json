@@ -1,0 +1,12 @@
+{
+  "id": "plains",
+  "harnessFor": ["play_line.play_land", "costs.land_play"],
+  "patterns": ["ability.mana_tap"],
+  "scryfallId": "8ab0f4c0-b331-4c57-b68f-2e24bb5ba06c",
+  "scryfallUri": "https://scryfall.com/card/trk/317/plains",
+  "crRefs": ["305.1", "305.6"],
+  "notes": "Basic land: play_land only, never cast. Reminder mana ability.",
+  "roundTrip": "strict",
+  "compileGolden": false,
+  "expectedCoverage": { "typedRatioMin": 1 }
+}
