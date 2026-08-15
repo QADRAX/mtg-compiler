@@ -45,15 +45,18 @@
                   "effects": [
                     {
                       "kind": "return_to_hand",
-                      "filter": {
-                        "kind": "card",
-                        "characteristics": {
-                          "subtypes": [
-                            "Villain"
-                          ]
-                        },
-                        "selection": {
-                          "targeted": true
+                      "what": {
+                        "kind": "target",
+                        "filter": {
+                          "kind": "card",
+                          "characteristics": {
+                            "subtypes": [
+                              "Villain"
+                            ]
+                          },
+                          "selection": {
+                            "targeted": true
+                          }
                         }
                       },
                       "from": "graveyard"
@@ -65,15 +68,18 @@
                   "effects": [
                     {
                       "kind": "return_to_hand",
-                      "filter": {
-                        "kind": "card",
-                        "characteristics": {
-                          "subtypes": [
-                            "Hero"
-                          ]
-                        },
-                        "selection": {
-                          "targeted": true
+                      "what": {
+                        "kind": "target",
+                        "filter": {
+                          "kind": "card",
+                          "characteristics": {
+                            "subtypes": [
+                              "Hero"
+                            ]
+                          },
+                          "selection": {
+                            "targeted": true
+                          }
                         }
                       },
                       "from": "graveyard"

@@ -139,7 +139,7 @@ impl Selection {
     }
 }
 
-/// Who an effect applies to (CR 109 `it` / `this` / 115 target).
+/// Who an effect applies to (CR 109 `it` / `this` / 115 target / demonstratives).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
 pub enum ObjectRef {
@@ -148,6 +148,12 @@ pub enum ObjectRef {
     You,
     Target { filter: ObjectFilter },
     Filter { filter: ObjectFilter },
+    /// Printed `that …`.
+    That { filter: ObjectFilter },
+    /// Printed `those …`.
+    Those { filter: ObjectFilter },
+    /// Printed `the …` (`the exiled card`, …).
+    The { filter: ObjectFilter },
 }
 
 impl ObjectRef {
@@ -196,6 +202,39 @@ impl ObjectRef {
         Self::Filter {
             filter: ObjectMatch {
                 text: Some(text.into()),
+                ..ObjectMatch::default()
+            },
+        }
+    }
+
+    /// Anaphoric `that card`.
+    pub fn that_card() -> Self {
+        Self::That {
+            filter: ObjectMatch {
+                kind: ObjectKind::Card,
+                ..ObjectMatch::default()
+            },
+        }
+    }
+
+    /// Anaphoric `that spell`.
+    pub fn that_spell() -> Self {
+        Self::That {
+            filter: ObjectMatch {
+                kind: ObjectKind::Spell,
+                ..ObjectMatch::default()
+            },
+        }
+    }
+
+    /// Anaphoric `that creature`.
+    pub fn that_creature() -> Self {
+        Self::That {
+            filter: ObjectMatch {
+                characteristics: Characteristics {
+                    types: vec!["creature".into()],
+                    ..Characteristics::default()
+                },
                 ..ObjectMatch::default()
             },
         }
@@ -265,13 +304,73 @@ impl Recipient {
 }
 
 impl ObjectRef {
-    /// Tip from printed subject/dealer English (`it` / `this` / residual name).
+    /// Tip from printed subject/dealer English (`it` / `this` / `that …` / residual).
     pub fn from_printed(s: &str) -> Self {
-        match s.trim().to_ascii_lowercase().as_str() {
-            "it" => Self::It,
-            "this" => Self::This,
-            "you" => Self::You,
-            _ => Self::filter_text(s.trim()),
+        let t = s.trim();
+        let lower = t.to_ascii_lowercase();
+        match lower.as_str() {
+            "it" => return Self::It,
+            "this" | "this card" | "this creature" | "this permanent" | "this land" => {
+                return Self::This;
+            }
+            "you" => return Self::You,
+            _ => {}
+        }
+        if let Some(rest) = lower.strip_prefix("that ") {
+            if let Some(filter) = Self::demonstrative_noun_tip(rest) {
+                return Self::That { filter };
+            }
+        }
+        if let Some(rest) = lower.strip_prefix("those ") {
+            if let Some(filter) = Self::demonstrative_noun_tip(rest) {
+                return Self::Those { filter };
+            }
+        }
+        if let Some(rest) = lower.strip_prefix("the ") {
+            if let Some(filter) = Self::demonstrative_noun_tip(rest) {
+                return Self::The { filter };
+            }
+        }
+        Self::filter_text(t)
+    }
+
+    fn demonstrative_noun_tip(rest: &str) -> Option<ObjectMatch> {
+        match rest {
+            "card" | "cards" => Some(ObjectMatch {
+                kind: ObjectKind::Card,
+                ..ObjectMatch::default()
+            }),
+            "spell" | "spells" => Some(ObjectMatch {
+                kind: ObjectKind::Spell,
+                ..ObjectMatch::default()
+            }),
+            "creature" | "creatures" => Some(ObjectMatch {
+                characteristics: Characteristics {
+                    types: vec!["creature".into()],
+                    ..Characteristics::default()
+                },
+                ..ObjectMatch::default()
+            }),
+            "permanent" | "permanents" => Some(ObjectMatch {
+                characteristics: Characteristics {
+                    types: vec!["permanent".into()],
+                    ..Characteristics::default()
+                },
+                ..ObjectMatch::default()
+            }),
+            "land" | "lands" => Some(ObjectMatch {
+                characteristics: Characteristics {
+                    types: vec!["land".into()],
+                    ..Characteristics::default()
+                },
+                ..ObjectMatch::default()
+            }),
+            "exiled card" => Some(ObjectMatch {
+                kind: ObjectKind::Card,
+                zone: Some(Zone::Exile),
+                ..ObjectMatch::default()
+            }),
+            _ => None,
         }
     }
 
@@ -282,6 +381,9 @@ impl ObjectRef {
             Self::This => Some("this".into()),
             Self::You => Some("you".into()),
             Self::Filter { filter } | Self::Target { filter } => filter.text.clone(),
+            Self::That { filter } | Self::Those { filter } | Self::The { filter } => {
+                filter.text.clone()
+            }
         }
     }
 }

@@ -75,16 +75,19 @@
                   "effects": [
                     {
                       "kind": "return_to_hand",
-                      "filter": {
-                        "kind": "card",
-                        "characteristics": {
-                          "types": [
-                            "artifact",
-                            "enchantment"
-                          ]
-                        },
-                        "selection": {
-                          "targeted": true
+                      "what": {
+                        "kind": "target",
+                        "filter": {
+                          "kind": "card",
+                          "characteristics": {
+                            "types": [
+                              "artifact",
+                              "enchantment"
+                            ]
+                          },
+                          "selection": {
+                            "targeted": true
+                          }
                         }
                       },
                       "from": "graveyard"

@@ -342,6 +342,7 @@ pub(crate) fn looks_like_sentence_chain(fx: &[Effect]) -> bool {
             | [Effect::Attach { .. }, Effect::GrantKeyword { .. }]
             | [Effect::Attach { .. }, Effect::Untap { .. }]
             | [Effect::CounterSpell { .. }, Effect::CounterSpell { .. }]
+            | [Effect::CounterSpell { .. }, Effect::IfCast { .. }]
             | [
                 Effect::Exile { .. },
                 Effect::ReturnToBattlefield {
@@ -360,10 +361,15 @@ pub(crate) fn looks_like_sentence_chain(fx: &[Effect]) -> bool {
             | [Effect::Look { .. }, Effect::PutRestOnBottom { .. }]
             | [
                 Effect::Look { .. },
+                Effect::Look { .. },
+                Effect::PutRestOnBottom { .. }
+            ]
+            | [
+                Effect::Look { .. },
                 Effect::Reveal { .. },
                 Effect::PutRestOnBottom { .. }
             ]
-            | [Effect::Exile { .. }, Effect::MayPlayThatCard { .. }]
+            | [Effect::Exile { .. }, Effect::MayPlay { .. }]
             | [Effect::Look { .. }, Effect::Reveal { .. }]
             | [Effect::Reveal { .. }, Effect::PutRestOnBottom { .. }]
             | [Effect::Exile { .. }, Effect::IfCast { .. }]

@@ -138,7 +138,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::Pump {
             power,
             toughness,
-            filter,
+            on,
             x,
             until_end_of_turn,
             text,
@@ -146,7 +146,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
                 return Some(t.trim().trim_end_matches('.').to_string());
             }
-            let subj = np_filter(filter)?;
+            let subj = emit_object_ref_np(on)?;
             let pt = format_pump_axes(power, toughness)?;
             let verb = get_verb(&subj);
             let mut s = format!("{subj} {verb} {pt}");
@@ -212,10 +212,9 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             tapped,
             at_next_end_step,
         } => {
-            let what_s = what.emit_short().or_else(|| match what {
-                ObjectRef::Filter { filter } | ObjectRef::Target { filter } => np_filter(filter),
-                _ => None,
-            })?;
+            let what_s = what
+                .emit_short()
+                .or_else(|| emit_object_ref_np(what))?;
             let mut s = format!("return {what_s} to the battlefield");
             if *tapped {
                 s.push_str(" tapped");
@@ -273,6 +272,25 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         } => {
             if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
                 return Some(t.trim().trim_end_matches('.').to_string());
+            }
+            // WSTN-style: “… instead if this spell was cast using teamwork”
+            if *instead {
+                if let (
+                    crate::ir::CastCondition::AdditionalPaid { id },
+                    [Effect::CounterSpell {
+                        what,
+                        unless_pays: Some(mana),
+                        text: None,
+                    }],
+                ) = (when, effects.as_slice())
+                {
+                    if id == "teamwork" {
+                        let w = emit_object_ref_np(what)?;
+                        return Some(format!(
+                            "counter {w} unless its controller pays {mana} instead if this spell was cast using teamwork"
+                        ));
+                    }
+                }
             }
             let paid = match when {
                 crate::ir::CastCondition::AdditionalPaid { id } => {
@@ -342,8 +360,11 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             filter,
             who: None,
         } => Some(format!("sacrifice {}", np_filter(filter)?)),
-        Effect::ReturnToHand { filter, from } => {
-            let f = np_filter(filter)?;
+        Effect::ReturnToHand { what, from } => {
+            let f = match (what, from) {
+                (ObjectRef::This, crate::ir::Zone::Graveyard) => "this card".to_string(),
+                _ => emit_object_ref_np(what)?,
+            };
             match from {
                 crate::ir::Zone::Graveyard => {
                     Some(format!("return {f} from your graveyard to your hand"))
@@ -381,7 +402,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             Some(s)
         }
         Effect::Tap { filter } => Some(format!("tap {}", np_filter(filter)?)),
-        Effect::Untap { filter } => Some(format!("untap {}", np_filter(filter)?)),
+        Effect::Untap { what } => Some(format!("untap {}", emit_object_ref_np(what)?)),
         Effect::Fight { subject, filter } => {
             let filter = np_filter(filter)?;
             if filter.is_empty() {
@@ -434,12 +455,20 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::PutRestOnBottom { random: true } => {
             Some("put the rest on the bottom of your library in a random order".into())
         }
-        Effect::MayPlayThatCard {
+        Effect::MayPlay {
+            what,
             until_end_of_your_next_turn: true,
-        } => Some("until the end of your next turn, you may play that card".into()),
-        Effect::MayPlayThatCard {
+        } => {
+            let w = emit_object_ref_np(what)?;
+            Some(format!("until the end of your next turn, you may play {w}"))
+        }
+        Effect::MayPlay {
+            what,
             until_end_of_your_next_turn: false,
-        } => Some("you may play that card".into()),
+        } => {
+            let w = emit_object_ref_np(what)?;
+            Some(format!("you may play {w} this turn"))
+        }
         Effect::Look {
             zone,
             count,
@@ -499,11 +528,19 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             }
             Some(s)
         }
-        Effect::CounterSpell { filter, text } => {
+        Effect::CounterSpell {
+            what,
+            unless_pays,
+            text,
+        } => {
             if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
                 return Some(t.trim().trim_end_matches('.').to_string());
             }
-            Some(format!("counter {}", np_filter(filter)?))
+            let mut s = format!("counter {}", emit_object_ref_np(what)?);
+            if let Some(m) = unless_pays {
+                s.push_str(&format!(" unless its controller pays {m}"));
+            }
+            Some(s)
         }
         Effect::DrainOpponents { amount } => Some(format!(
             "each opponent loses {amount} life and you gain {amount} life"
@@ -636,11 +673,68 @@ pub(crate) fn emit_effect_to(to: &EffectTo) -> Option<String> {
         EffectTo::EnchantedCreature => Some("enchanted creature".into()),
         EffectTo::EquippedCreature => Some("equipped creature".into()),
         EffectTo::Filter { filter } => np_filter(filter),
+        EffectTo::Ref { what } => emit_object_ref_np(what),
     }
 }
 
 fn np_filter(filter: &crate::ir::ObjectFilter) -> Option<String> {
     crate::np::emit(filter, crate::np::VerbNumber::Singular)
+}
+
+/// Emit an [`ObjectRef`] without source-context (for effect wording).
+fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
+    match r {
+        ObjectRef::It => Some("it".into()),
+        ObjectRef::This => Some("this".into()),
+        ObjectRef::You => Some("you".into()),
+        ObjectRef::Target { filter } => {
+            let mut f = filter.clone();
+            f.selection.targeted = true;
+            // Prefer structured NP; fall back to residual text.
+            np_filter(&f).or_else(|| filter.text.clone())
+        }
+        ObjectRef::Filter { filter } => np_filter(filter),
+        ObjectRef::That { filter } => Some(format!("that {}", emit_anaphor_tip(filter)?)),
+        ObjectRef::Those { filter } => Some(format!("those {}", emit_anaphor_tip_plural(filter)?)),
+        ObjectRef::The { filter } => Some(format!("the {}", emit_anaphor_tip(filter)?)),
+    }
+}
+
+fn emit_anaphor_tip(filter: &crate::ir::ObjectFilter) -> Option<String> {
+    use crate::ir::{ObjectKind, Zone};
+    if filter.zone == Some(Zone::Exile) && matches!(filter.kind, ObjectKind::Card) {
+        return Some("exiled card".into());
+    }
+    if matches!(filter.kind, ObjectKind::Card) {
+        return Some("card".into());
+    }
+    if matches!(filter.kind, ObjectKind::Spell) {
+        return Some("spell".into());
+    }
+    if filter.characteristics.types.len() == 1 {
+        return Some(filter.characteristics.types[0].clone());
+    }
+    np_filter(filter)
+}
+
+fn emit_anaphor_tip_plural(filter: &crate::ir::ObjectFilter) -> Option<String> {
+    use crate::ir::ObjectKind;
+    if matches!(filter.kind, ObjectKind::Card) {
+        return Some("cards".into());
+    }
+    if matches!(filter.kind, ObjectKind::Spell) {
+        return Some("spells".into());
+    }
+    if filter.characteristics.types.len() == 1 {
+        let t = &filter.characteristics.types[0];
+        return Some(match t.as_str() {
+            "creature" => "creatures".into(),
+            "permanent" => "permanents".into(),
+            "land" => "lands".into(),
+            other => format!("{other}s"),
+        });
+    }
+    np_filter(filter)
 }
 
 pub(crate) fn emit_add_mana(
@@ -968,31 +1062,11 @@ fn emit_becomes_copy(subject: Option<&ObjectRef>, spec: &CopySpec) -> Option<Str
 }
 
 fn emit_copy_subject(s: &ObjectRef) -> Option<String> {
-    match s {
-        ObjectRef::It => Some("it".into()),
-        ObjectRef::This => Some("this".into()),
-        ObjectRef::You => Some("you".into()),
-        ObjectRef::Filter { filter } | ObjectRef::Target { filter } => {
-            filter
-                .text
-                .clone()
-                .or_else(|| np_filter(filter))
-        }
-    }
+    emit_object_ref_np(s)
 }
 
 fn emit_copy_what(what: &ObjectRef) -> Option<String> {
-    match what {
-        ObjectRef::It => Some("it".into()),
-        ObjectRef::This => Some("this".into()),
-        ObjectRef::You => Some("you".into()),
-        ObjectRef::Filter { filter } | ObjectRef::Target { filter } => {
-            filter
-                .text
-                .clone()
-                .or_else(|| np_filter(filter))
-        }
-    }
+    emit_object_ref_np(what)
 }
 
 fn emit_copy_except(ex: &CopyExcept) -> Option<String> {
@@ -1133,6 +1207,9 @@ pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String
             np_filter(&f)
         }
         ObjectRef::Filter { filter } => np_filter(filter),
+        ObjectRef::That { filter } => Some(format!("that {}", emit_anaphor_tip(filter)?)),
+        ObjectRef::Those { filter } => Some(format!("those {}", emit_anaphor_tip_plural(filter)?)),
+        ObjectRef::The { filter } => Some(format!("the {}", emit_anaphor_tip(filter)?)),
     }
 }
 

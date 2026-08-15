@@ -54,8 +54,11 @@
                   "kind": "fixed",
                   "n": 0
                 },
-                "filter": {
-                  "text": "Target creature you control that's attacking alone"
+                "on": {
+                  "kind": "target",
+                  "filter": {
+                    "text": "Target creature you control that's attacking alone"
+                  }
                 },
                 "untilEndOfTurn": true
               },

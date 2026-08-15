@@ -231,6 +231,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         }
     }
     if lower.starts_with("counter ") {
+        if let Some(fx) = zone_effect::try_counter_teamwork_instead(&lower, text) {
+            return Some(vec![fx]);
+        }
         if let Some(fx) = zone_effect::try_counter(&lower, text) {
             return Some(vec![fx]);
         }
@@ -599,7 +602,7 @@ fn try_variable_pump(lower: &str, text: &str) -> Option<Effect> {
     Some(Effect::Pump {
         power,
         toughness,
-        filter: np::parse(&filter),
+        on: subject_object_ref(&filter),
         x: Some(xdef),
         until_end_of_turn: ueot,
         text: if ok { None } else { Some(full) },
@@ -842,7 +845,7 @@ fn try_return_to_hand(lower: &str, text: &str) -> Option<Effect> {
             })
             .unwrap_or_else(|| head.to_string());
         return Some(Effect::ReturnToHand {
-            filter: np::parse(&filter),
+            what: subject_object_ref(&filter),
             from: Zone::Graveyard,
         });
     }
@@ -861,7 +864,7 @@ fn try_return_to_hand(lower: &str, text: &str) -> Option<Effect> {
                 })
                 .unwrap_or_else(|| head.to_string());
             return Some(Effect::ReturnToHand {
-                filter: np::parse(&filter),
+                what: subject_object_ref(&filter),
                 from: Zone::Battlefield,
             });
         }
@@ -889,14 +892,24 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
     let after_orig = text.get(idx + needle.len()..)?.trim();
     let after = &lower[idx + needle.len()..];
     let to = match subject.to_ascii_lowercase().as_str() {
-        "this creature" | "it" => EffectTo::Filter {
-            filter: np::parse(subject),
-        },
+        "enchanted creature" => EffectTo::EnchantedCreature,
+        "equipped creature" => EffectTo::EquippedCreature,
         "target creature" => EffectTo::Filter {
             filter: np::parse("target creature"),
         },
-        "enchanted creature" => EffectTo::EnchantedCreature,
-        "equipped creature" => EffectTo::EquippedCreature,
+        s if matches!(
+            ObjectRef::from_printed(s),
+            ObjectRef::It
+                | ObjectRef::This
+                | ObjectRef::That { .. }
+                | ObjectRef::Those { .. }
+                | ObjectRef::The { .. }
+        ) =>
+        {
+            EffectTo::Ref {
+                what: ObjectRef::from_printed(subject),
+            }
+        }
         _ if !subject.is_empty() && subject.len() <= 40 => EffectTo::Filter {
             filter: np::parse(subject),
         },
@@ -1496,8 +1509,11 @@ fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef>
         "him" | "her" | "them" => Some(ObjectRef::filter_text(chunk_orig.trim().trim_end_matches('.'))),
         "target creature" => Some(ObjectRef::target_creature()),
         "target creature you control" => Some(ObjectRef::target_creature_you_control()),
-        "up to one target creature" | "up to one target creature you control" => {
-            Some(ObjectRef::filter_text(chunk_orig.trim().trim_end_matches('.')))
+        _ if c.starts_with("up to ") && c.contains(" target ") => {
+            let orig = chunk_orig.trim().trim_end_matches('.');
+            Some(ObjectRef::Target {
+                filter: np::parse(orig),
+            })
         }
         _ => {
             // Short proper-name / nickname recipients (`on Abomination`),
@@ -1518,6 +1534,20 @@ fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef>
                 None
             }
         }
+    }
+}
+
+fn subject_object_ref(printed: &str) -> ObjectRef {
+    let printed = printed.trim().trim_end_matches('.');
+    let lower = printed.to_ascii_lowercase();
+    if lower.starts_with("target ") || lower.starts_with("up to ") {
+        ObjectRef::Target {
+            filter: np::parse(printed),
+        }
+    } else if lower == "self" {
+        ObjectRef::This
+    } else {
+        ObjectRef::from_printed(printed)
     }
 }
 
@@ -1555,10 +1585,15 @@ fn try_pump(lower: &str, text: &str) -> Option<Effect> {
     } else {
         filter
     };
+    // Conditional pumps stay Clause (`If that card is a Hero card, NAME gets …`).
+    let fl = filter.to_ascii_lowercase();
+    if fl.starts_with("if ") || fl.contains(", if ") {
+        return None;
+    }
     Some(Effect::pump_fixed(
         power,
         toughness,
-        np::parse(&filter),
+        subject_object_ref(&filter),
         lower.contains("until end of turn"),
     ))
 }
@@ -1598,12 +1633,25 @@ fn try_pump_and_gains(lower: &str, text: &str) -> Option<Vec<Effect>> {
     }
     let keyword = kw_part.replace(' ', "_");
     Some(vec![
-        Effect::pump_fixed(power, toughness, np::parse(&filter), true),
-        Effect::GrantKeyword {
-            keyword,
-            to: EffectTo::Filter {
-                filter: np::parse(&filter),
-            },
+        Effect::pump_fixed(power, toughness, subject_object_ref(&filter), true),
+        {
+            let what = ObjectRef::from_printed(&filter);
+            Effect::GrantKeyword {
+                keyword,
+                to: match &what {
+                    ObjectRef::It
+                    | ObjectRef::This
+                    | ObjectRef::That { .. }
+                    | ObjectRef::Those { .. }
+                    | ObjectRef::The { .. } => EffectTo::Ref { what },
+                    _ if filter.to_ascii_lowercase().starts_with("target ") => EffectTo::Filter {
+                        filter: np::parse(&filter),
+                    },
+                    _ => EffectTo::Filter {
+                        filter: np::parse(&filter),
+                    },
+                },
+            }
         },
     ])
 }
@@ -1644,8 +1692,18 @@ fn try_have_keyword(lower: &str, text: &str) -> Option<Effect> {
     }
     Some(Effect::GrantKeyword {
         keyword,
-        to: EffectTo::Filter {
-            filter: np::parse(&subject),
+        to: {
+            let what = ObjectRef::from_printed(&subject);
+            match &what {
+                ObjectRef::It
+                | ObjectRef::This
+                | ObjectRef::That { .. }
+                | ObjectRef::Those { .. }
+                | ObjectRef::The { .. } => EffectTo::Ref { what },
+                _ => EffectTo::Filter {
+                    filter: np::parse(&subject),
+                },
+            }
         },
     })
 }
@@ -1664,13 +1722,21 @@ fn try_put_rest_on_bottom(lower: &str) -> Option<Effect> {
 fn try_may_play_that_card(lower: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
     if lower == "until the end of your next turn, you may play that card" {
-        return Some(Effect::MayPlayThatCard {
+        return Some(Effect::MayPlay {
+            what: ObjectRef::that_card(),
             until_end_of_your_next_turn: true,
         });
     }
     if lower == "you may play that card until the end of your next turn" {
-        return Some(Effect::MayPlayThatCard {
+        return Some(Effect::MayPlay {
+            what: ObjectRef::that_card(),
             until_end_of_your_next_turn: true,
+        });
+    }
+    if lower == "you may play that card this turn" {
+        return Some(Effect::MayPlay {
+            what: ObjectRef::that_card(),
+            until_end_of_your_next_turn: false,
         });
     }
     None
@@ -1986,7 +2052,7 @@ fn try_tap_untap(lower: &str, text: &str) -> Option<Effect> {
             return None;
         }
         return Some(Effect::Untap {
-            filter: np::parse(&filter),
+            what: subject_object_ref(&filter),
         });
     }
     None

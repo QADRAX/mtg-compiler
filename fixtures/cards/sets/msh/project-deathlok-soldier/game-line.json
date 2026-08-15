@@ -47,8 +47,8 @@
             "effects": [
               {
                 "kind": "return_to_hand",
-                "filter": {
-                  "text": "this card"
+                "what": {
+                  "kind": "this"
                 },
                 "from": "graveyard"
               }

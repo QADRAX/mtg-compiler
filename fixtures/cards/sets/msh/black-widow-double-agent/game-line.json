@@ -63,9 +63,9 @@
                 "kind": "grant_keyword",
                 "keyword": "first_strike",
                 "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "it"
+                  "kind": "ref",
+                  "what": {
+                    "kind": "it"
                   }
                 }
               },
@@ -73,9 +73,9 @@
                 "kind": "grant_keyword",
                 "keyword": "menace",
                 "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "it"
+                  "kind": "ref",
+                  "what": {
+                    "kind": "it"
                   }
                 }
               }

@@ -160,6 +160,69 @@ fn counter_target_spell() {
 }
 
 #[test]
+fn return_that_card_is_objectref_that() {
+    let fx = parse_effect_text(
+        "return that card to the battlefield under its owner's control at the beginning of the next end step",
+    );
+    assert!(matches!(
+        &fx[0],
+        Effect::ReturnToBattlefield {
+            what: crate::ir::ObjectRef::That { filter },
+            at_next_end_step: true,
+            ..
+        } if matches!(filter.kind, crate::ir::ObjectKind::Card)
+    ));
+}
+
+#[test]
+fn may_play_that_card_typed() {
+    let fx = parse_effect_text("Until the end of your next turn, you may play that card");
+    assert!(matches!(
+        &fx[0],
+        Effect::MayPlay {
+            what: crate::ir::ObjectRef::That { .. },
+            until_end_of_your_next_turn: true,
+        }
+    ));
+}
+
+#[test]
+fn counter_target_unless_pays() {
+    let fx = parse_effect_text("Counter target spell unless its controller pays {2}");
+    assert!(matches!(
+        &fx[0],
+        Effect::CounterSpell {
+            unless_pays: Some(c),
+            text: None,
+            ..
+        } if c == "{2}"
+    ));
+}
+
+#[test]
+fn counter_that_spell_teamwork_instead() {
+    let fx = parse_effect_text(
+        "Counter that spell unless its controller pays {4} instead if this spell was cast using teamwork",
+    );
+    assert!(matches!(
+        &fx[0],
+        Effect::IfCast {
+            instead: true,
+            text: None,
+            effects,
+            ..
+        } if matches!(
+            effects.as_slice(),
+            [Effect::CounterSpell {
+                what: crate::ir::ObjectRef::That { .. },
+                unless_pays: Some(c),
+                text: None,
+            }] if c == "{4}"
+        )
+    ));
+}
+
+#[test]
 fn becomes_dinosaur_is_typed() {
     let fx = parse_effect_text(
         "Until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 3/5 and gains reach and vigilance",
@@ -267,9 +330,9 @@ fn fin_fang_copy_that_spell() {
     assert!(matches!(
         &fx[0],
         Effect::Copy {
-            what: ObjectRef::Filter { filter },
+            what: ObjectRef::That { filter },
             text: None
-        } if filter.text.as_deref() == Some("that spell")
+        } if matches!(filter.kind, crate::ir::ObjectKind::Spell)
     ));
 }
 
@@ -675,10 +738,12 @@ fn return_creature_from_gy() {
     );
     assert!(matches!(
         &fx[0],
-        Effect::ReturnToHand { filter, from }
-            if crate::np::emit(filter, crate::np::VerbNumber::Singular).as_deref()
-                == Some("target creature card")
-                && *from == crate::ir::Zone::Graveyard
+        Effect::ReturnToHand {
+            what: crate::ir::ObjectRef::Target { filter },
+            from
+        } if matches!(filter.kind, crate::ir::ObjectKind::Card)
+            && filter.characteristics.types.iter().any(|t| t == "creature")
+            && *from == crate::ir::Zone::Graveyard
     ));
 }
 

@@ -84,15 +84,10 @@
                   "kind": "fixed",
                   "n": 0
                 },
-                "filter": {
-                  "characteristics": {
-                    "types": [
-                      "creature"
-                    ]
-                  },
-                  "context": {
-                    "controller": "you",
-                    "barePlural": true
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "creatures you control"
                   }
                 },
                 "untilEndOfTurn": true

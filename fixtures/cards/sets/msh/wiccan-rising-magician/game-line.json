@@ -66,9 +66,9 @@
               {
                 "kind": "return_to_battlefield",
                 "what": {
-                  "kind": "filter",
+                  "kind": "that",
                   "filter": {
-                    "text": "that card"
+                    "kind": "card"
                   }
                 },
                 "atNextEndStep": true

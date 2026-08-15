@@ -76,14 +76,17 @@
                   "kind": "fixed",
                   "n": -4
                 },
-                "filter": {
-                  "characteristics": {
-                    "types": [
-                      "creature"
-                    ]
-                  },
-                  "selection": {
-                    "targeted": true
+                "on": {
+                  "kind": "target",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "selection": {
+                      "targeted": true
+                    }
                   }
                 },
                 "untilEndOfTurn": true

@@ -151,7 +151,7 @@ fn strip_effect(e: &mut Effect) {
         | Effect::ChooseNewTargets { .. }
         | Effect::SpellsCostLess { .. }
         | Effect::PutRestOnBottom { .. }
-        | Effect::MayPlayThatCard { .. }
+        | Effect::MayPlay { .. }
         | Effect::Continuous { .. }
         | Effect::MaySacrificeOrDiscard { .. }
         | Effect::MayPay { .. }

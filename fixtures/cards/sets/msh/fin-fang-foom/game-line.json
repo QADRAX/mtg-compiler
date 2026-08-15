@@ -76,9 +76,9 @@
               {
                 "kind": "copy",
                 "what": {
-                  "kind": "filter",
+                  "kind": "that",
                   "filter": {
-                    "text": "that spell"
+                    "kind": "spell"
                   }
                 }
               },

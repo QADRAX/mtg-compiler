@@ -64,8 +64,11 @@
                   "kind": "fixed",
                   "n": 0
                 },
-                "filter": {
-                  "text": "he"
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "he"
+                  }
                 },
                 "untilEndOfTurn": true
               },

@@ -81,9 +81,16 @@
                 "kind": "grant_keyword",
                 "keyword": "flying",
                 "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "those creatures"
+                  "kind": "ref",
+                  "what": {
+                    "kind": "those",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      }
+                    }
                   }
                 }
               }
@@ -91,6 +98,16 @@
           }
         ]
       }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "parse.keep_text_effect",
+      "severity": "warning",
+      "oracleKey": "Storm, Windrider",
+      "message": "Effect kind tagged but payload is keep-text",
+      "path": "playLines[0].asPermanent.abilities[1].effects[0]",
+      "snippet": "Creatures with flying can't attack you or block creatures you control"
     }
   ],
   "coverage": {

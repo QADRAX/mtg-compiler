@@ -61,8 +61,15 @@
               },
               {
                 "kind": "untap",
-                "filter": {
-                  "text": "that creature"
+                "what": {
+                  "kind": "that",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    }
+                  }
                 }
               }
             ]

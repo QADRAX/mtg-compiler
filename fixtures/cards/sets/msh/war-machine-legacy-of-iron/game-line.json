@@ -70,8 +70,11 @@
                   "kind": "fixed",
                   "n": 0
                 },
-                "filter": {
-                  "text": "another target creature you control"
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "another target creature you control"
+                  }
                 },
                 "x": {
                   "kind": "characteristic",

@@ -63,15 +63,27 @@
               {
                 "kind": "exile",
                 "filter": {
-                  "text": "up to one target nontoken artifact or creature"
+                  "characteristics": {
+                    "types": [
+                      "artifact",
+                      "creature"
+                    ]
+                  },
+                  "context": {
+                    "nontoken": true
+                  },
+                  "selection": {
+                    "targeted": true,
+                    "quantity": "up_to_1"
+                  }
                 }
               },
               {
                 "kind": "return_to_battlefield",
                 "what": {
-                  "kind": "filter",
+                  "kind": "that",
                   "filter": {
-                    "text": "that card"
+                    "kind": "card"
                   }
                 },
                 "tapped": true

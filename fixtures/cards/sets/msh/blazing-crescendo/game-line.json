@@ -48,14 +48,17 @@
                   "kind": "fixed",
                   "n": 1
                 },
-                "filter": {
-                  "characteristics": {
-                    "types": [
-                      "creature"
-                    ]
-                  },
-                  "selection": {
-                    "targeted": true
+                "on": {
+                  "kind": "target",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "selection": {
+                      "targeted": true
+                    }
                   }
                 },
                 "untilEndOfTurn": true
@@ -72,7 +75,13 @@
                 }
               },
               {
-                "kind": "may_play_that_card",
+                "kind": "may_play",
+                "what": {
+                  "kind": "that",
+                  "filter": {
+                    "kind": "card"
+                  }
+                },
                 "untilEndOfYourNextTurn": true
               }
             ]

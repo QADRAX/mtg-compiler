@@ -59,8 +59,11 @@
             "effects": [
               {
                 "kind": "return_to_hand",
-                "filter": {
-                  "text": "up to one target nonland, nontoken permanent"
+                "what": {
+                  "kind": "target",
+                  "filter": {
+                    "text": "up to one target nonland, nontoken permanent"
+                  }
                 },
                 "from": "battlefield"
               }

@@ -16,37 +16,148 @@ pub fn parse(np: &str) -> ObjectFilter {
 
 fn try_parse(np: &str) -> Option<ObjectFilter> {
     let lower = np.to_ascii_lowercase();
-    // Pronouns / anaphors — keep exact printed form.
+    // Pronouns — keep exact printed form (not demonstrative tips).
     if matches!(
         lower.as_str(),
-        "he"
-            | "she"
-            | "it"
-            | "they"
-            | "him"
-            | "her"
-            | "them"
-            | "this creature"
-            | "this permanent"
-            | "this card"
-            | "that card"
+        "he" | "she" | "it" | "they" | "him" | "her" | "them"
     ) {
         return Some(filter_text(np));
+    }
+    // Demonstrative noun tips (ObjectRef wraps that/those/the/this).
+    if let Some(f) = try_demonstrative_tip(&lower) {
+        return Some(f);
     }
     if let Some(f) = try_you_and_other(&lower, np) {
         return Some(f);
     }
-    let (lower, orig, targeted) = if let Some(rest) = lower.strip_prefix("target ") {
-        let o = np
-            .strip_prefix("target ")
-            .or_else(|| np.strip_prefix("Target "))
-            .unwrap_or(np)
-            .trim();
-        (rest.to_string(), o.to_string(), true)
+
+    // `up to N [target] …`
+    let (mut lower, mut orig, up_to) = if let Some((n, rest_l, rest_o)) = strip_up_to(&lower, np)
+    {
+        (rest_l, rest_o, Some(n))
     } else {
-        (lower, np.to_string(), false)
+        (lower, np.to_string(), None)
     };
-    parse_core_targeted(&lower, &orig, targeted)
+
+    let targeted;
+    if let Some(rest) = lower.strip_prefix("target ") {
+        let o = orig
+            .strip_prefix("target ")
+            .or_else(|| orig.strip_prefix("Target "))
+            .unwrap_or(&orig)
+            .trim();
+        lower = rest.to_string();
+        orig = o.to_string();
+        targeted = true;
+    } else {
+        targeted = false;
+    }
+    let mut f = parse_core_targeted(&lower, &orig, targeted)?;
+    if let Some(n) = up_to {
+        f.selection.quantity = Some(format!("up_to_{n}"));
+    }
+    Some(f)
+}
+
+/// `up to one …` / `up to 2 …` → (n, remainder_lower, remainder_orig).
+fn strip_up_to(lower: &str, orig: &str) -> Option<(i64, String, String)> {
+    let rest = lower.strip_prefix("up to ")?;
+    let (n, after_l) = take_count_word(rest)?;
+    let ol = orig.to_ascii_lowercase();
+    let start = ol.find("up to ")? + "up to ".len();
+    let after_ol = &ol[start..];
+    let (_, after_from_ol) = take_count_word(after_ol)?;
+    let skip = after_ol.len() - after_from_ol.len();
+    let after_o = orig.get(start + skip..)?.trim().to_string();
+    Some((n, after_l.trim().to_string(), after_o))
+}
+
+fn take_count_word(s: &str) -> Option<(i64, &str)> {
+    let s = s.trim_start();
+    for (word, n) in [
+        ("one ", 1i64),
+        ("two ", 2),
+        ("three ", 3),
+        ("four ", 4),
+        ("five ", 5),
+        ("six ", 6),
+        ("seven ", 7),
+        ("eight ", 8),
+        ("nine ", 9),
+        ("ten ", 10),
+    ] {
+        if let Some(rest) = s.strip_prefix(word) {
+            return Some((n, rest));
+        }
+    }
+    let mut i = 0usize;
+    let b = s.as_bytes();
+    while i < b.len() && b[i].is_ascii_digit() {
+        i += 1;
+    }
+    if i == 0 {
+        return None;
+    }
+    if i < s.len() && !s[i..].starts_with(' ') && !s[i..].is_empty() {
+        // require separator unless end
+        if s.as_bytes().get(i).is_some_and(|c| c.is_ascii_alphabetic()) {
+            return None;
+        }
+    }
+    let n: i64 = s[..i].parse().ok()?;
+    let rest = s[i..].trim_start();
+    Some((n, rest))
+}
+
+/// `that card` / `this creature` / `the exiled card` → structured tip (no `text`).
+fn try_demonstrative_tip(lower: &str) -> Option<ObjectFilter> {
+    let rest = lower
+        .strip_prefix("that ")
+        .or_else(|| lower.strip_prefix("those "))
+        .or_else(|| lower.strip_prefix("the "))
+        .or_else(|| lower.strip_prefix("this "))?;
+    Some(demonstrative_noun_tip(rest)?)
+}
+
+fn demonstrative_noun_tip(rest: &str) -> Option<ObjectFilter> {
+    use crate::ir::{Characteristics, Zone};
+    match rest {
+        "card" | "cards" => Some(ObjectMatch {
+            kind: ObjectKind::Card,
+            ..Default::default()
+        }),
+        "spell" | "spells" => Some(ObjectMatch {
+            kind: ObjectKind::Spell,
+            ..Default::default()
+        }),
+        "creature" | "creatures" => Some(ObjectMatch {
+            characteristics: Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            ..Default::default()
+        }),
+        "permanent" | "permanents" => Some(ObjectMatch {
+            characteristics: Characteristics {
+                types: vec!["permanent".into()],
+                ..Default::default()
+            },
+            ..Default::default()
+        }),
+        "land" | "lands" => Some(ObjectMatch {
+            characteristics: Characteristics {
+                types: vec!["land".into()],
+                ..Default::default()
+            },
+            ..Default::default()
+        }),
+        "exiled card" => Some(ObjectMatch {
+            kind: ObjectKind::Card,
+            zone: Some(Zone::Exile),
+            ..Default::default()
+        }),
+        _ => None,
+    }
 }
 
 fn parse_core_targeted(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
@@ -224,6 +335,16 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
     if s == "nonland permanent" || s == "nonland permanents" {
         f.characteristics.types.push("permanent".into());
         f.characteristics.not_types.push("land".into());
+        return Some(f);
+    }
+
+    // Bare “spell” after stripping “target ” / demonstratives.
+    if s == "spell" || s == "spells" {
+        f.kind = ObjectKind::Spell;
+        return Some(f);
+    }
+    if s == "card" || s == "cards" {
+        f.kind = ObjectKind::Card;
         return Some(f);
     }
 
@@ -406,15 +527,69 @@ mod tests {
     }
 
     #[test]
-    fn parse_that_card_stays_text() {
+    fn parse_that_card_is_typed() {
         let f = parse("that card");
-        assert_eq!(f.text.as_deref(), Some("that card"));
-        assert!(matches!(f.kind, ObjectKind::Permanent));
+        assert!(matches!(f.kind, ObjectKind::Card));
+        assert!(f.text.is_none());
     }
 
     #[test]
-    fn parse_this_card_stays_text() {
+    fn parse_that_creature_is_typed() {
+        let f = parse("that creature");
+        assert_eq!(f.characteristics.types, vec!["creature"]);
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_the_exiled_card_is_typed() {
+        let f = parse("the exiled card");
+        assert!(matches!(f.kind, ObjectKind::Card));
+        assert_eq!(f.zone, Some(crate::ir::Zone::Exile));
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_this_card_is_typed() {
         let f = parse("this card");
-        assert_eq!(f.text.as_deref(), Some("this card"));
+        assert!(matches!(f.kind, ObjectKind::Card));
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_up_to_one_target_creature_card() {
+        let f = parse("up to one target creature card");
+        assert!(matches!(f.kind, ObjectKind::Card));
+        assert_eq!(f.characteristics.types, vec!["creature"]);
+        assert!(f.selection.targeted);
+        assert_eq!(f.selection.quantity.as_deref(), Some("up_to_1"));
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn parse_up_to_one_target_creature_you_control() {
+        let f = parse("up to one target creature you control");
+        assert_eq!(f.characteristics.types, vec!["creature"]);
+        assert_eq!(f.context.controller, Some(ControllerRef::You));
+        assert!(f.selection.targeted);
+        assert_eq!(f.selection.quantity.as_deref(), Some("up_to_1"));
+        assert!(f.text.is_none());
+    }
+
+    #[test]
+    fn from_printed_that_card() {
+        use crate::ir::ObjectRef;
+        assert!(matches!(
+            ObjectRef::from_printed("that card"),
+            ObjectRef::That { filter } if matches!(filter.kind, ObjectKind::Card) && filter.text.is_none()
+        ));
+    }
+
+    #[test]
+    fn from_printed_those_cards() {
+        use crate::ir::ObjectRef;
+        assert!(matches!(
+            ObjectRef::from_printed("those cards"),
+            ObjectRef::Those { .. }
+        ));
     }
 }

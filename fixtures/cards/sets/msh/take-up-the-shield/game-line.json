@@ -60,9 +60,9 @@
                 "kind": "grant_keyword",
                 "keyword": "lifelink",
                 "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "It"
+                  "kind": "ref",
+                  "what": {
+                    "kind": "it"
                   }
                 }
               },
@@ -70,9 +70,9 @@
                 "kind": "grant_keyword",
                 "keyword": "indestructible",
                 "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "It"
+                  "kind": "ref",
+                  "what": {
+                    "kind": "it"
                   }
                 }
               }

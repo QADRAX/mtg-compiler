@@ -63,9 +63,16 @@
                 "kind": "grant_keyword",
                 "keyword": "indestructible",
                 "to": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "That creature"
+                  "kind": "ref",
+                  "what": {
+                    "kind": "that",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      }
+                    }
                   }
                 }
               }

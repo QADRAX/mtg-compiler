@@ -80,7 +80,7 @@ pub enum Effect {
     Pump {
         power: PumpAxis,
         toughness: PumpAxis,
-        filter: ObjectFilter,
+        on: ObjectRef,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         x: Option<XDef>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -115,7 +115,9 @@ pub enum Effect {
         at_next_end_step: bool,
     },
     CounterSpell {
-        filter: ObjectFilter,
+        what: ObjectRef,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        unless_pays: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         text: Option<String>,
     },
@@ -225,7 +227,8 @@ pub enum Effect {
         random: bool,
     },
     /// `Until the end of your next turn, you may play that card.`
-    MayPlayThatCard {
+    MayPlay {
+        what: ObjectRef,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         until_end_of_your_next_turn: bool,
     },
@@ -301,9 +304,9 @@ pub enum Effect {
     Continuous {
         text: String,
     },
-    /// `return … from your graveyard to your hand`.
+    /// `return … from your graveyard to your hand` / `return that card to its owner's hand`.
     ReturnToHand {
-        filter: ObjectFilter,
+        what: ObjectRef,
         from: Zone,
     },
     /// `tap enchanted creature` / short tap filters.
@@ -312,7 +315,7 @@ pub enum Effect {
     },
     /// `untap it` / short untap filters.
     Untap {
-        filter: ObjectFilter,
+        what: ObjectRef,
     },
     /// Compiled opaque clause (oracle text retained; primary verb tagged).
     Clause {
@@ -364,13 +367,13 @@ impl Effect {
     pub fn pump_fixed(
         power: i64,
         toughness: i64,
-        filter: ObjectFilter,
+        on: ObjectRef,
         until_end_of_turn: bool,
     ) -> Self {
         Self::Pump {
             power: PumpAxis::Fixed { n: power },
             toughness: PumpAxis::Fixed { n: toughness },
-            filter,
+            on,
             x: None,
             until_end_of_turn,
             text: None,

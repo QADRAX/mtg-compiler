@@ -61,6 +61,7 @@
           },
           {
             "kind": "static_ability",
+            "name": "Radar Sense",
             "effects": [
               {
                 "kind": "look",
@@ -81,24 +82,18 @@
                 "text": "you may exile the top card of your library"
               },
               {
-                "kind": "pump",
-                "power": {
-                  "kind": "fixed",
-                  "n": 2
-                },
-                "toughness": {
-                  "kind": "fixed",
-                  "n": 1
-                },
-                "filter": {
-                  "text": "If that card is a Hero card, Daredevil"
-                },
-                "untilEndOfTurn": true
+                "kind": "clause",
+                "verb": "pump",
+                "text": "If that card is a Hero card, Daredevil gets +2/+1 until end of turn"
               },
               {
-                "kind": "clause",
-                "verb": "complex",
-                "text": "You may play that card this turn"
+                "kind": "may_play",
+                "what": {
+                  "kind": "that",
+                  "filter": {
+                    "kind": "card"
+                  }
+                }
               }
             ],
             "oracleParagraph": "Whenever you attack, you may exile the top card of your library. If that card is a Hero card, Daredevil gets +2/+1 until end of turn. You may play that card this turn."

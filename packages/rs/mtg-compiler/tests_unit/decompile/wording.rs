@@ -211,7 +211,14 @@ fn emits_destroy_target_creature() {
 
 #[test]
 fn emits_pump_ueot() {
-    let e = Effect::pump_fixed(2, 2, "target creature".into(), true);
+    let e = Effect::pump_fixed(
+        2,
+        2,
+        ObjectRef::Target {
+            filter: crate::np::parse("target creature"),
+        },
+        true,
+    );
     let ctx = EmitCtx::default();
     assert_eq!(
         emit_effect(&e, &ctx).as_deref(),

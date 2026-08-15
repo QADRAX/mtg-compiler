@@ -1,6 +1,6 @@
 //! Compile look / reveal / search / counter into typed IR.
 
-use crate::ir::{Effect, SearchPut, Zone};
+use crate::ir::{CastCondition, Effect, ObjectRef, SearchPut, Zone};
 use crate::np;
 
 pub(super) fn try_look(lower: &str, text: &str) -> Option<Effect> {
@@ -82,6 +82,7 @@ pub(super) fn try_reveal(lower: &str, text: &str) -> Option<Effect> {
         text: None,
     })
 }
+
 pub(super) fn try_search(lower: &str, text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
     let text = text.trim().trim_end_matches('.');
@@ -138,17 +139,84 @@ pub(super) fn try_search(lower: &str, text: &str) -> Option<Effect> {
     })
 }
 
+/// `Counter that spell unless … pays {4} instead if this spell was cast using teamwork.`
+pub(super) fn try_counter_teamwork_instead(lower: &str, text: &str) -> Option<Effect> {
+    let lower = lower.trim().trim_end_matches('.');
+    let text = text.trim().trim_end_matches('.');
+    const TAIL: &str = " instead if this spell was cast using teamwork";
+    if !lower.contains(TAIL) && !lower.ends_with(TAIL.trim_start()) {
+        // allow without leading space variants
+        if !lower.contains("instead if this spell was cast using teamwork") {
+            return None;
+        }
+    }
+    let cut = lower.find(" instead if this spell was cast using teamwork")?;
+    let head_l = lower[..cut].trim();
+    let head_t = {
+        let tl = text.to_ascii_lowercase();
+        let Some(i) = tl.find(" instead if this spell was cast using teamwork") else {
+            return None;
+        };
+        text[..i].trim()
+    };
+    let inner = try_counter(head_l, head_t)?;
+    let Effect::CounterSpell {
+        what,
+        unless_pays,
+        text: None,
+    } = inner
+    else {
+        return None;
+    };
+    Some(Effect::IfCast {
+        when: CastCondition::additional_paid("teamwork"),
+        instead: true,
+        effects: vec![Effect::CounterSpell {
+            what,
+            unless_pays,
+            text: None,
+        }],
+        text: None,
+    })
+}
+
 pub(super) fn try_counter(lower: &str, text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
     let text = text.trim().trim_end_matches('.');
+    if lower.contains("instead if this spell was cast using teamwork") {
+        return None;
+    }
     let rest = lower.strip_prefix("counter ")?;
-    let filter_t = if text.len() >= 8 && text[..8].eq_ignore_ascii_case("counter ") {
+    let rest_orig = if text.len() >= 8 && text[..8].eq_ignore_ascii_case("counter ") {
         text[8..].trim()
     } else {
         rest
     };
+    const UNLESS: &str = " unless its controller pays ";
+    let (head_l, unless_pays) = if let Some(i) = rest.find(UNLESS) {
+        let mana = rest[i + UNLESS.len()..].trim().trim_end_matches('.');
+        (&rest[..i], Some(mana.to_string()))
+    } else {
+        (rest, None)
+    };
+    let head_orig = {
+        let ol = rest_orig.to_ascii_lowercase();
+        if let Some(i) = ol.find(UNLESS) {
+            rest_orig[..i].trim()
+        } else {
+            rest_orig.trim()
+        }
+    };
+    let what = if head_l.starts_with("target ") {
+        ObjectRef::Target {
+            filter: np::parse(head_orig),
+        }
+    } else {
+        ObjectRef::from_printed(head_orig)
+    };
     Some(Effect::CounterSpell {
-        filter: np::parse(filter_t),
+        what,
+        unless_pays,
         text: None,
     })
 }

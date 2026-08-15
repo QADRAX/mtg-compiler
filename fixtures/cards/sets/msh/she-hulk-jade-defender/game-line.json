@@ -66,7 +66,16 @@
               {
                 "kind": "destroy",
                 "filter": {
-                  "text": "up to one target artifact or enchantment"
+                  "characteristics": {
+                    "types": [
+                      "artifact",
+                      "enchantment"
+                    ]
+                  },
+                  "selection": {
+                    "targeted": true,
+                    "quantity": "up_to_1"
+                  }
                 }
               },
               {

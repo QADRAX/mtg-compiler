@@ -62,7 +62,13 @@
                 }
               },
               {
-                "kind": "may_play_that_card",
+                "kind": "may_play",
+                "what": {
+                  "kind": "that",
+                  "filter": {
+                    "kind": "card"
+                  }
+                },
                 "untilEndOfYourNextTurn": true
               }
             ]

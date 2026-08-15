@@ -80,9 +80,16 @@
                     "kind": "grant_keyword",
                     "keyword": "trample",
                     "to": {
-                      "kind": "filter",
-                      "filter": {
-                        "text": "that creature"
+                      "kind": "ref",
+                      "what": {
+                        "kind": "that",
+                        "filter": {
+                          "characteristics": {
+                            "types": [
+                              "creature"
+                            ]
+                          }
+                        }
                       }
                     }
                   }

@@ -104,6 +104,30 @@ fn opaque_diag_is_skip() {
 }
 
 #[test]
+fn filter_text_is_leftover() {
+    use crate::ir::{ObjectFilter, ObjectRef, Zone};
+    let r = result_with_abilities(
+        vec![Ability::SpellAbility {
+            effects: Some(vec![Effect::ReturnToHand {
+                what: ObjectRef::Target {
+                    filter: ObjectFilter {
+                        text: Some("up to one target creature card".into()),
+                        ..Default::default()
+                    },
+                },
+                from: Zone::Graveyard,
+            }]),
+            modal: None,
+            oracle_paragraph: None,
+        }],
+        vec![],
+    );
+    let st = classify(&r, false);
+    assert_eq!(st.class, FixtureClass::Skip);
+    assert!(st.leftovers.iter().any(|s| s == "filter_text"), "{:?}", st.leftovers);
+}
+
+#[test]
 fn compile_golden_wins_even_with_leftovers() {
     let r = result_with_abilities(
         vec![Ability::raw_clause("nope")],

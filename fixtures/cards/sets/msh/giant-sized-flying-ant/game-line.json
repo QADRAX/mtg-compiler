@@ -88,17 +88,20 @@
                   "effects": [
                     {
                       "kind": "untap",
-                      "filter": {
-                        "characteristics": {
-                          "types": [
-                            "permanent"
-                          ],
-                          "notTypes": [
-                            "land"
-                          ]
-                        },
-                        "selection": {
-                          "targeted": true
+                      "what": {
+                        "kind": "target",
+                        "filter": {
+                          "characteristics": {
+                            "types": [
+                              "permanent"
+                            ],
+                            "notTypes": [
+                              "land"
+                            ]
+                          },
+                          "selection": {
+                            "targeted": true
+                          }
                         }
                       }
                     }

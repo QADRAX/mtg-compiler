@@ -76,8 +76,11 @@
                   "kind": "x",
                   "sign": 1
                 },
-                "filter": {
-                  "text": "each other Hero you control"
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "each other Hero you control"
+                  }
                 },
                 "x": {
                   "kind": "characteristic",

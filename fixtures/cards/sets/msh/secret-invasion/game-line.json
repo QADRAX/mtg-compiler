@@ -83,9 +83,13 @@
                 },
                 "spec": {
                   "source": {
-                    "kind": "filter",
+                    "kind": "that",
                     "filter": {
-                      "text": "that creature"
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      }
                     }
                   },
                   "duration": {

@@ -72,8 +72,11 @@
             "effects": [
               {
                 "kind": "return_to_hand",
-                "filter": {
-                  "text": "that card"
+                "what": {
+                  "kind": "that",
+                  "filter": {
+                    "kind": "card"
+                  }
                 },
                 "from": "battlefield"
               }

@@ -5,6 +5,7 @@
 **Companion:**
 - [Shared ObjectFilter NP](./2026-08-15-objectfilter-np-effect-text-design.md) — unified parse/emit; `text` escape still present
 - [Generic trigger filters](./2026-08-15-generic-trigger-filters-design.md) — parametric `event` + filter
+- [ObjectRef anaphora](./2026-08-15-objectref-anaphora-design.md) — `That` / `Those` / `The`; MayPlay; counter-unless
 
 ## Problem
 

@@ -57,8 +57,11 @@
                   "kind": "fixed",
                   "n": 0
                 },
-                "filter": {
-                  "text": "Another target creature you control"
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Another target creature you control"
+                  }
                 },
                 "untilEndOfTurn": true
               },

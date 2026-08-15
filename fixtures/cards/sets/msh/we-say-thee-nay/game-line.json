@@ -56,17 +56,39 @@
             "effects": [
               {
                 "kind": "counter_spell",
-                "filter": {
-                  "text": "target spell unless its controller pays {2}"
-                }
+                "what": {
+                  "kind": "target",
+                  "filter": {
+                    "kind": "spell",
+                    "selection": {
+                      "targeted": true
+                    }
+                  }
+                },
+                "unlessPays": "{2}"
               },
               {
-                "kind": "counter_spell",
-                "filter": {
-                  "text": "that spell unless its controller pays {4} instead if this spell was cast using teamwork"
-                }
+                "kind": "if_cast",
+                "when": {
+                  "kind": "additional_paid",
+                  "id": "teamwork"
+                },
+                "instead": true,
+                "effects": [
+                  {
+                    "kind": "counter_spell",
+                    "what": {
+                      "kind": "that",
+                      "filter": {
+                        "kind": "spell"
+                      }
+                    },
+                    "unlessPays": "{4}"
+                  }
+                ]
               }
-            ]
+            ],
+            "oracleParagraph": "Counter target spell unless its controller pays {2}. Counter that spell unless its controller pays {4} instead if this spell was cast using teamwork."
           }
         ]
       }

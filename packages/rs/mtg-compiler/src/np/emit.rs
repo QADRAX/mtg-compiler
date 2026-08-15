@@ -44,7 +44,13 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
     }
 
     if filter.selection.targeted {
-        let mut parts = vec!["target".to_string()];
+        let mut parts = Vec::new();
+        if let Some(q) = filter.selection.quantity.as_deref() {
+            if let Some(n) = q.strip_prefix("up_to_") {
+                parts.push(format!("up to {}", count_word(n)?));
+            }
+        }
+        parts.push("target".to_string());
         if filter.context.nontoken {
             parts.push("nontoken".into());
         }
@@ -112,6 +118,22 @@ fn controller_phrase(c: ControllerRef) -> &'static str {
         ControllerRef::EachOpponent => "each opponent controls",
         ControllerRef::DefendingPlayer => "defending player controls",
     }
+}
+
+fn count_word(n: &str) -> Option<&'static str> {
+    Some(match n {
+        "1" => "one",
+        "2" => "two",
+        "3" => "three",
+        "4" => "four",
+        "5" => "five",
+        "6" => "six",
+        "7" => "seven",
+        "8" => "eight",
+        "9" => "nine",
+        "10" => "ten",
+        _ => return None,
+    })
 }
 
 fn emit_you_and_other(filter: &ObjectFilter, _number: VerbNumber) -> Option<String> {
@@ -249,6 +271,26 @@ mod tests {
         assert_eq!(
             emit(&f, VerbNumber::Singular).as_deref(),
             Some("target creature an opponent controls")
+        );
+    }
+
+    #[test]
+    fn emit_up_to_one_target_creature_card() {
+        let f = ObjectMatch {
+            kind: ObjectKind::Card,
+            characteristics: Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            selection: Selection {
+                targeted: true,
+                quantity: Some("up_to_1".into()),
+            },
+            ..Default::default()
+        };
+        assert_eq!(
+            emit(&f, VerbNumber::Singular).as_deref(),
+            Some("up to one target creature card")
         );
     }
 
