@@ -1,42 +1,22 @@
 {
-  "irVersion": "0.2.0",
-  "oracleKey": "Training Compound",
-  "name": "Training Compound",
-  "layout": "normal",
-  "typeLine": "Land",
   "colorIdentity": [
     "G",
     "R"
   ],
+  "coverage": {
+    "rawChars": 0,
+    "typedChars": 16,
+    "typedRatio": 1
+  },
+  "irVersion": "0.3.0",
+  "layout": "normal",
+  "name": "Training Compound",
+  "oracleKey": "Training Compound",
   "playLines": [
     {
-      "kind": "play_land",
-      "from": "hand",
-      "costs": {
-        "manaCost": null,
-        "manaValue": 0.0,
-        "payment": {
-          "mode": "land_play"
-        }
-      },
       "asPermanent": {
-        "kind": "as_permanent",
-        "state": {
-          "name": "Training Compound",
-          "supertypes": [],
-          "types": [
-            "land"
-          ],
-          "subtypes": [],
-          "power": null,
-          "toughness": null,
-          "loyalty": null,
-          "defense": null,
-          "colors": []
-        },
         "abilities": [
           {
-            "kind": "activated_ability",
             "costs": {
               "tap": true
             },
@@ -45,36 +25,82 @@
                 "kind": "add_mana",
                 "mana": "{C}"
               }
-            ]
+            ],
+            "kind": "activated_ability"
           },
           {
-            "kind": "unknown"
+            "activation": {
+              "onlyIf": {
+                "kind": "or",
+                "parts": [
+                  {
+                    "kind": "atom",
+                    "pred": {
+                      "kind": "entered_this_turn",
+                      "who": {
+                        "kind": "this"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "atom",
+                    "pred": {
+                      "filter": {
+                        "characteristics": {
+                          "supertypes": [
+                            "Basic"
+                          ],
+                          "types": [
+                            "land"
+                          ]
+                        },
+                        "context": {
+                          "controller": "you"
+                        }
+                      },
+                      "kind": "controls"
+                    }
+                  }
+                ]
+              }
+            },
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "{R} or {G}"
+              }
+            ],
+            "kind": "activated_ability"
           }
-        ]
-      }
+        ],
+        "kind": "as_permanent",
+        "state": {
+          "colors": [],
+          "defense": null,
+          "loyalty": null,
+          "name": "Training Compound",
+          "power": null,
+          "subtypes": [],
+          "supertypes": [],
+          "toughness": null,
+          "types": [
+            "land"
+          ]
+        }
+      },
+      "costs": {
+        "manaCost": null,
+        "manaValue": 0,
+        "payment": {
+          "mode": "land_play"
+        }
+      },
+      "from": "hand",
+      "kind": "play_land"
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Training Compound",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "{T}: Add {R} or {G}. Activate only if this land entered this turn or if you cont"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Training Compound",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
-    }
-  ],
-  "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
-  }
+  "typeLine": "Land"
 }

@@ -3,6 +3,7 @@
 //! Pipeline is typed end-to-end; JSON appears only at API edges.
 
 pub(crate) mod ability_word;
+pub(crate) mod activation;
 mod effect_text;
 mod fallback;
 pub(crate) mod keywords_702;

@@ -1,6 +1,7 @@
 //! Generic `{costs}: effects` activated abilities (fallback after specific patterns).
 
 use crate::compile::ability_word::split_ability_word;
+use crate::compile::activation::parse_activate_only;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, ActivationCosts, Effect};
 
@@ -25,17 +26,20 @@ pub(crate) fn parse_activated_line(
     let costs = parse_costs(before)?;
     let (effect_text, timing) = split_timing(after);
     let effects = parse_effects(&effect_text);
-    // Activate-only English is gone from IR → whole ability Unknown.
-    if timing.is_some() {
-        return Some(Ability::Unknown);
-    }
+    let activation = match timing {
+        Some(t) => match parse_activate_only(&t) {
+            Some(act) => Some(act),
+            None => return Some(Ability::Unknown),
+        },
+        None => None,
+    };
     Some(Ability::ActivatedAbility {
         name: ability_name,
         costs: Some(costs),
         effects: Some(effects),
         tags: None,
         limits: None,
-        activation: None,
+        activation,
     })
 }
 

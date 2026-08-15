@@ -1,42 +1,22 @@
 {
-  "irVersion": "0.2.0",
-  "oracleKey": "Hidden Lair",
-  "name": "Hidden Lair",
-  "layout": "normal",
-  "typeLine": "Land",
   "colorIdentity": [
     "B",
     "U"
   ],
+  "coverage": {
+    "rawChars": 0,
+    "typedChars": 16,
+    "typedRatio": 1
+  },
+  "irVersion": "0.3.0",
+  "layout": "normal",
+  "name": "Hidden Lair",
+  "oracleKey": "Hidden Lair",
   "playLines": [
     {
-      "kind": "play_land",
-      "from": "hand",
-      "costs": {
-        "manaCost": null,
-        "manaValue": 0.0,
-        "payment": {
-          "mode": "land_play"
-        }
-      },
       "asPermanent": {
-        "kind": "as_permanent",
-        "state": {
-          "name": "Hidden Lair",
-          "supertypes": [],
-          "types": [
-            "land"
-          ],
-          "subtypes": [],
-          "power": null,
-          "toughness": null,
-          "loyalty": null,
-          "defense": null,
-          "colors": []
-        },
         "abilities": [
           {
-            "kind": "activated_ability",
             "costs": {
               "tap": true
             },
@@ -45,36 +25,82 @@
                 "kind": "add_mana",
                 "mana": "{C}"
               }
-            ]
+            ],
+            "kind": "activated_ability"
           },
           {
-            "kind": "unknown"
+            "activation": {
+              "onlyIf": {
+                "kind": "or",
+                "parts": [
+                  {
+                    "kind": "atom",
+                    "pred": {
+                      "kind": "entered_this_turn",
+                      "who": {
+                        "kind": "this"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "atom",
+                    "pred": {
+                      "filter": {
+                        "characteristics": {
+                          "supertypes": [
+                            "Basic"
+                          ],
+                          "types": [
+                            "land"
+                          ]
+                        },
+                        "context": {
+                          "controller": "you"
+                        }
+                      },
+                      "kind": "controls"
+                    }
+                  }
+                ]
+              }
+            },
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "{U} or {B}"
+              }
+            ],
+            "kind": "activated_ability"
           }
-        ]
-      }
+        ],
+        "kind": "as_permanent",
+        "state": {
+          "colors": [],
+          "defense": null,
+          "loyalty": null,
+          "name": "Hidden Lair",
+          "power": null,
+          "subtypes": [],
+          "supertypes": [],
+          "toughness": null,
+          "types": [
+            "land"
+          ]
+        }
+      },
+      "costs": {
+        "manaCost": null,
+        "manaValue": 0,
+        "payment": {
+          "mode": "land_play"
+        }
+      },
+      "from": "hand",
+      "kind": "play_land"
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Hidden Lair",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "{T}: Add {U} or {B}. Activate only if this land entered this turn or if you cont"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Hidden Lair",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
-    }
-  ],
-  "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
-  }
+  "typeLine": "Land"
 }

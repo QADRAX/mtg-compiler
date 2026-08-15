@@ -163,8 +163,9 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             effects: Some(fx),
             limits,
             tags,
-            ..
-        } if can_emit_activated(limits.as_ref(), tags.as_ref()) =>
+            activation,
+        } if can_emit_activated(limits.as_ref(), tags.as_ref())
+            && activation.as_ref().is_none_or(|a| !a.has_unknown()) =>
         {
             if tags
                 .as_ref()
@@ -181,6 +182,10 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
                 name.clone()
             };
             let mut s = with_ability_name(&display_name, format!("{prefix}{body}"));
+            if let Some(act) = activation {
+                let instr = crate::compile::activation::emit_activate_only(act)?;
+                s = format!("{}. {instr}.", s.trim_end_matches('.'));
+            }
             if is_basic_land(ctx) && display_name.is_none() {
                 s = format!("({s})");
             }

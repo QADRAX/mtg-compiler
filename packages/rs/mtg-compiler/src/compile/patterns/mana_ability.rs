@@ -1,14 +1,21 @@
 //! `{T}: Add {W}.` / paid tap / any-color / multi any-one mana.
 
+use crate::compile::activation::parse_activate_only;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, ActivationCosts, Effect};
 
 /// Parses a tap-for-mana activated ability (optional mana cost before tap).
 pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
     let (costs, mana, spend_only, cant_spend_to, timing) = parse_add_mana(raw, stripped)?;
-    if timing.is_some() {
-        return Some(PatternMatch::abilities("", vec![Ability::Unknown]));
-    }
+    let activation = match timing {
+        Some(t) => match parse_activate_only(&t) {
+            Some(act) => Some(act),
+            None => {
+                return Some(PatternMatch::abilities("", vec![Ability::Unknown]));
+            }
+        },
+        None => None,
+    };
     Some(PatternMatch::abilities(
         "",
         vec![Ability::ActivatedAbility {
@@ -21,7 +28,7 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
             }]),
             tags: None,
             limits: None,
-            activation: None,
+            activation,
         }],
     ))
 }

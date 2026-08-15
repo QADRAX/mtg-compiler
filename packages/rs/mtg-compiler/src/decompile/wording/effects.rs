@@ -907,6 +907,15 @@ pub(crate) fn emit_add_mana(
             .all(|c| c.is_ascii_alphanumeric() || "{}WUBRGCor/ ".contains(c))
     {
         format!("Add {mana}")
+    } else if mana.contains(" or ")
+        && mana.starts_with('{')
+        && mana
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "{}WUBRGCor/ ".contains(c))
+    {
+        // `{B} or {R}` — ends with `}` already covered above when single symbol;
+        // keep explicit arm for clarity / hybrid-safe multi-symbol OR blobs.
+        format!("Add {mana}")
     } else {
         return None;
     };
