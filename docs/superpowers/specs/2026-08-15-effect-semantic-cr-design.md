@@ -83,8 +83,8 @@ pub enum XDef {
 }
 
 pub struct CopySpec {
-    pub source: ObjectRef, // or ObjectMatch — pick one in plan
-    pub except: CopyExcept, // structured list and/or residual text
+    pub source: ObjectRef,
+    pub except: CopyExcept,
     pub duration: Option<Duration>,
 }
 
@@ -94,8 +94,9 @@ pub struct TypeChange {
     pub power: Option<String>,
     pub toughness: Option<String>,
     pub colors: Vec<String>,
-    pub abilities: Vec<Ability>,
-    // flags: "in addition to other types", legendary, etc. as needed
+    pub keywords: Vec<String>,
+    pub abilities: Vec<String>, // quoted English through wave 4
+    pub in_addition_to_other_types: bool,
 }
 ```
 
@@ -148,12 +149,9 @@ Per wave: compile closes shape → structural emitter → strip clears `text` �
 
 ### Wave 3 except policy
 
-Complex copy-except (Absorbing Man) may ship with:
+Complex copy-except (Absorbing Man) ships with **typed `CopyExcept`** (name, legendary, P/T, types, keywords, quoted abilities). Parse failure → keep-text. Details: [wave 3–4 design](./2026-08-15-effect-semantic-cr-wave3-4-design.md).
 
-- structured fields for the closed parts (subject, source filter, duration), and
-- `except` residual English **or** empty + still `opaque_effect` until except grammar exists.
-
-Do not claim fully typed until except is structured or proven unnecessary for anchors.
+Do not claim fully typed until except closes for anchors.
 
 ## Compile
 
@@ -200,10 +198,12 @@ Do not claim fully typed until except is structured or proven unnecessary for an
 ## Open choices (lock in implementation plan)
 
 1. `TeamworkInstead` → later became `IfCast` (cast-modifiers) — closed.
-2. **`VariablePump` → extend `Pump` with `PumpAxis` + `x`** — **locked wave 2** (delete `VariablePump`).
-3. `CopySpec.source`: `ObjectRef` vs `ObjectMatch`.
-4. `LookOrReveal`: split kinds vs one kind + `mode`.
-5. Whether wave 0 changes strip **before** any kind is fully typed (radar-only) or only when first typed shapes land.
+2. **`VariablePump` → extend `Pump` with `PumpAxis` + `x`** — closed (wave 2).
+3. **`CopySpec.source`: `ObjectRef`** — locked wave 3 (not bare ObjectMatch).
+4. `LookOrReveal`: split kinds vs one kind + `mode` — still open (wave 5).
+5. Whether wave 0 changes strip **before** any kind is fully typed (radar-only) or only when first typed shapes land — closed (radar + strip-as-typed).
+
+Wave 3–4 locked shapes: [wave 3–4 design](./2026-08-15-effect-semantic-cr-wave3-4-design.md).
 
 ### Wave 2 locked IR (`PumpAxis`)
 
@@ -225,11 +225,11 @@ Pump {
 
 Anchors: War Machine `+X/+0` + power of name; Captain America `+X/+X` + toughness of name.
 
-**Defaults unless overruled:** extend `Pump` with `PumpAxis`/`x`; `CopySpec.source` as `ObjectMatch` when “target …” / “up to one target …”, else `ObjectRef`; split `Look`/`Reveal` when emitting differs; wave 0 = types + radar + tests, strip policy applies as kinds gain structure.
+**Defaults unless overruled:** `CopySpec.source` = `ObjectRef`; typed `CopyExcept` in wave 3; `TypeChange.abilities` as quoted strings through wave 4; split `Look`/`Reveal` when emitting differs (wave 5).
 
 ## Spec self-review
 
 - No TBD placeholders left in normative sections; open choices listed with defaults.
 - Consistent with ObjectMatch (who vs what) and honest design (pipeline vs depth).
-- Scope is multi-wave; wave 0–1 is the first implementable plan unit.
-- “Typed” means structured fields sufficient to emit without keep-text echo (residual except explicitly allowed mid-wave 3).
+- Scope is multi-wave; waves 3–4 detailed in companion design.
+- “Typed” means structured fields sufficient to emit without keep-text echo (wave 3 except is structured for anchors; failure stays keep-text).
