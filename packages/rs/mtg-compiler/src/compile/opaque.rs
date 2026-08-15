@@ -24,9 +24,8 @@ pub fn collect_opaque(play_line: &PlayLine, oracle_key: &str) -> Vec<Diagnostic>
 
 fn walk_ability(ab: &Ability, oracle_key: &str, path: &str, out: &mut Vec<Diagnostic>) {
     match ab {
-        Ability::Unknown => {
-            out.push(Diagnostic::unknown_ability(oracle_key, path, "unknown"));
-        }
+        // Compile already emitted a path-indexed diagnostic with the oracle snippet.
+        Ability::Unknown => {}
         Ability::KeywordAbility { .. } | Ability::KeywordAbilities { .. } => {}
         Ability::SpellAbility { effects, modal, .. } => {
             for (ei, e) in effects.as_deref().unwrap_or(&[]).iter().enumerate() {
@@ -51,8 +50,20 @@ fn walk_ability(ab: &Ability, oracle_key: &str, path: &str, out: &mut Vec<Diagno
             }
         }
         Ability::TriggeredAbility {
-            effects, modal, ..
+            when,
+            effects,
+            modal,
+            ..
         } => {
+            if let Some(pred) = when {
+                if pred.has_unknown() {
+                    out.push(Diagnostic::unknown_ability(
+                        oracle_key,
+                        &format!("{path}.when"),
+                        "trigger event incomplete",
+                    ));
+                }
+            }
             for (ei, e) in effects.iter().enumerate() {
                 check_effect(e, oracle_key, &format!("{path}.effects[{ei}]"), out);
             }
@@ -81,8 +92,13 @@ fn walk_ability(ab: &Ability, oracle_key: &str, path: &str, out: &mut Vec<Diagno
 
 fn check_effect(e: &Effect, oracle_key: &str, path: &str, out: &mut Vec<Diagnostic>) {
     match e {
+        // Nested under a typed ability — one effect-path diagnostic (not ability Unknown).
         Effect::Unknown => {
-            out.push(Diagnostic::unknown_effect(oracle_key, path, "unknown"));
+            out.push(Diagnostic::unknown_effect(
+                oracle_key,
+                path,
+                "untyped effect",
+            ));
         }
         Effect::CreateToken {
             token_blueprint: Some(bp),
@@ -100,9 +116,9 @@ fn check_effect(e: &Effect, oracle_key: &str, path: &str, out: &mut Vec<Diagnost
                     "create_token",
                 ));
             }
-            for (ai, a) in bp.abilities.iter().enumerate() {
+            for (ai, ab) in bp.abilities.iter().enumerate() {
                 walk_ability(
-                    a,
+                    ab,
                     oracle_key,
                     &format!("{path}.tokenBlueprint.abilities[{ai}]"),
                     out,

@@ -1,7 +1,8 @@
 {
   "cards": 281,
-  "goldenCount": 95,
+  "closedOk": 96,
   "honestOk": 96,
+  "goldenCount": 95,
   "pinnedAt": "2026-08-15T00:00:00Z",
   "setCode": "msh"
 }

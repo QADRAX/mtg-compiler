@@ -31,12 +31,12 @@ fn main() {
             ok += 1;
             continue;
         }
-        let has_rec = report
+        let has_rec = false;
+        let has_left = report.reasons.iter().any(|r| matches!(r, mtg_compiler::ClosedReason::Untyped));
+        let has_mm = report
             .reasons
             .iter()
-            .any(|r| r == "recoverable_text_required");
-        let has_left = report.reasons.iter().any(|r| r.starts_with("leftover:"));
-        let has_mm = report.reasons.iter().any(|r| r == "round_trip_mismatch");
+            .any(|r| matches!(r, mtg_compiler::ClosedReason::EmitMismatch));
         if has_mm {
             mismatch += 1;
         } else if has_rec && !has_left {
@@ -48,11 +48,7 @@ fn main() {
         }
         let mut keys = std::collections::BTreeSet::new();
         for r in &report.reasons {
-            if let Some(rest) = r.strip_prefix("leftover:") {
-                keys.insert(format!("leftover:{rest}"));
-            } else {
-                keys.insert(r.clone());
-            }
+            keys.insert(r.as_str().to_string());
         }
         if keys.is_empty() {
             keys.insert("unknown".into());
@@ -61,7 +57,7 @@ fn main() {
             *reasons.entry(k).or_default() += 1;
         }
     }
-    println!("set={set} cards={n} honestOk={ok}");
+    println!("set={set} cards={n} closedOk={ok}");
     println!("buckets emitter_only={emitter_only} leftover_only={leftover_only} both={both} mismatch={mismatch}");
     let mut v: Vec<_> = reasons.into_iter().collect();
     v.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));

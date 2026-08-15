@@ -81,9 +81,7 @@ const rawEffectGapCounts = new Map();
 /** @type {Map<string, number>} */
 const opaqueGapCounts = new Map();
 let cardsN = 0;
-let validateOk = 0;
-let roundTripOk = 0;
-let honestOk = 0;
+let closedOk = 0;
 let withRaw = 0;
 let withRawEffect = 0;
 let withClause = 0;
@@ -91,12 +89,12 @@ let withOpaqueEffect = 0;
 let typedSum = 0;
 const failures = [];
 const cardLines = [];
-/** @type {Array<{slug: string, oracleKey: string, roundTripOk?: boolean, honestOk?: boolean, validateOk?: boolean, hasClause?: boolean, typedRatio?: number}>} */
+/** @type {Array<{slug: string, oracleKey: string, closedOk?: boolean, hasClause?: boolean, typedRatio?: number}>} */
 const treeIndex = [];
 /** @type {string[]} */
 const eligible = [];
 /** @type {Map<string, number>} */
-const fieldDiffCounts = new Map();
+const closedReasonCounts = new Map();
 
 const tmp = await mkdtemp(join(tmpdir(), "mtg-corpus-"));
 
@@ -128,7 +126,7 @@ try {
         JSON.stringify({
           oracleKey: oracle.oracleKey,
           error: err,
-          validateOk: false,
+          closedOk: false,
           hasRawClause: true,
           typedRatio: 0,
         }),
@@ -153,9 +151,6 @@ try {
     const graph = result.graph ?? result;
     const glPath = join(tmp, `${cardsN}.gl.json`);
     await writeFile(glPath, JSON.stringify(graph), "utf8");
-    const v2 = spawnSync(bin, ["validate", glPath], { encoding: "utf8" });
-    const ok = v2.status === 0;
-    if (ok) validateOk++;
 
     const typedRatio =
       result.coverage?.typedRatio ?? graph.coverage?.typedRatio ?? 0;
@@ -189,7 +184,7 @@ try {
     if (rawEffects.length) withRawEffect++;
     if (hasClause) withClause++;
 
-    const diags = result.diagnostics ?? graph.diagnostics ?? [];
+    const diags = result.diagnostics ?? [];
     const hasOpaqueEffect = diags.some((d) => d.code === "parse.opaque_effect");
     if (hasOpaqueEffect) {
       withOpaqueEffect++;
@@ -204,50 +199,42 @@ try {
       encoding: "utf8",
       maxBuffer: 8 * 1024 * 1024,
     });
-    let rtOk = rt.status === 0;
     let decompiled;
     try {
       const parsed = JSON.parse(rt.stdout || "{}");
       decompiled = parsed.decompiled;
-      if (parsed?.ok === false) rtOk = false;
     } catch {
       decompiled = undefined;
     }
-    if (rtOk) roundTripOk++;
-    else if (decompiled === undefined && rt.status !== 0) {
-      fieldDiffCounts.set(
-        "roundtrip.error",
-        (fieldDiffCounts.get("roundtrip.error") ?? 0) + 1,
-      );
-    } else if (!rtOk) {
-      fieldDiffCounts.set(
-        "roundtrip.mismatch",
-        (fieldDiffCounts.get("roundtrip.mismatch") ?? 0) + 1,
-      );
-    }
-
-    if (!ok) {
-      failures.push(
-        JSON.stringify({ oracleKey: oracle.oracleKey, error: "validate failed" }),
-      );
-    } else if (!rtOk) {
-      failures.push(
-        JSON.stringify({ oracleKey: oracle.oracleKey, error: "roundtrip.mismatch" }),
-      );
-    }
 
     const slug = slugify(oracle.oracleKey) || String(cardsN);
-    const cardHonestOk = result.honestOk === true;
-    if (cardHonestOk) {
-      honestOk++;
+    const cardClosedOk =
+      result.closedOk === true || result.honestOk === true;
+    const closedReasons = Array.isArray(result.closedReasons)
+      ? result.closedReasons
+      : Array.isArray(result.honestFailReasons)
+        ? result.honestFailReasons
+        : [];
+    if (cardClosedOk) {
+      closedOk++;
       eligible.push(slug);
+    } else {
+      failures.push(
+        JSON.stringify({
+          oracleKey: oracle.oracleKey,
+          closedReasons,
+          error: closedReasons[0] ?? "closed_fail",
+        }),
+      );
+      for (const r of closedReasons) {
+        const key = typeof r === "string" ? r : String(r);
+        closedReasonCounts.set(key, (closedReasonCounts.get(key) ?? 0) + 1);
+      }
     }
     treeIndex.push({
       slug,
       oracleKey: oracle.oracleKey,
-      roundTripOk: rtOk,
-      honestOk: cardHonestOk,
-      validateOk: ok,
+      closedOk: cardClosedOk,
       hasClause,
       typedRatio,
     });
@@ -255,10 +242,17 @@ try {
       join(treesDir, `${slug}.md`),
       renderGameLineMd(graph, {
         oracle,
-        compiled: result,
+        compiled: {
+          graph,
+          coverage: result.coverage ?? graph.coverage,
+          diagnostics: diags,
+          closedOk: cardClosedOk,
+          closedReasons,
+        },
         decompiled,
-        roundTripOk: rtOk,
-        validateOk: ok,
+        closedOk: cardClosedOk,
+        closedReasons,
+        diagnostics: diags,
         hasClause,
         hasRawClause: hasRaw,
         hasOpaqueEffect,
@@ -273,11 +267,10 @@ try {
         typedRatio,
         hasRawClause: hasRaw,
         hasClause,
-        validateOk: ok,
-        roundTripOk: rtOk,
-        honestOk: cardHonestOk,
+        closedOk: cardClosedOk,
+        closedReasons,
         tree: `trees/${slug}.md`,
-        diagnostics: (result.diagnostics ?? graph.diagnostics ?? []).length,
+        diagnostics: diags.length,
       }),
     );
   }
@@ -288,7 +281,7 @@ try {
 const typedAvg = cardsN === 0 ? 0 : typedSum / cardsN;
 const summary = {
   runId: reportRoot.split(/[/\\]/).pop(),
-  irVersion: "0.1.0",
+  irVersion: "0.3.0",
   meta: {
     createdAt: new Date().toISOString(),
     filter: { set, unique: "cards" },
@@ -298,9 +291,7 @@ const summary = {
   },
   totals: {
     cards: cardsN,
-    roundTripOk,
-    honestOk,
-    validateOk,
+    closedOk,
     typedRatioAvg: typedAvg,
     withRawClause: withRaw,
     withRawEffect,
@@ -311,8 +302,7 @@ const summary = {
   bySet: {
     [set]: {
       cards: cardsN,
-      roundTripOk,
-      honestOk,
+      closedOk,
       typedRatioAvg: typedAvg,
     },
   },
@@ -329,11 +319,10 @@ const opaqueSorted = [...opaqueGapCounts.entries()].sort(
 );
 const gapsMd =
   "# Gaps top-k\n\n" +
-  `roundTripOk: **${roundTripOk}** (${((roundTripOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) · ` +
-  `honestOk: **${honestOk}** (${((honestOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) · ` +
+  `closedOk: **${closedOk}** (${((closedOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) · ` +
   `withRawClause: **${withRaw}** · withClause: **${withClause}** · withRawEffect: **${withRawEffect}** · withOpaqueEffect: **${withOpaqueEffect}**\n\n` +
-  "## round-trip failures\n\n| count | code |\n|---:|---|\n" +
-  ([...fieldDiffCounts.entries()]
+  "## closed failures\n\n| count | reason |\n|---:|---|\n" +
+  ([...closedReasonCounts.entries()]
     .sort((a, b) => b[1] - a[1])
     .map(([s, c]) => `| ${c} | \`${s}\` |`)
     .join("\n") || "| 0 | _(none)_ |") +
@@ -363,9 +352,7 @@ const gapsMd =
 const summaryMd = `# Corpus ${set}
 
 - cards: **${cardsN}**
-- roundTripOk: **${roundTripOk}** (${((roundTripOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) ← pipeline
-- honestOk: **${honestOk}** (${((honestOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) ← promotable goldens
-- validateOk: **${validateOk}** (${((validateOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%)
+- closedOk: **${closedOk}** (${((closedOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) ← promotable goldens
 - typedRatioAvg: **${typedAvg.toFixed(3)}**
 - withClause: **${withClause}** (depth)
 - withOpaqueEffect: **${withOpaqueEffect}** (depth)
@@ -373,7 +360,7 @@ const summaryMd = `# Corpus ${set}
 - eligible: **${eligible.length}** (\`promote-set ${set}\`)
 
 See \`trees/index.md\` for per-card reports: Oracle input, compiled GameLine (tree + JSON), and decompiled Oracle.
-See \`gaps-topk.md\` for triage. Honest gate = round-trip without recoverable English.
+See \`gaps-topk.md\` for triage. Closed gate = fully typed graph + structural decompile equals oracle.
 `;
 
 await writeFile(
@@ -395,9 +382,5 @@ await writeFile(join(reportRoot, "cards.jsonl"), cardLines.join("\n") + (cardLin
 
 console.error(`wrote ${reportRoot}`);
 console.error(
-  `baseline: cards=${cardsN} roundTripOk=${roundTripOk} honestOk=${honestOk} validateOk=${validateOk} typedRatioAvg=${typedAvg.toFixed(3)} withClause=${withClause} withOpaqueEffect=${withOpaqueEffect} withRaw=${withRaw}`,
+  `baseline: cards=${cardsN} closedOk=${closedOk} typedRatioAvg=${typedAvg.toFixed(3)} withClause=${withClause} withOpaqueEffect=${withOpaqueEffect} withRaw=${withRaw}`,
 );
-
-function pct(n, d) {
-  return d === 0 ? "0.0" : ((100 * n) / d).toFixed(1);
-}

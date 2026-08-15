@@ -111,3 +111,26 @@ fn raw_gap_example_is_not_honest() {
     assert!(!report.ok);
     assert!(!report.reasons.is_empty());
 }
+
+#[test]
+fn unmatched_ability_one_oracle_snippet_diagnostic() {
+    let card = load_oracle("abomination-terrifying-titan");
+    let compiled = crate::compile(&card).unwrap();
+    let unknown_ability: Vec<_> = compiled
+        .diagnostics
+        .iter()
+        .filter(|d| d.code == "parse.unknown_ability" || d.code == "parse.unmatched_paragraph")
+        .collect();
+    assert_eq!(
+        unknown_ability.len(),
+        1,
+        "expected one ability diagnostic, got {:?}",
+        compiled.diagnostics
+    );
+    let snip = unknown_ability[0].snippet.as_deref().unwrap_or("");
+    assert!(
+        snip.contains("Power-up"),
+        "snippet should be oracle text, got {snip:?}"
+    );
+    assert_ne!(snip, "unknown");
+}

@@ -580,6 +580,7 @@ fn write_set_baseline(
     let body = json!({
         "setCode": set_code,
         "cards": cards,
+        "closedOk": honest_ok,
         "honestOk": honest_ok,
         "goldenCount": golden_count,
         "pinnedAt": iso8601_now(),
@@ -791,7 +792,11 @@ pub fn run_check_baseline(root: PathBuf, flags: Flags) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let pin_honest = pin.get("honestOk").and_then(|v| v.as_u64()).unwrap_or(0);
+    let pin_closed = pin
+        .get("closedOk")
+        .or_else(|| pin.get("honestOk"))
+        .and_then(|v| v.as_u64())
+        .unwrap_or(0);
     let pin_golden = pin.get("goldenCount").and_then(|v| v.as_u64()).unwrap_or(0);
 
     let cache = corpora_sets_dir(&root).join(&set_code).join("cards.jsonl");
@@ -800,7 +805,7 @@ pub fn run_check_baseline(root: PathBuf, flags: Flags) -> ExitCode {
         return ExitCode::from(2);
     }
     let text = fs::read_to_string(&cache).unwrap();
-    let mut live_honest = 0u64;
+    let mut live_closed = 0u64;
     for line in text.lines() {
         let line = line.trim();
         if line.is_empty() {
@@ -812,8 +817,8 @@ pub fn run_check_baseline(root: PathBuf, flags: Flags) -> ExitCode {
         let Some(card) = mtg_compiler::scryfall_to_oracle(&raw) else {
             continue;
         };
-        if mtg_compiler::honest_ok(&card).map(|r| r.ok).unwrap_or(false) {
-            live_honest += 1;
+        if mtg_compiler::closed_ok(&card).map(|r| r.ok).unwrap_or(false) {
+            live_closed += 1;
         }
     }
     let live_golden = mtg_compiler::discover_fixtures(&root)
@@ -830,9 +835,9 @@ pub fn run_check_baseline(root: PathBuf, flags: Flags) -> ExitCode {
         .count() as u64;
 
     eprintln!(
-        "baseline {set_code}: pin honestOk={pin_honest} goldenCount={pin_golden}; live honestOk={live_honest} goldenCount={live_golden}"
+        "baseline {set_code}: pin closedOk={pin_closed} goldenCount={pin_golden}; live closedOk={live_closed} goldenCount={live_golden}"
     );
-    if live_honest < pin_honest || live_golden < pin_golden {
+    if live_closed < pin_closed || live_golden < pin_golden {
         eprintln!("FAIL: live counts below pin");
         return ExitCode::FAILURE;
     }

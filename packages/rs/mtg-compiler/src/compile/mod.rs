@@ -70,27 +70,27 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
         match try_match_paragraph(para, &ctx) {
             Some((m, diags)) => {
                 diagnostics.extend(diags);
-                let mut stamped = Vec::new();
                 for a in m.abilities {
+                    let ab_path = format!("{path}[{}]", abilities.len());
                     if can_emit_ability(&a, &emit_ctx) {
-                        stamped.push(a);
+                        abilities.push(a);
                     } else {
                         diagnostics.push(crate::ir::Diagnostic::unknown_ability(
                             &card.oracle_key,
-                            path,
+                            &ab_path,
                             para,
                         ));
-                        stamped.push(Ability::Unknown);
+                        abilities.push(Ability::Unknown);
                     }
                 }
-                abilities.extend(stamped);
                 extra_use.extend(m.use_lines);
                 if let Some(patch) = m.cost_patch {
                     cost_patch = Some(patch);
                 }
             }
             None => {
-                let (node, diag) = raw_clause(para, card, path);
+                let ab_path = format!("{path}[{}]", abilities.len());
+                let (node, diag) = raw_clause(para, card, &ab_path);
                 abilities.push(node);
                 diagnostics.push(diag);
             }

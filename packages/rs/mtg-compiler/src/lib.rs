@@ -25,7 +25,9 @@ pub use error::{Error, Result};
 pub use fixture_paths::{discover_fixtures, find_fixture, FixtureDir};
 pub use fixture_status::{classify, leftovers, FixtureClass, FixtureStatus};
 pub use harness::HarnessMeta;
-pub use honest::{honest_ok, strip_recoverable_text, HonestReport};
+pub use honest::{
+    closed_ok, honest_ok, strip_recoverable_text, ClosedReason, ClosedReport, HonestReport,
+};
 pub use ir::{Ability, CompileResult, Coverage, Diagnostic, GameLine, PlayLine, IR_VERSION};
 pub use oracle::{normalize_oracle, scryfall_to_oracle, slugify, CardFace, CardOracle};
 

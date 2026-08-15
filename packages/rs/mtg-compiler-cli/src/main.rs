@@ -190,8 +190,18 @@ fn run_compile(path: &str) -> ExitCode {
                 }
             };
             if let Some(obj) = out.as_object_mut() {
+                obj.insert("closedOk".into(), json!(honest.ok));
+                obj.insert("closedReasons".into(), json!(honest.reasons));
+                // Compat aliases for older corpus scripts.
                 obj.insert("honestOk".into(), json!(honest.ok));
-                obj.insert("honestFailReasons".into(), json!(honest.reasons));
+                obj.insert(
+                    "honestFailReasons".into(),
+                    json!(honest.reason_codes()),
+                );
+                // Single diagnostics list: clear duplicate on graph.
+                if let Some(graph) = obj.get_mut("graph").and_then(|g| g.as_object_mut()) {
+                    graph.remove("diagnostics");
+                }
             }
             match serde_json::to_string(&out) {
                 Ok(s) => {

@@ -8,8 +8,9 @@
  *   oracle?: object,
  *   compiled?: object,
  *   decompiled?: object,
- *   roundTripOk?: boolean,
- *   validateOk?: boolean,
+ *   closedOk?: boolean,
+ *   closedReasons?: unknown[],
+ *   diagnostics?: object[],
  *   hasClause?: boolean,
  *   hasRawClause?: boolean,
  *   hasOpaqueEffect?: boolean,
@@ -18,8 +19,7 @@
 export function renderGameLineMd(graph, meta = {}) {
   const name = graph?.name ?? graph?.oracleKey ?? meta.oracle?.oracleKey ?? "(unknown)";
   const flags = [
-    flag("roundTrip", meta.roundTripOk),
-    flag("validate", meta.validateOk),
+    flag("closed", meta.closedOk),
     meta.hasClause ? "clause" : null,
     meta.hasRawClause ? "raw_clause" : null,
     meta.hasOpaqueEffect ? "opaque" : null,
@@ -34,6 +34,7 @@ export function renderGameLineMd(graph, meta = {}) {
   ].filter(Boolean);
 
   const compiled = meta.compiled ?? graph;
+  const diags = meta.diagnostics ?? compiled?.diagnostics ?? [];
 
   const lines = [
     `# ${name}`,
@@ -42,6 +43,9 @@ export function renderGameLineMd(graph, meta = {}) {
     headerBits.length ? `- ${headerBits.join(" · ")}` : null,
     graph?.keywords?.length ? `- keywords: ${graph.keywords.join(", ")}` : null,
     coverageLine(graph?.coverage),
+    meta.closedReasons?.length
+      ? `- reasons: ${meta.closedReasons.map((r) => `\`${typeof r === "string" ? r : JSON.stringify(r)}\``).join(", ")}`
+      : null,
     "",
     "## Oracle (input)",
     "",
@@ -59,6 +63,17 @@ export function renderGameLineMd(graph, meta = {}) {
     "",
     ...jsonBlock(compiled),
     "",
+    ...(diags.length
+      ? [
+          "## Diagnostics",
+          "",
+          ...diags.map(
+            (d) =>
+              `- \`${d.code}\` @ \`${d.path ?? "?"}\` — ${d.snippet ? `"${String(d.snippet).replace(/"/g, '\\"')}"` : d.message}`,
+          ),
+          "",
+        ]
+      : []),
     "## Decompiled (output)",
     "",
     ...jsonBlock(meta.decompiled),
@@ -69,15 +84,14 @@ export function renderGameLineMd(graph, meta = {}) {
 }
 
 /**
- * @param {Array<{slug: string, oracleKey: string, roundTripOk?: boolean, validateOk?: boolean, hasClause?: boolean, typedRatio?: number}>} rows
+ * @param {Array<{slug: string, oracleKey: string, closedOk?: boolean, hasClause?: boolean, typedRatio?: number}>} rows
  * @param {string} set
  */
 export function renderTreeIndexMd(rows, set) {
   const body = rows
     .map((r) => {
       const marks = [
-        r.roundTripOk === false ? "RT✗" : "RT✓",
-        r.validateOk === false ? "val✗" : "val✓",
+        r.closedOk === false ? "closed✗" : "closed✓",
         r.hasClause ? "clause" : "",
       ]
         .filter(Boolean)
