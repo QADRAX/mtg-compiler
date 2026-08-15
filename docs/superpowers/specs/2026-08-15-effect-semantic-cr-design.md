@@ -120,7 +120,7 @@ This separates **pipeline pass** from **semantic typedness** without breaking ho
 |------------|-------------------|--------|-----------|
 | `DrawFor` | `DrawCards` + `quantity: ForEach` | `Quantity` / `Count` | Yes — remove `DrawFor` |
 | `TeamworkInstead` | `InsteadOf { when: Teamwork, effects }` (or keep kind + nested effects) | nested `Effect[]` | Prefer nested effects; kind may remain as wrapper |
-| `VariablePump` | `Pump` + `x: Option<XDef>` + `Duration` | `XDef`, `ObjectMatch`, `Duration` | Prefer extend `Pump`; remove `VariablePump` if possible |
+| `VariablePump` | `Pump` + `PumpAxis` + `x: Option<XDef>` | `XDef`, `ObjectMatch`, `Duration` (UEOT bool retained wave 2) | **Yes — remove `VariablePump`** |
 | `BecomesCopy` | structured `BecomesCopy` | `CopySpec`, `Duration` | No |
 | `Copy` | shared `CopySpec` | `CopySpec` | Unify where spell/ability copy fits |
 | `Becomes` | structured `Becomes` | `TypeChange`, `Duration` | No |
@@ -138,7 +138,7 @@ This separates **pipeline pass** from **semantic typedness** without breaking ho
 |------|--------|------------------------------|
 | **0** | Infra: `Duration`, `XDef`, opaque radar for keep-text A, strip policy docs/tests | unit tests |
 | **1** | `DrawFor` → `DrawCards`+ForEach; `TeamworkInstead` → nested `effects` | Misty Knight; Team Tactics, Earth’s Mightiest Heroes, Cruel Alliance |
-| **2** | `VariablePump` (+ optional `GainControl` → `Duration`) | Captain America Wings of Freedom, War Machine |
+| **2** | `VariablePump` → `Pump` + `PumpAxis` + `XDef` (UEOT bool kept) | Captain America Wings of Freedom, War Machine |
 | **3** | `CopySpec` → `BecomesCopy` / `Copy` | Absorbing Man, Taskmaster, Shuri, Secret Invasion; Fin Fang Foom, Echo |
 | **4** | `TypeChange` → `Becomes`; Continuous slices | Iron Man Armor, Reptil; Frozen in Ice, Storm Windrider, Captain Mar-Vell |
 | **5** | Zone verbs: Look / Reveal / Search / Return / Counter | H.E.R.B.I.E., Cosmic Cube, Avengers Tower; Chord of Calling, Evolving Wilds |
@@ -198,13 +198,33 @@ Do not claim fully typed until except is structured or proven unnecessary for an
 
 ## Open choices (lock in implementation plan)
 
-1. `TeamworkInstead` keep as wrapper kind vs generic `InsteadOf { when }`.
-2. `VariablePump` fields on `Pump` vs dedicated kind with typed fields.
+1. `TeamworkInstead` → later became `IfCast` (cast-modifiers) — closed.
+2. **`VariablePump` → extend `Pump` with `PumpAxis` + `x`** — **locked wave 2** (delete `VariablePump`).
 3. `CopySpec.source`: `ObjectRef` vs `ObjectMatch`.
 4. `LookOrReveal`: split kinds vs one kind + `mode`.
 5. Whether wave 0 changes strip **before** any kind is fully typed (radar-only) or only when first typed shapes land.
 
-**Defaults unless overruled:** keep `TeamworkInstead` as wrapper + nested effects; extend `Pump` with `x`; `CopySpec.source` as `ObjectMatch` when “target …” / “up to one target …”, else `ObjectRef`; split `Look`/`Reveal` when emitting differs; wave 0 = types + radar + tests, strip policy applies as kinds gain structure.
+### Wave 2 locked IR (`PumpAxis`)
+
+```rust
+pub enum PumpAxis {
+    Fixed { n: i64 },
+    X { sign: i8 }, // +1 => +X, -1 => -X
+}
+
+Pump {
+    power: PumpAxis,
+    toughness: PumpAxis,
+    filter: ObjectFilter,
+    x: Option<XDef>,
+    until_end_of_turn: bool,
+    text: Option<String>, // residual only
+}
+```
+
+Anchors: War Machine `+X/+0` + power of name; Captain America `+X/+X` + toughness of name.
+
+**Defaults unless overruled:** extend `Pump` with `PumpAxis`/`x`; `CopySpec.source` as `ObjectMatch` when “target …” / “up to one target …”, else `ObjectRef`; split `Look`/`Reveal` when emitting differs; wave 0 = types + radar + tests, strip policy applies as kinds gain structure.
 
 ## Spec self-review
 
