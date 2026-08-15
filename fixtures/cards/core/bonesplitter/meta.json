@@ -1,9 +1,17 @@
 {
+  "compileGolden": true,
+  "crRefs": [
+    "702.6"
+  ],
+  "harnessFor": [
+    "activated.equip",
+    "static.aura_equip_grant"
+  ],
   "id": "bonesplitter",
-  "harnessFor": ["activated.equip", "static.aura_equip_grant"],
-  "patterns": ["static.aura_equip_grant", "activated.equip"],
   "notes": "Equipment: Equipped creature gets +N/+M + Equip.",
-  "roundTrip": "partial",
-  "compileGolden": false,
-  "crRefs": ["702.6"]
+  "patterns": [
+    "static.aura_equip_grant",
+    "activated.equip"
+  ],
+  "roundTrip": "partial"
 }

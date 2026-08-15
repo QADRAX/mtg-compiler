@@ -187,3 +187,59 @@ fn emits_two_colorless_creatures() {
 fn emits_ward_2() {
     assert_eq!(emit_keyword_slug("ward_2").as_deref(), Some("Ward {2}"));
 }
+
+#[test]
+fn emits_destroy_target_creature() {
+    let e = Effect::Destroy {
+        filter: "target creature".into(),
+    };
+    let ctx = EmitCtx::default();
+    assert_eq!(emit_effect(&e, &ctx).as_deref(), Some("destroy target creature"));
+}
+
+#[test]
+fn emits_pump_ueot() {
+    let e = Effect::Pump {
+        power: 2,
+        toughness: 2,
+        filter: "target creature".into(),
+        until_end_of_turn: true,
+    };
+    let ctx = EmitCtx::default();
+    assert_eq!(
+        emit_effect(&e, &ctx).as_deref(),
+        Some("target creature gets +2/+2 until end of turn")
+    );
+}
+
+#[test]
+fn emits_pacifism_static() {
+    let a = Ability::StaticAbility {
+        name: None,
+        layer: None,
+        condition: None,
+        restrictions: vec![],
+        effects: vec![Effect::CantAttackOrBlock {
+            to: EffectTo::EnchantedCreature,
+        }],
+        oracle_paragraph: None,
+    };
+    let ctx = EmitCtx::default();
+    assert_eq!(
+        emit_ability(&a, &ctx).as_deref(),
+        Some("Enchanted creature can't attack or block.")
+    );
+}
+
+#[test]
+fn emits_sacrifice_self_creature() {
+    let types = vec!["creature".into()];
+    let ctx = EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+    };
+    assert_eq!(
+        emit_effect(&Effect::SacrificeSelf, &ctx).as_deref(),
+        Some("sacrifice this creature")
+    );
+}

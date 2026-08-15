@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Giant Growth",
+  "name": "Giant Growth",
+  "manaCost": "{G}",
+  "cmc": 1.0,
+  "typeLine": "Instant",
+  "oracleText": "Target creature gets +3/+3 until end of turn.",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

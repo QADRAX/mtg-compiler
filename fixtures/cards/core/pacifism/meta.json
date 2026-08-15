@@ -1,9 +1,18 @@
 {
+  "compileGolden": true,
+  "crRefs": [
+    "303.4",
+    "702.5"
+  ],
+  "harnessFor": [
+    "ability.enchant",
+    "static.aura_equip_grant"
+  ],
   "id": "pacifism",
-  "harnessFor": ["ability.enchant", "static.aura_equip_grant"],
-  "patterns": ["ability.enchant", "static.aura_equip_grant"],
   "notes": "Aura: Enchant creature + can't attack or block.",
-  "roundTrip": "partial",
-  "compileGolden": false,
-  "crRefs": ["303.4", "702.5"]
+  "patterns": [
+    "ability.enchant",
+    "static.aura_equip_grant"
+  ],
+  "roundTrip": "partial"
 }

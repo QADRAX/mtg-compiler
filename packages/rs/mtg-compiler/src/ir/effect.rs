@@ -118,6 +118,21 @@ pub enum Effect {
         anytime: bool,
     },
     SacrificeSelf,
+    /// `discard a card` / `discard N cards` / `discard your hand`.
+    Discard {
+        amount: i64,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        your_hand: bool,
+    },
+    /// `sacrifice a creature` / similar short filters (not self).
+    Sacrifice {
+        filter: String,
+    },
+    /// `return … from your graveyard to your hand`.
+    ReturnToHand {
+        filter: String,
+        from: String,
+    },
     /// Compiled opaque clause (oracle text retained; primary verb tagged).
     Clause {
         #[serde(default, skip_serializing_if = "Option::is_none")]

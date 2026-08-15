@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Crowd of True Believers",
+  "name": "Crowd of True Believers",
+  "manaCost": "{W}",
+  "cmc": 1.0,
+  "typeLine": "Creature — Human Citizen",
+  "oracleText": "{T}: Target creature you control that's attacking alone gets +1/+0 until end of turn. You gain 1 life.",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [],
+  "power": "1",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

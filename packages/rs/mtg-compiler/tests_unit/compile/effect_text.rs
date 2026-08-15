@@ -195,3 +195,51 @@ fn with_non_keyword_stays_opaque() {
         other => panic!("{other:?}"),
     }
 }
+
+#[test]
+fn discard_a_card() {
+    let fx = parse_effect_text("Discard a card");
+    assert!(matches!(
+        fx[0],
+        Effect::Discard {
+            amount: 1,
+            your_hand: false
+        }
+    ));
+}
+
+#[test]
+fn discard_your_hand() {
+    let fx = parse_effect_text("Discard your hand.");
+    assert!(matches!(fx[0], Effect::Discard { your_hand: true, .. }));
+}
+
+#[test]
+fn sacrifice_a_creature() {
+    let fx = parse_effect_text("Sacrifice a creature");
+    assert!(matches!(
+        &fx[0],
+        Effect::Sacrifice { filter } if filter == "a creature"
+    ));
+}
+
+#[test]
+fn return_creature_from_gy() {
+    let fx = parse_effect_text(
+        "Return target creature card from your graveyard to your hand",
+    );
+    assert!(matches!(
+        &fx[0],
+        Effect::ReturnToHand { filter, from }
+            if filter == "target creature card" && from == "graveyard"
+    ));
+}
+
+#[test]
+fn gains_flying_ueot() {
+    let fx = parse_effect_text("This creature gains flying until end of turn");
+    assert!(matches!(
+        &fx[0],
+        Effect::GrantKeyword { keyword, .. } if keyword == "flying"
+    ));
+}

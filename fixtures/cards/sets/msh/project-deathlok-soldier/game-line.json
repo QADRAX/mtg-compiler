@@ -1,0 +1,64 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Project Deathlok Soldier",
+  "name": "Project Deathlok Soldier",
+  "layout": "normal",
+  "typeLine": "Artifact Creature — Zombie Soldier",
+  "colorIdentity": [
+    "B"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{B}",
+      "costs": {
+        "manaCost": "{B}",
+        "manaValue": 1.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Project Deathlok Soldier",
+          "supertypes": [],
+          "types": [
+            "artifact",
+            "creature"
+          ],
+          "subtypes": [
+            "Zombie",
+            "Soldier"
+          ],
+          "power": "1",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{2}{B}"
+            },
+            "effects": [
+              {
+                "kind": "return_to_hand",
+                "filter": "this card",
+                "from": "graveyard"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

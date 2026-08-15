@@ -72,19 +72,28 @@ fn looks_static(lower: &str) -> bool {
 
 fn parse_effects(body: &str, lower: &str) -> Vec<Effect> {
     // Heroes/Creatures you control get +N/+M
-    if let Some(rest) = lower
-        .strip_prefix("heroes you control get ")
-        .or_else(|| lower.strip_prefix("creatures you control get "))
-        .or_else(|| lower.strip_prefix("villains you control get "))
-    {
-        if let Some((p, t)) = parse_pt_token(rest) {
-            return vec![Effect::ModifyPt {
-                power: p,
-                toughness: t,
-                to: EffectTo::Filter {
-                    you_and_other: "controlled".into(),
-                },
-            }];
+    for prefix in [
+        "heroes you control get ",
+        "creatures you control get ",
+        "villains you control get ",
+        "other merfolk you control get ",
+    ] {
+        if let Some(rest) = lower.strip_prefix(prefix) {
+            if let Some((p, t)) = parse_pt_token(rest) {
+                let subject_len = prefix.len() - " get ".len();
+                let subject = body
+                    .get(..subject_len)
+                    .unwrap_or(&prefix[..subject_len])
+                    .trim()
+                    .to_string();
+                return vec![Effect::ModifyPt {
+                    power: p,
+                    toughness: t,
+                    to: EffectTo::Filter {
+                        you_and_other: subject,
+                    },
+                }];
+            }
         }
     }
     crate::compile::parse_effect_text(body)

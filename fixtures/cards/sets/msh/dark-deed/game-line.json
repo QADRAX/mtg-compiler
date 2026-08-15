@@ -1,0 +1,59 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Dark Deed",
+  "name": "Dark Deed",
+  "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "B"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{B}",
+      "costs": {
+        "manaCost": "{1}{B}",
+        "manaValue": 2.0
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Dark Deed",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "pump",
+                "power": -4,
+                "toughness": -4,
+                "filter": "Target creature",
+                "untilEndOfTurn": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

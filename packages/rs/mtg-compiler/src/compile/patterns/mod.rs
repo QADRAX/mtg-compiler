@@ -141,7 +141,7 @@ pub fn try_match_paragraph(
     }
     if is_keyword_only_line(&match_text, ctx.card) {
         let mut abilities = vec![Ability::KeywordLine {
-            text: paragraph.trim().to_string(),
+            text: match_text.clone(),
         }];
         abilities.extend(keyword_nodes_from_line(&match_text, ctx.card));
         return Some((
@@ -233,3 +233,7 @@ pub fn keyword_nodes_from_line(stripped: &str, card: &CardOracle) -> Vec<Ability
         .map(|p| Ability::keyword(p.replace(' ', "_")))
         .collect()
 }
+
+#[cfg(test)]
+#[path = "../../../tests_unit/compile/patterns/keyword_line_reminders.rs"]
+mod keyword_line_reminders_tests;

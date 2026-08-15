@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "crowd-of-true-believers",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

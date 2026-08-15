@@ -1,8 +1,8 @@
 //! Shared oracle-effect text → typed `Effect` list (never emits `raw_effect`).
 
 use crate::ir::{
-    Ability, AsPermanent, Count, Effect, ObjectFilter, ObjectRef, ObjectState, Quantity, Recipient,
-    Restriction, Target, TargetFilter,
+    Ability, AsPermanent, Count, Effect, EffectTo, ObjectFilter, ObjectRef, ObjectState, Quantity,
+    Recipient, Restriction, Target, TargetFilter,
 };
 
 /// Parses one or more effect sentences into typed IR.
@@ -204,6 +204,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         }]);
     }
     if lower.starts_with("return ") {
+        if let Some(fx) = try_return_to_hand(&lower, text) {
+            return Some(vec![fx]);
+        }
         return Some(vec![Effect::Return {
             text: text.to_string(),
         }]);
@@ -245,6 +248,15 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if lower.starts_with("sacrifice this") || lower == "sacrifice it" {
         return Some(vec![Effect::SacrificeSelf]);
     }
+    if let Some(fx) = try_sacrifice(&lower, text) {
+        return Some(vec![fx]);
+    }
+    if let Some(fx) = try_discard(&lower) {
+        return Some(vec![fx]);
+    }
+    if let Some(fx) = try_gains_keyword_ueot(&lower, text) {
+        return Some(vec![fx]);
+    }
     if lower.starts_with("copy ") {
         return Some(vec![Effect::Copy {
             text: text.to_string(),
@@ -252,6 +264,106 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     }
 
     None
+}
+
+fn try_discard(lower: &str) -> Option<Effect> {
+    let lower = lower.trim().trim_end_matches('.');
+    if lower == "discard your hand" {
+        return Some(Effect::Discard {
+            amount: 0,
+            your_hand: true,
+        });
+    }
+    if lower == "discard a card" {
+        return Some(Effect::Discard {
+            amount: 1,
+            your_hand: false,
+        });
+    }
+    if let Some(rest) = lower.strip_prefix("discard ") {
+        if let Some(n_part) = rest.strip_suffix(" cards") {
+            let n = number_after(n_part)?;
+            if n > 0 {
+                return Some(Effect::Discard {
+                    amount: n,
+                    your_hand: false,
+                });
+            }
+        }
+    }
+    None
+}
+
+fn try_sacrifice(lower: &str, text: &str) -> Option<Effect> {
+    let lower = lower.trim().trim_end_matches('.');
+    let rest = lower.strip_prefix("sacrifice ")?;
+    if rest.starts_with("this") || rest == "it" {
+        return None;
+    }
+    if rest.contains(" unless") || rest.contains(',') || rest.contains(" if ") {
+        return None;
+    }
+    // Keep filters short (article + type / simple noun phrase).
+    if rest.len() > 48 {
+        return None;
+    }
+    Some(Effect::Sacrifice {
+        filter: text["sacrifice ".len()..].trim().trim_end_matches('.').to_string(),
+    })
+}
+
+fn try_return_to_hand(lower: &str, text: &str) -> Option<Effect> {
+    let lower = lower.trim().trim_end_matches('.');
+    const SUFFIX: &str = " from your graveyard to your hand";
+    let head = lower.strip_prefix("return ")?.strip_suffix(SUFFIX)?;
+    if head.is_empty() || head.contains(',') {
+        return None;
+    }
+    let filter = text
+        .get("return ".len()..)
+        .and_then(|s| {
+            let l = s.to_ascii_lowercase();
+            let idx = l.find(SUFFIX)?;
+            Some(s[..idx].trim().to_string())
+        })
+        .unwrap_or_else(|| head.to_string());
+    Some(Effect::ReturnToHand {
+        filter,
+        from: "graveyard".into(),
+    })
+}
+
+fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Effect> {
+    let lower = lower.trim().trim_end_matches('.');
+    if !lower.contains(" until end of turn") {
+        return None;
+    }
+    let idx = lower.find(" gains ")?;
+    let subject = text[..text.len().min(idx)].trim();
+    let after = &lower[idx + " gains ".len()..];
+    let kw_part = after.strip_suffix(" until end of turn")?;
+    if kw_part.contains(" and ") || kw_part.contains(',') {
+        return None; // multi-keyword: later oleada
+    }
+    let keyword = kw_part.trim().replace(' ', "_");
+    if keyword.is_empty() {
+        return None;
+    }
+    let to = match subject.to_ascii_lowercase().as_str() {
+        "this creature" | "it" => EffectTo::Filter {
+            you_and_other: subject.to_string(),
+        },
+        "target creature" => EffectTo::Filter {
+            you_and_other: "target creature".into(),
+        },
+        "enchanted creature" => EffectTo::EnchantedCreature,
+        "equipped creature" => EffectTo::EquippedCreature,
+        _ if !subject.is_empty() && subject.len() <= 40 => EffectTo::Filter {
+            you_and_other: subject.to_string(),
+        },
+        _ => return None,
+    };
+    Some(Effect::GrantKeyword { keyword, to })
 }
 
 fn try_create(text: &str) -> Option<Effect> {
@@ -610,7 +722,20 @@ fn try_pump(lower: &str, text: &str) -> Option<Effect> {
     let after = after
         .strip_prefix(" gets ")
         .or_else(|| after.strip_prefix(" get "))?;
-    let (power, toughness, _) = parse_pt(after)?;
+    let (power, toughness, rest) = parse_pt(after)?;
+    let rest = rest
+        .trim()
+        .trim_start_matches(',')
+        .trim()
+        .strip_prefix("until end of turn")
+        .unwrap_or(rest.trim())
+        .trim()
+        .trim_start_matches(',')
+        .trim();
+    // Refuse compound payloads ("… and gains hexproof", etc.) — keep as Clause.
+    if !rest.is_empty() {
+        return None;
+    }
     let filter = text[..text.len().min(idx)]
         .trim()
         .trim_end_matches(',')

@@ -87,12 +87,15 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
                 {
                     // Fully typed abilities need no KeywordLine sidecar.
                     if !stamped.iter().any(|a| can_emit_ability(a, &emit_ctx)) {
-                        stamped.insert(
-                            0,
-                            Ability::KeywordLine {
-                                text: para.clone(),
-                            },
-                        );
+                        let line = crate::compile::paragraph::strip_reminders(para);
+                        if !line.is_empty() {
+                            stamped.insert(
+                                0,
+                                Ability::KeywordLine {
+                                    text: line,
+                                },
+                            );
+                        }
                     }
                 }
                 abilities.extend(stamped);

@@ -1,0 +1,59 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Giant Growth",
+  "name": "Giant Growth",
+  "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "G"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{G}",
+      "costs": {
+        "manaCost": "{G}",
+        "manaValue": 1.0
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Giant Growth",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "pump",
+                "power": 3,
+                "toughness": 3,
+                "filter": "Target creature",
+                "untilEndOfTurn": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

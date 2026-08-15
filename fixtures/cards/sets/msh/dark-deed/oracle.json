@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Dark Deed",
+  "name": "Dark Deed",
+  "manaCost": "{1}{B}",
+  "cmc": 2.0,
+  "typeLine": "Instant",
+  "oracleText": "Target creature gets -4/-4 until end of turn.",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

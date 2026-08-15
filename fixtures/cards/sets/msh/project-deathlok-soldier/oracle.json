@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Project Deathlok Soldier",
+  "name": "Project Deathlok Soldier",
+  "manaCost": "{B}",
+  "cmc": 1.0,
+  "typeLine": "Artifact Creature — Zombie Soldier",
+  "oracleText": "{2}{B}: Return this card from your graveyard to your hand.",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [],
+  "power": "1",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,8 +1,8 @@
 //! Typed GameLine → oracle wording (no recoverable English required).
 
 use crate::ir::{
-    Ability, ActivationCosts, AsPermanent, Count, Effect, Mode, Modal, ObjectRef, Quantity,
-    Restriction, TriggerEvent,
+    Ability, ActivationCosts, AsPermanent, Count, Effect, EffectTo, Mode, Modal, ObjectRef,
+    Quantity, Restriction, TriggerEvent,
 };
 
 /// Source permanent types for `this enchantment` / `this creature` phrasing.
@@ -132,6 +132,14 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             ..
         } if effects.is_empty() && restrictions.as_slice() == [Restriction::MustAttack] => {
             Some(must_attack_quote().to_string())
+        }
+        Ability::StaticAbility {
+            restrictions,
+            effects,
+            condition: None,
+            ..
+        } if restrictions.is_empty() && !effects.is_empty() => {
+            emit_static_grants(effects, ctx)
         }
         _ => None,
     }
@@ -334,7 +342,23 @@ fn emit_effects_sentence(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
         .iter()
         .map(|e| emit_effect(e, ctx))
         .collect::<Option<Vec<_>>>()?;
-    join_effect_parts(&parts).map(|s| capitalize_first(&s))
+    // Spell/activated bodies are usually separate sentences, not "then".
+    join_effect_sentences(&parts)
+}
+
+fn join_effect_sentences(parts: &[String]) -> Option<String> {
+    match parts {
+        [] => None,
+        [one] => Some(ensure_sentence_period(&capitalize_first(one))),
+        many => {
+            let joined = many
+                .iter()
+                .map(|p| ensure_sentence_period(&capitalize_first(p)))
+                .collect::<Vec<_>>()
+                .join(" ");
+            Some(joined)
+        }
+    }
 }
 
 fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
@@ -366,10 +390,166 @@ fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         } else {
             format!("mill {amount} cards")
         }),
+        Effect::Destroy { filter } => Some(format!("destroy {filter}")),
+        Effect::Exile { filter } => Some(format!("exile {filter}")),
+        Effect::Pump {
+            power,
+            toughness,
+            filter,
+            until_end_of_turn,
+        } => {
+            let pt = format_pt(*power, *toughness);
+            let verb = get_verb(filter);
+            let mut s = format!("{filter} {verb} {pt}");
+            if *until_end_of_turn {
+                s.push_str(" until end of turn");
+            }
+            Some(s)
+        }
+        Effect::GrantKeyword { keyword, to } => {
+            let subject = emit_effect_to(to)?;
+            let kw = emit_keyword_slug(keyword)
+                .map(|s| lowercase_first(&s))
+                .unwrap_or_else(|| keyword.replace('_', " "));
+            Some(format!("{subject} gains {kw} until end of turn"))
+        }
+        Effect::ModifyPt {
+            power,
+            toughness,
+            to,
+        } => {
+            let subject = emit_effect_to(to)?;
+            let pt = format_pt(*power, *toughness);
+            let verb = get_verb(&subject);
+            Some(format!("{subject} {verb} {pt}"))
+        }
+        Effect::CantAttackOrBlock { to } => {
+            let subject = emit_effect_to(to)?;
+            Some(format!("{subject} can't attack or block"))
+        }
+        Effect::SacrificeSelf => {
+            let noun = source_noun(ctx);
+            Some(format!("sacrifice this {noun}"))
+        }
+        Effect::Discard {
+            your_hand: true,
+            ..
+        } => Some("discard your hand".into()),
+        Effect::Discard {
+            amount: 1,
+            your_hand: false,
+        } => Some("discard a card".into()),
+        Effect::Discard {
+            amount: n,
+            your_hand: false,
+        } => Some(match *n {
+            2 => "discard two cards".into(),
+            3 => "discard three cards".into(),
+            n => format!("discard {n} cards"),
+        }),
+        Effect::Sacrifice { filter } => Some(format!("sacrifice {filter}")),
+        Effect::ReturnToHand { filter, from } => {
+            Some(format!("return {filter} from your {from} to your hand"))
+        }
         // Clause retains recoverable English — never treat as typed emit.
         Effect::Clause { .. } => None,
         _ => None,
     }
+}
+
+fn format_pt(power: i64, toughness: i64) -> String {
+    let neg = power < 0 || toughness < 0;
+    format!("{}/{}", format_pt_half(power, neg), format_pt_half(toughness, neg))
+}
+
+fn format_pt_half(n: i64, neg_context: bool) -> String {
+    if n > 0 {
+        format!("+{n}")
+    } else if n < 0 {
+        n.to_string()
+    } else if neg_context {
+        "-0".into()
+    } else {
+        "+0".into()
+    }
+}
+
+fn get_verb(subject: &str) -> &'static str {
+    let s = subject.to_ascii_lowercase();
+    // Plural subjects: "creatures you control", "Heroes you control", "Other Merfolk…"
+    if s.starts_with("creatures ")
+        || s.starts_with("heroes ")
+        || s.starts_with("other ")
+        || s.contains("creatures you control")
+        || s.contains("heroes you control")
+        || s.contains("merfolk you control")
+    {
+        "get"
+    } else {
+        "gets"
+    }
+}
+
+fn emit_effect_to(to: &EffectTo) -> Option<String> {
+    match to {
+        EffectTo::EnchantedCreature => Some("enchanted creature".into()),
+        EffectTo::EquippedCreature => Some("equipped creature".into()),
+        EffectTo::Filter { you_and_other } => Some(you_and_other.clone()),
+    }
+}
+
+fn emit_static_grants(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
+    // Pacifism / Bonesplitter style: one subject, multiple grant fragments.
+    if let [Effect::CantAttackOrBlock { to }] = effects {
+        let subject = emit_effect_to(to)?;
+        return Some(capitalize_first(&format!(
+            "{subject} can't attack or block."
+        )));
+    }
+    // Enchanted/equipped creature gets +N/+M [and has keywords…]
+    let (subject, rest) = match effects.first() {
+        Some(Effect::ModifyPt { to, power, toughness }) => {
+            let subject = emit_effect_to(to)?;
+            let pt = format_pt(*power, *toughness);
+            let verb = get_verb(&subject);
+            (subject, format!("{verb} {pt}"))
+        }
+        Some(Effect::GrantKeyword { to, keyword }) if effects.len() == 1 => {
+            let subject = emit_effect_to(to)?;
+            let kw = emit_keyword_slug(keyword)
+                .map(|s| lowercase_first(&s))
+                .unwrap_or_else(|| keyword.replace('_', " "));
+            return Some(capitalize_first(&format!("{subject} has {kw}.")));
+        }
+        _ => {
+            return emit_effects_sentence(effects, ctx);
+        }
+    };
+    let mut body = rest;
+    for e in effects.iter().skip(1) {
+        match e {
+            Effect::GrantKeyword { keyword, to: t2 } => {
+                let _ = emit_effect_to(t2)?;
+                let kw = emit_keyword_slug(keyword)
+                    .map(|s| lowercase_first(&s))
+                    .unwrap_or_else(|| keyword.replace('_', " "));
+                if body.contains(" has ") {
+                    body.push_str(" and ");
+                    body.push_str(&kw);
+                } else {
+                    body.push_str(" and has ");
+                    body.push_str(&kw);
+                }
+            }
+            Effect::ModifyPt { .. } => return None,
+            _ => {
+                let frag = emit_effect(e, ctx)?;
+                body.push_str(" and ");
+                body.push_str(&lowercase_first(&frag));
+            }
+        }
+    }
+    Some(capitalize_first(&format!("{subject} {body}.")))
 }
 
 fn emit_add_mana(mana: &str, spend_only: Option<&str>) -> Option<String> {

@@ -52,8 +52,7 @@
                 "kind": "surveil",
                 "amount": 1
               }
-            ],
-            "oracleParagraph": "Destroy target creature. Surveil 1. (Look at the top card of your library. You may put it into your graveyard.)"
+            ]
           }
         ]
       }
