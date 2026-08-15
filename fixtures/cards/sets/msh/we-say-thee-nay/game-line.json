@@ -1,0 +1,72 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "We Say Thee Nay!",
+  "name": "We Say Thee Nay!",
+  "layout": "normal",
+  "typeLine": "Instant — Arcane",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Teamwork"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{U}",
+      "costs": {
+        "manaCost": "{1}{U}",
+        "manaValue": 2.0,
+        "additional": {
+          "kind": "teamwork",
+          "power": 2
+        }
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "We Say Thee Nay!",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [
+            "Arcane"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Teamwork"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "counter_spell",
+                "text": "Counter target spell unless its controller pays {2}"
+              },
+              {
+                "kind": "counter_spell",
+                "text": "Counter that spell unless its controller pays {4} instead if this spell was cast using teamwork"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

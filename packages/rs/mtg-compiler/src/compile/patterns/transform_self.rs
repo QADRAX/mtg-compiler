@@ -18,7 +18,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
                 tags: None,
                 limits: None,
                 oracle_snippet: None,
-                timing: Some("sorcery".into()),
+                timing: Some("Activate only as a sorcery".into()),
                         oracle_paragraph: None,
         }],
         ));

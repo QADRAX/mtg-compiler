@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "stolen-stark-tech",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

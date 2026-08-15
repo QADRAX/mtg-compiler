@@ -1,0 +1,84 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "The Thing, Ben Grimm",
+  "name": "The Thing, Ben Grimm",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Hero",
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Trample"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{5}{G}",
+      "costs": {
+        "manaCost": "{5}{G}",
+        "manaValue": 6.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "The Thing, Ben Grimm",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Hero"
+          ],
+          "power": "7",
+          "toughness": "7",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Trample"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "trample"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "heroes_deal_damage_to_player"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "The Thing"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 2
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

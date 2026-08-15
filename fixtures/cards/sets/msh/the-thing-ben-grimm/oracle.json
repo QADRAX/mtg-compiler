@@ -1,0 +1,23 @@
+{
+  "oracleKey": "The Thing, Ben Grimm",
+  "name": "The Thing, Ben Grimm",
+  "manaCost": "{5}{G}",
+  "cmc": 6.0,
+  "typeLine": "Legendary Creature — Human Hero",
+  "oracleText": "Trample\nWhenever one or more Heroes you control deal damage to a player, put two +1/+1 counters on The Thing.",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Trample"
+  ],
+  "power": "7",
+  "toughness": "7",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

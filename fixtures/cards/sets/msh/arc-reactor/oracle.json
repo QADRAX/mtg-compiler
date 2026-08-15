@@ -1,0 +1,19 @@
+{
+  "oracleKey": "Arc Reactor",
+  "name": "Arc Reactor",
+  "manaCost": "{5}",
+  "cmc": 5.0,
+  "typeLine": "Artifact",
+  "oracleText": "Improvise (Your artifacts can help cast this spell. Each artifact you tap after you're done activating mana abilities pays for {1}.)\nThis artifact enters tapped.\n{T}: Add {C}{C}{C}.",
+  "colors": [],
+  "colorIdentity": [],
+  "keywords": [
+    "Improvise"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

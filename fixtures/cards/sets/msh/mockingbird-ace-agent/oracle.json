@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Mockingbird, Ace Agent",
+  "name": "Mockingbird, Ace Agent",
+  "manaCost": "{3}{W}",
+  "cmc": 4.0,
+  "typeLine": "Legendary Creature — Human Spy Hero",
+  "oracleText": "Double strike\nWhenever you cast a spell that targets a creature you control, put a +1/+1 counter on Mockingbird.",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Double strike"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

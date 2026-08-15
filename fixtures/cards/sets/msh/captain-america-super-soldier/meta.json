@@ -1,22 +1,22 @@
 {
-  "id": "captain-america-super-soldier",
-  "harnessFor": [
-    "keyword_line",
-    "replacement.enters_with_counters",
-    "static.grant_hexproof_while_counter"
-  ],
-  "patterns": [
-    "replacement.enters_with_counters",
-    "static.grant_hexproof_while_counter"
-  ],
-  "scryfallId": null,
+  "compileGolden": true,
   "crRefs": [
     "614",
     "613.1f",
     "702.7"
   ],
+  "harnessFor": [
+    "keyword_line",
+    "replacement.enters_with_counters",
+    "static.grant_hexproof_while_counter"
+  ],
+  "id": "captain-america-super-soldier",
   "notes": "Enters-with shield counter (replacement) + static grant hexproof.",
+  "patterns": [
+    "replacement.enters_with_counters",
+    "static.grant_hexproof_while_counter"
+  ],
   "roundTrip": "strict",
-  "compileGolden": false,
+  "scryfallId": null,
   "setCode": "msh"
 }

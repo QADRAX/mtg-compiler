@@ -1,0 +1,72 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Arc Reactor",
+  "name": "Arc Reactor",
+  "layout": "normal",
+  "typeLine": "Artifact",
+  "keywords": [
+    "Improvise"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{5}",
+      "costs": {
+        "manaCost": "{5}",
+        "manaValue": 5.0,
+        "paymentMethods": [
+          "improvise"
+        ]
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Arc Reactor",
+          "supertypes": [],
+          "types": [
+            "artifact"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [],
+          "keywords": [
+            "Improvise"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "replacement_effect",
+            "when": "enters",
+            "effects": [
+              {
+                "kind": "enters_tapped"
+              }
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "{C}{C}{C}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

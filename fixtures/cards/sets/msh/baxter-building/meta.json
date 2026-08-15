@@ -1,17 +1,17 @@
 {
-  "id": "baxter-building",
+  "compileGolden": true,
+  "crRefs": [
+    "602"
+  ],
   "harnessFor": [
     "activated.generic"
   ],
+  "id": "baxter-building",
+  "notes": "Generic activated: combo mana + conditional draw.",
   "patterns": [
     "ability.mana_tap",
     "activated.generic"
   ],
-  "notes": "Generic activated: combo mana + conditional draw.",
-  "roundTrip": "partial",
-  "compileGolden": false,
-  "crRefs": [
-    "602"
-  ],
+  "roundTrip": "strict",
   "setCode": "msh"
 }

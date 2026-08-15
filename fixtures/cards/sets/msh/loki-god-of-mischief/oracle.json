@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Loki, God of Mischief",
+  "name": "Loki, God of Mischief",
+  "manaCost": "{1}{U}",
+  "cmc": 2.0,
+  "typeLine": "Legendary Creature — God Sorcerer Villain",
+  "oracleText": "Whenever a player or permanent becomes the target of an ability you control, draw a card. This ability triggers only once each turn.",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [],
+  "power": "2",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

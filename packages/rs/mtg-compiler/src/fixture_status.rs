@@ -147,7 +147,6 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             | Effect::SearchLibrary { text }
             | Effect::Return { text }
             | Effect::LookOrReveal { text }
-            | Effect::Fight { text }
             | Effect::Copy { text } => mark_swallowed(text, out),
             Effect::TransformPermanent { text: Some(text) } => mark_swallowed(text, out),
             _ => {}

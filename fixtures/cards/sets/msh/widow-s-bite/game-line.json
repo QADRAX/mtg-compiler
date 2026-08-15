@@ -1,0 +1,90 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Widow's Bite",
+  "name": "Widow's Bite",
+  "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Teamwork"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{B}",
+      "costs": {
+        "manaCost": "{1}{B}",
+        "manaValue": 2.0,
+        "additional": {
+          "kind": "teamwork",
+          "power": 3
+        }
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Widow's Bite",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Teamwork"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "modal": {
+              "choose": "one_or_both_if_teamwork",
+              "modes": [
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "grant_keyword",
+                      "keyword": "deathtouch",
+                      "to": {
+                        "kind": "filter",
+                        "youAndOther": "target creature"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "pump",
+                      "power": -2,
+                      "toughness": -2,
+                      "filter": "Target creature",
+                      "untilEndOfTurn": true
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

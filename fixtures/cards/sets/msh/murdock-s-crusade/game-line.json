@@ -1,0 +1,89 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Murdock's Crusade",
+  "name": "Murdock's Crusade",
+  "layout": "normal",
+  "typeLine": "Sorcery",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Street Justice",
+    "Legal Justice",
+    "Teamwork"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{W}",
+      "costs": {
+        "manaCost": "{1}{W}",
+        "manaValue": 2.0,
+        "additional": {
+          "kind": "teamwork",
+          "power": 4
+        }
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Murdock's Crusade",
+          "supertypes": [],
+          "types": [
+            "sorcery"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Street Justice",
+            "Legal Justice",
+            "Teamwork"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "modal": {
+              "choose": "one_or_both_if_teamwork",
+              "modes": [
+                {
+                  "kind": "mode",
+                  "name": "Street Justice",
+                  "effects": [
+                    {
+                      "kind": "exile",
+                      "filter": "target creature with toughness 4 or greater"
+                    }
+                  ]
+                },
+                {
+                  "kind": "mode",
+                  "name": "Legal Justice",
+                  "effects": [
+                    {
+                      "kind": "exile",
+                      "filter": "target enchantment with mana value 4 or greater"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

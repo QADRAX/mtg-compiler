@@ -199,6 +199,15 @@ fn named_trigger(chunk: &str) -> Option<&'static str> {
     if chunk == "you put a +1/+1 counter on a creature" {
         return Some("put_p1p1_on_a_creature");
     }
+    if chunk == "a player or permanent becomes the target of an ability you control" {
+        return Some("ability_targets_player_or_permanent");
+    }
+    if chunk == "one or more heroes you control deal damage to a player" {
+        return Some("heroes_deal_damage_to_player");
+    }
+    if chunk == "another nonland permanent you control is returned to its owner's hand" {
+        return Some("other_nonland_returned_to_hand");
+    }
 
     None
 }
@@ -210,6 +219,7 @@ fn self_named_trigger(
     card_name: &str,
 ) -> Option<(&'static str, String)> {
     let suffixes: &[(&str, &str)] = &[
+        (" becomes tapped to pay a teamwork cost", "tapped_teamwork_named"),
         (" enters or attacks", "etb_or_attacks_named"),
         (" attacks alone", "attacks_alone_named"),
         (" deals combat damage to a player", "combat_damage_to_player_named"),

@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "murdock-s-crusade",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

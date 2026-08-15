@@ -183,6 +183,26 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             let noun = source_noun(ctx);
             Some(format!("This {noun} enters tapped."))
         }
+        Ability::ReplacementEffect {
+            when,
+            effects,
+            ..
+        } if when == "enters" => emit_enters_with_counters(effects, ctx),
+        Ability::StaticAbility {
+            name,
+            restrictions,
+            effects,
+            condition: Some(cond),
+            ..
+        } if restrictions.is_empty() && !effects.is_empty() => {
+            let body = emit_static_grants(effects, ctx)?;
+            let cond_text = emit_condition(cond, ctx)?;
+            let mid = mid_sentence_clause(body.trim_end_matches('.'));
+            Some(with_ability_name(
+                name,
+                format!("As long as {cond_text}, {mid}."),
+            ))
+        }
         Ability::SagaChapter { chapter, effects, .. } => {
             let roman = saga_roman(*chapter)?;
             let body = emit_effects_sentence(effects, ctx)?;
@@ -414,6 +434,9 @@ fn emit_trigger_event(when: &TriggerEvent, ctx: &EmitCtx<'_>) -> Option<String> 
             }
             "dealt_damage_named" => format!("Whenever {n} is dealt damage, "),
             "etb_or_attacks_named" => format!("Whenever {n} enters or attacks, "),
+            "tapped_teamwork_named" => {
+                format!("Whenever {n} becomes tapped to pay a teamwork cost, ")
+            }
             _ => return None,
         });
     }
@@ -472,6 +495,15 @@ fn emit_trigger_event(when: &TriggerEvent, ctx: &EmitCtx<'_>) -> Option<String> 
         }
         "put_p1p1_on_a_creature" => {
             "Whenever you put a +1/+1 counter on a creature, ".into()
+        }
+        "ability_targets_player_or_permanent" => {
+            "Whenever a player or permanent becomes the target of an ability you control, ".into()
+        }
+        "heroes_deal_damage_to_player" => {
+            "Whenever one or more Heroes you control deal damage to a player, ".into()
+        }
+        "other_nonland_returned_to_hand" => {
+            "Whenever another nonland permanent you control is returned to its owner's hand, ".into()
         }
         _ => return None,
     })
@@ -547,6 +579,8 @@ fn emit_effects_sentence(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
     } else if looks_like_and_chain(fx) {
         let joined = join_effect_and(&parts)?;
         Some(capitalize_first(&joined))
+    } else if looks_like_sentence_chain(fx) {
+        join_trigger_sentences(&parts).map(|s| capitalize_first(&s))
     } else {
         // Spell/activated bodies are usually separate sentences, not "then".
         join_effect_sentences(&parts)
@@ -568,8 +602,12 @@ fn looks_like_sentence_chain(fx: &[Effect]) -> bool {
         fx,
         [Effect::PutCounters { .. }, Effect::Damage { .. }]
             | [Effect::PutCounters { .. }, Effect::Fight { .. }]
+            | [Effect::PutCounters { .. }, Effect::Scry { .. }]
             | [Effect::DrainOpponents { .. }, Effect::PutCounters { .. }]
             | [Effect::LoseLife { .. }, Effect::PutCounters { .. }]
+            | [Effect::Attach { .. }, Effect::GrantKeyword { .. }]
+            | [Effect::Attach { .. }, Effect::Untap { .. }]
+            | [Effect::CounterSpell { .. }, Effect::CounterSpell { .. }]
     )
 }
 
@@ -720,6 +758,19 @@ fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 .unwrap_or_else(|| keyword.replace('_', " "));
             Some(format!("{subject} gains {kw} until end of turn"))
         }
+        Effect::GrantAbility {
+            text,
+            to,
+            until_end_of_turn,
+        } => {
+            let subject = emit_effect_to(to)?;
+            let body = format!("{subject} gains \"{text}\"");
+            if *until_end_of_turn {
+                Some(format!("{body} until end of turn"))
+            } else {
+                Some(body)
+            }
+        }
         Effect::ModifyPt {
             power,
             toughness,
@@ -755,17 +806,21 @@ fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             n => format!("discard {n} cards"),
         }),
         Effect::Sacrifice { filter } => Some(format!("sacrifice {filter}")),
-        Effect::ReturnToHand { filter, from } => {
-            Some(format!("return {filter} from your {from} to your hand"))
-        }
+        Effect::ReturnToHand { filter, from } => match from.as_str() {
+            "graveyard" => Some(format!("return {filter} from your graveyard to your hand")),
+            "battlefield" => Some(format!("return {filter} to its owner's hand")),
+            _ => None,
+        },
         Effect::Tap { filter } => Some(format!("tap {filter}")),
         Effect::Untap { filter } => Some(format!("untap {filter}")),
-        Effect::Fight { text } => {
-            let t = text.trim().trim_end_matches('.');
-            if t.is_empty() {
-                None
-            } else {
-                Some(t.to_string())
+        Effect::Fight { subject, filter } => {
+            let filter = filter.trim();
+            if filter.is_empty() {
+                return None;
+            }
+            match subject.as_deref() {
+                Some(s) if !s.is_empty() => Some(format!("{s} fights {filter}")),
+                _ => Some(format!("fight {filter}")),
             }
         }
         Effect::EntersTapped => {
@@ -784,6 +839,26 @@ fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             "each opponent loses {amount} life and you gain {amount} life"
         )),
         Effect::LoseLife { amount, who } => Some(format!("{who} loses {amount} life")),
+        Effect::CounterSpell { text } => {
+            let t = text.trim().trim_end_matches('.');
+            if t.is_empty() {
+                None
+            } else {
+                Some(t.to_string())
+            }
+        }
+        Effect::TransformPermanent { text: None } => {
+            let name = short_source_name(ctx)?;
+            Some(format!("Transform {name}"))
+        }
+        Effect::TransformPermanent { text: Some(t) } => {
+            let t = t.trim().trim_end_matches('.');
+            if t.is_empty() {
+                None
+            } else {
+                Some(t.to_string())
+            }
+        }
         Effect::Attach { to } => match to.as_str() {
             "target_creature_you_control" => {
                 Some("attach it to target creature you control".into())
@@ -829,6 +904,17 @@ fn emit_each_filter(f: &crate::ir::ObjectFilter) -> Option<String> {
     }
     if f.players.as_deref() == Some("opponent") || f.players.as_deref() == Some("opponents") {
         return Some("each opponent".into());
+    }
+    // `each non-Villain creature`
+    if f.types.as_slice() == ["creature"] && f.not_subtypes.len() == 1 && f.subtypes.is_empty() {
+        return Some(format!("each non-{} creature", f.not_subtypes[0]));
+    }
+    if f.types.as_slice() == ["creature"]
+        && f.subtypes.is_empty()
+        && f.not_subtypes.is_empty()
+        && f.controller.is_none()
+    {
+        return Some("each creature".into());
     }
     None
 }
@@ -915,7 +1001,14 @@ fn emit_static_grants(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
             let kw = emit_keyword_slug(keyword)
                 .map(|s| lowercase_first(&s))
                 .unwrap_or_else(|| keyword.replace('_', " "));
-            return Some(capitalize_first(&format!("{subject} has {kw}.")));
+            let verb = if subject.to_ascii_lowercase().starts_with("you")
+                || subject.contains(" and ")
+            {
+                "have"
+            } else {
+                "has"
+            };
+            return Some(capitalize_first(&format!("{subject} {verb} {kw}.")));
         }
         _ => {
             return emit_effects_sentence(effects, ctx);
@@ -974,6 +1067,17 @@ fn emit_add_mana(mana: &str, spend_only: Option<&str>) -> Option<String> {
         "Add two mana of any one color".to_string()
     } else if mana == "X any_one" {
         "Add X mana of any one color".to_string()
+    } else if mana == "any_combination_4" {
+        "Add four mana in any combination of colors".to_string()
+    } else if let Some(rest) = mana.strip_prefix("any_combination_") {
+        let n: i64 = rest.parse().ok()?;
+        let word = match n {
+            2 => "two".into(),
+            3 => "three".into(),
+            4 => "four".into(),
+            n => n.to_string(),
+        };
+        format!("Add {word} mana in any combination of colors")
     } else if mana.starts_with('{')
         && mana.ends_with('}')
         && mana
@@ -990,7 +1094,134 @@ fn emit_add_mana(mana: &str, spend_only: Option<&str>) -> Option<String> {
     }
 }
 
+/// `Improvise` / similar payment-method keyword lines from Costs.
+pub fn emit_payment_method(method: &str) -> Option<String> {
+    match method {
+        "improvise" => Some("Improvise".into()),
+        "convoke" => Some("Convoke".into()),
+        "delve" => Some("Delve".into()),
+        _ => None,
+    }
+}
+
+/// `This spell costs {N} less to cast if …`
+pub fn emit_cost_reduction(red: &crate::ir::CostReduction) -> String {
+    match &red.condition {
+        Some(cond) => format!(
+            "This spell costs {} less to cast if {}.",
+            red.amount,
+            cond.trim().trim_end_matches('.')
+        ),
+        None => format!("This spell costs {} less to cast.", red.amount),
+    }
+}
+
+fn mid_sentence_clause(s: &str) -> String {
+    let t = s.trim();
+    let first = t.split_whitespace().next().unwrap_or("");
+    match first.to_ascii_lowercase().as_str() {
+        "you" | "this" | "it" | "he" | "she" | "they" | "enchanted" | "equipped"
+        | "target" | "each" | "all" | "another" | "a" | "an" | "the" => lowercase_first(t),
+        _ => t.to_string(),
+    }
+}
+
+fn emit_enters_with_counters(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
+    let [Effect::PutCounters {
+        counter,
+        on: ObjectRef::This,
+        quantity: Quantity::Fixed { amount: 1 },
+    }] = effects
+    else {
+        return None;
+    };
+    let subject = short_source_name(ctx)?;
+    let article = if starts_with_vowel_sound(counter) {
+        "an"
+    } else {
+        "a"
+    };
+    // Cap America–style: "Captain America enters with a shield counter on him."
+    Some(format!(
+        "{subject} enters with {article} {counter} counter on him."
+    ))
+}
+
+fn short_source_name(ctx: &EmitCtx<'_>) -> Option<String> {
+    let name = ctx.source_name?;
+    Some(
+        name.split("//")
+            .next()?
+            .split(',')
+            .next()?
+            .trim()
+            .to_string(),
+    )
+}
+
+fn emit_condition(cond: &crate::ir::Condition, ctx: &EmitCtx<'_>) -> Option<String> {
+    use crate::ir::Condition;
+    match cond {
+        Condition::HasCounter { counter, on } if on == "self" => {
+            let subject = short_source_name(ctx)?;
+            Some(format!(
+                "{subject} has a {counter} counter on him"
+            ))
+        }
+        Condition::RawCondition { text } => {
+            let t = text
+                .trim()
+                .trim_start_matches("As long as ")
+                .trim_start_matches("as long as ")
+                .trim_end_matches('.')
+                .to_string();
+            if t.is_empty() {
+                None
+            } else {
+                Some(t)
+            }
+        }
+        _ => None,
+    }
+}
+
+fn emit_for_each_objects(f: &ObjectFilter) -> Option<String> {
+    if let Some(t) = &f.text {
+        return Some(format!("for each {t}"));
+    }
+    if f.subtypes.len() == 1 && f.types.as_slice() == ["creature"] {
+        let ctrl = match f.controller.as_deref() {
+            Some("you") | None => " you control",
+            _ => return None,
+        };
+        return Some(format!("for each {}{ctrl}", f.subtypes[0]));
+    }
+    if f.subtypes.len() == 1 && f.types.is_empty() {
+        let ctrl = match f.controller.as_deref() {
+            Some("you") | None => " you control",
+            _ => return None,
+        };
+        return Some(format!("for each {}{ctrl}", f.subtypes[0]));
+    }
+    None
+}
+
 fn emit_create_token(quantity: Option<&Quantity>, bp: &AsPermanent) -> Option<String> {
+    if let Some(Quantity::ForEach {
+        count: Count::Objects { filter },
+    }) = quantity
+    {
+        let fe = emit_for_each_objects(filter)?;
+        if let Some(pre) = bp.predefined.as_deref() {
+            let label = match pre.to_ascii_lowercase().as_str() {
+                "treasure" => "Treasure",
+                "food" => "Food",
+                other => return Some(format!("create a {} token {fe}", capitalize_first(other))),
+            };
+            return Some(format!("create a {label} token {fe}"));
+        }
+        return None;
+    }
     let amount = match quantity {
         Some(Quantity::Fixed { amount }) => *amount,
         _ => return None,

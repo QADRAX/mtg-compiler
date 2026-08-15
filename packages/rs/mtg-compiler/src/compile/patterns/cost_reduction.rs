@@ -12,10 +12,18 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     if !amount.starts_with('{') {
         return None;
     }
-    let condition = rest[amount_end + " less to cast".len()..]
-        .trim()
-        .strip_prefix("if ")
-        .map(|c| c.trim().trim_end_matches('.').to_string());
+    // Preserve printed casing for the condition operand.
+    let condition = if let Some(idx) = lower.find(" less to cast if ") {
+        let start = idx + " less to cast if ".len();
+        Some(
+            stripped[start..]
+                .trim()
+                .trim_end_matches('.')
+                .to_string(),
+        )
+    } else {
+        None
+    };
     Some(PatternMatch {
         pattern_id: "",
         abilities: vec![],

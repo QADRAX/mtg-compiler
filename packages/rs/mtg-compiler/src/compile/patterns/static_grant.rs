@@ -22,6 +22,25 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             text: stripped.to_string(),
         }
     };
+    // Prefer the printed grant subject after the comma.
+    let grant_to = if let Some(idx) = lower.rfind(", ") {
+        let after = stripped[idx + 2..].trim().trim_end_matches('.');
+        let after_l = after.to_ascii_lowercase();
+        let cut = if let Some(s) = after_l.strip_suffix(" have hexproof") {
+            s.len()
+        } else if let Some(s) = after_l.strip_suffix(" has hexproof") {
+            s.len()
+        } else {
+            after.len()
+        };
+        EffectTo::Filter {
+            you_and_other: after[..cut].trim().to_string(),
+        }
+    } else {
+        EffectTo::Filter {
+            you_and_other: "you and other Heroes you control".into(),
+        }
+    };
     Some(PatternMatch::abilities(
         "",
         vec![Ability::StaticAbility {
@@ -31,11 +50,9 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             restrictions: vec![],
             effects: vec![Effect::GrantKeyword {
                 keyword: "hexproof".into(),
-                to: EffectTo::Filter {
-                    you_and_other: "Hero".into(),
-                },
+                to: grant_to,
             }],
-                    oracle_paragraph: None,
+            oracle_paragraph: None,
         }],
     ))
 }

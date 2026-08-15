@@ -1,0 +1,157 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Avengers: Under Siege",
+  "name": "Avengers: Under Siege",
+  "layout": "saga",
+  "typeLine": "Enchantment — Saga",
+  "colorIdentity": [
+    "B",
+    "R"
+  ],
+  "keywords": [
+    "Treasure"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{B}{R}",
+      "costs": {
+        "manaCost": "{2}{B}{R}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Avengers: Under Siege",
+          "supertypes": [],
+          "types": [
+            "enchantment"
+          ],
+          "subtypes": [
+            "Saga"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B",
+            "R"
+          ],
+          "keywords": [
+            "Treasure"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "saga_chapter",
+            "chapter": 1,
+            "effects": [
+              {
+                "kind": "create_token",
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 2
+                },
+                "tokenBlueprint": {
+                  "kind": "token_blueprint",
+                  "state": {
+                    "name": "Villain",
+                    "supertypes": [],
+                    "types": [
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Villain"
+                    ],
+                    "power": "2",
+                    "toughness": "1",
+                    "loyalty": null,
+                    "defense": null,
+                    "colors": [
+                      "B"
+                    ],
+                    "keywords": [
+                      "menace"
+                    ]
+                  },
+                  "abilities": [
+                    {
+                      "kind": "keyword_ability",
+                      "keyword": "menace"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "kind": "saga_chapter",
+            "chapter": 2,
+            "effects": [
+              {
+                "kind": "damage",
+                "amount": 2,
+                "recipients": [
+                  {
+                    "kind": "each",
+                    "filter": {
+                      "types": [
+                        "creature"
+                      ],
+                      "notSubtypes": [
+                        "Villain"
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "each",
+                    "filter": {
+                      "players": "opponents"
+                    }
+                  }
+                ],
+                "dealer": "This Saga"
+              }
+            ]
+          },
+          {
+            "kind": "saga_chapter",
+            "chapter": 3,
+            "effects": [
+              {
+                "kind": "create_token",
+                "quantity": {
+                  "kind": "for_each",
+                  "count": {
+                    "kind": "objects",
+                    "filter": {
+                      "types": [
+                        "creature"
+                      ],
+                      "subtypes": [
+                        "Villain"
+                      ],
+                      "controller": "you"
+                    }
+                  }
+                },
+                "tokenBlueprint": {
+                  "kind": "token_blueprint",
+                  "predefined": "treasure"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

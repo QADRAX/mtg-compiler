@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "super-suit",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

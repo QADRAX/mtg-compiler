@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "abomination-terrifying-titan",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

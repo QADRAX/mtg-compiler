@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "loki-god-of-mischief",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

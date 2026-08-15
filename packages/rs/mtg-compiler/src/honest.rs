@@ -141,15 +141,17 @@ fn strip_effect(e: &mut Effect) {
             }
         }
         Effect::TransformPermanent { text } => *text = None,
-        Effect::CounterSpell { text }
-        | Effect::SearchLibrary { text }
+        Effect::SearchLibrary { text }
         | Effect::Return { text }
         | Effect::LookOrReveal { text }
-        | Effect::Fight { text }
         | Effect::Copy { text }
         | Effect::Clause { text, .. } => {
             text.clear();
         }
+        // Typed operands kept through strip.
+        Effect::Fight { .. }
+        | Effect::GrantAbility { .. }
+        | Effect::CounterSpell { .. } => {}
         _ => {}
     }
 }

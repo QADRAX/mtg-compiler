@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Iron Fist, Living Weapon",
+  "name": "Iron Fist, Living Weapon",
+  "manaCost": "{2}{R}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Human Warrior Hero",
+  "oracleText": "Whenever you cast a spell that targets a creature you control, Iron Fist gains \"{T}: Iron Fist deals damage equal to his power to any other target\" until end of turn.",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [],
+  "power": "2",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

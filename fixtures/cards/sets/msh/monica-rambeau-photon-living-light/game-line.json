@@ -1,0 +1,144 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Monica Rambeau // Photon, Living Light",
+  "name": "Monica Rambeau // Photon, Living Light",
+  "layout": "modal_dfc",
+  "typeLine": "Legendary Creature — Human Hero // Legendary Creature — Elemental Hero",
+  "colorIdentity": [
+    "R",
+    "W"
+  ],
+  "keywords": [
+    "Flying",
+    "Prowess",
+    "Transform",
+    "Hexproof"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{W}",
+      "costs": {
+        "manaCost": "{2}{W}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "faceIndex": 0,
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Monica Rambeau",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Hero"
+          ],
+          "power": "3",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_abilities",
+            "keywords": [
+              "flying",
+              "prowess"
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{2}{R}{W}{W}"
+            },
+            "effects": [
+              {
+                "kind": "transform_permanent"
+              }
+            ],
+            "timing": "Activate only as a sorcery"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "cast",
+      "cost": "{2}{R}{W}{W}",
+      "costs": {
+        "manaCost": "{2}{R}{W}{W}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "faceIndex": 1,
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Photon, Living Light",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Elemental",
+            "Hero"
+          ],
+          "power": "4",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R",
+            "W"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_abilities",
+            "keywords": [
+              "flying",
+              "hexproof",
+              "prowess"
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "cast_noncreature_spell"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "each other creature you control"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedRatio": 0.5
+  }
+}

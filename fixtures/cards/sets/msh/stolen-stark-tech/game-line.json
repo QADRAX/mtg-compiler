@@ -1,0 +1,109 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Stolen Stark Tech",
+  "name": "Stolen Stark Tech",
+  "layout": "normal",
+  "typeLine": "Artifact — Equipment",
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Equip",
+    "Flash"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{B}",
+      "costs": {
+        "manaCost": "{1}{B}",
+        "manaValue": 2.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Stolen Stark Tech",
+          "supertypes": [],
+          "types": [
+            "artifact"
+          ],
+          "subtypes": [
+            "Equipment"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Equip",
+            "Flash"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flash"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb"
+            },
+            "effects": [
+              {
+                "kind": "attach",
+                "to": "target_creature_you_control"
+              },
+              {
+                "kind": "grant_keyword",
+                "keyword": "indestructible",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "That creature"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "modify_pt",
+                "power": 1,
+                "toughness": 0,
+                "to": {
+                  "kind": "equipped_creature"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{1}"
+            },
+            "effects": [
+              {
+                "kind": "attach",
+                "to": "target_creature_you_control"
+              }
+            ],
+            "tags": [
+              "equip"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 32,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

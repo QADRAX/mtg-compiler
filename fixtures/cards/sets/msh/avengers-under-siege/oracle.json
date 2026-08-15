@@ -2,13 +2,20 @@
   "oracleKey": "Avengers: Under Siege",
   "name": "Avengers: Under Siege",
   "manaCost": "{2}{B}{R}",
-  "cmc": 4,
+  "cmc": 4.0,
   "typeLine": "Enchantment — Saga",
   "oracleText": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Create two 2/1 black Villain creature tokens with menace.\nII — This Saga deals 2 damage to each non-Villain creature and each opponent.\nIII — Create a Treasure token for each Villain you control.",
-  "colors": ["B", "R"],
-  "colorIdentity": ["B", "R"],
-  "colorIndicator": null,
-  "keywords": [],
+  "colors": [
+    "B",
+    "R"
+  ],
+  "colorIdentity": [
+    "B",
+    "R"
+  ],
+  "keywords": [
+    "Treasure"
+  ],
   "power": null,
   "toughness": null,
   "loyalty": null,

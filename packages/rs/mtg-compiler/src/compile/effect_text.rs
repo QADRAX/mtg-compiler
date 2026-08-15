@@ -215,6 +215,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         if let Some(fx) = try_return_to_hand(&lower, text) {
             return Some(vec![fx]);
         }
+        if let Some(fx) = try_return_to_battlefield(&lower, text) {
+            return Some(vec![fx]);
+        }
         return Some(vec![Effect::Return {
             text: text.to_string(),
         }]);
@@ -227,9 +230,10 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if lower.contains(" fight") || lower.starts_with("fight ") || lower.ends_with(" fights")
         || lower.contains(" fights ")
     {
-        return Some(vec![Effect::Fight {
-            text: text.to_string(),
-        }]);
+        if let Some(fx) = try_fight(&lower, text) {
+            return Some(vec![fx]);
+        }
+        return None;
     }
     if let Some(fx) = try_put_counters(&lower, text) {
         return Some(vec![fx]);
@@ -325,23 +329,45 @@ fn try_sacrifice(lower: &str, text: &str) -> Option<Effect> {
 
 fn try_return_to_hand(lower: &str, text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
-    const SUFFIX: &str = " from your graveyard to your hand";
-    let head = lower.strip_prefix("return ")?.strip_suffix(SUFFIX)?;
-    if head.is_empty() || head.contains(',') {
-        return None;
+    const GY: &str = " from your graveyard to your hand";
+    if let Some(head) = lower.strip_prefix("return ")?.strip_suffix(GY) {
+        if head.is_empty() || head.contains(',') {
+            return None;
+        }
+        let filter = text
+            .get("return ".len()..)
+            .and_then(|s| {
+                let l = s.to_ascii_lowercase();
+                let idx = l.find(GY)?;
+                Some(s[..idx].trim().to_string())
+            })
+            .unwrap_or_else(|| head.to_string());
+        return Some(Effect::ReturnToHand {
+            filter,
+            from: "graveyard".into(),
+        });
     }
-    let filter = text
-        .get("return ".len()..)
-        .and_then(|s| {
-            let l = s.to_ascii_lowercase();
-            let idx = l.find(SUFFIX)?;
-            Some(s[..idx].trim().to_string())
-        })
-        .unwrap_or_else(|| head.to_string());
-    Some(Effect::ReturnToHand {
-        filter,
-        from: "graveyard".into(),
-    })
+    // `return … to its owner's hand` / `to their owner's hand`
+    for suffix in [" to its owner's hand", " to their owner's hand"] {
+        if let Some(head) = lower.strip_prefix("return ")?.strip_suffix(suffix) {
+            if head.is_empty() || head.len() > 80 {
+                return None;
+            }
+            let filter = text
+                .get("return ".len()..)
+                .and_then(|s| {
+                    let l = s.to_ascii_lowercase();
+                    let idx = l.find(suffix)?;
+                    Some(s[..idx].trim().to_string())
+                })
+                .unwrap_or_else(|| head.to_string());
+            return Some(Effect::ReturnToHand {
+                filter,
+                from: "battlefield".into(),
+            });
+        }
+    }
+    None
 }
 
 fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
@@ -351,19 +377,8 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
     }
     let idx = lower.find(" gains ")?;
     let subject = text[..text.len().min(idx)].trim();
+    let after_orig = text.get(idx + " gains ".len()..)?.trim();
     let after = &lower[idx + " gains ".len()..];
-    let kw_part = after.strip_suffix(" until end of turn")?;
-    if kw_part.contains(',') {
-        return None;
-    }
-    let keywords: Vec<String> = kw_part
-        .split(" and ")
-        .map(|p| p.trim().replace(' ', "_"))
-        .filter(|k| !k.is_empty())
-        .collect();
-    if keywords.is_empty() || keywords.len() > 4 {
-        return None;
-    }
     let to = match subject.to_ascii_lowercase().as_str() {
         "this creature" | "it" => EffectTo::Filter {
             you_and_other: subject.to_string(),
@@ -378,6 +393,38 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
         },
         _ => return None,
     };
+
+    // Quoted granted ability: NAME gains "{T}: …" until end of turn
+    if after_orig.starts_with('"') {
+        let end = after_orig[1..].find('"')? + 1;
+        let inner = after_orig[1..end].to_string();
+        let rest = after_orig[end + 1..].trim();
+        if !rest.eq_ignore_ascii_case("until end of turn") {
+            return None;
+        }
+        return Some(vec![Effect::GrantAbility {
+            text: inner,
+            to,
+            until_end_of_turn: true,
+        }]);
+    }
+
+    let kw_part = after.strip_suffix(" until end of turn")?;
+    // Refuse activated / punctuation blobs (not CR keywords).
+    if kw_part.contains('"') || kw_part.contains(':') || kw_part.contains('{') {
+        return None;
+    }
+    if kw_part.contains(',') {
+        return None;
+    }
+    let keywords: Vec<String> = kw_part
+        .split(" and ")
+        .map(|p| p.trim().replace(' ', "_"))
+        .filter(|k| !k.is_empty())
+        .collect();
+    if keywords.is_empty() || keywords.len() > 4 {
+        return None;
+    }
     Some(
         keywords
             .into_iter()
@@ -1011,6 +1058,46 @@ fn try_gain_life(lower: &str) -> Option<Effect> {
         _ => n.parse().ok()?,
     };
     Some(Effect::GainLife { amount })
+}
+
+fn try_fight(lower: &str, text: &str) -> Option<Effect> {
+    let lower = lower.trim().trim_end_matches('.');
+    let text = text.trim().trim_end_matches('.');
+    // `fight TARGET` / `Fight TARGET`
+    if let Some(rest) = lower.strip_prefix("fight ") {
+        let filter = text
+            .get("fight ".len()..)
+            .unwrap_or(rest)
+            .trim()
+            .to_string();
+        if filter.is_empty() || filter.len() > 80 {
+            return None;
+        }
+        return Some(Effect::Fight {
+            subject: None,
+            filter,
+        });
+    }
+    // `SUBJECT fights TARGET`
+    let idx = lower.find(" fights ")?;
+    let subj_l = lower[..idx].trim();
+    if subj_l.is_empty() || subj_l.contains(',') {
+        return None;
+    }
+    let filter_l = lower[idx + " fights ".len()..].trim();
+    if filter_l.is_empty() || filter_l.len() > 80 {
+        return None;
+    }
+    let subject = {
+        let s = text[..idx].trim();
+        if s.is_empty() || s.eq_ignore_ascii_case("it") {
+            None
+        } else {
+            Some(s.to_string())
+        }
+    };
+    let filter = text[idx + " fights ".len()..].trim().to_string();
+    Some(Effect::Fight { subject, filter })
 }
 
 fn try_tap_untap(lower: &str, text: &str) -> Option<Effect> {

@@ -1,0 +1,85 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Mockingbird, Ace Agent",
+  "name": "Mockingbird, Ace Agent",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Spy Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Double strike"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{W}",
+      "costs": {
+        "manaCost": "{3}{W}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Mockingbird, Ace Agent",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Spy",
+            "Hero"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Double strike"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "double_strike"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "cast_spell_targeting_creature_you_control"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Mockingbird"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

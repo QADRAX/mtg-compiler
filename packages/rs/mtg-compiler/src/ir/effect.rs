@@ -35,6 +35,13 @@ pub enum Effect {
         keyword: String,
         to: EffectTo,
     },
+    /// `NAME gains "{T}: …" until end of turn` — quoted granted ability text.
+    GrantAbility {
+        text: String,
+        to: EffectTo,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        until_end_of_turn: bool,
+    },
     /// Continuous power/toughness modification (Aura/Equipment grants).
     ModifyPt {
         power: i64,
@@ -67,6 +74,14 @@ pub enum Effect {
     Exile {
         filter: String,
     },
+    /// `return that card to the battlefield [tapped] under its owner's control [at …]`.
+    ReturnToBattlefield {
+        what: String,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        tapped: bool,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        at_next_end_step: bool,
+    },
     CounterSpell {
         text: String,
     },
@@ -83,7 +98,10 @@ pub enum Effect {
         text: String,
     },
     Fight {
-        text: String,
+        /// Printed subject (`He` / `it` / card name). Default emit uses none → `fight …`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        subject: Option<String>,
+        filter: String,
     },
     Copy {
         text: String,

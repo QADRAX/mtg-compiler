@@ -1,0 +1,103 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Abomination, Terrifying Titan",
+  "name": "Abomination, Terrifying Titan",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Gamma Villain",
+  "colorIdentity": [
+    "G",
+    "R"
+  ],
+  "keywords": [
+    "Power-up",
+    "Trample",
+    "Fight"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{R/G}",
+      "costs": {
+        "manaCost": "{3}{R/G}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Abomination, Terrifying Titan",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Gamma",
+            "Villain"
+          ],
+          "power": "4",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G",
+            "R"
+          ],
+          "keywords": [
+            "Power-up",
+            "Trample",
+            "Fight"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "trample"
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{5}{R/G}{R/G}"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Abomination"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              },
+              {
+                "kind": "fight",
+                "subject": "He",
+                "filter": "up to one target creature an opponent controls"
+              }
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            },
+            "oracleSnippet": "Power-up — {5}{R/G}{R/G}: Put a +1/+1 counter on Abomination. He fights up to one target creature an opponent controls."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

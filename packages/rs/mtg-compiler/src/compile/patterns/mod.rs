@@ -239,6 +239,10 @@ fn is_keyword_only_line(stripped: &str, card: &CardOracle) -> bool {
 /// while `Flying, vigilance` stays comma-joined.
 fn keyword_abilities_from_printed_line(stripped: &str) -> Vec<Ability> {
     let lower = stripped.to_ascii_lowercase();
+    // Payment methods live on Costs.payment_methods (spine) — don't also emit KeywordLine.
+    if matches!(lower.as_str(), "improvise" | "convoke" | "delve") {
+        return vec![];
+    }
     let parts: Vec<_> = lower
         .split(',')
         .map(|s| s.trim())

@@ -1,0 +1,80 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Agent Maria Hill",
+  "name": "Agent Maria Hill",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Spy Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{W}",
+      "costs": {
+        "manaCost": "{W}",
+        "manaValue": 1.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Agent Maria Hill",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Spy",
+            "Hero"
+          ],
+          "power": "2",
+          "toughness": "1",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "tapped_teamwork_named",
+              "text": "Agent Maria Hill"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "her"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              },
+              {
+                "kind": "draw_cards",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

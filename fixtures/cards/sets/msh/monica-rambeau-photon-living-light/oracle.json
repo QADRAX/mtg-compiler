@@ -1,0 +1,55 @@
+{
+  "oracleKey": "Monica Rambeau // Photon, Living Light",
+  "name": "Monica Rambeau // Photon, Living Light",
+  "manaCost": null,
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Human Hero // Legendary Creature — Elemental Hero",
+  "oracleText": null,
+  "colors": null,
+  "colorIdentity": [
+    "R",
+    "W"
+  ],
+  "keywords": [
+    "Flying",
+    "Prowess",
+    "Transform",
+    "Hexproof"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "modal_dfc",
+  "faces": [
+    {
+      "name": "Monica Rambeau",
+      "manaCost": "{2}{W}",
+      "typeLine": "Legendary Creature — Human Hero",
+      "oracleText": "Flying, prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\n{2}{R}{W}{W}: Transform Monica Rambeau. Activate only as a sorcery.",
+      "colors": [
+        "W"
+      ],
+      "power": "3",
+      "toughness": "3",
+      "loyalty": null,
+      "defense": null,
+      "keywords": []
+    },
+    {
+      "name": "Photon, Living Light",
+      "manaCost": "{2}{R}{W}{W}",
+      "typeLine": "Legendary Creature — Elemental Hero",
+      "oracleText": "Flying, hexproof, prowess\nWhenever you cast a noncreature spell, put a +1/+1 counter on each other creature you control.",
+      "colors": [
+        "R",
+        "W"
+      ],
+      "power": "4",
+      "toughness": "4",
+      "loyalty": null,
+      "defense": null,
+      "keywords": []
+    }
+  ]
+}

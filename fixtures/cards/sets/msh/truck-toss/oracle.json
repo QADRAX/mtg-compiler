@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Truck Toss",
+  "name": "Truck Toss",
+  "manaCost": "{2}{R}{R}",
+  "cmc": 4.0,
+  "typeLine": "Instant",
+  "oracleText": "This spell costs {2} less to cast if you control a Vehicle.\nTruck Toss deals 4 damage to any target.",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

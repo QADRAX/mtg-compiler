@@ -2,13 +2,18 @@
   "oracleKey": "Captain America, Super-Soldier",
   "name": "Captain America, Super-Soldier",
   "manaCost": "{1}{W}{W}",
-  "cmc": 3,
+  "cmc": 3.0,
   "typeLine": "Legendary Creature — Human Soldier Hero",
   "oracleText": "First strike\nCaptain America enters with a shield counter on him. (If he would be dealt damage or destroyed, remove a shield counter from him instead.)\nAs long as Captain America has a shield counter on him, you and other Heroes you control have hexproof.",
-  "colors": ["W"],
-  "colorIdentity": ["W"],
-  "colorIndicator": null,
-  "keywords": ["First strike"],
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "First strike"
+  ],
   "power": "3",
   "toughness": "2",
   "loyalty": null,

@@ -1,0 +1,99 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Captain America, Super-Soldier",
+  "name": "Captain America, Super-Soldier",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Soldier Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "First strike"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{W}{W}",
+      "costs": {
+        "manaCost": "{1}{W}{W}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Captain America, Super-Soldier",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Soldier",
+            "Hero"
+          ],
+          "power": "3",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "First strike"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "first_strike"
+          },
+          {
+            "kind": "replacement_effect",
+            "when": "enters",
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "shield",
+                "on": {
+                  "kind": "this"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
+          },
+          {
+            "kind": "static_ability",
+            "layer": 6,
+            "condition": {
+              "kind": "has_counter",
+              "counter": "shield",
+              "on": "self"
+            },
+            "effects": [
+              {
+                "kind": "grant_keyword",
+                "keyword": "hexproof",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "you and other Heroes you control"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

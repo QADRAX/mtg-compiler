@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Agent Maria Hill",
+  "name": "Agent Maria Hill",
+  "manaCost": "{W}",
+  "cmc": 1.0,
+  "typeLine": "Legendary Creature — Human Spy Hero",
+  "oracleText": "Whenever Agent Maria Hill becomes tapped to pay a teamwork cost, put a +1/+1 counter on her and draw a card.",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [],
+  "power": "2",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

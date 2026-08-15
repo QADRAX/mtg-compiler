@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "iron-fist-living-weapon",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

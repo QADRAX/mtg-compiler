@@ -1,16 +1,16 @@
 {
-  "id": "colleen-wing-street-samurai",
-  "harnessFor": [
-    "trigger.cast_spell_targets"
-  ],
-  "patterns": [
-    "trigger.cast_spell_targets"
-  ],
-  "notes": "Cast spell that targets a creature you control \u2192 +1/+1 + scry.",
-  "roundTrip": "partial",
-  "compileGolden": false,
+  "compileGolden": true,
   "crRefs": [
     "603"
   ],
+  "harnessFor": [
+    "trigger.cast_spell_targets"
+  ],
+  "id": "colleen-wing-street-samurai",
+  "notes": "Cast spell that targets a creature you control → +1/+1 + scry.",
+  "patterns": [
+    "trigger.cast_spell_targets"
+  ],
+  "roundTrip": "strict",
   "setCode": "msh"
 }

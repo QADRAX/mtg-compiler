@@ -101,7 +101,34 @@ fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -
         source_subtypes,
         source_name,
     };
-    let oracle_text = emit_oracle_text(abilities, &ctx);
+    let mut paras: Vec<String> = Vec::new();
+    if let Some(c) = costs {
+        if let Some(methods) = &c.payment_methods {
+            for m in methods {
+                if let Some(line) = wording::emit_payment_method(m) {
+                    paras.push(line);
+                }
+            }
+        }
+        if let Some(crate::ir::AdditionalCost::Teamwork { power }) = &c.additional {
+            paras.push(format!("Teamwork {power}"));
+        }
+        if let Some(red) = &c.cost_reduction {
+            paras.push(wording::emit_cost_reduction(red));
+        }
+    }
+    if let Some(ability_text) = emit_oracle_text(abilities, &ctx) {
+        for p in ability_text.split('\n') {
+            if !p.is_empty() {
+                paras.push(p.to_string());
+            }
+        }
+    }
+    let oracle_text = if paras.is_empty() {
+        None
+    } else {
+        Some(paras.join("\n"))
+    };
 
     CardOracle {
         oracle_key: graph.oracle_key.clone(),
@@ -251,10 +278,16 @@ fn emit_effect(e: &Effect) -> Option<String> {
         | Effect::LookOrReveal { text }
         | Effect::SearchLibrary { text }
         | Effect::Return { text }
-        | Effect::Fight { text }
         | Effect::Copy { text }
         | Effect::CounterSpell { text } => {
             Some(text.trim().trim_end_matches('.').to_string() + ".")
+        }
+        Effect::Fight { subject, filter } => {
+            let body = match subject.as_deref() {
+                Some(s) if !s.is_empty() => format!("{s} fights {filter}"),
+                _ => format!("fight {filter}"),
+            };
+            Some(format!("{}.", body.trim().trim_end_matches('.')))
         }
         Effect::CreateToken {
             text: Some(text), ..

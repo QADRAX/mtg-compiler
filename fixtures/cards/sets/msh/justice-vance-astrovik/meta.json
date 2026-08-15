@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "justice-vance-astrovik",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

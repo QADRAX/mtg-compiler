@@ -118,12 +118,41 @@ fn split_timing(after: &str) -> (String, Option<String>) {
 fn parse_effects(text: &str) -> Vec<Effect> {
     let lower = text.to_ascii_lowercase();
     if lower.starts_with("add ") && (lower.contains("mana") || lower.starts_with("add {")) {
-        return vec![Effect::AddMana {
-            mana: text.to_string(),
-            spend_only: None,
-        }];
+        if let Some(mana) = parse_add_mana_blob(&lower, text) {
+            return vec![Effect::AddMana {
+                mana,
+                spend_only: None,
+            }];
+        }
     }
     crate::compile::parse_effect_text(text)
+}
+
+fn parse_add_mana_blob(lower: &str, text: &str) -> Option<String> {
+    let rest = lower.strip_prefix("add ")?.trim().trim_end_matches('.');
+    if rest.starts_with('{') {
+        return Some(text["add ".len()..].trim().trim_end_matches('.').to_string());
+    }
+    if rest == "one mana of any color" || rest == "mana of any color" {
+        return Some("any".into());
+    }
+    if rest == "two mana of any one color" {
+        return Some("2 any_one".into());
+    }
+    if rest == "x mana of any one color" {
+        return Some("X any_one".into());
+    }
+    if let Some(n_word) = rest.strip_suffix(" mana in any combination of colors") {
+        let n = match n_word.trim() {
+            "two" => 2,
+            "three" => 3,
+            "four" => 4,
+            "five" => 5,
+            other => other.parse().ok()?,
+        };
+        return Some(format!("any_combination_{n}"));
+    }
+    None
 }
 
 #[cfg(test)]

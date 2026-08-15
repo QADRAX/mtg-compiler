@@ -87,8 +87,12 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
                         || !m.use_lines.is_empty()
                         || m.cost_patch.is_some())
                 {
-                    // Fully typed abilities need no KeywordLine sidecar.
-                    if !stamped.iter().any(|a| can_emit_ability(a, &emit_ctx)) {
+                    // Cost-only paragraphs (Teamwork / This spell costs…) live on Costs —
+                    // do not park a KeywordLine sidecar that honest strip would drop.
+                    let cost_only = stamped.is_empty()
+                        && m.use_lines.is_empty()
+                        && m.cost_patch.is_some();
+                    if !cost_only && !stamped.iter().any(|a| can_emit_ability(a, &emit_ctx)) {
                         let line = crate::compile::paragraph::strip_reminders(para);
                         if !line.is_empty() {
                             stamped.insert(

@@ -1,0 +1,68 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Truck Toss",
+  "name": "Truck Toss",
+  "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "R"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{R}{R}",
+      "costs": {
+        "manaCost": "{2}{R}{R}",
+        "manaValue": 4.0,
+        "costReduction": {
+          "amount": "{2}",
+          "condition": "you control a Vehicle"
+        }
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Truck Toss",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "damage",
+                "amount": 4,
+                "targets": [
+                  {
+                    "kind": "target",
+                    "filter": {
+                      "anyTarget": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

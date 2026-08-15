@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "widow-s-bite",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

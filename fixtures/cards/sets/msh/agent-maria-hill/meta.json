@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "agent-maria-hill",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

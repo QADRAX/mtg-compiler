@@ -13,19 +13,22 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     let after_prefix = &stripped[prefix.len()..];
     let (filter, payoff) = after_prefix.split_once(", ")?;
     let effects = parse_payoff(payoff, ctx.card.name.as_str()).unwrap_or_else(|| {
-        crate::compile::parse_effect_text(after_prefix.trim().trim_end_matches('.'))
+        crate::compile::parse_effect_text(payoff.trim().trim_end_matches('.'))
     });
+    let filter = filter.trim();
+    let when = if filter.eq_ignore_ascii_case("a creature you control") {
+        TriggerEvent::named("cast_spell_targeting_creature_you_control")
+    } else {
+        TriggerEvent {
+            event: "cast".into(),
+            player: None,
+            filter: None,
+            text: Some(filter.to_string()),
+        }
+    };
     Some(PatternMatch::abilities(
         "",
-        vec![Ability::triggered(
-            TriggerEvent {
-                event: "cast".into(),
-                player: None,
-                filter: None,
-                text: Some(filter.trim().to_string()),
-            },
-            effects,
-        )],
+        vec![Ability::triggered(when, effects)],
     ))
 }
 
