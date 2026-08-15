@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Knight of Wundagore",
   "name": "Knight of Wundagore",
   "layout": "normal",
@@ -52,18 +52,28 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "put_counter",
-              "filter": {
-                "characteristics": {
-                  "types": [
-                    "creature"
-                  ]
-                },
-                "context": {
-                  "another": true
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "put_counter",
+                  "counter": "+1/+1",
+                  "on": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      },
+                      "context": {
+                        "another": true
+                      }
+                    }
+                  },
+                  "who": "you"
                 }
-              },
-              "counter": "+1/+1"
+              }
             },
             "restrictions": [
               {

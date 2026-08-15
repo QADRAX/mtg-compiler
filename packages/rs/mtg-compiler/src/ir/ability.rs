@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::ir::condition::Condition;
 use crate::ir::costs::ActivationCosts;
 use crate::ir::effect::Effect;
-use crate::ir::filter::ObjectFilter;
+use crate::ir::trigger_pred::TriggerPred;
 
 /// Modal choose block on a spell ability.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -81,83 +81,6 @@ pub enum Restriction {
     DoThisOnlyOncePerTurn,
 }
 
-/// CR 603.2 trigger event (never a 6-word slug).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct TriggerEvent {
-    pub event: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub player: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub filter: Option<ObjectFilter>,
-    /// Target of a cast spell (`… that targets …`).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub target_filter: Option<ObjectFilter>,
-    /// Counter kind for `put_counter` (e.g. `"+1/+1"`).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub counter: Option<String>,
-}
-
-impl TriggerEvent {
-    /// Named event with no player/filter (`etb`, `landfall`, …).
-    pub fn named(event: impl Into<String>) -> Self {
-        Self {
-            event: event.into(),
-            player: None,
-            filter: None,
-            target_filter: None,
-            counter: None,
-        }
-    }
-
-    /// Parametric board/spell event with typed subject filter.
-    pub fn filtered(event: impl Into<String>, filter: ObjectFilter) -> Self {
-        Self {
-            event: event.into(),
-            player: None,
-            filter: Some(filter),
-            target_filter: None,
-            counter: None,
-        }
-    }
-
-    /// `Whenever you cast [a SPELL] that targets TARGET`.
-    pub fn cast_spell_targeting(
-        spell: Option<ObjectFilter>,
-        target: ObjectFilter,
-    ) -> Self {
-        Self {
-            event: "cast_spell".into(),
-            player: None,
-            filter: spell,
-            target_filter: Some(target),
-            counter: None,
-        }
-    }
-
-    /// `Whenever you put a COUNTER counter on …`.
-    pub fn put_counter(counter: impl Into<String>, filter: ObjectFilter) -> Self {
-        Self {
-            event: "put_counter".into(),
-            player: None,
-            filter: Some(filter),
-            target_filter: None,
-            counter: Some(counter.into()),
-        }
-    }
-
-    /// `At the beginning of combat on your turn`.
-    pub fn begin_combat_you() -> Self {
-        Self {
-            event: "begin_combat".into(),
-            player: Some("you".into()),
-            filter: None,
-            target_filter: None,
-            counter: None,
-        }
-    }
-}
-
 /// Typed ability kinds used by harness patterns.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
@@ -195,7 +118,7 @@ pub enum Ability {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         name: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        when: Option<TriggerEvent>,
+        when: Option<TriggerPred>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         condition: Option<Condition>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -238,8 +161,8 @@ impl Ability {
         }
     }
 
-    /// Triggered ability with a typed event and no extra slots.
-    pub fn triggered(when: TriggerEvent, effects: Vec<Effect>) -> Self {
+    /// Triggered ability with a typed predicate and no extra slots.
+    pub fn triggered(when: TriggerPred, effects: Vec<Effect>) -> Self {
         Self::TriggeredAbility {
             name: None,
             when: Some(when),

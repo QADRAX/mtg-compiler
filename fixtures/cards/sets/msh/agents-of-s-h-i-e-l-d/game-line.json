@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Agents of S.H.I.E.L.D.",
   "name": "Agents of S.H.I.E.L.D.",
   "layout": "normal",
@@ -42,7 +42,27 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "attacks_alone"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "attacks",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you"
+                      }
+                    }
+                  },
+                  "alone": true
+                }
+              }
             },
             "effects": [
               {
@@ -65,7 +85,14 @@
                     }
                   }
                 },
-                "untilEndOfTurn": true
+                "duration": {
+                  "kind": "until_end_of",
+                  "step": "turn",
+                  "whose": "active",
+                  "which": {
+                    "kind": "this"
+                  }
+                }
               }
             ]
           }

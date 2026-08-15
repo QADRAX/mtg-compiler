@@ -1,7 +1,7 @@
 //! `Whenever you cast a spell that targets …`
 
 use crate::compile::patterns::{parse_trigger_np, PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect, ObjectFilter, ObjectRef, TriggerEvent};
+use crate::ir::{Ability, Effect, ObjectFilter, ObjectRef, TriggerPred};
 
 /// Parses cast-a-spell-that-targets triggers.
 pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -23,7 +23,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
 
     let target = parse_trigger_np(&target_raw.to_ascii_lowercase(), target_raw.trim())?;
     let spell = parse_spell_np(spell_raw)?;
-    let when = TriggerEvent::cast_spell_targeting(spell, target);
+    let when = TriggerPred::cast_spell_targeting(spell.unwrap_or_default(), target);
     Some(PatternMatch::abilities(
         "",
         vec![Ability::triggered(when, effects)],

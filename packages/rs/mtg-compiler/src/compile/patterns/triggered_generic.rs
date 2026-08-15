@@ -2,7 +2,11 @@
 
 use crate::compile::ability_word::split_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect, ObjectFilter, Restriction, TriggerEvent};
+use crate::ir::{
+    Ability, AbilityOrSpellFilter, Event, EventExpr, EventSubject, Instant, ObjectFilter,
+    ObjectKind, PlayerSubject, Restriction, TapReason, TriggerPred, TriggerTiming,
+};
+use crate::ir::Effect;
 
 /// Parses unmatched triggered abilities into a typed frame + best-effort effects.
 pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -24,7 +28,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     } else if lower.starts_with("at the beginning of ") {
         let rest_l = &lower["at the beginning of ".len()..];
         if rest_l.starts_with("combat on your turn") {
-            TriggerEvent::begin_combat_you()
+            TriggerPred::begin_combat_you()
         } else {
             classify_trigger(
                 rest_l,
@@ -61,8 +65,8 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     ))
 }
 
-/// Classifies a when/whenever/at chunk into a named event, or `None` if unknown.
-fn classify_trigger(lower_after: &str, orig_after: &str, card_name: &str) -> Option<TriggerEvent> {
+/// Classifies a when/whenever/at chunk into a typed trigger, or `None` if unknown.
+fn classify_trigger(lower_after: &str, orig_after: &str, card_name: &str) -> Option<TriggerPred> {
     let stop = lower_after
         .find(',')
         .or_else(|| lower_after.find('.'))
@@ -70,31 +74,25 @@ fn classify_trigger(lower_after: &str, orig_after: &str, card_name: &str) -> Opt
     let chunk = lower_after[..stop].trim();
     let orig_chunk = orig_after[..orig_after.len().min(stop)].trim();
 
-    if let Some((ev, _subject)) = self_named_trigger(chunk, orig_chunk, card_name) {
-        return Some(TriggerEvent {
-            event: ev.into(),
-            player: None,
-            filter: None,
-            target_filter: None,
-            counter: None,
-        });
+    if let Some(when) = self_named_trigger(chunk, orig_chunk, card_name) {
+        return Some(when);
     }
     if let Some(ev) = parametric_trigger(chunk, orig_chunk) {
         return Some(ev);
     }
     if let Some(ev) = named_trigger(chunk) {
-        return Some(TriggerEvent::named(ev));
+        return Some(ev);
     }
     None
 }
 
 /// Type/subtype/controller-parametric board & spell triggers.
-fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerEvent> {
+fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerPred> {
     // you put a +1/+1 counter on …
     if let Some(rest) = chunk.strip_prefix("you put a ") {
         if let Some((counter, on)) = rest.split_once(" counter on ") {
             let filter = parse_trigger_np(on, orig_after_suffix(orig_chunk, " counter on "))?;
-            return Some(TriggerEvent::put_counter(counter.trim(), filter));
+            return Some(TriggerPred::put_counter(counter.trim(), filter));
         }
     }
 
@@ -102,35 +100,39 @@ fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerEvent> {
     if let Some(rest) = chunk.strip_prefix("you cast a ") {
         if let Some(kind) = rest.strip_suffix(" spell") {
             if kind == "noncreature" {
-                return Some(TriggerEvent::named("cast_noncreature_spell"));
+                return Some(cast_noncreature());
             }
             let filter = kind_word_to_filter(kind, orig_kind_word(orig_chunk, kind))?;
-            return Some(TriggerEvent::filtered("cast_spell", filter));
+            return Some(TriggerPred::whenever(Event::Casts {
+                who: PlayerSubject::You,
+                spell: filter,
+                targets: None,
+            }));
         }
     }
 
     // … deal damage to a player
     if let Some(subj) = chunk.strip_suffix(" deal damage to a player") {
         let filter = parse_trigger_np(subj, orig_subject(orig_chunk, " deal damage to a player"))?;
-        return Some(TriggerEvent {
-            event: "deal_damage".into(),
-            player: Some("any".into()),
-            filter: Some(filter),
-            target_filter: None,
-            counter: None,
-        });
+        return Some(TriggerPred::whenever(Event::DealsDamage {
+            who: EventSubject::filter(filter),
+            combat: false,
+            to: Some(EventSubject::Player {
+                player: PlayerSubject::AnyPlayer,
+            }),
+        }));
     }
 
     // … attack a player
     if let Some(subj) = chunk.strip_suffix(" attack a player") {
         let filter = parse_trigger_np(subj, orig_subject(orig_chunk, " attack a player"))?;
-        return Some(TriggerEvent {
-            event: "attacks".into(),
-            player: Some("any".into()),
-            filter: Some(filter),
-            target_filter: None,
-            counter: None,
-        });
+        return Some(TriggerPred::whenever(Event::Attacks {
+            who: EventSubject::filter(filter),
+            alone: false,
+            defending: Some(EventSubject::Player {
+                player: PlayerSubject::AnyPlayer,
+            }),
+        }));
     }
 
     // … attacks (board subject; not “attacks alone”)
@@ -138,19 +140,22 @@ fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerEvent> {
         if !subj.ends_with(" alone") && !subj.starts_with("this ") && subj != "equipped creature"
         {
             let filter = parse_trigger_np(subj, orig_subject(orig_chunk, " attacks"))?;
-            return Some(TriggerEvent::filtered("attacks", filter));
+            return Some(TriggerPred::filtered_attacks(filter, false));
         }
     }
 
     // … enters / dies (not self “this …”)
-    for (suf, event) in [(" enters", "etb"), (" dies", "dies")] {
+    for (suf, dies) in [(" enters", false), (" dies", true)] {
         if let Some(subj) = chunk.strip_suffix(suf) {
             if subj.starts_with("this ") {
                 continue;
             }
-            // land you control enters → parametric etb (was landfall alias)
             let filter = parse_trigger_np(subj, orig_subject(orig_chunk, suf))?;
-            return Some(TriggerEvent::filtered(event, filter));
+            return Some(if dies {
+                TriggerPred::filtered_dies(filter)
+            } else {
+                TriggerPred::filtered_enters(filter)
+            });
         }
     }
 
@@ -159,11 +164,70 @@ fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerEvent> {
         if let Some((spell_l, target_l)) = rest.split_once(" that targets ") {
             let spell = parse_cast_spell_filter(spell_l, orig_chunk)?;
             let target = parse_trigger_np(target_l, orig_after_suffix(orig_chunk, " that targets "))?;
-            return Some(TriggerEvent::cast_spell_targeting(spell, target));
+            return Some(TriggerPred::cast_spell_targeting(
+                spell.unwrap_or_default(),
+                target,
+            ));
         }
     }
 
     None
+}
+
+fn cast_noncreature() -> TriggerPred {
+    TriggerPred::whenever(Event::Casts {
+        who: PlayerSubject::You,
+        spell: ObjectFilter {
+            characteristics: crate::ir::Characteristics {
+                not_types: vec!["creature".into()],
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+        targets: None,
+    })
+}
+
+fn equipped_creature_filter() -> ObjectFilter {
+    ObjectFilter {
+        characteristics: crate::ir::Characteristics {
+            types: vec!["creature".into()],
+            ..Default::default()
+        },
+        context: crate::ir::MatchContext {
+            status: vec!["equipped".into()],
+            ..Default::default()
+        },
+        ..Default::default()
+    }
+}
+
+fn enchanted_creature_filter() -> ObjectFilter {
+    ObjectFilter {
+        characteristics: crate::ir::Characteristics {
+            types: vec!["creature".into()],
+            ..Default::default()
+        },
+        context: crate::ir::MatchContext {
+            status: vec!["enchanted".into()],
+            ..Default::default()
+        },
+        ..Default::default()
+    }
+}
+
+fn creature_you_control() -> ObjectFilter {
+    ObjectFilter {
+        characteristics: crate::ir::Characteristics {
+            types: vec!["creature".into()],
+            ..Default::default()
+        },
+        context: crate::ir::MatchContext {
+            controller: Some(crate::ir::ControllerRef::You),
+            ..Default::default()
+        },
+        ..Default::default()
+    }
 }
 
 fn parse_cast_spell_filter(spell_l: &str, orig_chunk: &str) -> Option<Option<ObjectFilter>> {
@@ -411,7 +475,7 @@ fn is_card_type(s: &str) -> bool {
     )
 }
 
-fn named_trigger(chunk: &str) -> Option<&'static str> {
+fn named_trigger(chunk: &str) -> Option<TriggerPred> {
     // P0 — self ETB / dies
     if matches!(
         chunk,
@@ -424,83 +488,149 @@ fn named_trigger(chunk: &str) -> Option<&'static str> {
             | "this equipment enters"
             | "this permanent enters"
     ) {
-        return Some("etb");
+        return Some(TriggerPred::etb_this());
     }
     if chunk == "this creature dies" {
-        return Some("dies");
+        return Some(TriggerPred::when(Event::Dies {
+            who: EventSubject::this(),
+        }));
     }
 
     // P0 — common board events
     if chunk == "a creature you control attacks alone" {
-        return Some("attacks_alone");
+        return Some(TriggerPred::filtered_attacks(creature_you_control(), true));
     }
     if chunk == "you cast a noncreature spell" {
-        return Some("cast_noncreature_spell");
+        return Some(cast_noncreature());
     }
 
     // P1 — you / phase
     if chunk == "you attack" {
-        return Some("you_attack");
+        return Some(TriggerPred::whenever(Event::Attacks {
+            who: EventSubject::you(),
+            alone: false,
+            defending: None,
+        }));
     }
     if chunk == "you gain life" {
-        return Some("you_gain_life");
+        return Some(TriggerPred::whenever(Event::GainsLife {
+            who: PlayerSubject::You,
+        }));
     }
     if chunk == "you draw a card" {
-        return Some("you_draw_a_card");
+        return Some(TriggerPred::whenever(Event::Draws {
+            who: PlayerSubject::You,
+            ordinal: None,
+        }));
     }
     if chunk == "your end step" {
-        return Some("your_end_step");
+        return Some(TriggerPred::at(Instant::your_end_step()));
     }
     if chunk == "your first main phase" {
-        return Some("your_first_main");
+        return Some(TriggerPred::at(Instant::your_precombat_main()));
     }
 
     // P1 — attached / cast targeting
     if chunk == "equipped creature attacks" {
-        return Some("equipped_attacks");
+        return Some(TriggerPred::filtered_attacks(equipped_creature_filter(), false));
     }
     if chunk == "equipped creature attacks alone" {
-        return Some("equipped_attacks_alone");
+        return Some(TriggerPred::filtered_attacks(equipped_creature_filter(), true));
     }
     if chunk == "equipped creature becomes tapped" {
-        return Some("equipped_becomes_tapped");
+        return Some(TriggerPred::whenever(Event::BecomesTapped {
+            who: EventSubject::filter(equipped_creature_filter()),
+            reason: None,
+        }));
     }
     if chunk == "enchanted creature attacks or blocks" {
-        return Some("enchanted_attacks_or_blocks");
+        let f = enchanted_creature_filter();
+        return Some(TriggerPred {
+            timing: TriggerTiming::Whenever,
+            event: EventExpr::Or {
+                events: vec![
+                    EventExpr::atom(Event::Attacks {
+                        who: EventSubject::filter(f.clone()),
+                        alone: false,
+                        defending: None,
+                    }),
+                    EventExpr::atom(Event::Blocks {
+                        who: EventSubject::filter(f),
+                    }),
+                ],
+            },
+        });
     }
 
     // Stable non-parametric leftovers
     if chunk == "you discard a card" {
-        return Some("you_discard_a_card");
+        return Some(TriggerPred::whenever(Event::Discards {
+            who: PlayerSubject::You,
+        }));
     }
     if chunk == "a creature you control becomes tapped during your turn" {
-        return Some("creature_tapped_during_your_turn");
+        return Some(TriggerPred::whenever(Event::BecomesTapped {
+            who: EventSubject::filter(creature_you_control()),
+            reason: None,
+        }));
     }
     if chunk == "one or more creatures you control become tapped" {
-        return Some("creatures_you_control_become_tapped");
+        let mut f = creature_you_control();
+        f.selection.quantity = Some(crate::ir::QuantitySpec::OneOrMore);
+        return Some(TriggerPred::whenever(Event::BecomesTapped {
+            who: EventSubject::filter(f),
+            reason: None,
+        }));
     }
     if chunk == "a player or permanent becomes the target of an ability you control" {
-        return Some("ability_targets_player_or_permanent");
+        return Some(TriggerPred::whenever(Event::BecomesTarget {
+            who: EventSubject::filter(ObjectFilter {
+                kind: ObjectKind::AnyTarget,
+                ..Default::default()
+            }),
+            of: Some(AbilityOrSpellFilter::AbilityYouControl),
+        }));
     }
     if chunk == "another nonland permanent you control is returned to its owner's hand" {
-        return Some("other_nonland_returned_to_hand");
+        return Some(TriggerPred::whenever(Event::ReturnsToHand {
+            who: EventSubject::filter(ObjectFilter {
+                characteristics: crate::ir::Characteristics {
+                    types: vec!["permanent".into()],
+                    not_types: vec!["land".into()],
+                    ..Default::default()
+                },
+                context: crate::ir::MatchContext {
+                    controller: Some(crate::ir::ControllerRef::You),
+                    another: true,
+                    ..Default::default()
+                },
+                ..Default::default()
+            }),
+        }));
     }
 
     None
 }
 
-/// `{CardName} enters/attacks/dies…` → named event + subject operand in `text`.
+/// `{CardName} enters/attacks/dies…` → SourceName event subject.
 fn self_named_trigger(
     chunk_lower: &str,
     chunk_orig: &str,
     card_name: &str,
-) -> Option<(&'static str, String)> {
+) -> Option<TriggerPred> {
     let prefix = "a player casts a spell that targets ";
     if let Some(subj_l) = chunk_lower.strip_prefix(prefix) {
         let subj_l = subj_l.trim();
         if name_matches_subject(subj_l, card_name) {
-            let orig = chunk_orig.get(prefix.len()..).unwrap_or(subj_l).trim();
-            return Some(("cast_spell_targeting_named", orig.to_string()));
+            let _orig = chunk_orig.get(prefix.len()..).unwrap_or(subj_l).trim();
+            return Some(TriggerPred::whenever(Event::Casts {
+                who: PlayerSubject::AnyPlayer,
+                spell: ObjectFilter::default(),
+                targets: Some(ObjectFilter {
+                    kind: ObjectKind::Source,
+                    ..Default::default()
+                }),
+            }));
         }
     }
     let suffixes: &[(&str, &str)] = &[
@@ -521,17 +651,58 @@ fn self_named_trigger(
                 let suf_chars = suf.chars().count();
                 let orig_chars: Vec<char> = chunk_orig.chars().collect();
                 if orig_chars.len() >= suf_chars {
-                    let subj: String = orig_chars[..orig_chars.len() - suf_chars]
-                        .iter()
-                        .collect::<String>()
-                        .trim()
-                        .to_string();
-                    return Some((*ev, subj));
+                    return Some(named_source_event(ev));
                 }
             }
         }
     }
     None
+}
+
+fn named_source_event(ev: &str) -> TriggerPred {
+    let who = EventSubject::source_name();
+    match ev {
+        "etb_named" => TriggerPred::when(Event::Enters { who }),
+        "dies_named" => TriggerPred::when(Event::Dies { who }),
+        "attacks_named" => TriggerPred::whenever(Event::Attacks {
+            who,
+            alone: false,
+            defending: None,
+        }),
+        "attacks_alone_named" => TriggerPred::whenever(Event::Attacks {
+            who,
+            alone: true,
+            defending: None,
+        }),
+        "combat_damage_to_player_named" => TriggerPred::whenever(Event::DealsDamage {
+            who,
+            combat: true,
+            to: Some(EventSubject::Player {
+                player: PlayerSubject::AnyPlayer,
+            }),
+        }),
+        "dealt_damage_named" => TriggerPred::whenever(Event::IsDealtDamage { who }),
+        "etb_or_attacks_named" => TriggerPred {
+            timing: TriggerTiming::Whenever,
+            event: EventExpr::Or {
+                events: vec![
+                    EventExpr::atom(Event::Enters {
+                        who: EventSubject::source_name(),
+                    }),
+                    EventExpr::atom(Event::Attacks {
+                        who: EventSubject::source_name(),
+                        alone: false,
+                        defending: None,
+                    }),
+                ],
+            },
+        },
+        "tapped_teamwork_named" => TriggerPred::whenever(Event::BecomesTapped {
+            who,
+            reason: Some(TapReason::TeamworkCost),
+        }),
+        _ => TriggerPred::whenever(Event::Unknown),
+    }
 }
 
 fn name_matches_subject(subject_lower: &str, card_name: &str) -> bool {

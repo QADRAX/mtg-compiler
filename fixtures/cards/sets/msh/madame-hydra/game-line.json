@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Madame Hydra",
   "name": "Madame Hydra",
   "layout": "normal",
@@ -45,12 +45,19 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "cast_spell",
-              "filter": {
-                "characteristics": {
-                  "subtypes": [
-                    "Villain"
-                  ]
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "casts",
+                  "who": "you",
+                  "spell": {
+                    "characteristics": {
+                      "subtypes": [
+                        "Villain"
+                      ]
+                    }
+                  }
                 }
               }
             },

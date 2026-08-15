@@ -1,5 +1,8 @@
 use super::*;
 use crate::oracle::CardOracle;
+use crate::ir::{
+    Event, EventExpr, EventSubject, PlayerSubject, QuantitySpec, TriggerPred,
+};
 
 fn ctx() -> CardOracle {
     CardOracle {
@@ -18,6 +21,13 @@ fn ctx() -> CardOracle {
         defense: None,
         layout: "normal".into(),
         faces: None,
+    }
+}
+
+fn atom_event(w: &TriggerPred) -> &Event {
+    match &w.event {
+        EventExpr::Atom { event } => event,
+        other => panic!("expected atom, got {other:?}"),
     }
 }
 
@@ -51,8 +61,12 @@ fn parses_enrage() {
             ..
         } => {
             assert_eq!(name.as_deref(), Some("Enrage"));
-            assert_eq!(w.event, "dealt_damage_named");
-            
+            assert!(matches!(
+                atom_event(w),
+                Event::IsDealtDamage {
+                    who: EventSubject::SourceName
+                }
+            ));
         }
         other => panic!("{other:?}"),
     }
@@ -85,9 +99,18 @@ fn once_per_turn_limit() {
             effects,
             ..
         } => {
-            assert_eq!(w.event, "put_counter");
-            assert_eq!(w.counter.as_deref(), Some("+1/+1"));
-            assert!(w.filter.as_ref().is_some_and(|f| f.characteristics.types == ["creature"]));
+            match atom_event(w) {
+                Event::PutCounter {
+                    counter,
+                    on: EventSubject::Filter { filter },
+                    who: Some(PlayerSubject::You),
+                    ordinal: None,
+                } => {
+                    assert_eq!(counter, "+1/+1");
+                    assert_eq!(filter.characteristics.types, ["creature"]);
+                }
+                other => panic!("{other:?}"),
+            }
             assert!(restrictions.contains(&crate::ir::Restriction::OncePerTurn));
             assert_eq!(effects.len(), 1);
             assert!(matches!(
@@ -116,11 +139,19 @@ fn parametric_other_villain_etb() {
         Ability::TriggeredAbility {
             when: Some(w), ..
         } => {
-            assert_eq!(w.event, "etb");
-            let f = w.filter.as_ref().unwrap();
-            assert!(f.context.another);
-            assert_eq!(f.characteristics.subtypes, ["Villain"]);
-            assert_eq!(f.context.controller, Some(crate::ir::ControllerRef::You));
+            match atom_event(w) {
+                Event::Enters {
+                    who: EventSubject::Filter { filter },
+                } => {
+                    assert!(filter.context.another);
+                    assert_eq!(filter.characteristics.subtypes, ["Villain"]);
+                    assert_eq!(
+                        filter.context.controller,
+                        Some(crate::ir::ControllerRef::You)
+                    );
+                }
+                other => panic!("{other:?}"),
+            }
         }
         other => panic!("{other:?}"),
     }
@@ -140,14 +171,23 @@ fn parametric_merfolk_attack_player() {
         Ability::TriggeredAbility {
             when: Some(w), ..
         } => {
-            assert_eq!(w.event, "attacks");
-            assert_eq!(w.player.as_deref(), Some("any"));
-            let f = w.filter.as_ref().unwrap();
-            assert_eq!(
-                f.selection.quantity,
-                Some(crate::ir::QuantitySpec::OneOrMore)
-            );
-            assert_eq!(f.characteristics.subtypes, ["Merfolk"]);
+            match atom_event(w) {
+                Event::Attacks {
+                    who: EventSubject::Filter { filter },
+                    alone: false,
+                    defending:
+                        Some(EventSubject::Player {
+                            player: PlayerSubject::AnyPlayer,
+                        }),
+                } => {
+                    assert_eq!(
+                        filter.selection.quantity,
+                        Some(QuantitySpec::OneOrMore)
+                    );
+                    assert_eq!(filter.characteristics.subtypes, ["Merfolk"]);
+                }
+                other => panic!("{other:?}"),
+            }
         }
         other => panic!("{other:?}"),
     }
@@ -163,7 +203,7 @@ fn classifies_this_creature_enters_as_etb() {
         Ability::TriggeredAbility {
             when: Some(w), ..
         } => {
-            assert_eq!(w.event, "etb");
+            assert_eq!(w, &TriggerPred::etb_this());
         }
         other => panic!("{other:?}"),
     }
@@ -182,7 +222,14 @@ fn classifies_dies_and_attacks_alone() {
     match &dies.abilities[0] {
         Ability::TriggeredAbility {
             when: Some(w), ..
-        } => assert_eq!(w.event, "dies"),
+        } => assert!(matches!(
+            atom_event(w),
+            Event::Dies {
+                who: EventSubject::Ref {
+                    object: crate::ir::ObjectRef::This
+                }
+            }
+        )),
         other => panic!("{other:?}"),
     }
     let alone = try_parse(
@@ -194,7 +241,20 @@ fn classifies_dies_and_attacks_alone() {
     match &alone.abilities[0] {
         Ability::TriggeredAbility {
             when: Some(w), ..
-        } => assert_eq!(w.event, "attacks_alone"),
+        } => match atom_event(w) {
+            Event::Attacks {
+                who: EventSubject::Filter { filter },
+                alone: true,
+                defending: None,
+            } => {
+                assert_eq!(filter.characteristics.types, ["creature"]);
+                assert_eq!(
+                    filter.context.controller,
+                    Some(crate::ir::ControllerRef::You)
+                );
+            }
+            other => panic!("{other:?}"),
+        },
         other => panic!("{other:?}"),
     }
 }
@@ -229,10 +289,13 @@ fn classifies_short_name_etb() {
         Ability::TriggeredAbility {
             when: Some(w), ..
         } => {
-            assert_eq!(w.event, "etb_named");
-            
+            assert!(matches!(
+                atom_event(w),
+                Event::Enters {
+                    who: EventSubject::SourceName
+                }
+            ));
         }
         other => panic!("{other:?}"),
     }
 }
-

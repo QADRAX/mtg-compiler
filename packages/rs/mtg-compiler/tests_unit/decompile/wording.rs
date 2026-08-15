@@ -1,6 +1,7 @@
 ﻿use super::*;
 use crate::ir::{
-    AsPermanent, Count, EffectTo, ObjectFilter, ObjectRef, ObjectState, Quantity, TriggerEvent,
+    AsPermanent, Count, EffectTo, Event, EventSubject, ObjectFilter, ObjectRef, ObjectState,
+    Quantity, TriggerPred,
 };
 use super::effects::emit_effect;
 
@@ -61,7 +62,7 @@ fn emits_alien_invasion_paragraph() {
         source_subtypes: &[],
         source_name: None,
     };
-    let when = TriggerEvent::begin_combat_you();
+    let when = TriggerPred::begin_combat_you();
     let text = emit_triggered(&when, &alien_effects(), &ctx).unwrap();
     assert_eq!(
         text,
@@ -117,7 +118,7 @@ fn emits_tap_add_white() {
 fn emits_named_etb_draw() {
     let a = Ability::TriggeredAbility {
         name: Some("Avian Telepathy".into()),
-        when: Some(TriggerEvent::named("etb")),
+        when: Some(TriggerPred::etb_this()),
         condition: None,
         restrictions: vec![],
         effects: vec![Effect::draw_cards(1)],
@@ -261,7 +262,9 @@ fn emits_dies_create() {
     };
     let a = Ability::TriggeredAbility {
         name: None,
-        when: Some(TriggerEvent::named("dies")),
+        when: Some(TriggerPred::when(Event::Dies {
+            who: EventSubject::this(),
+        })),
         condition: None,
         restrictions: vec![],
         effects: vec![Effect::CreateToken {
@@ -333,20 +336,17 @@ fn emits_landfall_put_counters_and() {
     };
     let a = Ability::TriggeredAbility {
         name: Some("Landfall".into()),
-        when: Some(crate::ir::TriggerEvent::filtered(
-            "etb",
-            ObjectFilter {
-                characteristics: crate::ir::Characteristics {
-                    types: vec!["land".into()],
-                    ..Default::default()
-                },
-                context: crate::ir::MatchContext {
-                    controller: Some(crate::ir::ControllerRef::You),
-                    ..Default::default()
-                },
+        when: Some(TriggerPred::filtered_enters(ObjectFilter {
+            characteristics: crate::ir::Characteristics {
+                types: vec!["land".into()],
                 ..Default::default()
             },
-        )),
+            context: crate::ir::MatchContext {
+                controller: Some(crate::ir::ControllerRef::You),
+                ..Default::default()
+            },
+            ..Default::default()
+        })),
         effects: vec![
             Effect::put_n_counters("+1/+1", ObjectRef::target_creature_you_control(), 1),
             Effect::put_n_counters("plan", ObjectRef::this(), 1),
@@ -375,9 +375,24 @@ fn emits_creatures_become_tapped_draw_discard_put() {
     };
     let a = Ability::TriggeredAbility {
         name: None,
-        when: Some(crate::ir::TriggerEvent::named(
-            "creatures_you_control_become_tapped",
-        )),
+        when: Some(TriggerPred::whenever(Event::BecomesTapped {
+            who: EventSubject::filter(ObjectFilter {
+                characteristics: crate::ir::Characteristics {
+                    types: vec!["creature".into()],
+                    ..Default::default()
+                },
+                context: crate::ir::MatchContext {
+                    controller: Some(crate::ir::ControllerRef::You),
+                    ..Default::default()
+                },
+                selection: crate::ir::Selection {
+                    quantity: Some(crate::ir::QuantitySpec::OneOrMore),
+                    ..Default::default()
+                },
+                ..Default::default()
+            }),
+            reason: None,
+        })),
         effects: vec![
             Effect::draw_cards(1),
             Effect::Discard {
@@ -403,21 +418,18 @@ fn emits_creatures_become_tapped_draw_discard_put() {
 #[test]
 fn emits_parametric_villain_etb() {
     let ctx = EmitCtx::default();
-    let when = TriggerEvent::filtered(
-        "etb",
-        ObjectFilter {
-            characteristics: crate::ir::Characteristics {
-                subtypes: vec!["Villain".into()],
-                ..Default::default()
-            },
-            context: crate::ir::MatchContext {
-                controller: Some(crate::ir::ControllerRef::You),
-                another: true,
-                ..Default::default()
-            },
+    let when = TriggerPred::filtered_enters(ObjectFilter {
+        characteristics: crate::ir::Characteristics {
+            subtypes: vec!["Villain".into()],
             ..Default::default()
         },
-    );
+        context: crate::ir::MatchContext {
+            controller: Some(crate::ir::ControllerRef::You),
+            another: true,
+            ..Default::default()
+        },
+        ..Default::default()
+    });
     assert_eq!(
         emit_trigger_event(&when, &ctx).as_deref(),
         Some("Whenever another Villain you control enters, ")
@@ -427,7 +439,7 @@ fn emits_parametric_villain_etb() {
 #[test]
 fn emits_parametric_put_counter() {
     let ctx = EmitCtx::default();
-    let when = TriggerEvent::put_counter(
+    let when = TriggerPred::put_counter(
         "+1/+1",
         ObjectFilter {
             characteristics: crate::ir::Characteristics {
@@ -450,8 +462,8 @@ fn emits_parametric_put_counter() {
 #[test]
 fn emits_cast_spell_targeting_creature_you_control() {
     let ctx = EmitCtx::default();
-    let when = TriggerEvent::cast_spell_targeting(
-        None,
+    let when = TriggerPred::cast_spell_targeting(
+        ObjectFilter::default(),
         ObjectFilter {
             characteristics: crate::ir::Characteristics {
                 types: vec!["creature".into()],
@@ -473,14 +485,14 @@ fn emits_cast_spell_targeting_creature_you_control() {
 #[test]
 fn emits_instant_sorcery_targeting_artifact_or_land() {
     let ctx = EmitCtx::default();
-    let when = TriggerEvent::cast_spell_targeting(
-        Some(ObjectFilter {
+    let when = TriggerPred::cast_spell_targeting(
+        ObjectFilter {
             characteristics: crate::ir::Characteristics {
                 types: vec!["instant".into(), "sorcery".into()],
                 ..Default::default()
             },
             ..Default::default()
-        }),
+        },
         ObjectFilter {
             characteristics: crate::ir::Characteristics {
                 types: vec!["artifact".into(), "land".into()],

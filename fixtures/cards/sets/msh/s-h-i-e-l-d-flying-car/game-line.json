@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "S.H.I.E.L.D. Flying Car",
   "name": "S.H.I.E.L.D. Flying Car",
   "layout": "normal",
@@ -58,7 +58,19 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb"
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "this"
+                    }
+                  }
+                }
+              }
             },
             "effects": [
               {

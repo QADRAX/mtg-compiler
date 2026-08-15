@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Swordsman, Sharp Scoundrel",
   "name": "Swordsman, Sharp Scoundrel",
   "layout": "normal",
@@ -50,16 +50,25 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb",
-              "filter": {
-                "characteristics": {
-                  "subtypes": [
-                    "Villain"
-                  ]
-                },
-                "context": {
-                  "controller": "you",
-                  "another": true
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "subtypes": [
+                          "Villain"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you",
+                        "another": true
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -73,18 +82,27 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "attacks",
-              "filter": {
-                "characteristics": {
-                  "types": [
-                    "creature"
-                  ]
-                },
-                "context": {
-                  "controller": "you",
-                  "status": [
-                    "equipped"
-                  ]
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "attacks",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you",
+                        "status": [
+                          "equipped"
+                        ]
+                      }
+                    }
+                  }
                 }
               }
             },

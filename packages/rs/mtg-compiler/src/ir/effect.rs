@@ -6,7 +6,7 @@ use crate::ir::ability::Ability;
 use crate::ir::cast_condition::CastCondition;
 use crate::ir::condition::Condition;
 use crate::ir::copy_spec::CopySpec;
-use crate::ir::duration::Duration;
+use crate::ir::duration::{Duration, Span};
 use crate::ir::filter::{ObjectFilter, ObjectRef, Quantity, QuantitySpec, Recipient, Zone};
 use crate::ir::object::AsPermanent;
 use crate::ir::target::{EffectTo, Target};
@@ -102,8 +102,8 @@ pub enum Effect {
         on: ObjectRef,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         x: Option<XDef>,
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        until_end_of_turn: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        duration: Option<Span>,
     },
     CantAttackOrBlock {
         to: EffectTo,
@@ -267,8 +267,8 @@ pub enum Effect {
     /// `Until the end of your next turn, you may play that card.`
     MayPlay {
         what: ObjectRef,
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        until_end_of_your_next_turn: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        duration: Option<Span>,
     },
     SacrificeSelf,
     /// `discard a card` / `discard N cards` / `discard your hand` / `each opponent discards…`.
@@ -402,7 +402,7 @@ impl Effect {
             toughness: PumpAxis::Fixed { n: toughness },
             on,
             x: None,
-            until_end_of_turn,
+            duration: until_end_of_turn.then(Span::until_end_of_turn),
         }
     }
 

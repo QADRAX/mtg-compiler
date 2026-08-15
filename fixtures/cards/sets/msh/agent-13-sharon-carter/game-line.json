@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Agent 13, Sharon Carter",
   "name": "Agent 13, Sharon Carter",
   "layout": "normal",
@@ -50,7 +50,27 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "attacks_alone"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "attacks",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you"
+                      }
+                    }
+                  },
+                  "alone": true
+                }
+              }
             },
             "effects": [
               {

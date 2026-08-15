@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "The Mighty Thor, Jane Foster",
   "name": "The Mighty Thor, Jane Foster",
   "layout": "normal",
@@ -56,7 +56,16 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "attacks_named"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "attacks",
+                  "who": {
+                    "kind": "source_name"
+                  }
+                }
+              }
             },
             "effects": [
               {
@@ -95,15 +104,24 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb",
-              "filter": {
-                "characteristics": {
-                  "subtypes": [
-                    "Equipment"
-                  ]
-                },
-                "context": {
-                  "controller": "you"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "subtypes": [
+                          "Equipment"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you"
+                      }
+                    }
+                  }
                 }
               }
             },

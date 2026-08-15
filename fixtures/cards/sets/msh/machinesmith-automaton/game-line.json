@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Machinesmith Automaton",
   "name": "Machinesmith Automaton",
   "layout": "normal",
@@ -52,16 +52,25 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb",
-              "filter": {
-                "characteristics": {
-                  "types": [
-                    "artifact"
-                  ]
-                },
-                "context": {
-                  "controller": "you",
-                  "another": true
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "artifact"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you",
+                        "another": true
+                      }
+                    }
+                  }
                 }
               }
             },

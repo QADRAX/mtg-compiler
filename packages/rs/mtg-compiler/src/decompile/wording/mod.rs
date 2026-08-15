@@ -96,7 +96,16 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             || restrictions.as_slice() == [Restriction::OncePerTurn]
             || restrictions.as_slice() == [Restriction::DoThisOnlyOncePerTurn] =>
         {
-            if when.event == "etb"
+            if matches!(
+                when.event,
+                crate::ir::EventExpr::Atom {
+                    event: crate::ir::Event::Enters {
+                        who: crate::ir::EventSubject::Ref {
+                            object: crate::ir::ObjectRef::This
+                        }
+                    }
+                }
+            )
                 
                 && matches!(
                     effects.as_slice(),

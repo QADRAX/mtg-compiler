@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Claim the Kingdom",
   "name": "Claim the Kingdom",
   "layout": "normal",
@@ -47,15 +47,24 @@
             "kind": "triggered_ability",
             "name": "Landfall",
             "when": {
-              "event": "etb",
-              "filter": {
-                "characteristics": {
-                  "types": [
-                    "land"
-                  ]
-                },
-                "context": {
-                  "controller": "you"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "land"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you"
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -97,7 +106,21 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "plan_counter_4"
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "put_counter",
+                  "counter": "plan",
+                  "on": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "this"
+                    }
+                  },
+                  "ordinal": 4
+                }
+              }
             },
             "effects": [
               {

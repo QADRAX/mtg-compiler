@@ -183,8 +183,8 @@ fn may_play_that_card_typed() {
         &fx[0],
         Effect::MayPlay {
             what: crate::ir::ObjectRef::That { .. },
-            until_end_of_your_next_turn: true,
-        }
+            duration: Some(d),
+        } if d.is_until_your_next_turn()
     ));
 }
 
@@ -243,7 +243,7 @@ fn becomes_dinosaur_is_typed() {
         panic!("{:?}", fx);
     };
     
-    assert!(matches!(duration, Some(Duration::UntilEndOfTurn)));
+    assert!(duration.as_ref().is_some_and(|d| d.is_until_end_of_turn()));
     assert!(matches!(subject, Some(ObjectRef::Filter { .. })));
     assert_eq!(change.power.as_deref(), Some("3"));
     assert_eq!(change.toughness.as_deref(), Some("5"));
@@ -265,7 +265,7 @@ fn iron_man_armor_becomes_typed() {
         panic!("{:?}", fx);
     };
     
-    assert!(matches!(duration, Some(Duration::UntilEndOfTurn)));
+    assert!(duration.as_ref().is_some_and(|d| d.is_until_end_of_turn()));
     assert_eq!(change.power.as_deref(), Some("0"));
     assert!(change.types.iter().any(|t| t == "artifact"));
     assert!(!change.abilities.is_empty());
@@ -286,7 +286,7 @@ fn becomes_copy_is_typed() {
     };
     
     assert!(matches!(subject, Some(ObjectRef::Filter { .. })));
-    assert!(matches!(spec.duration, Some(Duration::UntilYourNextTurn)));
+    assert!(spec.duration.as_ref().is_some_and(|d| d.is_until_your_next_turn()));
     assert_eq!(spec.except.name.as_deref(), Some("Absorbing Man"));
     assert_eq!(spec.except.set_legendary, Some(true));
     assert_eq!(spec.except.power.as_deref(), Some("4"));
@@ -305,7 +305,7 @@ fn shuri_becomes_copy_not_legendary() {
     };
     
     assert_eq!(spec.except.set_legendary, Some(false));
-    assert!(matches!(spec.duration, Some(Duration::UntilEndOfTurn)));
+    assert!(spec.duration.as_ref().is_some_and(|d| d.is_until_end_of_turn()));
 }
 
 #[test]
@@ -494,9 +494,9 @@ fn pump_and_gains_hexproof() {
         Effect::Pump {
             power: crate::ir::PumpAxis::Fixed { n: 2 },
             toughness: crate::ir::PumpAxis::Fixed { n: 0 },
-            until_end_of_turn: true,
+            duration: Some(d),
             ..
-        }
+        } if d.is_until_end_of_turn()
     ));
     assert!(matches!(
         &fx[1],
@@ -656,7 +656,7 @@ fn variable_pump_where_x() {
         power,
         toughness,
         x,
-        until_end_of_turn,
+        duration,
         ..
     } = &fx[0]
     else {
@@ -664,7 +664,7 @@ fn variable_pump_where_x() {
     };
     assert!(matches!(power, crate::ir::PumpAxis::X { sign: 1 }));
     assert!(matches!(toughness, crate::ir::PumpAxis::Fixed { n: 0 }));
-    assert!(*until_end_of_turn);
+    assert!(duration.as_ref().is_some_and(|d| d.is_until_end_of_turn()));
     
     assert!(matches!(
         x,
@@ -751,16 +751,16 @@ fn gains_flying_ueot() {
 
 #[test]
 fn grant_quoted_tap_damage_equal_power() {
-    use crate::ir::{Ability, CharacteristicKey, Duration, XDef};
+    use crate::ir::{Ability, CharacteristicKey, XDef};
     let fx = parse_effect_text(
         "Iron Fist gains \"{T}: Iron Fist deals damage equal to his power to any other target\" until end of turn.",
     );
     match &fx[0] {
         Effect::GrantAbility {
-            duration: Some(Duration::UntilEndOfTurn),
+            duration: Some(d),
             abilities,
             ..
-        } => {
+        } if d.is_until_end_of_turn() => {
             assert_eq!(abilities.len(), 1);
             match &abilities[0] {
                 Ability::ActivatedAbility {

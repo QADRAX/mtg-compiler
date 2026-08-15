@@ -2,7 +2,9 @@
 
 use crate::compile::ability_word::split_mode_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, AdditionalCost, CostPatch, Mode, Modal, TriggerEvent};
+use crate::ir::{
+    Ability, AdditionalCost, CostPatch, Event, EventSubject, Instant, Mode, Modal, TriggerPred,
+};
 
 /// Parses `Teamwork N` into a cost patch (not an ability).
 pub fn try_parse_teamwork(
@@ -105,41 +107,51 @@ fn choose_kind(lower: &str) -> String {
     }
 }
 
-fn trigger_when(lower: &str, raw: &str, card_name: &str) -> Option<TriggerEvent> {
+fn trigger_when(lower: &str, raw: &str, card_name: &str) -> Option<TriggerPred> {
     let header = lower.split('•').next().unwrap_or(lower);
     let header_orig = raw.split('•').next().unwrap_or(raw);
     if header.contains("whenever you cast a noncreature spell") {
-        return Some(TriggerEvent::named("cast_noncreature_spell"));
-    }
-    if header.contains("whenever another nontoken hero you control enters") {
-        return Some(TriggerEvent::filtered(
-            "etb",
-            crate::ir::ObjectFilter {
+        return Some(TriggerPred::whenever(Event::Casts {
+            who: crate::ir::PlayerSubject::You,
+            spell: crate::ir::ObjectFilter {
                 characteristics: crate::ir::Characteristics {
-                    subtypes: vec!["Hero".into()],
-                    ..Default::default()
-                },
-                context: crate::ir::MatchContext {
-                    controller: Some(crate::ir::ControllerRef::You),
-                    another: true,
-                    nontoken: true,
+                    not_types: vec!["creature".into()],
                     ..Default::default()
                 },
                 ..Default::default()
             },
-        ));
+            targets: None,
+        }));
+    }
+    if header.contains("whenever another nontoken hero you control enters") {
+        return Some(TriggerPred::filtered_enters(crate::ir::ObjectFilter {
+            characteristics: crate::ir::Characteristics {
+                subtypes: vec!["Hero".into()],
+                ..Default::default()
+            },
+            context: crate::ir::MatchContext {
+                controller: Some(crate::ir::ControllerRef::You),
+                another: true,
+                nontoken: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        }));
     }
     if header.contains("becomes tapped") {
-        return Some(TriggerEvent::named("becomes_tapped"));
+        return Some(TriggerPred::whenever(Event::BecomesTapped {
+            who: EventSubject::this(),
+            reason: None,
+        }));
     }
     if header.contains("at the beginning of your upkeep") {
-        return Some(TriggerEvent::named("upkeep"));
+        return Some(TriggerPred::at(Instant::your_upkeep()));
     }
     if let Some(when) = named_etb_modal(header, header_orig, card_name) {
         return Some(when);
     }
     if header.contains("when ") && header.contains(" enters") {
-        return Some(TriggerEvent::named("etb"));
+        return Some(TriggerPred::etb_this());
     }
     if header.starts_with("whenever ") || header.starts_with("when ") || header.starts_with("at the ")
     {
@@ -148,17 +160,17 @@ fn trigger_when(lower: &str, raw: &str, card_name: &str) -> Option<TriggerEvent>
     None
 }
 
-fn named_etb_modal(header_lower: &str, header_orig: &str, card_name: &str) -> Option<TriggerEvent> {
+fn named_etb_modal(header_lower: &str, header_orig: &str, card_name: &str) -> Option<TriggerPred> {
     // Header is `When Name enters, choose one —` — only the when-clause matters.
     let chunk = header_lower
         .split(',')
         .next()
         .unwrap_or(header_lower)
         .trim();
-    let chunk_orig = header_orig.split(',').next().unwrap_or(header_orig).trim();
-    let (subj_l, suf) = if let Some(s) = chunk.strip_prefix("when ") {
+    let _chunk_orig = header_orig.split(',').next().unwrap_or(header_orig).trim();
+    let subj_l = if let Some(s) = chunk.strip_prefix("when ") {
         if let Some(s) = s.strip_suffix(" enters") {
-            (s.trim(), " enters")
+            s.trim()
         } else {
             return None;
         }
@@ -175,23 +187,8 @@ fn named_etb_modal(header_lower: &str, header_orig: &str, card_name: &str) -> Op
     if !ok {
         return None;
     }
-    let suf_chars = suf.chars().count();
-    let when_chars = "when ".chars().count();
-    let orig_chars: Vec<char> = chunk_orig.chars().collect();
-    if orig_chars.len() < when_chars + suf_chars {
-        return None;
-    }
-    let _subj: String = orig_chars[when_chars..orig_chars.len() - suf_chars]
-        .iter()
-        .collect::<String>()
-        .trim()
-        .to_string();
-    Some(TriggerEvent {
-        event: "etb_named".into(),
-        player: None,
-        filter: None,
-        target_filter: None,
-        counter: None,
-    })
+    Some(TriggerPred::when(Event::Enters {
+        who: EventSubject::source_name(),
+    }))
 }
 

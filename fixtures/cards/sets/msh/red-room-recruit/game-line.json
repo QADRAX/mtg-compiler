@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Red Room Recruit",
   "name": "Red Room Recruit",
   "layout": "normal",
@@ -48,7 +48,19 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb"
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "this"
+                    }
+                  }
+                }
+              }
             },
             "effects": [
               {

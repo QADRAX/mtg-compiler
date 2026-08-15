@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Wiccan, Rising Magician",
   "name": "Wiccan, Rising Magician",
   "layout": "normal",
@@ -54,7 +54,21 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "cast_noncreature_spell"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "casts",
+                  "who": "you",
+                  "spell": {
+                    "characteristics": {
+                      "notTypes": [
+                        "creature"
+                      ]
+                    }
+                  }
+                }
+              }
             },
             "effects": [
               {

@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Rewrite History",
   "name": "Rewrite History",
   "layout": "normal",
@@ -40,7 +40,31 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "creatures_you_control_become_tapped"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "becomes_tapped",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you"
+                      },
+                      "selection": {
+                        "quantity": {
+                          "kind": "one_or_more"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             },
             "effects": [
               {
@@ -67,7 +91,21 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "plan_counter_4"
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "put_counter",
+                  "counter": "plan",
+                  "on": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "this"
+                    }
+                  },
+                  "ordinal": 4
+                }
+              }
             },
             "effects": [
               {

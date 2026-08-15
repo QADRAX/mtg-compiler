@@ -2,8 +2,8 @@
 
 use crate::compile::keywords_702;
 use crate::ir::{
-    Ability, CompileResult, Count, Effect, EffectTo, GameLine, ObjectFilter, ObjectRef, PlayLine,
-    Quantity, Recipient, TriggerEvent, XDef,
+    Ability, CompileResult, Count, Effect, EffectTo, Event, EventExpr, EventSubject, GameLine,
+    ObjectFilter, ObjectRef, PlayLine, Quantity, Recipient, TriggerPred, XDef,
 };
 
 /// Machine class for a fixture. Golden is only `compileGolden: true` (human/model review).
@@ -135,12 +135,72 @@ fn walk_ability(ab: &Ability, out: &mut Vec<String>) {
     }
 }
 
-fn walk_trigger(when: &TriggerEvent, out: &mut Vec<String>) {
-    if let Some(f) = &when.filter {
-        walk_filter(f, out);
+fn walk_trigger(when: &TriggerPred, out: &mut Vec<String>) {
+    if when.has_unknown() {
+        push_unique(out, "unknown");
     }
-    if let Some(f) = &when.target_filter {
-        walk_filter(f, out);
+    walk_event_expr(&when.event, out);
+}
+
+fn walk_event_expr(expr: &EventExpr, out: &mut Vec<String>) {
+    match expr {
+        EventExpr::Unknown => push_unique(out, "unknown"),
+        EventExpr::Atom { event } => walk_event(event, out),
+        EventExpr::Or { events } | EventExpr::And { events } => {
+            for e in events {
+                walk_event_expr(e, out);
+            }
+        }
+    }
+}
+
+fn walk_event(event: &Event, out: &mut Vec<String>) {
+    match event {
+        Event::Enters { who }
+        | Event::Leaves { who, .. }
+        | Event::Dies { who }
+        | Event::Blocks { who }
+        | Event::IsDealtDamage { who }
+        | Event::BecomesTapped { who, .. }
+        | Event::BecomesTarget { who, .. }
+        | Event::PutCounter { on: who, .. }
+        | Event::ReturnsToHand { who } => walk_event_subject(who, out),
+        Event::Attacks {
+            who,
+            defending,
+            ..
+        } => {
+            walk_event_subject(who, out);
+            if let Some(def) = defending {
+                walk_event_subject(def, out);
+            }
+        }
+        Event::DealsDamage { who, to, .. } => {
+            walk_event_subject(who, out);
+            if let Some(t) = to {
+                walk_event_subject(t, out);
+            }
+        }
+        Event::Casts { spell, targets, .. } => {
+            walk_filter(spell, out);
+            if let Some(t) = targets {
+                walk_filter(t, out);
+            }
+        }
+        Event::BeginningOf { .. }
+        | Event::EndOf { .. }
+        | Event::Draws { .. }
+        | Event::GainsLife { .. }
+        | Event::Discards { .. }
+        | Event::Unknown => {}
+    }
+}
+
+fn walk_event_subject(who: &EventSubject, out: &mut Vec<String>) {
+    match who {
+        EventSubject::Filter { filter } => walk_filter(filter, out),
+        EventSubject::Ref { object } => walk_object_ref(object, out),
+        EventSubject::SourceName | EventSubject::Player { .. } => {}
     }
 }
 

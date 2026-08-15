@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Ant-Man, Colony Commander",
   "name": "Ant-Man, Colony Commander",
   "layout": "normal",
@@ -46,7 +46,16 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "attacks_named"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "attacks",
+                  "who": {
+                    "kind": "source_name"
+                  }
+                }
+              }
             },
             "effects": [
               {
@@ -82,15 +91,25 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "put_counter",
-              "filter": {
-                "characteristics": {
-                  "types": [
-                    "creature"
-                  ]
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "put_counter",
+                  "counter": "+1/+1",
+                  "on": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      }
+                    }
+                  },
+                  "who": "you"
                 }
-              },
-              "counter": "+1/+1"
+              }
             },
             "restrictions": [
               {

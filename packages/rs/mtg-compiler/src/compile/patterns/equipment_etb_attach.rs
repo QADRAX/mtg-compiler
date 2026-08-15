@@ -1,7 +1,7 @@
 //! `When this Equipment enters, attach it to target creature you control.` (+ optional follow-on)
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect, TriggerEvent};
+use crate::ir::{Ability, Effect, TriggerPred};
 
 /// Parses Equipment ETB auto-attach (entire paragraph only).
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -40,6 +40,6 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
 
     Some(PatternMatch::abilities(
         "",
-        vec![Ability::triggered(TriggerEvent::named("etb"), effects)],
+        vec![Ability::triggered(TriggerPred::etb_this(), effects)],
     ))
 }

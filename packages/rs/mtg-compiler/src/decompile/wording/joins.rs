@@ -99,16 +99,14 @@ pub(crate) fn join_you_draw_and_lose(fx: &[Effect]) -> Option<String> {
 }
 
 pub(crate) fn looks_like_pump_and_gains(fx: &[Effect]) -> bool {
-    matches!(
-        fx,
-        [
-            Effect::Pump {
-                until_end_of_turn: true,
-                ..
-            },
-            Effect::GrantKeyword { .. }
-        ]
-    )
+    match fx {
+        [Effect::Pump { duration: Some(d), .. }, Effect::GrantKeyword { .. }]
+            if d.is_until_end_of_turn() =>
+        {
+            true
+        }
+        _ => false,
+    }
 }
 
 pub(crate) fn join_pump_and_gains(parts: &[String]) -> Option<String> {

@@ -1,7 +1,7 @@
 //! `When this land enters, you gain N life.`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect, TriggerEvent};
+use crate::ir::{Ability, Effect, TriggerPred};
 
 /// Parses simple ETB gain-life triggers.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -23,7 +23,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     Some(PatternMatch::abilities(
         "",
         vec![Ability::triggered(
-            TriggerEvent::named("etb"),
+            TriggerPred::etb_this(),
             vec![Effect::GainLife { amount }],
         )],
     ))

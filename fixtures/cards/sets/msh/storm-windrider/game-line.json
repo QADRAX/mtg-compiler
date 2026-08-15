@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Storm, Windrider",
   "name": "Storm, Windrider",
   "layout": "normal",
@@ -97,16 +97,24 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "cast_spell",
-              "targetFilter": {
-                "characteristics": {
-                  "types": [
-                    "creature"
-                  ]
-                },
-                "selection": {
-                  "quantity": {
-                    "kind": "one_or_more"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "casts",
+                  "who": "you",
+                  "spell": {},
+                  "targets": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "selection": {
+                      "quantity": {
+                        "kind": "one_or_more"
+                      }
+                    }
                   }
                 }
               }

@@ -2,7 +2,7 @@
 
 use crate::compile::ability_word::split_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect, ObjectRef, TriggerEvent};
+use crate::ir::{Ability, Effect, ObjectRef, TriggerPred};
 
 /// Parses landfall triggers (ability word optional).
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -14,20 +14,17 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         crate::compile::parse_effect_text(body[prefix.len()..].trim().trim_end_matches('.'))
     });
     let mut ability = Ability::triggered(
-        TriggerEvent::filtered(
-            "etb",
-            crate::ir::ObjectFilter {
-                characteristics: crate::ir::Characteristics {
-                    types: vec!["land".into()],
-                    ..Default::default()
-                },
-                context: crate::ir::MatchContext {
-                    controller: Some(crate::ir::ControllerRef::You),
-                    ..Default::default()
-                },
+        TriggerPred::filtered_enters(crate::ir::ObjectFilter {
+            characteristics: crate::ir::Characteristics {
+                types: vec!["land".into()],
                 ..Default::default()
             },
-        ),
+            context: crate::ir::MatchContext {
+                controller: Some(crate::ir::ControllerRef::You),
+                ..Default::default()
+            },
+            ..Default::default()
+        }),
         effects,
     );
     if let Ability::TriggeredAbility { name, .. } = &mut ability {

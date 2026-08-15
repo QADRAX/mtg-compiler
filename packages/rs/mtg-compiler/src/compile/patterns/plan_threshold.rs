@@ -1,7 +1,7 @@
 //! Plan threshold: `When the Nth plan counter is put on …`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect, TriggerEvent};
+use crate::ir::{Ability, Effect, Event, EventSubject, TriggerPred};
 
 /// Parses the Plan payoff trigger (sacrifice + optional “When you do” clause).
 pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -39,7 +39,12 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
     Some(PatternMatch::abilities(
         "",
         vec![Ability::triggered(
-            TriggerEvent::named(format!("plan_counter_{n}")),
+            TriggerPred::when(Event::PutCounter {
+                counter: "plan".into(),
+                on: EventSubject::this(),
+                who: None,
+                ordinal: Some(n as u32),
+            }),
             effects,
         )],
     ))

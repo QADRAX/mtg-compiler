@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Widow's Bite",
   "name": "Widow's Bite",
   "layout": "normal",
@@ -102,7 +102,14 @@
                           }
                         }
                       },
-                      "untilEndOfTurn": true
+                      "duration": {
+                        "kind": "until_end_of",
+                        "step": "turn",
+                        "whose": "active",
+                        "which": {
+                          "kind": "this"
+                        }
+                      }
                     }
                   ]
                 }

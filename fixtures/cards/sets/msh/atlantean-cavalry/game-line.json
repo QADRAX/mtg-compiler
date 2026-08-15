@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Atlantean Cavalry",
   "name": "Atlantean Cavalry",
   "layout": "normal",
@@ -51,7 +51,15 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "draw_second_card"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "draws",
+                  "who": "you",
+                  "ordinal": 2
+                }
+              }
             },
             "effects": [
               {

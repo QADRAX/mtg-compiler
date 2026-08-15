@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Alien Invasion",
   "name": "Alien Invasion",
   "layout": "normal",
@@ -40,8 +40,21 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "begin_combat",
-              "player": "you"
+              "timing": "at",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "beginning_of",
+                  "at": {
+                    "kind": "beginning_of",
+                    "step": "begin_combat",
+                    "whose": "you",
+                    "which": {
+                      "kind": "this"
+                    }
+                  }
+                }
+              }
             },
             "effects": [
               {

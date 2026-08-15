@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Depower",
   "name": "Depower",
   "layout": "normal",
@@ -65,7 +65,14 @@
                     }
                   }
                 },
-                "untilEndOfTurn": true
+                "duration": {
+                  "kind": "until_end_of",
+                  "step": "turn",
+                  "whose": "active",
+                  "which": {
+                    "kind": "this"
+                  }
+                }
               }
             ]
           },

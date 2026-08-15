@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Hawkeye's Bow",
   "name": "Hawkeye's Bow",
   "layout": "normal",
@@ -66,7 +66,28 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "equipped_becomes_tapped"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "becomes_tapped",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      },
+                      "context": {
+                        "status": [
+                          "equipped"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
             },
             "effects": [
               {

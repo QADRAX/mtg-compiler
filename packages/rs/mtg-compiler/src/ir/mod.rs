@@ -11,16 +11,18 @@ mod duration;
 mod effect;
 mod filter;
 mod game_line;
+mod game_time;
 mod kinds;
 mod object;
 mod play_line;
 mod serde_util;
 mod target;
+mod trigger_pred;
 mod type_change;
 mod use_line;
 mod x_def;
 
-pub use ability::{Ability, AbilityLimits, Mode, Modal, Restriction, TriggerEvent};
+pub use ability::{Ability, AbilityLimits, Mode, Modal, Restriction};
 pub use cast_condition::CastCondition;
 pub use condition::Condition;
 pub use copy_spec::{CopyExcept, CopySpec};
@@ -34,6 +36,11 @@ pub use effect::{ContinuousMod, Effect, PumpAxis, SearchPut};
 pub use filter::{
     Characteristics, ControllerRef, Count, MatchContext, NumPred, ObjectFilter, ObjectKind,
     ObjectMatch, ObjectRef, Quantity, QuantitySpec, Recipient, Selection, Zone,
+};
+pub use game_time::{Instant, Span, StepOrPhase, TurnWhich, TurnWhose};
+pub use trigger_pred::{
+    AbilityOrSpellFilter, Event, EventExpr, EventSubject, PlayerSubject, TapReason, TriggerPred,
+    TriggerTiming,
 };
 pub use type_change::TypeChange;
 pub use x_def::{CharacteristicKey, XDef};

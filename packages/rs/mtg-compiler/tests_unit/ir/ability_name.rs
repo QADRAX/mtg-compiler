@@ -1,11 +1,11 @@
 use super::*;
-use crate::ir::Effect;
+use crate::ir::{Effect, TriggerPred};
 
 #[test]
 fn triggered_ability_name_round_trips_json() {
     let a = Ability::TriggeredAbility {
         name: Some("Avian Telepathy".into()),
-        when: Some(TriggerEvent::named("etb")),
+        when: Some(TriggerPred::etb_this()),
         condition: None,
         restrictions: vec![],
         effects: vec![Effect::draw_cards(1)],

@@ -1,7 +1,7 @@
 //! `Whenever you draw your second card each turn, …`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect, ObjectRef, TriggerEvent};
+use crate::ir::{Ability, Effect, Event, ObjectRef, PlayerSubject, TriggerPred};
 
 /// Parses the draw-second-card triggered ability template.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -15,7 +15,13 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     });
     Some(PatternMatch::abilities(
         "",
-        vec![Ability::triggered(TriggerEvent::named("draw_second_card"), effects)],
+        vec![Ability::triggered(
+            TriggerPred::whenever(Event::Draws {
+                who: PlayerSubject::You,
+                ordinal: Some(2),
+            }),
+            effects,
+        )],
     ))
 }
 

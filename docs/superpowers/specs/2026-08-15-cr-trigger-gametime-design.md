@@ -119,11 +119,11 @@ Subjects reuse `ObjectRef` / `ObjectFilter` / player subjects. Intervening-if (`
 
 ## Success criteria
 
-- [ ] No `TriggerEvent` string bag in IR
-- [ ] Shared `Instant`/`Span` used by triggers and durations
-- [ ] Compositional `Or`/`And` on `EventExpr`
-- [ ] Card creation can build preds without slugs
-- [ ] `cargo test -p mtg-compiler` green; baseline pinned
+- [x] No `TriggerEvent` string bag in IR
+- [x] Shared `Instant`/`Span` used by triggers and durations
+- [x] Compositional `Or`/`And` on `EventExpr`
+- [x] Card creation can build preds without slugs
+- [x] `cargo test -p mtg-compiler` green; baseline pinned
 
 ## Implementation order
 

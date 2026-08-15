@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Bullseye, Death Dealer",
   "name": "Bullseye, Death Dealer",
   "layout": "normal",
@@ -46,7 +46,16 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb_named"
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "source_name"
+                  }
+                }
+              }
             },
             "effects": [
               {

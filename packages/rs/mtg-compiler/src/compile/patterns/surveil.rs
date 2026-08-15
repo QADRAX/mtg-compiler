@@ -1,7 +1,7 @@
 //! `When this land enters, surveil N.`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect, TriggerEvent};
+use crate::ir::{Ability, Effect, TriggerPred};
 
 /// Parses ETB surveil.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -19,7 +19,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     Some(PatternMatch::abilities(
         "",
         vec![Ability::triggered(
-            TriggerEvent::named("etb"),
+            TriggerPred::etb_this(),
             vec![Effect::keyword_action_amount("surveil", n)],
         )],
     ))

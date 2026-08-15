@@ -147,13 +147,13 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             toughness,
             on,
             x,
-            until_end_of_turn,
+            duration,
         } => {
             let subj = emit_object_ref_np(on)?;
             let pt = format_pump_axes(power, toughness)?;
             let verb = get_verb(&subj);
             let mut s = format!("{subj} {verb} {pt}");
-            if *until_end_of_turn {
+            if duration.as_ref().is_some_and(|d| d.is_until_end_of_turn()) {
                 s.push_str(" until end of turn");
             }
             if let Some(xdef) = x {
@@ -183,7 +183,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             let subject = emit_effect_to(to)?;
             let quoted = emit_granted_ability_quote(abilities, ctx)?;
             let body = format!("{subject} gains \"{quoted}\"");
-            if matches!(duration, Some(crate::ir::Duration::UntilEndOfTurn)) {
+            if duration.as_ref().is_some_and(|d| d.is_until_end_of_turn()) {
                 Some(format!("{body} until end of turn"))
             } else {
                 Some(body)
@@ -542,17 +542,21 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         }
         Effect::MayPlay {
             what,
-            until_end_of_your_next_turn: true,
-        } => {
+            duration: Some(d),
+        } if d.is_until_your_next_turn() => {
             let w = emit_object_ref_np(what)?;
             Some(format!("until the end of your next turn, you may play {w}"))
         }
         Effect::MayPlay {
             what,
-            until_end_of_your_next_turn: false,
-        } => {
+            duration: Some(d),
+        } if d.is_until_end_of_turn() => {
             let w = emit_object_ref_np(what)?;
             Some(format!("you may play {w} this turn"))
+        }
+        Effect::MayPlay { what, duration: None } => {
+            let w = emit_object_ref_np(what)?;
+            Some(format!("you may play {w}"))
         }
         Effect::Look {
             zone,
@@ -1025,7 +1029,7 @@ fn emit_becomes(
         Some(s) => emit_copy_subject(s)?,
         None => "it".into(),
     };
-    let leading_ueot = matches!(duration, Some(Duration::UntilEndOfTurn))
+    let leading_ueot = duration.is_some_and(|d| d.is_until_end_of_turn())
         && !matches!(subject, None | Some(ObjectRef::It));
 
     let mut core = if leading_ueot {
@@ -1105,7 +1109,7 @@ fn emit_becomes(
         }
     }
     if let Some(d) = duration {
-        if !(leading_ueot && matches!(d, Duration::UntilEndOfTurn)) {
+        if !(leading_ueot && d.is_until_end_of_turn()) {
             core.push(' ');
             core.push_str(&d.emit_english()?);
         }
@@ -1150,7 +1154,7 @@ fn emit_becomes_copy(subject: Option<&ObjectRef>, spec: &CopySpec) -> Option<Str
     if let Some(d) = &spec.duration {
         // Leading duration for until-your-next-turn style; trailing for UEOT / aura.
         match d {
-            Duration::UntilYourNextTurn => {
+            d if d.is_until_your_next_turn() => {
                 parts.push(d.emit_english()?);
                 parts.push(format!("{subj} becomes a copy of {source}"));
             }

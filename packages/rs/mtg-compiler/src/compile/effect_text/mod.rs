@@ -608,7 +608,7 @@ fn try_variable_pump(lower: &str, text: &str) -> Option<Effect> {
         toughness,
         on: subject_object_ref(&filter),
         x: Some(xdef),
-        until_end_of_turn: ueot,
+        duration: ueot.then(Duration::until_end_of_turn),
     })
 }
 
@@ -932,7 +932,7 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
                 vec![Effect::GrantAbility {
                     to,
                     abilities: vec![ab],
-                    duration: Some(Duration::UntilEndOfTurn),
+                    duration: Some(Duration::until_end_of_turn()),
                 }]
             } else {
                 vec![Effect::Unknown]
@@ -1731,19 +1731,19 @@ fn try_may_play_that_card(lower: &str) -> Option<Effect> {
     if lower == "until the end of your next turn, you may play that card" {
         return Some(Effect::MayPlay {
             what: ObjectRef::that_card(),
-            until_end_of_your_next_turn: true,
+            duration: Some(Duration::until_your_next_turn()),
         });
     }
     if lower == "you may play that card until the end of your next turn" {
         return Some(Effect::MayPlay {
             what: ObjectRef::that_card(),
-            until_end_of_your_next_turn: true,
+            duration: Some(Duration::until_your_next_turn()),
         });
     }
     if lower == "you may play that card this turn" {
         return Some(Effect::MayPlay {
             what: ObjectRef::that_card(),
-            until_end_of_your_next_turn: false,
+            duration: Some(Duration::until_end_of_turn()),
         });
     }
     None
