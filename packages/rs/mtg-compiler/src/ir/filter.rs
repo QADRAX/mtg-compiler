@@ -208,6 +208,8 @@ impl ObjectRef {
 pub enum Count {
     Objects { filter: ObjectFilter },
     Counters { counter: String, on: ObjectRef },
+    /// Cards the controller has discarded this turn.
+    DiscardedThisTurn,
 }
 
 /// How many tokens / counters / copies an effect produces.

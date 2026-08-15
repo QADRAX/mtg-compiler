@@ -143,6 +143,8 @@ pub enum Effect {
     },
     DrawCards {
         amount: i64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        quantity: Option<Quantity>,
     },
     Scry {
         amount: i64,
@@ -226,9 +228,15 @@ pub enum Effect {
         when: bool,
         effects: Vec<Effect>,
     },
-    /// `If this spell was cast using teamwork, [instead] …` (payload text kept).
+    /// `If this spell was cast using teamwork, [instead] …`
     TeamworkInstead {
-        text: String,
+        effects: Vec<Effect>,
+        /// Printed `instead` (replacement of the prior instruction).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        instead: bool,
+        /// Full-sentence residual when nested effects are not emit-complete.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
     },
     /// `… becomes a copy of …` (payload text kept).
     BecomesCopy {
@@ -240,10 +248,6 @@ pub enum Effect {
     },
     /// `… gets +X/+0 until end of turn, where X is …` (kept).
     VariablePump {
-        text: String,
-    },
-    /// `Draw a card for each …` (kept).
-    DrawFor {
         text: String,
     },
     /// Continuous static English kept through strip (restrictions / as-long-as).
@@ -278,6 +282,14 @@ impl Effect {
             text: Some(text.into()),
             quantity: None,
             token_blueprint: None,
+        }
+    }
+
+    /// Draw a fixed number of cards (no `for each`).
+    pub fn draw_cards(amount: i64) -> Self {
+        Self::DrawCards {
+            amount,
+            quantity: None,
         }
     }
 

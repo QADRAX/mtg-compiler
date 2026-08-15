@@ -5,6 +5,7 @@ mod condition;
 mod costs;
 mod coverage;
 mod diagnostic;
+mod duration;
 mod effect;
 mod filter;
 mod game_line;
@@ -14,6 +15,7 @@ mod play_line;
 mod serde_util;
 mod target;
 mod use_line;
+mod x_def;
 
 pub use ability::{Ability, AbilityLimits, Mode, Modal, Restriction, TriggerEvent};
 pub use condition::Condition;
@@ -22,11 +24,13 @@ pub use costs::{
 };
 pub use coverage::Coverage;
 pub use diagnostic::Diagnostic;
+pub use duration::Duration;
 pub use effect::Effect;
 pub use filter::{
     Characteristics, ControllerRef, Count, MatchContext, ObjectFilter, ObjectKind, ObjectMatch,
     ObjectRef, Quantity, Recipient, Selection, Zone,
 };
+pub use x_def::{CharacteristicKey, XDef};
 pub use game_line::{CompileResult, GameLine, IR_VERSION};
 pub use kinds::Speed;
 pub use object::{AsPermanent, AsPermanentKind, AsSpell, ObjectState};

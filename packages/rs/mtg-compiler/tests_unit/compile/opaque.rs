@@ -75,3 +75,23 @@ fn text_filter_damage_is_opaque() {
     }]);
     assert_eq!(collect_opaque(&pl, "Saga").len(), 1);
 }
+
+#[test]
+fn becomes_copy_keep_text_is_opaque() {
+    let pl = dummy_permanent(vec![Ability::TriggeredAbility {
+        name: None,
+        when: None,
+        condition: None,
+        restrictions: vec![],
+        effects: vec![Effect::BecomesCopy {
+            text: "until your next turn, it becomes a copy of target artifact".into(),
+        }],
+        modal: None,
+        limits: None,
+        oracle_paragraph: None,
+    }]);
+    let diags = collect_opaque(&pl, "Absorbing");
+    assert_eq!(diags.len(), 1);
+    assert_eq!(diags[0].code, "parse.keep_text_effect");
+    assert!(diags[0].snippet.as_deref().unwrap().contains("becomes a copy"));
+}

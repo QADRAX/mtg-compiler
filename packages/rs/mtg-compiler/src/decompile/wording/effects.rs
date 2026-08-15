@@ -100,13 +100,26 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             on,
             quantity,
         } => emit_put_counters(counter, on, quantity, ctx),
-        Effect::DrawCards { amount } => Some(match *amount {
+        Effect::DrawCards {
+            amount,
+            quantity: None,
+        } => Some(match *amount {
             1 => "draw a card".into(),
             2 => "draw two cards".into(),
             -1 => "draw X cards".into(),
             n if n > 0 => format!("draw {n} cards"),
             _ => return None,
         }),
+        Effect::DrawCards {
+            amount: 1,
+            quantity: Some(Quantity::ForEach {
+                count: Count::DiscardedThisTurn,
+            }),
+        } => Some("draw a card for each card you've discarded this turn".into()),
+        Effect::DrawCards {
+            quantity: Some(_),
+            ..
+        } => None,
         Effect::GainLife { amount } => Some(format!("you gain {amount} life")),
         Effect::Scry { amount } => Some(format!("scry {amount}")),
         Effect::Surveil { amount } => Some(format!("surveil {amount}")),
@@ -236,11 +249,40 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             Some(format!("gain control of {} {duration}", np_filter(filter)?))
         }
         Effect::CantBeBlocked { subject } => Some(format!("{subject} can't be blocked")),
-        Effect::TeamworkInstead { text }
-        | Effect::BecomesCopy { text }
+        Effect::TeamworkInstead {
+            effects,
+            instead,
+            text,
+        } => {
+            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
+                return Some(t.trim().trim_end_matches('.').to_string());
+            }
+            let body = match effects.as_slice() {
+                [Effect::GrantKeyword { keyword, to }] => {
+                    let subject = emit_effect_to(to)?;
+                    let kw = emit_keyword_slug(keyword)
+                        .map(|s| lowercase_first(&s))
+                        .unwrap_or_else(|| keyword.replace('_', " "));
+                    // Teamwork follow-up often prints "also gains".
+                    Some(format!("{subject} also gains {kw} until end of turn"))
+                }
+                _ => {
+                    let parts = emit_effect_parts(effects, ctx)?;
+                    Some(join_with_list(&parts))
+                }
+            }?;
+            let body = if *instead {
+                format!("instead {body}")
+            } else {
+                body
+            };
+            Some(format!(
+                "If this spell was cast using teamwork, {body}"
+            ))
+        }
+        Effect::BecomesCopy { text }
         | Effect::Becomes { text }
         | Effect::VariablePump { text }
-        | Effect::DrawFor { text }
         | Effect::Continuous { text } => {
             let t = text.trim().trim_end_matches('.');
             if t.is_empty() {

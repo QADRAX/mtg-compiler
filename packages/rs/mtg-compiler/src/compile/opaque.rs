@@ -165,7 +165,51 @@ fn check_effect(e: &Effect, oracle_key: &str, path: &str, out: &mut Vec<Diagnost
                 out.push(Diagnostic::opaque_effect(oracle_key, path, snip));
             }
         }
-        _ => {}
+        Effect::IfYouDo { effects, .. } => {
+            for (ei, child) in effects.iter().enumerate() {
+                check_effect(child, oracle_key, &format!("{path}.effects[{ei}]"), out);
+            }
+        }
+        Effect::TeamworkInstead {
+            effects,
+            text,
+            ..
+        } => {
+            if let Some(snip) = text.as_deref().filter(|t| !t.is_empty()) {
+                out.push(Diagnostic::keep_text_effect(oracle_key, path, snip));
+            }
+            for (ei, child) in effects.iter().enumerate() {
+                check_effect(child, oracle_key, &format!("{path}.effects[{ei}]"), out);
+            }
+        }
+        other => {
+            if let Some(snip) = is_bucket_a_keep_text(other) {
+                out.push(Diagnostic::keep_text_effect(oracle_key, path, snip));
+            }
+        }
+    }
+}
+
+/// Bucket A keep-text: verb tagged but payload is opaque English.
+fn is_bucket_a_keep_text(e: &Effect) -> Option<&str> {
+    match e {
+        Effect::BecomesCopy { text }
+        | Effect::Becomes { text }
+        | Effect::VariablePump { text }
+        | Effect::Continuous { text }
+        | Effect::LookOrReveal { text }
+        | Effect::SearchLibrary { text }
+        | Effect::Return { text }
+        | Effect::Copy { text }
+        | Effect::CounterSpell { text }
+        | Effect::GrantAbility { text, .. } => {
+            if text.is_empty() {
+                None
+            } else {
+                Some(text.as_str())
+            }
+        }
+        _ => None,
     }
 }
 

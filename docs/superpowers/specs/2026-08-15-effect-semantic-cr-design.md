@@ -1,0 +1,214 @@
+# Effect semantic CR typing (bucket A keep-text) — design
+
+**Date:** 2026-08-15  
+**Status:** Approved (user: “go”)  
+
+**Approach:** B — shared CR vocabulary; effect kinds as sugar over blocks  
+**Companion:**
+- [ObjectMatch CR](./2026-08-15-object-match-cr-design.md) — who/what objects (109 / 115)
+- [ObjectFilter NP + effect_text](./2026-08-15-objectfilter-np-effect-text-design.md) — deferred opaque `Effect::* { text }`
+- [Typed effect depth](./2026-08-14-typed-effect-depth-design.md) — CreateToken / Damage depth
+- [Honest oracle round-trip](./2026-08-14-honest-oracle-round-trip-design.md) — pipeline ≠ understanding
+- [CR mapping](./2026-08-14-cr-mapping.md) — 609–616 / 613 layers / 706
+
+## Problem
+
+`Effect` often **verb-tags** a template (`becomes_copy`, `variable_pump`, …) and stores the rest as English. That satisfies:
+
+1. **Pipeline honesty** — decompile echoes `text`; strip keeps those fields → `honestOk`.
+2. **Coverage / opaque radar** — ability-level `+8` typed; `opaque.rs` mostly ignores keep-text kinds.
+
+It does **not** satisfy **semantic CR typing**: queryable operands (duration, X definition, copy source/except, type-change payload, nested payoffs).
+
+Bucket A (full keep-text):
+
+`TeamworkInstead`, `BecomesCopy`, `Becomes`, `VariablePump`, `DrawFor`, `Continuous`, `LookOrReveal`, `SearchLibrary`, `Return`, `Copy`, `CounterSpell`, `GrantAbility`, `Clause`
+
+ObjectMatch types **who**; this design types **what happens to them**.
+
+## Goals
+
+- Type bucket A toward CR-aligned, queryable IR (semantic level 3).
+- Reuse `ObjectMatch`, `Quantity`, `ObjectRef`, `AsPermanent` / `Ability[]`, `np::{parse,emit}`.
+- `text` only as **residual** when a subclause cannot close.
+- Honest strip **clears** `text` when structure is present.
+- Radar: keep-text-only A nodes emit `parse.opaque_effect` (and leftovers).
+- MSH `honestOk` / `goldenCount` baseline must not drop.
+
+## Non-goals
+
+- Runtime layer engine / full 613 solver.
+- Arbitrary boolean AST of continuous effects.
+- Emptying `Clause` from the whole corpus.
+- Bulk typing of bucket B string fields, except where shared `Duration` (etc.) lands for free (e.g. `GainControl.duration`).
+- Guaranteeing zero opaque on all of Magic in one initiative.
+
+## Decision: Approach B
+
+Introduce **shared building blocks** aligned to CR. Existing kinds either:
+
+- **Fill** with those blocks (keep kind name), or
+- **Collapse** into an already-typed kind when the sugar is trivial (delete keep-text kind in that wave).
+
+Do **not** invent a new keep-text kind per set template.
+
+### Building blocks
+
+| Block | CR | Role |
+|-------|-----|------|
+| `Duration` | 611.2 | `UntilEndOfTurn`, `UntilYourNextTurn`, `AsLongAs(Condition)`, extensible |
+| `XDef` | 107 | e.g. characteristic of `ObjectRef` (power/toughness/…), or `Count` |
+| `CopySpec` | 706 | source (`ObjectMatch` / `ObjectRef`) + `except` + optional duration |
+| `TypeChange` | 612 / 613.4–6 | base P/T, types/subtypes, colors?, granted `Ability[]` |
+| `ZoneAction` | 400 / 701 | look / reveal / search / return: zone + filter + small flags |
+| `InsteadOf` | conditional / “instead” | condition tag + nested `effects: Vec<Effect>` |
+
+Rust layout (illustrative; lock names in implementation plan):
+
+```rust
+pub enum Duration {
+    UntilEndOfTurn,
+    UntilYourNextTurn,
+    AsLongAs { condition: Condition },
+    // residual only if needed:
+    // Text { text: String },
+}
+
+pub enum XDef {
+    Characteristic {
+        of: ObjectRef,
+        which: CharacteristicKey, // Power | Toughness | …
+    },
+    Count { count: Count },
+}
+
+pub struct CopySpec {
+    pub source: ObjectRef, // or ObjectMatch — pick one in plan
+    pub except: CopyExcept, // structured list and/or residual text
+    pub duration: Option<Duration>,
+}
+
+pub struct TypeChange {
+    pub types: Vec<String>,
+    pub subtypes: Vec<String>,
+    pub power: Option<String>,
+    pub toughness: Option<String>,
+    pub colors: Vec<String>,
+    pub abilities: Vec<Ability>,
+    // flags: "in addition to other types", legendary, etc. as needed
+}
+```
+
+### Honesty / opaque policy
+
+| Node state | Honest strip | `parse.opaque_effect` |
+|------------|--------------|------------------------|
+| Structured fields present; optional residual `text` | Clear recoverable `text` | No (unless residual marks partial) |
+| Keep-text only (`text` is the payload) | **Keep** `text` (pipeline) | **Yes** |
+| `Clause` | Clear (as today) | Via leftover `clause` |
+
+This separates **pipeline pass** from **semantic typedness** without breaking honest cards mid-migration.
+
+### Collapse rule
+
+- If a keep-text kind is 100% expressible by an existing typed kind → **delete** the keep-text kind in that wave (breaking; rewrite goldens).
+- If the kind has a stable CR identity (`BecomesCopy`) → **keep** the kind and fill fields.
+
+## Kind → target shape
+
+| Kind today | Typed destination | Blocks | Collapse? |
+|------------|-------------------|--------|-----------|
+| `DrawFor` | `DrawCards` + `quantity: ForEach` | `Quantity` / `Count` | Yes — remove `DrawFor` |
+| `TeamworkInstead` | `InsteadOf { when: Teamwork, effects }` (or keep kind + nested effects) | nested `Effect[]` | Prefer nested effects; kind may remain as wrapper |
+| `VariablePump` | `Pump` + `x: Option<XDef>` + `Duration` | `XDef`, `ObjectMatch`, `Duration` | Prefer extend `Pump`; remove `VariablePump` if possible |
+| `BecomesCopy` | structured `BecomesCopy` | `CopySpec`, `Duration` | No |
+| `Copy` | shared `CopySpec` | `CopySpec` | Unify where spell/ability copy fits |
+| `Becomes` | structured `Becomes` | `TypeChange`, `Duration` | No |
+| `Continuous` | typed kinds or `Continuous { mods, duration, condition }` | `Duration`, `Condition` | Shrink catch-all over waves |
+| `LookOrReveal` | `Look` / `Reveal` | `ZoneAction` | Split or one enum with mode |
+| `SearchLibrary` | `Search { zone, filter, … }` | `ZoneAction`, `ObjectMatch` | Yes when closed |
+| `Return` | `ReturnToHand` / `ReturnToBattlefield` | `ObjectMatch`, zone | Collapse into existing |
+| `CounterSpell` | `CounterSpell { filter: ObjectMatch }` | `ObjectMatch` | Fill fields |
+| `GrantAbility` | `to` + `abilities: Vec<Ability>` + `Duration` | nested abilities | Fill; quoted parse |
+| `Clause` | escape hatch | — | Remains; volume decreases |
+
+## Implementation waves
+
+| Wave | Scope | Anchor fixtures (MSH / core) |
+|------|--------|------------------------------|
+| **0** | Infra: `Duration`, `XDef`, opaque radar for keep-text A, strip policy docs/tests | unit tests |
+| **1** | `DrawFor` → `DrawCards`+ForEach; `TeamworkInstead` → nested `effects` | Misty Knight; Team Tactics, Earth’s Mightiest Heroes, Cruel Alliance |
+| **2** | `VariablePump` (+ optional `GainControl` → `Duration`) | Captain America Wings of Freedom, War Machine |
+| **3** | `CopySpec` → `BecomesCopy` / `Copy` | Absorbing Man, Taskmaster, Shuri, Secret Invasion; Fin Fang Foom, Echo |
+| **4** | `TypeChange` → `Becomes`; Continuous slices | Iron Man Armor, Reptil; Frozen in Ice, Storm Windrider, Captain Mar-Vell |
+| **5** | Zone verbs: Look / Reveal / Search / Return / Counter | H.E.R.B.I.E., Cosmic Cube, Avengers Tower; Chord of Calling, Evolving Wilds |
+| **6** | `GrantAbility` nested; residual Continuous / Clause triage | gaps-topk driven |
+
+Per wave: compile closes shape → structural emitter → strip clears `text` → rewrite touched goldens → `cargo test` + `check-baseline msh`.
+
+### Wave 3 except policy
+
+Complex copy-except (Absorbing Man) may ship with:
+
+- structured fields for the closed parts (subject, source filter, duration), and
+- `except` residual English **or** empty + still `opaque_effect` until except grammar exists.
+
+Do not claim fully typed until except is structured or proven unnecessary for anchors.
+
+## Compile
+
+- Stay in `effect_text` `try_*` dispatch: close required fields → emit typed shape; else keep-text kind + opaque diagnostic.
+- Teamwork / “If you do” payoffs: re-enter `parse_effect_text` for the body.
+- Single NP path: `np::{parse,emit}` for subjects, sources, search filters.
+- New IR modules (names locked in plan), e.g. `ir/duration.rs`, `ir/x_def.rs`, `ir/copy_spec.rs`.
+
+## Decompile
+
+- Structural emitters per wave (no echo of full sentence when typed).
+- After strip, English must come from typed fields.
+- Update `joins.rs` in the same wave when kinds collapse or shapes change.
+
+## Testing
+
+| Layer | What |
+|-------|------|
+| Unit | `Duration` / `XDef` / `CopySpec` parse-emit; anchor effect sentences |
+| Golden | Rewrite only fixtures touched by the wave; suite 100% green |
+| Honest | Strip clears `text` on typed nodes; baseline `honestOk` does not drop |
+| Radar | Keep-text-only A → `parse.opaque_effect`; corpus gaps list them |
+| Baseline | `check-baseline msh` |
+
+## Success criteria
+
+- [x] Shared blocks documented and present in IR (`Duration`, `XDef` scaffolds)
+- [x] Waves 0–1 done: no `DrawFor`; Teamwork wrapper has nested `effects` when payoff types; opaque radar covers keep-text A (`parse.keep_text_effect`, does not fail honest leftovers)
+- [ ] Each closed wave: anchor fixtures have no keep-text payload (except documented residual except) — EMH teamwork residual still keep-text until zone verbs
+- [ ] `Clause` remains escape; volume trends down, not forced to zero
+- [ ] Analytics queries possible: becomes-copy present; pump with X=toughness; draw for-each — draw for-each done; rest later waves
+
+## Risks
+
+| Risk | Mitigation |
+|------|------------|
+| Copy-except too hard in wave 3 | Residual except + opaque until grammar exists |
+| Kind collapse breaks joins | Update joins same wave |
+| Emitter drift drops honest | honest_hist / golden before & after |
+| Scope creep into 613 engine | Explicit non-goal |
+| Parallel ObjectMatch golden churn | Coordinate rewrites; shared `np` only |
+
+## Open choices (lock in implementation plan)
+
+1. `TeamworkInstead` keep as wrapper kind vs generic `InsteadOf { when }`.
+2. `VariablePump` fields on `Pump` vs dedicated kind with typed fields.
+3. `CopySpec.source`: `ObjectRef` vs `ObjectMatch`.
+4. `LookOrReveal`: split kinds vs one kind + `mode`.
+5. Whether wave 0 changes strip **before** any kind is fully typed (radar-only) or only when first typed shapes land.
+
+**Defaults unless overruled:** keep `TeamworkInstead` as wrapper + nested effects; extend `Pump` with `x`; `CopySpec.source` as `ObjectMatch` when “target …” / “up to one target …”, else `ObjectRef`; split `Look`/`Reveal` when emitting differs; wave 0 = types + radar + tests, strip policy applies as kinds gain structure.
+
+## Spec self-review
+
+- No TBD placeholders left in normative sections; open choices listed with defaults.
+- Consistent with ObjectMatch (who vs what) and honest design (pipeline vs depth).
+- Scope is multi-wave; wave 0–1 is the first implementable plan unit.
+- “Typed” means structured fields sufficient to emit without keep-text echo (residual except explicitly allowed mid-wave 3).

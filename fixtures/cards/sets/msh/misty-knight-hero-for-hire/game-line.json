@@ -52,8 +52,14 @@
             },
             "effects": [
               {
-                "kind": "draw_for",
-                "text": "Draw a card for each card you've discarded this turn"
+                "kind": "draw_cards",
+                "amount": 1,
+                "quantity": {
+                  "kind": "for_each",
+                  "count": {
+                    "kind": "discarded_this_turn"
+                  }
+                }
               }
             ]
           }

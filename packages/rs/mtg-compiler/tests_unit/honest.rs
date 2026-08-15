@@ -36,6 +36,20 @@ fn alien_invasion_is_honest() {
 }
 
 #[test]
+fn wave01_anchors_honest() {
+    for slug in [
+        "misty-knight-hero-for-hire",
+        "team-tactics",
+        "cruel-alliance",
+        "earth-s-mightiest-heroes",
+    ] {
+        let card = load_oracle(slug);
+        let report = honest_ok(&card).unwrap();
+        assert!(report.ok, "{slug} should be honest: {report:?}");
+    }
+}
+
+#[test]
 fn raw_gap_example_is_not_honest() {
     let card = load_oracle("raw-gap-example");
     let report = honest_ok(&card).unwrap();

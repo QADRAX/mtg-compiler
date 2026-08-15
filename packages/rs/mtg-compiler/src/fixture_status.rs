@@ -157,12 +157,17 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             | Effect::MayPay { .. }
             | Effect::GainControl { .. }
             | Effect::CantBeBlocked { .. }
-            | Effect::IfYouDo { .. } => {}
-            Effect::TeamworkInstead { text }
-            | Effect::BecomesCopy { text }
+            | Effect::GrantAbility { .. } => {}
+            Effect::IfYouDo { effects, .. } => walk_effects(effects, out),
+            Effect::TeamworkInstead { text, effects, .. } => {
+                walk_effects(effects, out);
+                if let Some(t) = text {
+                    mark_swallowed(t, out);
+                }
+            }
+            Effect::BecomesCopy { text }
             | Effect::Becomes { text }
             | Effect::VariablePump { text }
-            | Effect::DrawFor { text }
             | Effect::Continuous { text } => mark_swallowed(text, out),
             _ => {}
         }

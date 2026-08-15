@@ -16,7 +16,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     Some(PatternMatch::abilities(
         "",
         vec![Ability::SpellAbility {
-            effects: Some(vec![Effect::DrawCards { amount }]),
+            effects: Some(vec![Effect::draw_cards(amount)]),
             modal: None,
                     oracle_paragraph: None,
         }],

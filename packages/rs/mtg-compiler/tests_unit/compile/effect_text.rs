@@ -5,7 +5,7 @@ fn types_create_and_draw() {
     let fx = parse_effect_text("Create a 1/1 white Soldier creature token.");
     assert!(matches!(fx[0], Effect::CreateToken { .. }));
     let fx = parse_effect_text("Draw a card");
-    assert!(matches!(fx[0], Effect::DrawCards { amount: 1 }));
+    assert!(matches!(fx[0], Effect::DrawCards { amount: 1, .. }));
 }
 
 #[test]
@@ -367,7 +367,51 @@ fn teamwork_without_instead() {
     let fx = parse_effect_text(
         "If this spell was cast using teamwork, that creature also gains trample until end of turn",
     );
-    assert!(matches!(fx[0], Effect::TeamworkInstead { .. }));
+    let Effect::TeamworkInstead {
+        effects,
+        instead,
+        text,
+    } = &fx[0]
+    else {
+        panic!("{:?}", fx);
+    };
+    assert!(!*instead);
+    assert!(text.is_none());
+    assert!(matches!(
+        &effects[0],
+        Effect::GrantKeyword { keyword, .. } if keyword == "trample"
+    ));
+}
+
+#[test]
+fn exile_and_gain_life_compound() {
+    let fx = parse_effect_text("exile target creature and you gain 3 life");
+    assert_eq!(fx.len(), 2, "{fx:?}");
+    assert!(matches!(fx[0], Effect::Exile { .. }));
+    assert!(matches!(fx[1], Effect::GainLife { amount: 3 }));
+}
+
+#[test]
+fn teamwork_instead_exile_gain_life() {
+    let fx = parse_effect_text(
+        "If this spell was cast using teamwork, instead exile target creature and you gain 3 life",
+    );
+    let Effect::TeamworkInstead {
+        effects,
+        instead,
+        text,
+    } = &fx[0]
+    else {
+        panic!("{:?}", fx);
+    };
+    assert!(*instead);
+    assert!(
+        text.is_none(),
+        "residual text: {text:?} effects: {effects:?}"
+    );
+    assert_eq!(effects.len(), 2, "effects: {effects:?}");
+    assert!(matches!(effects[0], Effect::Exile { .. }), "{:?}", effects[0]);
+    assert!(matches!(effects[1], Effect::GainLife { amount: 3 }), "{:?}", effects[1]);
 }
 
 #[test]
@@ -389,7 +433,16 @@ fn becomes_dinosaur() {
 #[test]
 fn draw_for_each() {
     let fx = parse_effect_text("Draw a card for each card you've discarded this turn");
-    assert!(matches!(fx[0], Effect::DrawFor { .. }));
+    assert_eq!(fx.len(), 1);
+    match &fx[0] {
+        Effect::DrawCards {
+            amount: 1,
+            quantity: Some(crate::ir::Quantity::ForEach {
+                count: crate::ir::Count::DiscardedThisTurn,
+            }),
+        } => {}
+        other => panic!("unexpected {other:?}"),
+    }
 }
 
 #[test]

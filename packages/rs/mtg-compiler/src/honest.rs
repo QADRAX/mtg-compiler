@@ -157,19 +157,45 @@ fn strip_effect(e: &mut Effect) {
         | Effect::LookOrReveal { .. }
         | Effect::PutRestOnBottom { .. }
         | Effect::MayPlayThatCard { .. }
-        | Effect::TeamworkInstead { .. }
         | Effect::BecomesCopy { .. }
         | Effect::Becomes { .. }
         | Effect::VariablePump { .. }
-        | Effect::DrawFor { .. }
         | Effect::Continuous { .. }
         | Effect::MaySacrificeOrDiscard { .. }
         | Effect::MayPay { .. }
         | Effect::GainControl { .. }
         | Effect::CantBeBlocked { .. } => {}
+        Effect::TeamworkInstead { text, effects, .. } => {
+            strip_effects(effects);
+            if teamwork_effects_emit_complete(effects) {
+                *text = None;
+            }
+        }
         Effect::IfYouDo { effects, .. } => strip_effects(effects),
         _ => {}
     }
+}
+
+fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
+    if effects.is_empty() {
+        return false;
+    }
+    !effects.iter().any(|e| {
+        matches!(
+            e,
+            Effect::Clause { .. }
+                | Effect::BecomesCopy { .. }
+                | Effect::Becomes { .. }
+                | Effect::VariablePump { .. }
+                | Effect::Continuous { .. }
+                | Effect::LookOrReveal { .. }
+                | Effect::SearchLibrary { .. }
+                | Effect::Return { .. }
+                | Effect::Copy { .. }
+                | Effect::CounterSpell { .. }
+                | Effect::TeamworkInstead { .. }
+        )
+    })
 }
 
 /// Honest promotion gate (shared by CLI and corpus).

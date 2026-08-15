@@ -58,6 +58,7 @@
               },
               {
                 "kind": "teamwork_instead",
+                "effects": [],
                 "text": "If this spell was cast using teamwork, put any number of creature cards from among them onto the battlefield instead"
               },
               {
@@ -68,6 +69,40 @@
           }
         ]
       }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "parse.keep_text_effect",
+      "severity": "warning",
+      "oracleKey": "Earth's Mightiest Heroes",
+      "message": "Effect kind tagged but payload is keep-text",
+      "path": "playLines[0].asSpell.abilities[0].effects[0]",
+      "snippet": "Reveal the top eight cards of your library"
+    },
+    {
+      "code": "parse.keep_text_effect",
+      "severity": "warning",
+      "oracleKey": "Earth's Mightiest Heroes",
+      "message": "Effect kind tagged but payload is keep-text",
+      "path": "playLines[0].asSpell.abilities[0].effects[1]",
+      "snippet": "You may put a creature card from among them onto the battlefield"
+    },
+    {
+      "code": "parse.keep_text_effect",
+      "severity": "warning",
+      "oracleKey": "Earth's Mightiest Heroes",
+      "message": "Effect kind tagged but payload is keep-text",
+      "path": "playLines[0].asSpell.abilities[0].effects[2]",
+      "snippet": "If this spell was cast using teamwork, put any number of creature cards from amo"
+    },
+    {
+      "code": "parse.keep_text_effect",
+      "severity": "warning",
+      "oracleKey": "Earth's Mightiest Heroes",
+      "message": "Effect kind tagged but payload is keep-text",
+      "path": "playLines[0].asSpell.abilities[0].effects[3]",
+      "snippet": "Put the rest into your graveyard"
     }
   ],
   "coverage": {

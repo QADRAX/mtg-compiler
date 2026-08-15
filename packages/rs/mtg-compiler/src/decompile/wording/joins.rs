@@ -79,14 +79,14 @@ pub(crate) fn looks_like_you_draw_and_lose(fx: &[Effect]) -> bool {
     matches!(
         fx,
         [
-            Effect::DrawCards { amount: 1 },
+            Effect::DrawCards { amount: 1, .. },
             Effect::LoseLife { who, .. }
         ] if who == "you"
     )
 }
 
 pub(crate) fn join_you_draw_and_lose(fx: &[Effect]) -> Option<String> {
-    let [Effect::DrawCards { amount: 1 }, Effect::LoseLife { amount, who }] = fx else {
+    let [Effect::DrawCards { amount: 1, .. }, Effect::LoseLife { amount, who }] = fx else {
         return None;
     };
     if who != "you" {

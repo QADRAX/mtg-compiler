@@ -125,7 +125,7 @@ fn emits_named_etb_draw() {
         when: Some(TriggerEvent::named("etb")),
         condition: None,
         restrictions: vec![],
-        effects: vec![Effect::DrawCards { amount: 1 }],
+        effects: vec![Effect::draw_cards(1)],
         modal: None,
         limits: None,
         oracle_paragraph: None,
@@ -146,7 +146,7 @@ fn emits_named_etb_draw() {
 #[test]
 fn emits_draw_spell() {
     let a = Ability::SpellAbility {
-        effects: Some(vec![Effect::DrawCards { amount: 2 }]),
+        effects: Some(vec![Effect::draw_cards(2)]),
         modal: None,
         oracle_paragraph: None,
     };
@@ -394,7 +394,7 @@ fn emits_creatures_become_tapped_draw_discard_put() {
             "creatures_you_control_become_tapped",
         )),
         effects: vec![
-            Effect::DrawCards { amount: 1 },
+            Effect::draw_cards(1),
             Effect::Discard {
                 amount: 1,
                 your_hand: false,
@@ -510,6 +510,20 @@ fn emits_instant_sorcery_targeting_artifact_or_land() {
         Some(
             "Whenever you cast an instant or sorcery spell that targets an artifact or land, "
         )
+    );
+}
+
+#[test]
+fn emit_draw_for_each_discarded() {
+    let e = Effect::DrawCards {
+        amount: 1,
+        quantity: Some(Quantity::ForEach {
+            count: Count::DiscardedThisTurn,
+        }),
+    };
+    assert_eq!(
+        emit_effect(&e, &EmitCtx::default()).as_deref(),
+        Some("draw a card for each card you've discarded this turn")
     );
 }
 

@@ -173,6 +173,12 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         }]);
     }
 
+    if let Some(fx) = try_draw_for(&lower, text) {
+        return Some(vec![fx]);
+    }
+    if let Some(fx) = try_teamwork_instead(&lower, text) {
+        return Some(vec![fx]);
+    }
     if let Some(fx) = try_draw(&lower) {
         return Some(vec![fx]);
     }
@@ -199,15 +205,20 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
             Effect::create_token_opaque(text)
         })]);
     }
-    if lower.starts_with("destroy ") {
-        return Some(vec![Effect::Destroy {
-            filter: np::parse(text["destroy ".len()..].trim()),
-        }]);
-    }
     if lower.starts_with("exile ") {
-        return Some(vec![Effect::Exile {
-            filter: np::parse(text["exile ".len()..].trim()),
-        }]);
+        // Defer to try_and_compound for "exile … and you gain …".
+        if !lower.contains(" and you gain ") && !lower.contains(" and draw ") {
+            return Some(vec![Effect::Exile {
+                filter: np::parse(text["exile ".len()..].trim()),
+            }]);
+        }
+    }
+    if lower.starts_with("destroy ") {
+        if !lower.contains(" and you gain ") && !lower.contains(" and draw ") {
+            return Some(vec![Effect::Destroy {
+                filter: np::parse(text["destroy ".len()..].trim()),
+            }]);
+        }
     }
     if lower.starts_with("counter ") {
         return Some(vec![Effect::CounterSpell {
@@ -333,9 +344,6 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if let Some(fx) = try_may_pay(&lower, text) {
         return Some(vec![fx]);
     }
-    if let Some(fx) = try_teamwork_instead(&lower, text) {
-        return Some(vec![fx]);
-    }
     if let Some(fx) = try_becomes_copy(&lower, text) {
         return Some(vec![fx]);
     }
@@ -343,9 +351,6 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         return Some(vec![fx]);
     }
     if let Some(fx) = try_variable_pump(&lower, text) {
-        return Some(vec![fx]);
-    }
-    if let Some(fx) = try_draw_for(&lower, text) {
         return Some(vec![fx]);
     }
     if let Some(fx) = try_continuous_printed(&lower, text) {
@@ -469,11 +474,74 @@ fn try_cant_be_blocked(lower: &str, text: &str) -> Option<Effect> {
 
 fn try_teamwork_instead(lower: &str, text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
-    if !lower.starts_with("if this spell was cast using teamwork,") {
+    const PREFIX: &str = "if this spell was cast using teamwork,";
+    if !lower.starts_with(PREFIX) {
         return None;
     }
+    let full = text.trim().trim_end_matches('.').to_string();
+    let after_prefix = {
+        let idx = lower.find(',')? + 1;
+        full.get(idx..)?.trim()
+    };
+    let (instead, rest) = if let Some(r) = after_prefix
+        .strip_prefix("instead ")
+        .or_else(|| after_prefix.strip_prefix("Instead "))
+    {
+        (true, r.trim())
+    } else {
+        (false, after_prefix)
+    };
+    let mut effects = parse_effect_text(rest);
+    // Belt-and-suspenders: exile/destroy + gain life compounds.
+    if effects.len() == 1 {
+        if let Some((left, right)) = rest.split_once(" and you gain ") {
+            let left_fx = parse_effect_text(left.trim());
+            let right_fx = parse_effect_text(&format!("you gain {right}"));
+            if left_fx.len() == 1
+                && right_fx.len() == 1
+                && !matches!(left_fx[0], Effect::Clause { .. })
+                && !matches!(right_fx[0], Effect::Clause { .. })
+            {
+                effects = left_fx;
+                effects.extend(right_fx);
+            }
+        }
+    }
+    let emit_ok = teamwork_effects_emit_complete(&effects);
+    // Opaque payoffs: keep full-sentence text and do not nest Clause leftovers.
+    if !emit_ok {
+        return Some(Effect::TeamworkInstead {
+            effects: vec![],
+            instead,
+            text: Some(full),
+        });
+    }
     Some(Effect::TeamworkInstead {
-        text: text.trim().trim_end_matches('.').to_string(),
+        effects,
+        instead,
+        text: None,
+    })
+}
+
+fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
+    if effects.is_empty() {
+        return false;
+    }
+    !effects.iter().any(|e| {
+        matches!(
+            e,
+            Effect::Clause { .. }
+                | Effect::BecomesCopy { .. }
+                | Effect::Becomes { .. }
+                | Effect::VariablePump { .. }
+                | Effect::Continuous { .. }
+                | Effect::LookOrReveal { .. }
+                | Effect::SearchLibrary { .. }
+                | Effect::Return { .. }
+                | Effect::Copy { .. }
+                | Effect::CounterSpell { .. }
+                | Effect::TeamworkInstead { .. }
+        ) || matches!(e, Effect::GrantAbility { text, .. } if !text.is_empty())
     })
 }
 
@@ -511,14 +579,17 @@ fn try_variable_pump(lower: &str, text: &str) -> Option<Effect> {
     })
 }
 
-fn try_draw_for(lower: &str, text: &str) -> Option<Effect> {
+fn try_draw_for(lower: &str, _text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
-    if !(lower.starts_with("draw ") && lower.contains(" for each ")) {
-        return None;
+    if lower == "draw a card for each card you've discarded this turn" {
+        return Some(Effect::DrawCards {
+            amount: 1,
+            quantity: Some(Quantity::ForEach {
+                count: Count::DiscardedThisTurn,
+            }),
+        });
     }
-    Some(Effect::DrawFor {
-        text: text.trim().trim_end_matches('.').to_string(),
-    })
+    None
 }
 
 fn try_continuous_printed(lower: &str, text: &str) -> Option<Effect> {
@@ -688,7 +759,11 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
     if !lower.contains(" until end of turn") {
         return None;
     }
-    let (idx, needle) = if let Some(i) = lower.find(" gains ") {
+    let (idx, needle) = if let Some(i) = lower.find(" also gains ") {
+        (i, " also gains ")
+    } else if let Some(i) = lower.find(" also gain ") {
+        (i, " also gain ")
+    } else if let Some(i) = lower.find(" gains ") {
         (i, " gains ")
     } else if let Some(i) = lower.find(" gain ") {
         (i, " gain ")
@@ -1000,8 +1075,17 @@ fn try_and_compound(text: &str, lower: &str) -> Option<Vec<Effect>> {
         " and put two ",
         " and put three ",
         " and create ",
+        " and you gain ",
     ] {
         if let Some(idx) = lower.find(needle) {
+            // Do not tear apart teamwork wrappers.
+            if lower[..idx].contains("teamwork") {
+                continue;
+            }
+            // Prefer DrainOpponents for "each opponent loses N life and you gain N life".
+            if needle == " and you gain " && lower[..idx].contains("loses ") {
+                continue;
+            }
             if lower[idx + needle.len()..].contains(" and ") {
                 return None;
             }
@@ -1149,19 +1233,34 @@ fn parse_small_amount(s: &str) -> Option<i64> {
 
 fn try_draw(lower: &str) -> Option<Effect> {
     if lower == "draw a card" || lower.starts_with("draw a card.") {
-        return Some(Effect::DrawCards { amount: 1 });
+        return Some(Effect::DrawCards {
+            amount: 1,
+            quantity: None,
+        });
     }
     if lower == "draw two cards" {
-        return Some(Effect::DrawCards { amount: 2 });
+        return Some(Effect::DrawCards {
+            amount: 2,
+            quantity: None,
+        });
     }
     if lower == "draw three cards" {
-        return Some(Effect::DrawCards { amount: 3 });
+        return Some(Effect::DrawCards {
+            amount: 3,
+            quantity: None,
+        });
     }
     if lower == "draw four cards" {
-        return Some(Effect::DrawCards { amount: 4 });
+        return Some(Effect::DrawCards {
+            amount: 4,
+            quantity: None,
+        });
     }
     if lower == "draw x cards" {
-        return Some(Effect::DrawCards { amount: -1 });
+        return Some(Effect::DrawCards {
+            amount: -1,
+            quantity: None,
+        });
     }
     let rest = lower.strip_prefix("draw ")?;
     if rest.contains(" then ") || rest.contains(" and ") && rest.contains("lose") {
@@ -1175,7 +1274,10 @@ fn try_draw(lower: &str) -> Option<Effect> {
         "x" => -1,
         _ => n.parse().ok()?,
     };
-    Some(Effect::DrawCards { amount })
+    Some(Effect::DrawCards {
+        amount,
+        quantity: None,
+    })
 }
 
 fn try_scry_surveil(lower: &str) -> Option<Effect> {
@@ -1527,7 +1629,7 @@ fn try_draw_and_lose_life(lower: &str) -> Option<Vec<Effect>> {
     let n = rest.strip_suffix(" life")?.trim();
     let amount: i64 = parse_small_amount(n)?;
     Some(vec![
-        Effect::DrawCards { amount: 1 },
+        Effect::draw_cards(1),
         Effect::LoseLife {
             amount,
             who: "you".into(),

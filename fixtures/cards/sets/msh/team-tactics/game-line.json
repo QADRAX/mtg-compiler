@@ -67,7 +67,18 @@
               },
               {
                 "kind": "teamwork_instead",
-                "text": "If this spell was cast using teamwork, that creature also gains trample until end of turn"
+                "effects": [
+                  {
+                    "kind": "grant_keyword",
+                    "keyword": "trample",
+                    "to": {
+                      "kind": "filter",
+                      "filter": {
+                        "text": "that creature"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }

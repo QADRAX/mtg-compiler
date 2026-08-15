@@ -38,7 +38,7 @@ fn parses_draw_with_extra_cost() {
                 c.extra.as_ref().unwrap()[0],
                 "Sacrifice an artifact or creature"
             );
-            assert!(matches!(fx[0], Effect::DrawCards { amount: 1 }));
+            assert!(matches!(fx[0], Effect::DrawCards { amount: 1, .. }));
         }
         _ => panic!("expected activated"),
     }

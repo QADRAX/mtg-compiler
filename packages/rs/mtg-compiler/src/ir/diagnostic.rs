@@ -40,4 +40,16 @@ impl Diagnostic {
             snippet: Some(snippet.chars().take(80).collect()),
         }
     }
+
+    /// Verb-tagged keep-text (bucket A): pipeline may still be honest; semantic depth missing.
+    pub fn keep_text_effect(oracle_key: &str, path: &str, snippet: &str) -> Self {
+        Self {
+            code: "parse.keep_text_effect".into(),
+            severity: "warning".into(),
+            oracle_key: oracle_key.into(),
+            message: "Effect kind tagged but payload is keep-text".into(),
+            path: Some(path.into()),
+            snippet: Some(snippet.chars().take(80).collect()),
+        }
+    }
 }

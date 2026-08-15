@@ -8,7 +8,7 @@ fn triggered_ability_name_round_trips_json() {
         when: Some(TriggerEvent::named("etb")),
         condition: None,
         restrictions: vec![],
-        effects: vec![Effect::DrawCards { amount: 1 }],
+        effects: vec![Effect::draw_cards(1)],
         modal: None,
         limits: None,
         oracle_paragraph: None,
@@ -27,7 +27,7 @@ fn triggered_ability_name_round_trips_json() {
 
 #[test]
 fn mode_named_serializes_name() {
-    let m = Mode::named("Technopathy", vec![Effect::DrawCards { amount: 1 }]);
+    let m = Mode::named("Technopathy", vec![Effect::draw_cards(1)]);
     let v = serde_json::to_value(&m).unwrap();
     assert_eq!(v["name"], "Technopathy");
 }

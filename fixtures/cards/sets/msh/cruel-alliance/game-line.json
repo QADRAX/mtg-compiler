@@ -66,7 +66,26 @@
               },
               {
                 "kind": "teamwork_instead",
-                "text": "If this spell was cast using teamwork, instead exile target creature and you gain 3 life"
+                "effects": [
+                  {
+                    "kind": "exile",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      },
+                      "selection": {
+                        "targeted": true
+                      }
+                    }
+                  },
+                  {
+                    "kind": "gain_life",
+                    "amount": 3
+                  }
+                ],
+                "instead": true
               }
             ]
           }
