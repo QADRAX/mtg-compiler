@@ -1,22 +1,22 @@
 {
-  "id": "a-i-m-labs",
+  "compileGolden": true,
+  "crRefs": [
+    "214",
+    "603"
+  ],
   "harnessFor": [
     "ability.enters_tapped",
     "trigger.etb_gain_life",
     "ability.mana_tap"
   ],
+  "id": "a-i-m-labs",
+  "notes": "MSH dual land: enters tapped + ETB gain 1 life + dual mana.",
   "patterns": [
     "ability.enters_tapped",
     "trigger.etb_gain_life",
     "ability.mana_tap"
   ],
+  "roundTrip": "strict",
   "scryfallId": null,
-  "notes": "MSH dual land: enters tapped + ETB gain 1 life + dual mana.",
-  "roundTrip": "partial",
-  "compileGolden": false,
-  "crRefs": [
-    "214",
-    "603"
-  ],
   "setCode": "msh"
 }

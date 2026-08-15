@@ -1,0 +1,72 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Kree Commandos",
+  "name": "Kree Commandos",
+  "layout": "normal",
+  "typeLine": "Creature — Kree Soldier Villain",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Flying",
+    "Prowess",
+    "Vigilance"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{W}",
+      "costs": {
+        "manaCost": "{2}{W}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Kree Commandos",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Kree",
+            "Soldier",
+            "Villain"
+          ],
+          "power": "2",
+          "toughness": "1",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Flying",
+            "Prowess",
+            "Vigilance"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_abilities",
+            "keywords": [
+              "flying",
+              "vigilance"
+            ]
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "prowess"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

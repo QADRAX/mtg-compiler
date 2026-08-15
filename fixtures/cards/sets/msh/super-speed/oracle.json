@@ -1,0 +1,24 @@
+{
+  "oracleKey": "Super Speed",
+  "name": "Super Speed",
+  "manaCost": "{R}",
+  "cmc": 1.0,
+  "typeLine": "Enchantment — Aura",
+  "oracleText": "Flash\nEnchant creature\nWhen this Aura enters, enchanted creature gains first strike until end of turn.\nEnchanted creature gets +1/+0 and has haste.",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Enchant",
+    "Flash"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

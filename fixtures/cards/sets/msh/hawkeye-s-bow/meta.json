@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "hawkeye-s-bow",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

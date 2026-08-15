@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "agents-of-hydra",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

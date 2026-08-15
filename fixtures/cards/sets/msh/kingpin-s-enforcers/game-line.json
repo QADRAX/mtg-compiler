@@ -49,10 +49,6 @@
             "keyword": "lifelink"
           },
           {
-            "kind": "keyword_line",
-            "text": "Lifelink"
-          },
-          {
             "kind": "activated_ability",
             "costs": {
               "manaCost": "{2}{B}",
@@ -72,7 +68,7 @@
     }
   ],
   "coverage": {
-    "typedChars": 24,
+    "typedChars": 16,
     "rawChars": 0,
     "typedRatio": 1.0
   }

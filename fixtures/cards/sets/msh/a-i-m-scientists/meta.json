@@ -1,16 +1,16 @@
 {
-  "id": "a-i-m-scientists",
-  "harnessFor": [
-    "use.basic_landcycling"
-  ],
-  "patterns": [
-    "use.basic_landcycling"
-  ],
-  "notes": "Basic landcycling {2} as activate_in_hand use line.",
-  "roundTrip": "partial",
-  "compileGolden": false,
+  "compileGolden": true,
   "crRefs": [
     "702.29"
   ],
+  "harnessFor": [
+    "use.basic_landcycling"
+  ],
+  "id": "a-i-m-scientists",
+  "notes": "Basic landcycling {2} as activate_in_hand use line.",
+  "patterns": [
+    "use.basic_landcycling"
+  ],
+  "roundTrip": "strict",
   "setCode": "msh"
 }

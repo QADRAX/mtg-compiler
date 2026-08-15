@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Agent 13, Sharon Carter",
+  "name": "Agent 13, Sharon Carter",
+  "manaCost": "{2}{W}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Human Spy Hero",
+  "oracleText": "Whenever a creature you control attacks alone, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Investigate"
+  ],
+  "power": "3",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

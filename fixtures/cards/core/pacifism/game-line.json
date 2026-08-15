@@ -50,8 +50,7 @@
                 "kind": "enchant",
                 "filter": "creature"
               }
-            ],
-            "oracleParagraph": "Enchant creature"
+            ]
           },
           {
             "kind": "static_ability",

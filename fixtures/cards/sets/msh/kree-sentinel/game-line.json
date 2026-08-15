@@ -1,0 +1,74 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Kree Sentinel",
+  "name": "Kree Sentinel",
+  "layout": "normal",
+  "typeLine": "Artifact Creature — Kree Robot Villain",
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Reach",
+    "Landcycling",
+    "Basic landcycling",
+    "Typecycling",
+    "Cycling"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{4}{R}",
+      "costs": {
+        "manaCost": "{4}{R}",
+        "manaValue": 5.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Kree Sentinel",
+          "supertypes": [],
+          "types": [
+            "artifact",
+            "creature"
+          ],
+          "subtypes": [
+            "Kree",
+            "Robot",
+            "Villain"
+          ],
+          "power": "5",
+          "toughness": "5",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Reach",
+            "Landcycling",
+            "Basic landcycling",
+            "Typecycling",
+            "Cycling"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "reach"
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "basic_landcycling_2"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

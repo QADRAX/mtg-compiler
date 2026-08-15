@@ -1,0 +1,66 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Agents of S.H.I.E.L.D.",
+  "name": "Agents of S.H.I.E.L.D.",
+  "layout": "normal",
+  "typeLine": "Creature — Human Spy Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{W}",
+      "costs": {
+        "manaCost": "{2}{W}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Agents of S.H.I.E.L.D.",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Spy",
+            "Hero"
+          ],
+          "power": "2",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "attacks_alone"
+            },
+            "effects": [
+              {
+                "kind": "pump",
+                "power": 1,
+                "toughness": 1,
+                "filter": "that creature",
+                "untilEndOfTurn": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

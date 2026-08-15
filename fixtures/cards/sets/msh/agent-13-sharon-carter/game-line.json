@@ -1,0 +1,71 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Agent 13, Sharon Carter",
+  "name": "Agent 13, Sharon Carter",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Spy Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Investigate"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{W}",
+      "costs": {
+        "manaCost": "{2}{W}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Agent 13, Sharon Carter",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Spy",
+            "Hero"
+          ],
+          "power": "3",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Investigate"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "attacks_alone"
+            },
+            "effects": [
+              {
+                "kind": "investigate",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

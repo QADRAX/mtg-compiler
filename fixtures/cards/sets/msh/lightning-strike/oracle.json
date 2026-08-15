@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Lightning Strike",
+  "name": "Lightning Strike",
+  "manaCost": "{1}{R}",
+  "cmc": 2.0,
+  "typeLine": "Instant",
+  "oracleText": "Lightning Strike deals 3 damage to any target.",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

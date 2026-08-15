@@ -1,0 +1,85 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Agent Phil Coulson",
+  "name": "Agent Phil Coulson",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Spy Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Vigilance"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{W}",
+      "costs": {
+        "manaCost": "{1}{W}",
+        "manaValue": 2.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Agent Phil Coulson",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Spy",
+            "Hero"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Vigilance"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "vigilance"
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "each other Hero you control"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

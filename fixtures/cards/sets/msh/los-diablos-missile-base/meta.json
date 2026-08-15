@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "los-diablos-missile-base",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

@@ -27,9 +27,14 @@ fn keyword_line_drops_reminder() {
     let para = card.oracle_text.as_deref().unwrap();
     let ctx = PatternCtx { card: &card };
     let (m, _) = try_match_paragraph(para, &ctx).unwrap();
-    let line = m.abilities.iter().find_map(|a| match a {
-        Ability::KeywordLine { text } => Some(text.as_str()),
+    let kw = m.abilities.iter().find_map(|a| match a {
+        Ability::KeywordAbility { keyword } => Some(keyword.as_str()),
+        Ability::KeywordAbilities { keywords } => keywords.first().map(|s| s.as_str()),
         _ => None,
     });
-    assert_eq!(line, Some("Prowess"));
+    assert_eq!(kw, Some("prowess"));
+    assert!(m
+        .abilities
+        .iter()
+        .all(|a| !matches!(a, Ability::KeywordLine { .. })));
 }

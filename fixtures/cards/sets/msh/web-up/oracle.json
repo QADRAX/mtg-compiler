@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Web Up",
+  "name": "Web Up",
+  "manaCost": "{2}{W}",
+  "cmc": 3.0,
+  "typeLine": "Enchantment",
+  "oracleText": "When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

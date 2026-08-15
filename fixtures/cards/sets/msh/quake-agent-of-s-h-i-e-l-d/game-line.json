@@ -1,0 +1,72 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Quake, Agent of S.H.I.E.L.D.",
+  "name": "Quake, Agent of S.H.I.E.L.D.",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Inhuman Spy Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Seismic Takedown"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{W}",
+      "costs": {
+        "manaCost": "{2}{W}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Quake, Agent of S.H.I.E.L.D.",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Inhuman",
+            "Spy",
+            "Hero"
+          ],
+          "power": "3",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Seismic Takedown"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "name": "Seismic Takedown",
+            "when": {
+              "event": "cast_noncreature_spell"
+            },
+            "effects": [
+              {
+                "kind": "tap",
+                "filter": "target creature or land"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

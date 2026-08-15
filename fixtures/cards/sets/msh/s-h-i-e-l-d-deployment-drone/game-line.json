@@ -1,0 +1,95 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "S.H.I.E.L.D. Deployment Drone",
+  "name": "S.H.I.E.L.D. Deployment Drone",
+  "layout": "normal",
+  "typeLine": "Artifact Creature — Robot",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{U}",
+      "costs": {
+        "manaCost": "{2}{U}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "S.H.I.E.L.D. Deployment Drone",
+          "supertypes": [],
+          "types": [
+            "artifact",
+            "creature"
+          ],
+          "subtypes": [
+            "Robot"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flying"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb"
+            },
+            "effects": [
+              {
+                "kind": "create_token",
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                },
+                "tokenBlueprint": {
+                  "kind": "token_blueprint",
+                  "state": {
+                    "name": "Soldier",
+                    "supertypes": [],
+                    "types": [
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Soldier"
+                    ],
+                    "power": "1",
+                    "toughness": "1",
+                    "loyalty": null,
+                    "defense": null,
+                    "colors": [
+                      "W"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

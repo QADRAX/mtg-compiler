@@ -1,16 +1,16 @@
 {
-  "id": "red-room-recruit",
-  "harnessFor": [
-    "trigger.etb_connive"
-  ],
-  "patterns": [
-    "trigger.etb_connive"
-  ],
-  "notes": "ETB connive keyword action.",
-  "roundTrip": "partial",
-  "compileGolden": false,
+  "compileGolden": true,
   "crRefs": [
     "702.138"
   ],
+  "harnessFor": [
+    "trigger.etb_connive"
+  ],
+  "id": "red-room-recruit",
+  "notes": "ETB connive keyword action.",
+  "patterns": [
+    "trigger.etb_connive"
+  ],
+  "roundTrip": "strict",
   "setCode": "msh"
 }

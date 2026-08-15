@@ -1,0 +1,25 @@
+{
+  "oracleKey": "Black Widow, Double Agent",
+  "name": "Black Widow, Double Agent",
+  "manaCost": "{1}{W}{B}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Human Hero Villain",
+  "oracleText": "Deathtouch\nWhenever a creature you control attacks alone, it gains first strike and menace until end of turn. (It can't be blocked except by two or more creatures.)",
+  "colors": [
+    "B",
+    "W"
+  ],
+  "colorIdentity": [
+    "B",
+    "W"
+  ],
+  "keywords": [
+    "Deathtouch"
+  ],
+  "power": "3",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

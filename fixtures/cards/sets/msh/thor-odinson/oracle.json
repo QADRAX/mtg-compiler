@@ -1,0 +1,27 @@
+{
+  "oracleKey": "Thor Odinson",
+  "name": "Thor Odinson",
+  "manaCost": "{3}{R}{W}",
+  "cmc": 5.0,
+  "typeLine": "Legendary Creature — God Warrior Hero",
+  "oracleText": "Flying, vigilance, prowess, prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn twice.)",
+  "colors": [
+    "R",
+    "W"
+  ],
+  "colorIdentity": [
+    "R",
+    "W"
+  ],
+  "keywords": [
+    "Flying",
+    "Prowess",
+    "Vigilance"
+  ],
+  "power": "4",
+  "toughness": "4",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

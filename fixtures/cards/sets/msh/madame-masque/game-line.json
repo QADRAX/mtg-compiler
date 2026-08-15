@@ -1,0 +1,115 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Madame Masque",
+  "name": "Madame Masque",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Villain",
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Connive"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{4}{B}",
+      "costs": {
+        "manaCost": "{4}{B}",
+        "manaValue": 5.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Madame Masque",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Villain"
+          ],
+          "power": "3",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Connive"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb_named",
+              "text": "Madame Masque"
+            },
+            "effects": [
+              {
+                "kind": "connive",
+                "subject": "she"
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "draw_second_card"
+            },
+            "effects": [
+              {
+                "kind": "create_token",
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                },
+                "tokenBlueprint": {
+                  "kind": "token_blueprint",
+                  "state": {
+                    "name": "Villain",
+                    "supertypes": [],
+                    "types": [
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Villain"
+                    ],
+                    "power": "2",
+                    "toughness": "1",
+                    "loyalty": null,
+                    "defense": null,
+                    "colors": [
+                      "B"
+                    ],
+                    "keywords": [
+                      "menace"
+                    ]
+                  },
+                  "abilities": [
+                    {
+                      "kind": "keyword_ability",
+                      "keyword": "menace"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "quake-agent-of-s-h-i-e-l-d",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

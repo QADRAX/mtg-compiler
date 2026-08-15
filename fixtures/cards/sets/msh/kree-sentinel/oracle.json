@@ -1,0 +1,27 @@
+{
+  "oracleKey": "Kree Sentinel",
+  "name": "Kree Sentinel",
+  "manaCost": "{4}{R}",
+  "cmc": 5.0,
+  "typeLine": "Artifact Creature — Kree Robot Villain",
+  "oracleText": "Reach\nBasic landcycling {2} ({2}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.)",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Reach",
+    "Landcycling",
+    "Basic landcycling",
+    "Typecycling",
+    "Cycling"
+  ],
+  "power": "5",
+  "toughness": "5",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

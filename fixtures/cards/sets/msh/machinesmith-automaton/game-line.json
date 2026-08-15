@@ -1,0 +1,80 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Machinesmith Automaton",
+  "name": "Machinesmith Automaton",
+  "layout": "normal",
+  "typeLine": "Artifact Creature — Robot Villain",
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Trample"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{R}",
+      "costs": {
+        "manaCost": "{2}{R}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Machinesmith Automaton",
+          "supertypes": [],
+          "types": [
+            "artifact",
+            "creature"
+          ],
+          "subtypes": [
+            "Robot",
+            "Villain"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Trample"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "trample"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb_other_artifact"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "this"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

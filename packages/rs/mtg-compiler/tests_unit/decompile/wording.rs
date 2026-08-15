@@ -1,4 +1,4 @@
-use super::*;
+﻿use super::*;
 use crate::ir::{AsPermanent, ObjectState, Quantity};
 
 fn alien_effects() -> Vec<Effect> {
@@ -57,6 +57,8 @@ fn emits_alien_invasion_paragraph() {
     let ctx = EmitCtx {
         source_types: &types,
         source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: None,
     };
     let when = TriggerEvent::begin_combat_you();
     let text = emit_triggered(&when, &alien_effects(), &ctx).unwrap();
@@ -75,11 +77,15 @@ fn emits_flying_keyword_ability() {
 
 #[test]
 fn coalesce_flying_vigilance_line() {
-    let abs = vec![Ability::keyword("flying"), Ability::keyword("vigilance")];
+    let abs = vec![Ability::KeywordAbilities {
+        keywords: vec!["flying".into(), "vigilance".into()],
+    }];
     let types = vec!["creature".into()];
     let ctx = EmitCtx {
         source_types: &types,
         source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: None,
     };
     let text = emit_ability_list(&abs, &ctx).unwrap();
     assert_eq!(text, "Flying, vigilance");
@@ -124,6 +130,8 @@ fn emits_named_etb_draw() {
     let ctx = EmitCtx {
         source_types: &types,
         source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: None,
     };
     assert_eq!(
         emit_ability(&a, &ctx).as_deref(),
@@ -237,9 +245,118 @@ fn emits_sacrifice_self_creature() {
     let ctx = EmitCtx {
         source_types: &types,
         source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: None,
     };
     assert_eq!(
         emit_effect(&Effect::SacrificeSelf, &ctx).as_deref(),
         Some("sacrifice this creature")
     );
 }
+
+#[test]
+fn emits_dies_create() {
+    let types = vec!["creature".into()];
+    let ctx = EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: None,
+    };
+    let a = Ability::TriggeredAbility {
+        name: None,
+        when: Some(TriggerEvent::named("dies")),
+        condition: None,
+        restrictions: vec![],
+        effects: vec![Effect::CreateToken {
+            text: None,
+            quantity: Some(Quantity::Fixed { amount: 1 }),
+            token_blueprint: Some(Box::new(AsPermanent::token(
+                ObjectState {
+                    name: "Villain".into(),
+                    supertypes: vec![],
+                    types: vec!["creature".into()],
+                    subtypes: vec!["Villain".into()],
+                    power: Some("2".into()),
+                    toughness: Some("1".into()),
+                    loyalty: None,
+                    defense: None,
+                    colors: Some(vec!["B".into()]),
+                    keywords: vec!["menace".into()],
+                },
+                vec![Ability::keyword("menace")],
+            ))),
+        }],
+        modal: None,
+        limits: None,
+        oracle_paragraph: None,
+    };
+    assert_eq!(
+        emit_ability(&a, &ctx).as_deref(),
+        Some("When this creature dies, create a 2/1 black Villain creature token with menace.")
+    );
+}
+
+#[test]
+fn emits_equip_and_enters_tapped() {
+    let ctx = EmitCtx::default();
+    let equip = Ability::ActivatedAbility {
+        name: None,
+        costs: Some(ActivationCosts::mana("{2}")),
+        effects: Some(vec![Effect::Attach {
+            to: "target_creature_you_control".into(),
+        }]),
+        tags: Some(vec!["equip".into()]),
+        limits: None,
+        oracle_snippet: None,
+        timing: None,
+        oracle_paragraph: None,
+    };
+    assert_eq!(emit_ability(&equip, &ctx).as_deref(), Some("Equip {2}"));
+
+    let types = vec!["land".into()];
+    let land_ctx = EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: None,
+    };
+    let tapped = Ability::ReplacementEffect {
+        when: "enters".into(),
+        effects: vec![Effect::EntersTapped],
+        oracle_paragraph: None,
+    };
+    assert_eq!(
+        emit_ability(&tapped, &land_ctx).as_deref(),
+        Some("This land enters tapped.")
+    );
+}
+
+#[test]
+fn emits_damage_any_target() {
+    let name = "Lightning Strike";
+    let ctx = EmitCtx {
+        source_types: &[],
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some(name),
+    };
+    let a = Ability::SpellAbility {
+        effects: Some(vec![Effect::Damage {
+            amount: 3,
+            targets: vec![Target::Target {
+                filter: crate::ir::TargetFilter::any_target(),
+            }],
+            recipients: vec![],
+            dealer: None,
+        }]),
+        modal: None,
+        oracle_paragraph: None,
+    };
+    assert_eq!(
+        emit_ability(&a, &ctx).as_deref(),
+        Some("Lightning Strike deals 3 damage to any target.")
+    );
+}
+
+

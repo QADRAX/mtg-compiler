@@ -1,0 +1,25 @@
+{
+  "oracleKey": "Kree Commandos",
+  "name": "Kree Commandos",
+  "manaCost": "{2}{W}",
+  "cmc": 3.0,
+  "typeLine": "Creature — Kree Soldier Villain",
+  "oracleText": "Flying, vigilance\nProwess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Flying",
+    "Prowess",
+    "Vigilance"
+  ],
+  "power": "2",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

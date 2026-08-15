@@ -1,0 +1,64 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Lightning Strike",
+  "name": "Lightning Strike",
+  "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "R"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{R}",
+      "costs": {
+        "manaCost": "{1}{R}",
+        "manaValue": 2.0
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Lightning Strike",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "damage",
+                "amount": 3,
+                "targets": [
+                  {
+                    "kind": "target",
+                    "filter": {
+                      "anyTarget": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

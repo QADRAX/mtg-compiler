@@ -1,0 +1,79 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Attuma, Atlantean Warlord",
+  "name": "Attuma, Atlantean Warlord",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Merfolk Warrior Villain",
+  "colorIdentity": [
+    "U"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{U}{U}",
+      "costs": {
+        "manaCost": "{2}{U}{U}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Attuma, Atlantean Warlord",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Merfolk",
+            "Warrior",
+            "Villain"
+          ],
+          "power": "3",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "modify_pt",
+                "power": 1,
+                "toughness": 1,
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "Other Merfolk you control"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "merfolk_attack_player"
+            },
+            "effects": [
+              {
+                "kind": "draw_cards",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

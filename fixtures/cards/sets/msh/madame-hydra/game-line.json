@@ -1,0 +1,98 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Madame Hydra",
+  "name": "Madame Hydra",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Villain",
+  "colorIdentity": [
+    "B",
+    "R"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{B}{R}",
+      "costs": {
+        "manaCost": "{2}{B}{R}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Madame Hydra",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Villain"
+          ],
+          "power": "2",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B",
+            "R"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "cast_villain_spell"
+            },
+            "effects": [
+              {
+                "kind": "create_token",
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                },
+                "tokenBlueprint": {
+                  "kind": "token_blueprint",
+                  "state": {
+                    "name": "Villain",
+                    "supertypes": [],
+                    "types": [
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Villain"
+                    ],
+                    "power": "2",
+                    "toughness": "1",
+                    "loyalty": null,
+                    "defense": null,
+                    "colors": [
+                      "B"
+                    ],
+                    "keywords": [
+                      "menace"
+                    ]
+                  },
+                  "abilities": [
+                    {
+                      "kind": "keyword_ability",
+                      "keyword": "menace"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

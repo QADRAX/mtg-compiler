@@ -140,10 +140,7 @@ pub fn try_match_paragraph(
         return None;
     }
     if is_keyword_only_line(&match_text, ctx.card) {
-        let mut abilities = vec![Ability::KeywordLine {
-            text: match_text.clone(),
-        }];
-        abilities.extend(keyword_nodes_from_line(&match_text, ctx.card));
+        let abilities = keyword_abilities_from_printed_line(&match_text);
         return Some((
             PatternMatch::abilities("keyword_line", abilities),
             vec![],
@@ -165,15 +162,38 @@ fn normalize_keyword_part(p: &str) -> String {
         return format!("ward_{cost}");
     }
     if p.starts_with("ward{") {
-        let cost = p.trim_start_matches("ward").trim_matches(|c| c == '{' || c == '}');
+        let cost = p
+            .trim_start_matches("ward")
+            .trim_matches(|c| c == '{' || c == '}');
         return format!("ward_{cost}");
+    }
+    for prefix in [
+        "basic landcycling ",
+        "landcycling ",
+        "typecycling ",
+        "cycling ",
+        "crew ",
+    ] {
+        if let Some(rest) = p.strip_prefix(prefix) {
+            let cost = rest.trim().trim_matches(|c| c == '{' || c == '}');
+            if !cost.is_empty() && cost.chars().all(|c| c.is_ascii_digit()) {
+                let base = prefix.trim().replace(' ', "_");
+                return format!("{base}_{cost}");
+            }
+        }
     }
     p
 }
 
 fn is_keyword_part(p: &str, card: &CardOracle) -> bool {
     let norm = normalize_keyword_part(p);
-    if norm.starts_with("ward_") {
+    if norm.starts_with("ward_")
+        || norm.starts_with("cycling_")
+        || norm.starts_with("landcycling_")
+        || norm.starts_with("basic_landcycling_")
+        || norm.starts_with("typecycling_")
+        || norm.starts_with("crew_")
+    {
         return true;
     }
     const EVERGREEN: &[&str] = &[
@@ -213,25 +233,38 @@ fn is_keyword_only_line(stripped: &str, card: &CardOracle) -> bool {
     parts.iter().all(|p| is_keyword_part(p, card))
 }
 
-/// Keyword abilities from a keyword-only line not already on `card.keywords`.
-pub fn keyword_nodes_from_line(stripped: &str, card: &CardOracle) -> Vec<Ability> {
+/// Keyword abilities from a printed keyword-only line, in oracle order.
+///
+/// One ability per printed line so `Flash` / `Flying` stay separate paragraphs,
+/// while `Flying, vigilance` stays comma-joined.
+fn keyword_abilities_from_printed_line(stripped: &str) -> Vec<Ability> {
     let lower = stripped.to_ascii_lowercase();
     let parts: Vec<_> = lower
         .split(',')
         .map(|s| s.trim())
         .filter(|s| !s.is_empty())
         .collect();
-    parts
-        .into_iter()
-        .map(normalize_keyword_part)
-        .filter(|p| {
-            !card
-                .keywords
-                .iter()
-                .any(|k| k.to_ascii_lowercase().replace(' ', "_") == *p || k.to_ascii_lowercase() == *p)
-        })
-        .map(|p| Ability::keyword(p.replace(' ', "_")))
-        .collect()
+    let mut keywords = Vec::new();
+    for p in parts {
+        let slug = normalize_keyword_part(p).replace(' ', "_");
+        if crate::compile::spine::is_stamped_keyword(&slug) {
+            keywords.push(slug);
+        } else {
+            return vec![Ability::KeywordLine {
+                text: stripped.to_string(),
+            }];
+        }
+    }
+    if keywords.is_empty() {
+        return vec![Ability::KeywordLine {
+            text: stripped.to_string(),
+        }];
+    }
+    if keywords.len() == 1 {
+        vec![Ability::keyword(keywords.pop().unwrap())]
+    } else {
+        vec![Ability::KeywordAbilities { keywords }]
+    }
 }
 
 #[cfg(test)]

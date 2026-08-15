@@ -93,9 +93,13 @@ fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -
     let abilities = pl.ability_slice();
     let source_types = state.map(|s| s.types.as_slice()).unwrap_or(&[]);
     let source_supertypes = state.map(|s| s.supertypes.as_slice()).unwrap_or(&[]);
+    let source_subtypes = state.map(|s| s.subtypes.as_slice()).unwrap_or(&[]);
+    let source_name = state.map(|s| s.name.as_str());
     let ctx = EmitCtx {
         source_types,
         source_supertypes,
+        source_subtypes,
+        source_name,
     };
     let oracle_text = emit_oracle_text(abilities, &ctx);
 
@@ -122,27 +126,21 @@ fn emit_oracle_text(abilities: &[Ability], ctx: &EmitCtx<'_>) -> Option<String> 
     let mut paras = Vec::new();
     let mut i = 0;
     while i < abilities.len() {
-        // Coalesce KeywordAbility, skipping those already covered by a KeywordLine.
-        if matches!(&abilities[i], Ability::KeywordAbility { .. }) {
-            let start = i;
-            while i < abilities.len()
-                && matches!(&abilities[i], Ability::KeywordAbility { .. })
+        // One KeywordAbilities node = one printed keyword line.
+        if let Ability::KeywordAbilities { keywords } = &abilities[i] {
+            let slugs: Vec<&str> = keywords.iter().map(|s| s.as_str()).collect();
+            paras.push(wording::emit_keyword_line(&slugs)?);
+            i += 1;
+            continue;
+        }
+        // Lone KeywordAbility (spine / token) — own paragraph; skip if covered by a line.
+        if let Ability::KeywordAbility { keyword } = &abilities[i] {
+            if !keyword_covered_by_line(keyword, abilities)
+                && !keyword_covered_by_abilities(keyword, abilities)
             {
-                i += 1;
+                paras.push(wording::emit_keyword_slug(keyword)?);
             }
-            let mut uncovered = Vec::new();
-            for a in &abilities[start..i] {
-                if let Ability::KeywordAbility { keyword } = a {
-                    if !keyword_covered_by_line(keyword, abilities) {
-                        uncovered.push(Ability::keyword(keyword.clone()));
-                    }
-                }
-            }
-            if !uncovered.is_empty() {
-                if let Some(line) = wording::emit_ability_list(&uncovered, ctx) {
-                    paras.push(line);
-                }
-            }
+            i += 1;
             continue;
         }
         if let Ability::KeywordLine { text } = &abilities[i] {
@@ -177,6 +175,13 @@ fn emit_oracle_text(abilities: &[Ability], ctx: &EmitCtx<'_>) -> Option<String> 
     } else {
         Some(paras.join("\n"))
     }
+}
+
+fn keyword_covered_by_abilities(slug: &str, abilities: &[Ability]) -> bool {
+    abilities.iter().any(|a| match a {
+        Ability::KeywordAbilities { keywords } => keywords.iter().any(|k| k == slug),
+        _ => false,
+    })
 }
 
 fn keyword_covered_by_line(slug: &str, abilities: &[Ability]) -> bool {

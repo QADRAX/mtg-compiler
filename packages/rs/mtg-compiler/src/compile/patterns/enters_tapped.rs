@@ -8,9 +8,9 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     let lower = stripped.to_ascii_lowercase().trim_end_matches('.').to_string();
     let ok = lower == "this land enters tapped"
         || lower == "this creature enters tapped"
+        || lower == "this artifact enters tapped"
         || lower == "this permanent enters tapped"
-        || lower.ends_with(" enters the battlefield tapped")
-        || lower.ends_with(" enters tapped");
+        || lower == "this enchantment enters tapped";
     if !ok {
         return None;
     }
@@ -23,7 +23,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         vec![Ability::ReplacementEffect {
             when: "enters".into(),
             effects: vec![Effect::EntersTapped],
-                    oracle_paragraph: None,
+            oracle_paragraph: None,
         }],
     ))
 }

@@ -88,6 +88,13 @@ fn walk_ability(ab: &Ability, out: &mut Vec<String>) {
                 push_unique(out, &format!("unknown_keyword:{keyword}"));
             }
         }
+        Ability::KeywordAbilities { keywords } => {
+            for keyword in keywords {
+                if !known_keyword(keyword) {
+                    push_unique(out, &format!("unknown_keyword:{keyword}"));
+                }
+            }
+        }
         Ability::KeywordLine { .. } => {}
         Ability::SpellAbility { effects, modal, .. } => {
             walk_effects(effects.as_deref().unwrap_or(&[]), out);
@@ -152,11 +159,16 @@ fn known_keyword(slug: &str) -> bool {
     if keywords_702::is_keyword(slug) {
         return true;
     }
-    // Valued 702 keywords compile as `crew_1`, `cycling_2`, …
+    // Valued 702 / cycling keywords compile as `crew_1`, `basic_landcycling_2`, …
     if let Some((base, n)) = slug.rsplit_once('_') {
-        if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) && keywords_702::is_keyword(base)
-        {
-            return true;
+        if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) {
+            if keywords_702::is_keyword(base) {
+                return true;
+            }
+            return matches!(
+                base,
+                "cycling" | "landcycling" | "basic_landcycling" | "typecycling" | "ward" | "crew"
+            );
         }
     }
     false

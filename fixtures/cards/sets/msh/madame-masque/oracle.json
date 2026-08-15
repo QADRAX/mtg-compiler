@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Madame Masque",
+  "name": "Madame Masque",
+  "manaCost": "{4}{B}",
+  "cmc": 5.0,
+  "typeLine": "Legendary Creature — Human Villain",
+  "oracleText": "When Madame Masque enters, she connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)\nWhenever you draw your second card each turn, create a 2/1 black Villain creature token with menace. (It can't be blocked except by two or more creatures.)",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Connive"
+  ],
+  "power": "3",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

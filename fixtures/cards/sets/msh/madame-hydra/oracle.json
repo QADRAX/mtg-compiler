@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Madame Hydra",
+  "name": "Madame Hydra",
+  "manaCost": "{2}{B}{R}",
+  "cmc": 4.0,
+  "typeLine": "Legendary Creature — Human Villain",
+  "oracleText": "Whenever you cast a Villain spell, create a 2/1 black Villain creature token with menace. (It can't be blocked except by two or more creatures.)",
+  "colors": [
+    "B",
+    "R"
+  ],
+  "colorIdentity": [
+    "B",
+    "R"
+  ],
+  "keywords": [],
+  "power": "2",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

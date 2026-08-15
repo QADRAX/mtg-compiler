@@ -1,0 +1,20 @@
+{
+  "oracleKey": "Los Diablos Missile Base",
+  "name": "Los Diablos Missile Base",
+  "manaCost": "",
+  "cmc": 0.0,
+  "typeLine": "Land",
+  "oracleText": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {R} or {G}.",
+  "colors": [],
+  "colorIdentity": [
+    "G",
+    "R"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

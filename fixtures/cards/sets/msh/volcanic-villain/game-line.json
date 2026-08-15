@@ -1,0 +1,89 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Volcanic Villain",
+  "name": "Volcanic Villain",
+  "layout": "normal",
+  "typeLine": "Creature — Elemental Villain",
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Power-up",
+    "Haste"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{R}",
+      "costs": {
+        "manaCost": "{2}{R}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Volcanic Villain",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Elemental",
+            "Villain"
+          ],
+          "power": "3",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Power-up",
+            "Haste"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "haste"
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{5}{R}"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "this"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 2
+                }
+              }
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            },
+            "oracleSnippet": "Power-up — {5}{R}: Put two +1/+1 counters on this creature."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

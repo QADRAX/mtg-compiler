@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Super Villain Lockup",
+  "name": "Super Villain Lockup",
+  "manaCost": "{1}{W}",
+  "cmc": 2.0,
+  "typeLine": "Enchantment",
+  "oracleText": "Flash\nWhen this enchantment enters, exile target tapped creature an opponent controls until this enchantment leaves the battlefield.",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Flash"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

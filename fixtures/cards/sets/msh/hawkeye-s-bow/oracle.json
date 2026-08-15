@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Hawkeye's Bow",
+  "name": "Hawkeye's Bow",
+  "manaCost": "{R}",
+  "cmc": 1.0,
+  "typeLine": "Artifact — Equipment",
+  "oracleText": "Equipped creature gets +1/+0 and has reach.\nWhenever equipped creature becomes tapped, it deals 1 damage to each opponent.\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Equip"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

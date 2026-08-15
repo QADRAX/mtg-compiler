@@ -23,7 +23,23 @@ fn ctx() -> CardOracle {
 
 #[test]
 fn parses_enrage() {
-    let card = ctx();
+    let card = CardOracle {
+        oracle_key: "Red Hulk".into(),
+        name: "Red Hulk".into(),
+        mana_cost: None,
+        cmc: Some(1.0),
+        type_line: Some("Creature".into()),
+        oracle_text: None,
+        colors: None,
+        color_identity: vec![],
+        keywords: vec![],
+        power: None,
+        toughness: None,
+        loyalty: None,
+        defense: None,
+        layout: "normal".into(),
+        faces: None,
+    };
     let pctx = PatternCtx { card: &card };
     let text =
         "Enrage — Whenever Red Hulk is dealt damage, put two +1/+1 counters on him.";
@@ -35,10 +51,8 @@ fn parses_enrage() {
             ..
         } => {
             assert_eq!(name.as_deref(), Some("Enrage"));
-            assert!(w
-                .text
-                .as_deref()
-                .is_some_and(|t| t.to_ascii_lowercase().contains("dealt")));
+            assert_eq!(w.event, "dealt_damage_named");
+            assert_eq!(w.text.as_deref(), Some("Red Hulk"));
         }
         other => panic!("{other:?}"),
     }
@@ -81,3 +95,88 @@ fn once_per_turn_limit() {
         other => panic!("{other:?}"),
     }
 }
+
+#[test]
+fn classifies_this_creature_enters_as_etb() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let text = "When this creature enters, draw a card.";
+    let m = try_parse(text, text, &pctx).unwrap();
+    match &m.abilities[0] {
+        Ability::TriggeredAbility {
+            when: Some(w), ..
+        } => {
+            assert_eq!(w.event, "etb");
+            assert!(w.text.is_none());
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn classifies_dies_and_attacks_alone() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let dies = try_parse(
+        "When this creature dies, create a 2/1 black Villain creature token with menace.",
+        "When this creature dies, create a 2/1 black Villain creature token with menace.",
+        &pctx,
+    )
+    .unwrap();
+    match &dies.abilities[0] {
+        Ability::TriggeredAbility {
+            when: Some(w), ..
+        } => assert_eq!(w.event, "dies"),
+        other => panic!("{other:?}"),
+    }
+    let alone = try_parse(
+        "Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn.",
+        "Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn.",
+        &pctx,
+    )
+    .unwrap();
+    match &alone.abilities[0] {
+        Ability::TriggeredAbility {
+            when: Some(w), ..
+        } => assert_eq!(w.event, "attacks_alone"),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn classifies_short_name_etb() {
+    let card = CardOracle {
+        oracle_key: "Bullseye, Death Dealer".into(),
+        name: "Bullseye, Death Dealer".into(),
+        mana_cost: None,
+        cmc: Some(3.0),
+        type_line: Some("Creature".into()),
+        oracle_text: None,
+        colors: None,
+        color_identity: vec![],
+        keywords: vec![],
+        power: None,
+        toughness: None,
+        loyalty: None,
+        defense: None,
+        layout: "normal".into(),
+        faces: None,
+    };
+    let pctx = PatternCtx { card: &card };
+    let m = try_parse(
+        "When Bullseye enters, draw a card.",
+        "When Bullseye enters, draw a card.",
+        &pctx,
+    )
+    .unwrap();
+    match &m.abilities[0] {
+        Ability::TriggeredAbility {
+            when: Some(w), ..
+        } => {
+            assert_eq!(w.event, "etb_named");
+            assert_eq!(w.text.as_deref(), Some("Bullseye"));
+        }
+        other => panic!("{other:?}"),
+    }
+}
+

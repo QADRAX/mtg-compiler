@@ -63,6 +63,8 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
     let emit_ctx = EmitCtx {
         source_types: &source_types,
         source_supertypes: &parts.supertypes,
+        source_subtypes: &parts.subtypes,
+        source_name: Some(card.name.as_str()),
     };
     for para in &paragraphs {
         match try_match_paragraph(para, &ctx) {

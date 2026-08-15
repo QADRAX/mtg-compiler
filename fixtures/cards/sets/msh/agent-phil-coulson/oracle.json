@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Agent Phil Coulson",
+  "name": "Agent Phil Coulson",
+  "manaCost": "{1}{W}",
+  "cmc": 2.0,
+  "typeLine": "Legendary Creature — Human Spy Hero",
+  "oracleText": "Vigilance\n{T}: Put a +1/+1 counter on each other Hero you control.",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Vigilance"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

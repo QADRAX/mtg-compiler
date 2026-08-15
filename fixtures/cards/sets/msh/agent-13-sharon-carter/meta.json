@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "agent-13-sharon-carter",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

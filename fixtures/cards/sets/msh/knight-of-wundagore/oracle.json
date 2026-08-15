@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Knight of Wundagore",
+  "name": "Knight of Wundagore",
+  "manaCost": "{1}{G}",
+  "cmc": 2.0,
+  "typeLine": "Creature — Cat Knight Villain",
+  "oracleText": "Trample\nWhenever you put a +1/+1 counter on another creature, put a +1/+1 counter on this creature. This ability triggers only once each turn.",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Trample"
+  ],
+  "power": "2",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

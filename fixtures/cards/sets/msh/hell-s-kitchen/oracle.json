@@ -1,0 +1,20 @@
+{
+  "oracleKey": "Hell's Kitchen",
+  "name": "Hell's Kitchen",
+  "manaCost": "",
+  "cmc": 0.0,
+  "typeLine": "Land",
+  "oracleText": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {B} or {R}.",
+  "colors": [],
+  "colorIdentity": [
+    "B",
+    "R"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

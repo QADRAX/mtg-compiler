@@ -3,16 +3,33 @@
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, Effect, Target, TargetFilter};
 
-/// Parses a one-shot damage-any-target spell ability.
-pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
-    let lower = stripped.to_ascii_lowercase();
+/// Parses a one-shot damage-any-target **spell** ability (entire paragraph).
+pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
+    let trimmed = stripped.trim().trim_end_matches('.').trim();
+    let lower = trimmed.to_ascii_lowercase();
+    // Refuse triggers / activated / delayed ("When you do, … deals").
+    if lower.contains(':')
+        || lower.starts_with("when ")
+        || lower.starts_with("whenever ")
+        || lower.contains(", ")
+    {
+        return None;
+    }
     let needle = " deals ";
     let idx = lower.find(needle)?;
-    let after = &stripped[idx + needle.len()..];
+    if idx == 0 {
+        return None;
+    }
+    let name = trimmed[..idx].trim();
+    // Source name must match the card (Lightning Strike, not a mid-clause fragment).
+    if !name.eq_ignore_ascii_case(&ctx.card.name) {
+        return None;
+    }
+    let after = &trimmed[idx + needle.len()..];
     let amount_end = after.find(' ')?;
     let amount: i64 = after[..amount_end].parse().ok()?;
     let rest = after[amount_end..].trim_start().to_ascii_lowercase();
-    if !rest.starts_with("damage to any target") {
+    if rest != "damage to any target" {
         return None;
     }
     Some(PatternMatch::abilities(
@@ -24,9 +41,10 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
                     filter: TargetFilter::any_target(),
                 }],
                 recipients: vec![],
+                dealer: None,
             }]),
             modal: None,
-                    oracle_paragraph: None,
+            oracle_paragraph: None,
         }],
     ))
 }
@@ -34,4 +52,3 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
 #[cfg(test)]
 #[path = "../../../tests_unit/compile/patterns/damage_any_target.rs"]
 mod tests;
-

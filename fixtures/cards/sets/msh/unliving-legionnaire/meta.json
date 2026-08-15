@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "unliving-legionnaire",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

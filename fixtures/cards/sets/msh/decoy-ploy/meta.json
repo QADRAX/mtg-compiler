@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "decoy-ploy",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

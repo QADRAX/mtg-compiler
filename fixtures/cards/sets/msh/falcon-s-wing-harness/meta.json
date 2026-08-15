@@ -1,20 +1,20 @@
 {
-  "id": "falcon-s-wing-harness",
+  "compileGolden": true,
+  "crRefs": [
+    "702.6",
+    "603"
+  ],
   "harnessFor": [
     "trigger.equipment_etb_attach",
     "static.aura_equip_grant"
   ],
+  "id": "falcon-s-wing-harness",
+  "notes": "Equipment ETB attach + equipped grants + Equip.",
   "patterns": [
     "trigger.equipment_etb_attach",
     "static.aura_equip_grant",
     "activated.equip"
   ],
-  "notes": "Equipment ETB attach + equipped grants + Equip.",
-  "roundTrip": "partial",
-  "compileGolden": false,
-  "crRefs": [
-    "702.6",
-    "603"
-  ],
+  "roundTrip": "strict",
   "setCode": "msh"
 }

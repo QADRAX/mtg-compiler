@@ -1,0 +1,24 @@
+{
+  "oracleKey": "Aerial Doombot",
+  "name": "Aerial Doombot",
+  "manaCost": "{U}",
+  "cmc": 1.0,
+  "typeLine": "Artifact Creature — Robot Villain",
+  "oracleText": "Flying\nPower-up — {5}{U}: Put three +1/+1 counters on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying",
+    "Power-up"
+  ],
+  "power": "1",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

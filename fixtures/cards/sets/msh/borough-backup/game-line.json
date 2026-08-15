@@ -1,0 +1,104 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Borough Backup",
+  "name": "Borough Backup",
+  "layout": "normal",
+  "typeLine": "Sorcery",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Landcycling",
+    "Basic landcycling",
+    "Typecycling",
+    "Cycling"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{4}{W}",
+      "costs": {
+        "manaCost": "{4}{W}",
+        "manaValue": 5.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Borough Backup",
+          "supertypes": [],
+          "types": [
+            "sorcery"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Landcycling",
+            "Basic landcycling",
+            "Typecycling",
+            "Cycling"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "create_token",
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 2
+                },
+                "tokenBlueprint": {
+                  "kind": "token_blueprint",
+                  "state": {
+                    "name": "Hero",
+                    "supertypes": [],
+                    "types": [
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Hero"
+                    ],
+                    "power": "3",
+                    "toughness": "2",
+                    "loyalty": null,
+                    "defense": null,
+                    "colors": [
+                      "W"
+                    ],
+                    "keywords": [
+                      "vigilance"
+                    ]
+                  },
+                  "abilities": [
+                    {
+                      "kind": "keyword_ability",
+                      "keyword": "vigilance"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "basic_landcycling_2"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

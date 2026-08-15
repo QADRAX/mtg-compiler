@@ -45,10 +45,6 @@
             "keyword": "flying"
           },
           {
-            "kind": "keyword_line",
-            "text": "Flying"
-          },
-          {
             "kind": "activated_ability",
             "costs": {
               "tap": true
@@ -69,7 +65,7 @@
     }
   ],
   "coverage": {
-    "typedChars": 32,
+    "typedChars": 24,
     "rawChars": 0,
     "typedRatio": 1.0
   }

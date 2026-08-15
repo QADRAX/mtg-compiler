@@ -1,0 +1,59 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Web Up",
+  "name": "Web Up",
+  "layout": "normal",
+  "typeLine": "Enchantment",
+  "colorIdentity": [
+    "W"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{W}",
+      "costs": {
+        "manaCost": "{2}{W}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Web Up",
+          "supertypes": [],
+          "types": [
+            "enchantment"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb"
+            },
+            "effects": [
+              {
+                "kind": "exile",
+                "filter": "target nonland permanent an opponent controls until this enchantment leaves the battlefield"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

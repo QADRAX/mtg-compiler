@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "super-villain-lockup",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "avengers-hangar",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

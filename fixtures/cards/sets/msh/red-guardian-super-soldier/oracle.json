@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Red Guardian, Super-Soldier",
+  "name": "Red Guardian, Super-Soldier",
+  "manaCost": "{2}{W}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Human Soldier Villain",
+  "oracleText": "Flash\nWhen Red Guardian enters, destroy target creature an opponent controls that dealt damage this turn.",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Flash"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

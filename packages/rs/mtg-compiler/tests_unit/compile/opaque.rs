@@ -48,6 +48,7 @@ fn any_target_damage_not_opaque() {
                 filter: TargetFilter::any_target(),
             }],
             recipients: vec![],
+            dealer: None,
         }]),
         modal: None,
         oracle_paragraph: None,
@@ -68,6 +69,7 @@ fn text_filter_damage_is_opaque() {
                 },
             }],
             recipients: vec![],
+            dealer: None,
         }],
         oracle_paragraph: None,
     }]);

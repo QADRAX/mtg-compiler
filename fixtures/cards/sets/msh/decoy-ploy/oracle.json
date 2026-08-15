@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Decoy Ploy",
+  "name": "Decoy Ploy",
+  "manaCost": "{1}{B}",
+  "cmc": 2.0,
+  "typeLine": "Instant",
+  "oracleText": "Choose one or both —\n• Return target Villain card from your graveyard to your hand.\n• Return target Hero card from your graveyard to your hand.",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

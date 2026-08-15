@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Agents of HYDRA",
+  "name": "Agents of HYDRA",
+  "manaCost": "{1}{B}",
+  "cmc": 2.0,
+  "typeLine": "Creature — Human Spy Villain",
+  "oracleText": "When this creature dies, create a 2/1 black Villain creature token with menace. (It can't be blocked except by two or more creatures.)",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [],
+  "power": "1",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

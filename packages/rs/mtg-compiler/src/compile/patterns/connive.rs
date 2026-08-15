@@ -17,6 +17,9 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     }
     Some(PatternMatch::abilities(
         "",
-        vec![Ability::triggered(TriggerEvent::named("etb"), vec![Effect::Connive])],
+        vec![Ability::triggered(
+            TriggerEvent::named("etb"),
+            vec![Effect::Connive { subject: None }],
+        )],
     ))
 }

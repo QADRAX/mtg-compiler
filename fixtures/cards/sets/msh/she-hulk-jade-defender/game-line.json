@@ -1,0 +1,103 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "She-Hulk, Jade Defender",
+  "name": "She-Hulk, Jade Defender",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Gamma Hero",
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Power-up",
+    "Reach",
+    "Trample"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{G}",
+      "costs": {
+        "manaCost": "{3}{G}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "She-Hulk, Jade Defender",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Gamma",
+            "Hero"
+          ],
+          "power": "4",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Power-up",
+            "Reach",
+            "Trample"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_abilities",
+            "keywords": [
+              "reach",
+              "trample"
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{4}{G}{G}"
+            },
+            "effects": [
+              {
+                "kind": "destroy",
+                "filter": "up to one target artifact or enchantment"
+              },
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "She-Hulk"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            },
+            "oracleSnippet": "Power-up — {4}{G}{G}: Destroy up to one target artifact or enchantment. Put a +1/+1 counter on She-Hulk."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

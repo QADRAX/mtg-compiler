@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Guerrilla Gorilla",
+  "name": "Guerrilla Gorilla",
+  "manaCost": "{1}{G}",
+  "cmc": 2.0,
+  "typeLine": "Creature — Ape Soldier Hero",
+  "oracleText": "Reach\nSacrifice this creature: Destroy target noncreature artifact or noncreature enchantment. Activate only as a sorcery.",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Reach"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

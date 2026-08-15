@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Bold Biochemist",
+  "name": "Bold Biochemist",
+  "manaCost": "{1}{U}",
+  "cmc": 2.0,
+  "typeLine": "Creature — Human Scientist",
+  "oracleText": "Power-up — {5}{U}: Put a +1/+1 counter on this creature and draw two cards. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Power-up"
+  ],
+  "power": "1",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

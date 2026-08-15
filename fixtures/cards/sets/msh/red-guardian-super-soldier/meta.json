@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "red-guardian-super-soldier",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

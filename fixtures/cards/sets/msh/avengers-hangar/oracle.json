@@ -1,0 +1,20 @@
+{
+  "oracleKey": "Avengers Hangar",
+  "name": "Avengers Hangar",
+  "manaCost": "",
+  "cmc": 0.0,
+  "typeLine": "Land",
+  "oracleText": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {U}.",
+  "colors": [],
+  "colorIdentity": [
+    "U",
+    "W"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

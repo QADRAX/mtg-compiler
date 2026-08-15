@@ -81,6 +81,7 @@ fn damage_each_creature_and_opponents() {
             amount: 2,
             targets,
             recipients,
+            ..
         } => {
             assert!(targets.is_empty());
             assert_eq!(recipients.len(), 2);
@@ -108,6 +109,7 @@ fn damage_any_target_unchanged() {
             amount: 2,
             targets,
             recipients,
+            ..
         } => {
             assert!(recipients.is_empty());
             assert_eq!(targets.len(), 1);

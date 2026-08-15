@@ -1,0 +1,95 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Giant-Sized Flying Ant",
+  "name": "Giant-Sized Flying Ant",
+  "layout": "normal",
+  "typeLine": "Creature — Insect",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying",
+    "Flash"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{U}",
+      "costs": {
+        "manaCost": "{3}{U}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Giant-Sized Flying Ant",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Insect"
+          ],
+          "power": "3",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying",
+            "Flash"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flash"
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "flying"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb"
+            },
+            "effects": [],
+            "modal": {
+              "choose": "one",
+              "modes": [
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "tap",
+                      "filter": "target nonland permanent"
+                    }
+                  ]
+                },
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "untap",
+                      "filter": "target nonland permanent"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

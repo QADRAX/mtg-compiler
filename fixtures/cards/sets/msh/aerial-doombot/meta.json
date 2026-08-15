@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "aerial-doombot",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

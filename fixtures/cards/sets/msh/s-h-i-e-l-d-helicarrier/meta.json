@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "s-h-i-e-l-d-helicarrier",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

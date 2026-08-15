@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Luke Cage, Power Man",
+  "name": "Luke Cage, Power Man",
+  "manaCost": "{3}{W}",
+  "cmc": 4.0,
+  "typeLine": "Legendary Creature — Human Hero",
+  "oracleText": "Unbreakable Skin — Whenever Luke Cage attacks alone, he gets +2/+0 and gains indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy him.)",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Unbreakable Skin"
+  ],
+  "power": "2",
+  "toughness": "5",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

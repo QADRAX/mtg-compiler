@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "subterranean-cavern",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

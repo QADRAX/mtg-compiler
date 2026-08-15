@@ -15,8 +15,12 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
     let colon = rest.find(':')?;
     let cost = rest[..colon].trim().to_string();
     let effect_text = rest[colon + 1..].trim().trim_end_matches('.');
-    let effects = parse_put_counters(effect_text)
-        .unwrap_or_else(|| crate::compile::parse_effect_text(effect_text));
+    // Only short-circuit to put-counters when that is the entire payload.
+    let effects = if put_counters_only(effect_text) {
+        parse_put_counters(effect_text).unwrap_or_else(|| crate::compile::parse_effect_text(effect_text))
+    } else {
+        crate::compile::parse_effect_text(effect_text)
+    };
     Some(PatternMatch::abilities(
         "",
         vec![Ability::ActivatedAbility {
@@ -59,4 +63,15 @@ fn parse_put_counters(text: &str) -> Option<Vec<Effect>> {
         return None;
     }
     Some(vec![Effect::put_n_counters("+1/+1", ObjectRef::this(), count)])
+}
+
+fn put_counters_only(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    if lower.contains(" and ") || lower.contains(". ") || lower.contains(',') {
+        return false;
+    }
+    // Card-name recipients (`on Abomination`) are not emitted as `this creature`.
+    lower.ends_with(" on this creature")
+        || lower.ends_with(" on this permanent")
+        || lower.ends_with(" on it")
 }

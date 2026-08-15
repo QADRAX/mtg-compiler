@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "captain-america-s-shield",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

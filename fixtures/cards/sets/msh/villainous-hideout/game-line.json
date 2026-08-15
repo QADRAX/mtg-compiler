@@ -1,0 +1,88 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Villainous Hideout",
+  "name": "Villainous Hideout",
+  "layout": "normal",
+  "typeLine": "Land",
+  "keywords": [
+    "Connive"
+  ],
+  "playLines": [
+    {
+      "kind": "play_land",
+      "from": "hand",
+      "costs": {
+        "manaCost": null,
+        "manaValue": 0.0,
+        "payment": {
+          "mode": "land_play"
+        }
+      },
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Villainous Hideout",
+          "supertypes": [],
+          "types": [
+            "land"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [],
+          "keywords": [
+            "Connive"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "{C}"
+              }
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "any",
+                "spendOnly": "cast a Villain spell or to activate an ability of a Villain source"
+              }
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{3}",
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "connive",
+                "subject": "Target Villain you control"
+              }
+            ],
+            "timing": "Activate only as a sorcery"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

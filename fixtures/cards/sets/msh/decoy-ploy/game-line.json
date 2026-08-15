@@ -1,0 +1,75 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Decoy Ploy",
+  "name": "Decoy Ploy",
+  "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "B"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{B}",
+      "costs": {
+        "manaCost": "{1}{B}",
+        "manaValue": 2.0
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Decoy Ploy",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "modal": {
+              "choose": "one_or_both",
+              "modes": [
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "return_to_hand",
+                      "filter": "target Villain card",
+                      "from": "graveyard"
+                    }
+                  ]
+                },
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "return_to_hand",
+                      "filter": "target Hero card",
+                      "from": "graveyard"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

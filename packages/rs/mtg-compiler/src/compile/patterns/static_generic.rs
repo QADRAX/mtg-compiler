@@ -1,11 +1,12 @@
 //! Generic static continuous abilities (ability-word optional).
 
+use crate::compile::ability_word::split_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, Effect, EffectTo};
 
 /// Parses broad static/continuous paragraphs into a typed static frame.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
-    let body = strip_ability_word(stripped);
+    let (ability_name, body) = split_ability_word(stripped);
     let lower = body.to_ascii_lowercase().trim_end_matches('.').to_string();
     if !looks_static(&lower) {
         return None;
@@ -14,32 +15,14 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     Some(PatternMatch::abilities(
         "",
         vec![Ability::StaticAbility {
-            name: None,
+            name: ability_name,
             layer: None,
             condition: None,
             restrictions: vec![],
             effects,
-                    oracle_paragraph: None,
+            oracle_paragraph: None,
         }],
     ))
-}
-
-fn strip_ability_word(s: &str) -> &str {
-    let Some((left, right)) = s.split_once('—') else {
-        return s;
-    };
-    let l = left.trim();
-    if l.contains(':') || l.len() > 48 {
-        return s;
-    }
-    let lu = l.to_ascii_uppercase();
-    if (!lu.is_empty() && lu.chars().all(|c| matches!(c, 'I' | 'V' | 'X'))) || l == "∞" {
-        return s;
-    }
-    if l.to_ascii_lowercase().starts_with("choose ") {
-        return s;
-    }
-    right.trim()
 }
 
 fn looks_static(lower: &str) -> bool {

@@ -1,0 +1,103 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Crossbones, Malicious Mercenary",
+  "name": "Crossbones, Malicious Mercenary",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Mercenary Villain",
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Deathtouch"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{B}",
+      "costs": {
+        "manaCost": "{3}{B}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Crossbones, Malicious Mercenary",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Mercenary",
+            "Villain"
+          ],
+          "power": "3",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Deathtouch"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "deathtouch"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb_other_villain"
+            },
+            "restrictions": [
+              {
+                "kind": "once_per_turn"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Crossbones"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              },
+              {
+                "kind": "damage",
+                "amount": 2,
+                "recipients": [
+                  {
+                    "kind": "each",
+                    "filter": {
+                      "players": "opponents"
+                    }
+                  }
+                ],
+                "dealer": "He"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

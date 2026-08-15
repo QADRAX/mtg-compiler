@@ -50,6 +50,10 @@ pub fn try_parse_equip(
         .join(" ")
         .trim_end_matches('.')
         .to_string();
+    // Only plain mana Equip — not "Equip worthy {1}" / named variants.
+    if !is_plain_mana_cost(&cost) {
+        return None;
+    }
     Some(PatternMatch::abilities(
         "",
         vec![Ability::ActivatedAbility {
@@ -62,7 +66,17 @@ pub fn try_parse_equip(
             limits: None,
             oracle_snippet: None,
             timing: None,
-                    oracle_paragraph: None,
+            oracle_paragraph: None,
         }],
     ))
+}
+
+fn is_plain_mana_cost(s: &str) -> bool {
+    let t = s.trim();
+    if t.is_empty() {
+        return false;
+    }
+    t.chars()
+        .all(|c| c.is_ascii_alphanumeric() || "{}WUBRGC/".contains(c))
+        && t.contains('{')
 }

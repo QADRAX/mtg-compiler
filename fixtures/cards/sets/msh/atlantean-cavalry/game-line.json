@@ -1,0 +1,79 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Atlantean Cavalry",
+  "name": "Atlantean Cavalry",
+  "layout": "normal",
+  "typeLine": "Creature — Merfolk Soldier",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Vigilance"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{U}",
+      "costs": {
+        "manaCost": "{2}{U}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Atlantean Cavalry",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Merfolk",
+            "Soldier"
+          ],
+          "power": "3",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Vigilance"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "vigilance"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "draw_second_card"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "this"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

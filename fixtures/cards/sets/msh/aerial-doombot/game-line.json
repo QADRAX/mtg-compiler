@@ -1,0 +1,90 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Aerial Doombot",
+  "name": "Aerial Doombot",
+  "layout": "normal",
+  "typeLine": "Artifact Creature — Robot Villain",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying",
+    "Power-up"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{U}",
+      "costs": {
+        "manaCost": "{U}",
+        "manaValue": 1.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Aerial Doombot",
+          "supertypes": [],
+          "types": [
+            "artifact",
+            "creature"
+          ],
+          "subtypes": [
+            "Robot",
+            "Villain"
+          ],
+          "power": "1",
+          "toughness": "1",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying",
+            "Power-up"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flying"
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{5}{U}"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "this"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 3
+                }
+              }
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            },
+            "oracleSnippet": "Power-up — {5}{U}: Put three +1/+1 counters on this creature."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

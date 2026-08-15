@@ -1,17 +1,17 @@
 {
-  "id": "white-widow-free-agent",
-  "harnessFor": [
-    "spell.modal_choose"
-  ],
-  "patterns": [
-    "spell.modal_choose"
-  ],
-  "notes": "ETB choose one \u2014 modal trigger with coalesced bullets.",
-  "roundTrip": "partial",
-  "compileGolden": false,
+  "compileGolden": true,
   "crRefs": [
     "700.2",
     "603"
   ],
+  "harnessFor": [
+    "spell.modal_choose"
+  ],
+  "id": "white-widow-free-agent",
+  "notes": "ETB choose one — modal trigger with coalesced bullets.",
+  "patterns": [
+    "spell.modal_choose"
+  ],
+  "roundTrip": "strict",
   "setCode": "msh"
 }

@@ -16,6 +16,9 @@ pub enum Effect {
         targets: Vec<Target>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         recipients: Vec<Recipient>,
+        /// Printed dealer (`He` / `it` / card name). Default emit uses `it`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        dealer: Option<String>,
     },
     AddMana {
         mana: String,
@@ -112,7 +115,24 @@ pub enum Effect {
     Surveil {
         amount: i64,
     },
-    Connive,
+    Connive {
+        /// Printed subject (`it` / `she` / `M.O.D.O.K.` / `Target Villain you control`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        subject: Option<String>,
+    },
+    /// `investigate` / `investigate twice`.
+    Investigate {
+        amount: i64,
+    },
+    /// `each opponent loses N life and you gain N life`.
+    DrainOpponents {
+        amount: i64,
+    },
+    /// `each opponent loses N life` (no gain).
+    LoseLife {
+        amount: i64,
+        who: String,
+    },
     LookAtTop {
         zone: String,
         anytime: bool,
@@ -132,6 +152,14 @@ pub enum Effect {
     ReturnToHand {
         filter: String,
         from: String,
+    },
+    /// `tap enchanted creature` / short tap filters.
+    Tap {
+        filter: String,
+    },
+    /// `untap it` / short untap filters.
+    Untap {
+        filter: String,
     },
     /// Compiled opaque clause (oracle text retained; primary verb tagged).
     Clause {

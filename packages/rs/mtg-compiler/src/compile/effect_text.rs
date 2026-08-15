@@ -166,12 +166,20 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if let Some(fx) = try_scry_surveil(&lower) {
         return Some(vec![fx]);
     }
-    if lower == "it connives"
-        || lower.ends_with(" connives")
-        || lower == "connive"
-        || lower.starts_with("connive.")
-    {
-        return Some(vec![Effect::Connive]);
+    if let Some(fxs) = try_and_compound(text, &lower) {
+        return Some(fxs);
+    }
+    if let Some(fx) = try_drain_opponents(&lower) {
+        return Some(vec![fx]);
+    }
+    if let Some(fx) = try_lose_life(&lower) {
+        return Some(vec![fx]);
+    }
+    if let Some(fx) = try_investigate(&lower) {
+        return Some(vec![fx]);
+    }
+    if let Some(fx) = try_connive(&lower, text) {
+        return Some(vec![fx]);
     }
     if lower.starts_with("create ") {
         return Some(vec![try_create(text).unwrap_or_else(|| {
@@ -235,6 +243,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if let Some(fx) = try_gain_life(&lower) {
         return Some(vec![fx]);
     }
+    if let Some(fx) = try_tap_untap(&lower, text) {
+        return Some(vec![fx]);
+    }
     if lower.starts_with("attach ") {
         return Some(vec![Effect::Attach {
             to: text["attach ".len()..].trim().to_string(),
@@ -255,7 +266,7 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         return Some(vec![fx]);
     }
     if let Some(fx) = try_gains_keyword_ueot(&lower, text) {
-        return Some(vec![fx]);
+        return Some(fx);
     }
     if lower.starts_with("copy ") {
         return Some(vec![Effect::Copy {
@@ -333,7 +344,7 @@ fn try_return_to_hand(lower: &str, text: &str) -> Option<Effect> {
     })
 }
 
-fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Effect> {
+fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
     let lower = lower.trim().trim_end_matches('.');
     if !lower.contains(" until end of turn") {
         return None;
@@ -342,11 +353,15 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Effect> {
     let subject = text[..text.len().min(idx)].trim();
     let after = &lower[idx + " gains ".len()..];
     let kw_part = after.strip_suffix(" until end of turn")?;
-    if kw_part.contains(" and ") || kw_part.contains(',') {
-        return None; // multi-keyword: later oleada
+    if kw_part.contains(',') {
+        return None;
     }
-    let keyword = kw_part.trim().replace(' ', "_");
-    if keyword.is_empty() {
+    let keywords: Vec<String> = kw_part
+        .split(" and ")
+        .map(|p| p.trim().replace(' ', "_"))
+        .filter(|k| !k.is_empty())
+        .collect();
+    if keywords.is_empty() || keywords.len() > 4 {
         return None;
     }
     let to = match subject.to_ascii_lowercase().as_str() {
@@ -363,7 +378,15 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Effect> {
         },
         _ => return None,
     };
-    Some(Effect::GrantKeyword { keyword, to })
+    Some(
+        keywords
+            .into_iter()
+            .map(|keyword| Effect::GrantKeyword {
+                keyword,
+                to: to.clone(),
+            })
+            .collect(),
+    )
 }
 
 fn try_create(text: &str) -> Option<Effect> {
@@ -574,6 +597,97 @@ fn color_letter(word: &str) -> Option<String> {
     }
 }
 
+fn try_and_compound(text: &str, lower: &str) -> Option<Vec<Effect>> {
+    // Simple two-part compounds: put… and draw… / scry N and put…
+    for needle in [" and draw ", " and put a ", " and put two ", " and put three "] {
+        if let Some(idx) = lower.find(needle) {
+            if lower[idx + needle.len()..].contains(" and ") {
+                return None;
+            }
+            let left = text[..idx].trim();
+            let right = text[idx + " and ".len()..].trim();
+            let mut left_fx = try_one(left)?;
+            let right_fx = try_one(right)?;
+            if left_fx.iter().any(|e| matches!(e, Effect::Clause { .. }))
+                || right_fx.iter().any(|e| matches!(e, Effect::Clause { .. }))
+            {
+                return None;
+            }
+            left_fx.extend(right_fx);
+            return Some(left_fx);
+        }
+    }
+    None
+}
+
+fn try_drain_opponents(lower: &str) -> Option<Effect> {
+    // each opponent loses N life and you gain N life
+    let rest = lower.strip_prefix("each opponent loses ")?;
+    let (n_str, rest) = rest.split_once(" life and you gain ")?;
+    let amount: i64 = parse_small_amount(n_str.trim())?;
+    let gain = rest.strip_suffix(" life")?.trim();
+    let gain_n: i64 = parse_small_amount(gain)?;
+    if amount != gain_n {
+        return None;
+    }
+    Some(Effect::DrainOpponents { amount })
+}
+
+fn try_lose_life(lower: &str) -> Option<Effect> {
+    let rest = lower.strip_prefix("each opponent loses ")?;
+    let n = rest.strip_suffix(" life")?.trim();
+    if n.contains(" and ") {
+        return None;
+    }
+    let amount = parse_small_amount(n)?;
+    Some(Effect::LoseLife {
+        amount,
+        who: "each opponent".into(),
+    })
+}
+
+fn try_investigate(lower: &str) -> Option<Effect> {
+    match lower.trim().trim_end_matches('.') {
+        "investigate" => Some(Effect::Investigate { amount: 1 }),
+        "investigate twice" => Some(Effect::Investigate { amount: 2 }),
+        _ => None,
+    }
+}
+
+fn try_connive(lower: &str, text: &str) -> Option<Effect> {
+    let lower = lower.trim().trim_end_matches('.');
+    if lower == "connive" || lower == "it connives" {
+        return Some(Effect::Connive { subject: None });
+    }
+    if let Some(subj) = lower.strip_suffix(" connives") {
+        let subj = subj.trim();
+        if subj.is_empty() || subj.contains(',') || subj == "it" {
+            return None;
+        }
+        let orig = text
+            .trim()
+            .trim_end_matches('.')
+            .strip_suffix(" connives")
+            .or_else(|| text.trim().trim_end_matches('.').strip_suffix(" Connives"))
+            .unwrap_or(subj)
+            .trim()
+            .to_string();
+        return Some(Effect::Connive {
+            subject: Some(orig),
+        });
+    }
+    None
+}
+
+fn parse_small_amount(s: &str) -> Option<i64> {
+    match s {
+        "one" | "a" | "an" => Some(1),
+        "two" => Some(2),
+        "three" => Some(3),
+        _ => s.parse().ok(),
+    }
+}
+
 fn try_draw(lower: &str) -> Option<Effect> {
     if lower == "draw a card" || lower.starts_with("draw a card.") {
         return Some(Effect::DrawCards { amount: 1 });
@@ -607,34 +721,38 @@ fn try_draw(lower: &str) -> Option<Effect> {
 
 fn try_scry_surveil(lower: &str) -> Option<Effect> {
     if let Some(rest) = lower.strip_prefix("scry ") {
-        let n = rest
-            .split_whitespace()
+        let mut parts = rest.split_whitespace();
+        let n = parts
             .next()?
             .trim_end_matches('.')
             .parse()
             .ok()?;
-        if rest.contains(" then ") {
+        // Reject compound payloads ("scry 1 and put …").
+        if parts.next().is_some() {
             return None;
         }
         return Some(Effect::Scry { amount: n });
     }
     if let Some(rest) = lower.strip_prefix("surveil ") {
-        let n = rest
-            .split_whitespace()
+        let mut parts = rest.split_whitespace();
+        let n = parts
             .next()?
             .trim_end_matches('.')
             .parse()
             .ok()?;
+        if parts.next().is_some() {
+            return None;
+        }
         return Some(Effect::Surveil { amount: n });
     }
     None
 }
 
-fn try_put_counters(lower: &str, _text: &str) -> Option<Effect> {
+fn try_put_counters(lower: &str, text: &str) -> Option<Effect> {
     if !lower.starts_with("put ") || !lower.contains("counter") {
         return None;
     }
-    if lower.contains(" and draw") || lower.contains(" and you") {
+    if lower.contains(" and ") {
         return None;
     }
     let amount = if lower.starts_with("put a ") || lower.starts_with("put an ") {
@@ -657,12 +775,23 @@ fn try_put_counters(lower: &str, _text: &str) -> Option<Effect> {
         Some((on, fe)) => (on.trim(), Some(fe.trim())),
         None => (rest.trim(), None),
     };
-    let on = parse_object_ref_on(on_chunk)?;
+    let on_orig = {
+        let l = text.to_ascii_lowercase();
+        let Some(idx) = l.find(" on ") else {
+            return None;
+        };
+        let after = text[idx + 4..].trim();
+        let end = after
+            .find(" for each ")
+            .unwrap_or_else(|| after.find('.').unwrap_or(after.len()));
+        after[..end].trim().trim_end_matches('.').to_string()
+    };
+    let on = parse_object_ref_on(on_chunk, &on_orig)?;
     let quantity = if let Some(fe) = for_each {
         let fe = fe.trim().trim_end_matches('.');
         let (cnt_phrase, on_fe) = fe.split_once(" on ")?;
         let counted = parse_counter_name(cnt_phrase)?;
-        let on_ref = parse_object_ref_on(on_fe)?;
+        let on_ref = parse_object_ref_on(on_fe, on_fe)?;
         Quantity::ForEach {
             count: Count::Counters {
                 counter: counted,
@@ -694,21 +823,34 @@ fn parse_counter_name(phrase: &str) -> Option<String> {
     Some(p.to_string())
 }
 
-fn parse_object_ref_on(chunk: &str) -> Option<ObjectRef> {
-    let c = chunk.trim().trim_end_matches('.');
-    if c == "it" || c.starts_with("it ") {
-        return Some(ObjectRef::it());
+fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef> {
+    let c = chunk_lower.trim().trim_end_matches('.');
+    match c {
+        "it" => Some(ObjectRef::it()),
+        "this" | "this creature" | "this permanent" | "this artifact" | "this enchantment"
+        | "this land" => Some(ObjectRef::this()),
+        "him" | "her" | "them" => Some(ObjectRef::filter_text(chunk_orig.trim().trim_end_matches('.'))),
+        "target creature you control" => Some(ObjectRef::target_creature_you_control()),
+        _ => {
+            // Short proper-name / nickname recipients (`on Abomination`),
+            // or quantified filters (`each other Hero you control`).
+            let orig = chunk_orig.trim().trim_end_matches('.');
+            if orig.is_empty() || orig.len() > 64 || orig.contains(" and ") {
+                return None;
+            }
+            let ok = orig
+                .chars()
+                .next()
+                .is_some_and(|ch| ch.is_uppercase() || ch == '"')
+                || orig.to_ascii_lowercase().starts_with("each ")
+                || orig.to_ascii_lowercase().starts_with("all ");
+            if ok {
+                Some(ObjectRef::filter_text(orig))
+            } else {
+                None
+            }
+        }
     }
-    if c.starts_with("this ") || c == "this" {
-        return Some(ObjectRef::this());
-    }
-    if c.starts_with("target creature you control") {
-        return Some(ObjectRef::target_creature_you_control());
-    }
-    if c == "him" || c == "her" || c == "them" {
-        return Some(ObjectRef::this());
-    }
-    None
 }
 
 fn try_pump(lower: &str, text: &str) -> Option<Effect> {
@@ -756,6 +898,14 @@ fn try_pump(lower: &str, text: &str) -> Option<Effect> {
 fn try_damage(lower: &str, text: &str) -> Option<Effect> {
     // deals N damage to …
     let idx = lower.find(" deals ")?;
+    let dealer = {
+        let d = text[..idx].trim();
+        if d.is_empty() || d.eq_ignore_ascii_case("it") {
+            None
+        } else {
+            Some(d.to_string())
+        }
+    };
     let after = &lower[idx + " deals ".len()..];
     let amount = if after.starts_with("x damage") {
         -1
@@ -774,6 +924,7 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
                 filter: TargetFilter::any_target(),
             }],
             recipients: vec![],
+            dealer,
         });
     }
     if let Some(idx) = lower.find(" to each ") {
@@ -794,6 +945,7 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
                 amount,
                 targets: vec![],
                 recipients,
+                dealer,
             });
         }
     }
@@ -806,6 +958,7 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
             },
         }],
         recipients: vec![],
+        dealer,
     })
 }
 
@@ -858,6 +1011,41 @@ fn try_gain_life(lower: &str) -> Option<Effect> {
         _ => n.parse().ok()?,
     };
     Some(Effect::GainLife { amount })
+}
+
+fn try_tap_untap(lower: &str, text: &str) -> Option<Effect> {
+    let lower = lower.trim().trim_end_matches('.');
+    if let Some(rest) = lower.strip_prefix("tap ") {
+        if rest.contains(" and ") || rest.contains(',') {
+            return None;
+        }
+        let filter = text
+            .get(4..)
+            .unwrap_or(rest)
+            .trim()
+            .trim_end_matches('.')
+            .to_string();
+        if filter.is_empty() || filter.len() > 48 {
+            return None;
+        }
+        return Some(Effect::Tap { filter });
+    }
+    if let Some(rest) = lower.strip_prefix("untap ") {
+        if rest.contains(" and ") || rest.contains(',') {
+            return None;
+        }
+        let filter = text
+            .get(6..)
+            .unwrap_or(rest)
+            .trim()
+            .trim_end_matches('.')
+            .to_string();
+        if filter.is_empty() || filter.len() > 48 {
+            return None;
+        }
+        return Some(Effect::Untap { filter });
+    }
+    None
 }
 
 fn parse_pt(s: &str) -> Option<(i64, i64, &str)> {

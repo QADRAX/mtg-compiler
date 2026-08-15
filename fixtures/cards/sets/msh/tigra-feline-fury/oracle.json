@@ -1,0 +1,24 @@
+{
+  "oracleKey": "Tigra, Feline Fury",
+  "name": "Tigra, Feline Fury",
+  "manaCost": "{1}{G}",
+  "cmc": 2.0,
+  "typeLine": "Legendary Creature — Cat Human Hero",
+  "oracleText": "Flash\nTrample\nWhenever you gain life, put a +1/+1 counter on Tigra.",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Trample",
+    "Flash"
+  ],
+  "power": "2",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

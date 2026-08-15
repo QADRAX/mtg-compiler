@@ -38,3 +38,14 @@ fn skips_keyword_actions_even_if_listed() {
     let abs = keyword_abilities(&card);
     assert_eq!(abs.len(), 1);
 }
+
+#[test]
+fn skips_keywords_only_inside_create_text() {
+    let mut card = card_with_keywords(vec!["Trample"]);
+    card.oracle_text = Some(
+        "IV — Create Galactus, a legendary 16/16 black Elder Alien creature token with flying, trample, and \"Whenever Galactus attacks, destroy target land.\"".into(),
+    );
+    let abs = keyword_abilities(&card);
+    assert!(abs.is_empty());
+}
+

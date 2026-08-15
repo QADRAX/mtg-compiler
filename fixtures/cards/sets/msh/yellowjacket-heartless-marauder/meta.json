@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "yellowjacket-heartless-marauder",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

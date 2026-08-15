@@ -48,17 +48,13 @@
           {
             "kind": "keyword_ability",
             "keyword": "prowess"
-          },
-          {
-            "kind": "keyword_line",
-            "text": "Prowess"
           }
         ]
       }
     }
   ],
   "coverage": {
-    "typedChars": 16,
+    "typedChars": 8,
     "rawChars": 0,
     "typedRatio": 1.0
   }

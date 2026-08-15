@@ -2,7 +2,7 @@
   "oracleKey": "Red Room Recruit",
   "name": "Red Room Recruit",
   "manaCost": "{1}{B}",
-  "cmc": 2,
+  "cmc": 2.0,
   "typeLine": "Creature — Human Spy Villain",
   "oracleText": "When this creature enters, it connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)",
   "colors": [

@@ -1,0 +1,87 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Bold Biochemist",
+  "name": "Bold Biochemist",
+  "layout": "normal",
+  "typeLine": "Creature — Human Scientist",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Power-up"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{U}",
+      "costs": {
+        "manaCost": "{1}{U}",
+        "manaValue": 2.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Bold Biochemist",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Scientist"
+          ],
+          "power": "1",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Power-up"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{5}{U}"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "this"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              },
+              {
+                "kind": "draw_cards",
+                "amount": 2
+              }
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            },
+            "oracleSnippet": "Power-up — {5}{U}: Put a +1/+1 counter on this creature and draw two cards."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

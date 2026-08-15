@@ -53,7 +53,7 @@ fn strip_abilities(abilities: &mut Vec<Ability>) {
 
 fn strip_ability(a: &mut Ability) {
     match a {
-        Ability::KeywordAbility { .. } | Ability::RawClause { .. } | Ability::KeywordLine { .. } => {}
+        Ability::KeywordAbility { .. } | Ability::KeywordAbilities { .. } | Ability::RawClause { .. } | Ability::KeywordLine { .. } => {}
         Ability::SpellAbility {
             effects,
             modal,

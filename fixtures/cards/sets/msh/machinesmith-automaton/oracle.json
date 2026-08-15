@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Machinesmith Automaton",
+  "name": "Machinesmith Automaton",
+  "manaCost": "{2}{R}",
+  "cmc": 3.0,
+  "typeLine": "Artifact Creature — Robot Villain",
+  "oracleText": "Trample\nWhenever another artifact you control enters, put a +1/+1 counter on this creature.",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Trample"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

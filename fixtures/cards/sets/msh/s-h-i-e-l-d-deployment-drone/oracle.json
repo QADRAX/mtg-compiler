@@ -1,0 +1,23 @@
+{
+  "oracleKey": "S.H.I.E.L.D. Deployment Drone",
+  "name": "S.H.I.E.L.D. Deployment Drone",
+  "manaCost": "{2}{U}",
+  "cmc": 3.0,
+  "typeLine": "Artifact Creature — Robot",
+  "oracleText": "Flying\nWhen this creature enters, create a 1/1 white Soldier creature token.",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

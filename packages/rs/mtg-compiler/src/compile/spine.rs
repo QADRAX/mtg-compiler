@@ -101,6 +101,11 @@ pub fn base_costs(card: &CardOracle) -> Costs {
 /// keyword actions listed by Scryfall are skipped so they can live as `name` /
 /// effect text instead of `unknown_keyword` leftovers.
 pub fn keyword_abilities(card: &CardOracle) -> Vec<Ability> {
+    let oracle_empty = card
+        .oracle_text
+        .as_deref()
+        .map(|t| t.trim().is_empty())
+        .unwrap_or(true);
     card.keywords
         .iter()
         .filter_map(|kw| {
@@ -108,16 +113,117 @@ pub fn keyword_abilities(card: &CardOracle) -> Vec<Ability> {
                 .to_ascii_lowercase()
                 .replace(' ', "_")
                 .replace('-', "_");
-            if is_stamped_keyword(&slug) {
-                Some(Ability::keyword(slug))
-            } else {
-                None
+            if !is_stamped_keyword(&slug) {
+                return None;
             }
+            // Unit fixtures with no oracle — trust Scryfall keyword list order.
+            if oracle_empty {
+                return Some(Ability::keyword(slug));
+            }
+            // Printed keyword-only lines stamp KeywordAbility in oracle order
+            // via the keyword_line pattern (avoids Flash/Flying order mismatches).
+            if keyword_printed_as_line(card, kw) {
+                return None;
+            }
+            None
         })
         .collect()
 }
 
-fn is_stamped_keyword(slug: &str) -> bool {
+/// True when `kw` appears on a keyword-only oracle line (not only inside creates / chapters).
+fn keyword_printed_as_line(card: &CardOracle, kw: &str) -> bool {
+    let Some(text) = card.oracle_text.as_deref() else {
+        // No oracle text to cross-check (unit fixtures) — trust Scryfall keywords.
+        return true;
+    };
+    if text.trim().is_empty() {
+        return true;
+    }
+    let needle = kw.to_ascii_lowercase();
+    for para in text.split('\n') {
+        let stripped = crate::compile::paragraph::strip_reminders(para);
+        let line = if stripped.is_empty() {
+            para.trim()
+                .trim_start_matches('(')
+                .trim_end_matches(')')
+                .trim()
+        } else {
+            stripped.trim()
+        };
+        if line.is_empty() {
+            continue;
+        }
+        let lower = line.to_ascii_lowercase();
+        let parts: Vec<_> = lower
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .collect();
+        if parts.is_empty() {
+            continue;
+        }
+        // Keyword lines are comma-separated short ability words (Flying, vigilance).
+        if parts.iter().any(|p| p.len() > 40 || p.contains('—')) {
+            continue;
+        }
+        if !parts.iter().all(|p| looks_like_keyword_token(p)) {
+            continue;
+        }
+        if parts.iter().any(|p| {
+            *p == needle
+                || p.replace(' ', "_") == needle.replace(' ', "_")
+                || p.starts_with(&format!("{needle} "))
+                || p.starts_with(&format!("{} ", needle.replace('_', " ")))
+        }) {
+            return true;
+        }
+    }
+    false
+}
+
+fn looks_like_keyword_token(p: &str) -> bool {
+    if p.starts_with("ward ") || p.starts_with("ward{") {
+        return true;
+    }
+    crate::compile::keywords_702::is_keyword(&p.replace(' ', "_"))
+        || matches!(
+            p,
+            "flying"
+                | "first strike"
+                | "double strike"
+                | "deathtouch"
+                | "defender"
+                | "flash"
+                | "haste"
+                | "hexproof"
+                | "indestructible"
+                | "lifelink"
+                | "menace"
+                | "reach"
+                | "trample"
+                | "vigilance"
+                | "ward"
+                | "prowess"
+        )
+}
+
+pub(crate) fn is_stamped_keyword(slug: &str) -> bool {
+    // Valued cycling / ward / crew are KeywordAbility even when the bare name is
+    // a non-ability keyword action elsewhere.
+    if let Some((base, n)) = slug.rsplit_once('_') {
+        if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) {
+            return matches!(
+                base,
+                "ward"
+                    | "crew"
+                    | "cycling"
+                    | "landcycling"
+                    | "basic_landcycling"
+                    | "typecycling"
+            ) || (!is_non_ability_keyword(base)
+                && crate::compile::keywords_702::is_keyword(base));
+        }
+    }
     if is_non_ability_keyword(slug) {
         return false;
     }
@@ -126,16 +232,7 @@ fn is_stamped_keyword(slug: &str) -> bool {
     if slug == "ward" {
         return false;
     }
-    if crate::compile::keywords_702::is_keyword(slug) {
-        return true;
-    }
-    if let Some((base, n)) = slug.rsplit_once('_') {
-        return !n.is_empty()
-            && n.chars().all(|c| c.is_ascii_digit())
-            && !is_non_ability_keyword(base)
-            && crate::compile::keywords_702::is_keyword(base);
-    }
-    false
+    crate::compile::keywords_702::is_keyword(slug)
 }
 
 /// Keywords / actions modeled elsewhere (costs, use lines, effects) — never spine abilities.

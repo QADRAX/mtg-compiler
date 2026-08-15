@@ -1,0 +1,20 @@
+{
+  "oracleKey": "Stark Industries",
+  "name": "Stark Industries",
+  "manaCost": "",
+  "cmc": 0.0,
+  "typeLine": "Land",
+  "oracleText": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {R}.",
+  "colors": [],
+  "colorIdentity": [
+    "R",
+    "U"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

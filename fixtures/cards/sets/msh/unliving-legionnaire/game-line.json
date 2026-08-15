@@ -1,0 +1,94 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Unliving Legionnaire",
+  "name": "Unliving Legionnaire",
+  "layout": "normal",
+  "typeLine": "Creature — Vampire Villain",
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Flying",
+    "Power-up"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{B}",
+      "costs": {
+        "manaCost": "{3}{B}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Unliving Legionnaire",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Vampire",
+            "Villain"
+          ],
+          "power": "3",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Flying",
+            "Power-up"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flying"
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{5}{B}{B}"
+            },
+            "effects": [
+              {
+                "kind": "return_to_hand",
+                "filter": "up to one target creature card",
+                "from": "graveyard"
+              },
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "this"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 2
+                }
+              }
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            },
+            "oracleSnippet": "Power-up — {5}{B}{B}: Return up to one target creature card from your graveyard to your hand. Put two +1/+1 counters on this creature."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

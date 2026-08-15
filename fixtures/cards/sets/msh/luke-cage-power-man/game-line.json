@@ -1,0 +1,76 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Luke Cage, Power Man",
+  "name": "Luke Cage, Power Man",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Unbreakable Skin"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{W}",
+      "costs": {
+        "manaCost": "{3}{W}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Luke Cage, Power Man",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Hero"
+          ],
+          "power": "2",
+          "toughness": "5",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Unbreakable Skin"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "name": "Unbreakable Skin",
+            "when": {
+              "event": "attacks_alone_named",
+              "text": "Luke Cage"
+            },
+            "effects": [
+              {
+                "kind": "grant_keyword",
+                "keyword": "indestructible",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "he gets +2/+0 and"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

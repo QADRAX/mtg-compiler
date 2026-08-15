@@ -1,0 +1,74 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Wakandan Drone Flock",
+  "name": "Wakandan Drone Flock",
+  "layout": "normal",
+  "typeLine": "Artifact Creature — Robot",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Scry",
+    "Flying"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{W}",
+      "costs": {
+        "manaCost": "{3}{W}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Wakandan Drone Flock",
+          "supertypes": [],
+          "types": [
+            "artifact",
+            "creature"
+          ],
+          "subtypes": [
+            "Robot"
+          ],
+          "power": "3",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Scry",
+            "Flying"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flying"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb"
+            },
+            "effects": [
+              {
+                "kind": "scry",
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

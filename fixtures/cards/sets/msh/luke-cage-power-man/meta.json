@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "luke-cage-power-man",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

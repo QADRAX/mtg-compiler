@@ -79,6 +79,7 @@ fn walk_ability(ab: &Ability, oracle_key: &str, path: &str, out: &mut Vec<Diagno
             ..
         } => (effects.as_slice(), None, oracle_paragraph.as_deref(), true),
         Ability::KeywordAbility { .. }
+        | Ability::KeywordAbilities { .. }
         | Ability::KeywordLine { .. }
         | Ability::RawClause { .. } => return,
     };

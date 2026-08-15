@@ -47,14 +47,47 @@ fn parses_equipped_pump() {
 }
 
 #[test]
-fn parses_pacifism() {
+fn parses_gets_has_and_is_types() {
     let card = ctx();
     let pctx = PatternCtx { card: &card };
     let m = try_parse(
-        "Enchanted creature can't attack or block.",
-        "Enchanted creature can't attack or block.",
+        "Enchanted creature gets +2/+2, has first strike and vigilance, and is a legendary Soldier in addition to its other types.",
+        "Enchanted creature gets +2/+2, has first strike and vigilance, and is a legendary Soldier in addition to its other types.",
         &pctx,
     )
     .unwrap();
-    assert_eq!(m.abilities.len(), 1);
+    match &m.abilities[0] {
+        Ability::StaticAbility { effects, .. } => {
+            assert_eq!(effects.len(), 4);
+            assert!(matches!(
+                &effects[0],
+                Effect::ModifyPt {
+                    power: 2,
+                    toughness: 2,
+                    ..
+                }
+            ));
+            assert!(matches!(
+                &effects[1],
+                Effect::GrantKeyword {
+                    keyword,
+                    ..
+                } if keyword == "first_strike"
+            ));
+            assert!(matches!(
+                &effects[2],
+                Effect::GrantKeyword {
+                    keyword,
+                    ..
+                } if keyword == "vigilance"
+            ));
+            assert!(matches!(
+                &effects[3],
+                Effect::Clause { text, .. }
+                    if text == "is a legendary Soldier in addition to its other types"
+            ));
+        }
+        _ => panic!("expected static"),
+    }
 }
+

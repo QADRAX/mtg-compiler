@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "she-hulk-jade-defender",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

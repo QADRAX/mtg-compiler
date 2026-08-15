@@ -1,16 +1,16 @@
 {
-  "id": "atlantean-cavalry",
-  "harnessFor": [
-    "trigger.draw_second_card"
-  ],
-  "patterns": [
-    "trigger.draw_second_card"
-  ],
-  "notes": "Draw-second-card each turn \u2192 +1/+1 on self.",
-  "roundTrip": "partial",
-  "compileGolden": false,
+  "compileGolden": true,
   "crRefs": [
     "603"
   ],
+  "harnessFor": [
+    "trigger.draw_second_card"
+  ],
+  "id": "atlantean-cavalry",
+  "notes": "Draw-second-card each turn → +1/+1 on self.",
+  "patterns": [
+    "trigger.draw_second_card"
+  ],
+  "roundTrip": "strict",
   "setCode": "msh"
 }

@@ -1,0 +1,24 @@
+{
+  "oracleKey": "Giant-Sized Flying Ant",
+  "name": "Giant-Sized Flying Ant",
+  "manaCost": "{3}{U}",
+  "cmc": 4.0,
+  "typeLine": "Creature — Insect",
+  "oracleText": "Flash\nFlying\nWhen this creature enters, choose one —\n• Tap target nonland permanent.\n• Untap target nonland permanent.",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying",
+    "Flash"
+  ],
+  "power": "3",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "asgardian-citadel",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

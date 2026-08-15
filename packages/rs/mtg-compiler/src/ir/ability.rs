@@ -131,6 +131,10 @@ pub enum Ability {
     KeywordAbility {
         keyword: String,
     },
+    /// One printed keyword line with one or more slugs (`Flying` / `Flying, vigilance`).
+    KeywordAbilities {
+        keywords: Vec<String>,
+    },
     /// Exact keyword line from oracle (`Flying`, `Reach, trample`, …) for round-trip.
     KeywordLine {
         text: String,
@@ -271,7 +275,7 @@ impl Ability {
             Self::KeywordLine { text } => {
                 *text = p;
             }
-            Self::KeywordAbility { .. } => {}
+            Self::KeywordAbility { .. } | Self::KeywordAbilities { .. } => {}
         }
         self
     }
@@ -302,7 +306,7 @@ impl Ability {
                 .as_deref()
                 .or(oracle_snippet.as_deref()),
             Self::RawClause { text } | Self::KeywordLine { text } => Some(text.as_str()),
-            Self::KeywordAbility { .. } => None,
+            Self::KeywordAbility { .. } | Self::KeywordAbilities { .. } => None,
         }
     }
 

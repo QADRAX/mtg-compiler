@@ -1,0 +1,80 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "A.I.M. Scientists",
+  "name": "A.I.M. Scientists",
+  "layout": "normal",
+  "typeLine": "Creature — Human Scientist Villain",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Landcycling",
+    "Basic landcycling",
+    "Typecycling",
+    "Cycling",
+    "Connive"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{U}",
+      "costs": {
+        "manaCost": "{3}{U}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "A.I.M. Scientists",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Scientist",
+            "Villain"
+          ],
+          "power": "3",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Landcycling",
+            "Basic landcycling",
+            "Typecycling",
+            "Cycling",
+            "Connive"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb"
+            },
+            "effects": [
+              {
+                "kind": "connive"
+              }
+            ]
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "basic_landcycling_2"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

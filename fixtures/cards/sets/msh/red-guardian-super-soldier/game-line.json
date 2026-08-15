@@ -1,0 +1,76 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Red Guardian, Super-Soldier",
+  "name": "Red Guardian, Super-Soldier",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Soldier Villain",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Flash"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{W}",
+      "costs": {
+        "manaCost": "{2}{W}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Red Guardian, Super-Soldier",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Soldier",
+            "Villain"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Flash"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flash"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb_named",
+              "text": "Red Guardian"
+            },
+            "effects": [
+              {
+                "kind": "destroy",
+                "filter": "target creature an opponent controls that dealt damage this turn"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

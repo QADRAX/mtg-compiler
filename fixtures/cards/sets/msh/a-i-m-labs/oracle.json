@@ -2,7 +2,7 @@
   "oracleKey": "A.I.M. Labs",
   "name": "A.I.M. Labs",
   "manaCost": "",
-  "cmc": 0,
+  "cmc": 0.0,
   "typeLine": "Land",
   "oracleText": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {B}.",
   "colors": [],

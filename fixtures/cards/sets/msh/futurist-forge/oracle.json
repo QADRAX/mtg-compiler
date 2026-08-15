@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Futurist Forge",
+  "name": "Futurist Forge",
+  "manaCost": "{1}{U}",
+  "cmc": 2.0,
+  "typeLine": "Artifact",
+  "oracleText": "When this artifact enters, draw a card.\n{3}{U}, Sacrifice this artifact: Draw two cards.",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

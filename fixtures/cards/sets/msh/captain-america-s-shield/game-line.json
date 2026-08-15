@@ -1,0 +1,105 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Captain America's Shield",
+  "name": "Captain America's Shield",
+  "layout": "normal",
+  "typeLine": "Legendary Artifact — Equipment",
+  "keywords": [
+    "Indestructible",
+    "Equip"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}",
+      "costs": {
+        "manaCost": "{2}",
+        "manaValue": 2.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Captain America's Shield",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "artifact"
+          ],
+          "subtypes": [
+            "Equipment"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [],
+          "keywords": [
+            "Indestructible",
+            "Equip"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "indestructible"
+          },
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "modify_pt",
+                "power": 0,
+                "toughness": 8,
+                "to": {
+                  "kind": "equipped_creature"
+                }
+              },
+              {
+                "kind": "grant_keyword",
+                "keyword": "vigilance",
+                "to": {
+                  "kind": "equipped_creature"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "equipped_attacks"
+            },
+            "effects": [
+              {
+                "kind": "tap",
+                "filter": "target creature defending player controls"
+              }
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{2}"
+            },
+            "effects": [
+              {
+                "kind": "attach",
+                "to": "target_creature_you_control"
+              }
+            ],
+            "tags": [
+              "equip"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 32,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

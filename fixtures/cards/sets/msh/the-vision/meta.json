@@ -1,17 +1,17 @@
 {
-  "id": "the-vision",
-  "harnessFor": [
-    "spell.modal_choose"
-  ],
-  "patterns": [
-    "spell.modal_choose"
-  ],
-  "notes": "Cast noncreature \u2192 choose one not chosen this turn.",
-  "roundTrip": "partial",
-  "compileGolden": false,
+  "compileGolden": true,
   "crRefs": [
     "700.2",
     "603"
   ],
+  "harnessFor": [
+    "spell.modal_choose"
+  ],
+  "id": "the-vision",
+  "notes": "Cast noncreature → choose one not chosen this turn.",
+  "patterns": [
+    "spell.modal_choose"
+  ],
+  "roundTrip": "strict",
   "setCode": "msh"
 }

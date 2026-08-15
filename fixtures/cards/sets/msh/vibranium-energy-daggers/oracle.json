@@ -1,0 +1,20 @@
+{
+  "oracleKey": "Vibranium Energy Daggers",
+  "name": "Vibranium Energy Daggers",
+  "manaCost": "{1}",
+  "cmc": 1.0,
+  "typeLine": "Artifact — Equipment",
+  "oracleText": "Indestructible (Effects that say \"destroy\" don't destroy this Equipment.)\nEquipped creature gets +2/+2.\nEquip {3} ({3}: Attach to target creature you control. Equip only as a sorcery.)",
+  "colors": [],
+  "colorIdentity": [],
+  "keywords": [
+    "Indestructible",
+    "Equip"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Attuma, Atlantean Warlord",
+  "name": "Attuma, Atlantean Warlord",
+  "manaCost": "{2}{U}{U}",
+  "cmc": 4.0,
+  "typeLine": "Legendary Creature — Merfolk Warrior Villain",
+  "oracleText": "Other Merfolk you control get +1/+1.\nWhenever one or more Merfolk you control attack a player, draw a card.",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [],
+  "power": "3",
+  "toughness": "4",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "tigra-feline-fury",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "hire-a-crew",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

@@ -1,0 +1,91 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Super Strength",
+  "name": "Super Strength",
+  "layout": "normal",
+  "typeLine": "Enchantment — Aura",
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Enchant"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{4}{G}",
+      "costs": {
+        "manaCost": "{4}{G}",
+        "manaValue": 5.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Super Strength",
+          "supertypes": [],
+          "types": [
+            "enchantment"
+          ],
+          "subtypes": [
+            "Aura"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Enchant"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "enchant",
+                "filter": "creature"
+              }
+            ]
+          },
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "modify_pt",
+                "power": 4,
+                "toughness": 4,
+                "to": {
+                  "kind": "enchanted_creature"
+                }
+              },
+              {
+                "kind": "grant_keyword",
+                "keyword": "trample",
+                "to": {
+                  "kind": "enchanted_creature"
+                }
+              },
+              {
+                "kind": "grant_keyword",
+                "keyword": "ward_1",
+                "to": {
+                  "kind": "enchanted_creature"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

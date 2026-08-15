@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "knight-of-wundagore",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

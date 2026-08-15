@@ -55,9 +55,13 @@ fn parse_add_mana(
 
     let after_add_lower = &lower[colon + ": add ".len()..];
     let after_add_orig = &stripped[colon + ": add ".len()..];
+    // `where X is …` is not modeled on AddMana yet — refuse so the paragraph
+    // stays recoverable instead of emitting incomplete mana text.
+    if after_add_lower.contains(", where ") || after_add_lower.contains(". where ") {
+        return None;
+    }
     let mana_end = after_add_lower
         .find(". spend ")
-        .or_else(|| after_add_lower.find(", where "))
         .unwrap_or(after_add_lower.len());
     let mana_part_lower = after_add_lower[..mana_end].trim().trim_end_matches('.');
     let mana_part_orig = after_add_orig[..mana_end].trim().trim_end_matches('.');

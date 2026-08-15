@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "giant-sized-flying-ant",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

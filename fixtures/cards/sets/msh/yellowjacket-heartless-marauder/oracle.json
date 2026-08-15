@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Yellowjacket, Heartless Marauder",
+  "name": "Yellowjacket, Heartless Marauder",
+  "manaCost": "{1}{B}",
+  "cmc": 2.0,
+  "typeLine": "Legendary Creature — Human Rogue Villain",
+  "oracleText": "Flying\nWhenever another Villain you control enters, Yellowjacket gets +1/+0 and gains lifelink until end of turn.",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "power": "1",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,0 +1,105 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Super Speed",
+  "name": "Super Speed",
+  "layout": "normal",
+  "typeLine": "Enchantment — Aura",
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Enchant",
+    "Flash"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{R}",
+      "costs": {
+        "manaCost": "{R}",
+        "manaValue": 1.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Super Speed",
+          "supertypes": [],
+          "types": [
+            "enchantment"
+          ],
+          "subtypes": [
+            "Aura"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Enchant",
+            "Flash"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flash"
+          },
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "enchant",
+                "filter": "creature"
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb"
+            },
+            "effects": [
+              {
+                "kind": "grant_keyword",
+                "keyword": "first_strike",
+                "to": {
+                  "kind": "enchanted_creature"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "modify_pt",
+                "power": 1,
+                "toughness": 0,
+                "to": {
+                  "kind": "enchanted_creature"
+                }
+              },
+              {
+                "kind": "grant_keyword",
+                "keyword": "haste",
+                "to": {
+                  "kind": "enchanted_creature"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 32,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "crossbones-malicious-mercenary",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}
