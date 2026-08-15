@@ -252,8 +252,8 @@ git commit -m "feat(ir): ActivationInstructions on ActivatedAbility"
   - **Delete** IR kinds: `ThisAuraLeavesBattlefield`, `ThisEnchantmentLeavesBattlefield`, `OpponentHasCastSpellThisTurn`
 
 **Migration rule:** Prefer **breaking update of in-repo goldens** in this task (few Condition JSON sites). Keep `IR_VERSION` at `0.3.0` unless external consumers exist — document in commit body. Update every Rust match arm from flat `Condition::HasCounter { .. }` / aura/opponent shortcuts to `Condition::Atom { pred: CondPred::… }`. Map:
-- aura/enchantment leaves → `LeavesBattlefield { This }` (emit via `source_noun`)
-- opponent has cast a spell this turn → `HasCastThisTurn { who: Opponent, spell: default }`
+- “until this Aura/enchantment leaves…” → `LeavesBattlefield { This }` (emit noun from characteristics: subtype Aura before type enchantment — not CondPred forks)
+- “opponent has cast a spell this turn” → `HasCastThisTurn { who: Opponent, spell: default }`
 - `HasCounter.on: String` → `ObjectRef` (`This` for former `"self"`)
 
 - [ ] **Step 1: Failing tests for Or / Controls / EnteredThisTurn**
