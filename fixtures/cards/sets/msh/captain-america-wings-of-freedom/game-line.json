@@ -67,8 +67,29 @@
             },
             "effects": [
               {
-                "kind": "variable_pump",
-                "text": "each other Hero you control gets +X/+X until end of turn, where X is Captain America's toughness"
+                "kind": "pump",
+                "power": {
+                  "kind": "x",
+                  "sign": 1
+                },
+                "toughness": {
+                  "kind": "x",
+                  "sign": 1
+                },
+                "filter": {
+                  "text": "each other Hero you control"
+                },
+                "x": {
+                  "kind": "characteristic",
+                  "of": {
+                    "kind": "filter",
+                    "filter": {
+                      "text": "Captain America"
+                    }
+                  },
+                  "which": "toughness"
+                },
+                "untilEndOfTurn": true
               }
             ]
           }

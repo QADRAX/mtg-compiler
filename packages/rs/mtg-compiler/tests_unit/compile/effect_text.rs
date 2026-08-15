@@ -274,8 +274,8 @@ fn pump_and_gains_hexproof() {
     assert!(matches!(
         &fx[0],
         Effect::Pump {
-            power: 2,
-            toughness: 0,
+            power: crate::ir::PumpAxis::Fixed { n: 2 },
+            toughness: crate::ir::PumpAxis::Fixed { n: 0 },
             until_end_of_turn: true,
             ..
         }
@@ -437,7 +437,55 @@ fn variable_pump_where_x() {
     let fx = parse_effect_text(
         "another target creature you control gets +X/+0 until end of turn, where X is War Machine's power",
     );
-    assert!(matches!(fx[0], Effect::VariablePump { .. }));
+    let Effect::Pump {
+        power,
+        toughness,
+        x,
+        text,
+        until_end_of_turn,
+        ..
+    } = &fx[0]
+    else {
+        panic!("{:?}", fx);
+    };
+    assert!(matches!(power, crate::ir::PumpAxis::X { sign: 1 }));
+    assert!(matches!(toughness, crate::ir::PumpAxis::Fixed { n: 0 }));
+    assert!(*until_end_of_turn);
+    assert!(text.is_none());
+    assert!(matches!(
+        x,
+        Some(crate::ir::XDef::Characteristic {
+            which: crate::ir::CharacteristicKey::Power,
+            ..
+        })
+    ));
+}
+
+#[test]
+fn captain_america_variable_pump_typed() {
+    let fx = parse_effect_text(
+        "each other Hero you control gets +X/+X until end of turn, where X is Captain America's toughness",
+    );
+    let Effect::Pump {
+        power,
+        toughness,
+        x,
+        text,
+        ..
+    } = &fx[0]
+    else {
+        panic!("{:?}", fx);
+    };
+    assert!(matches!(power, crate::ir::PumpAxis::X { sign: 1 }));
+    assert!(matches!(toughness, crate::ir::PumpAxis::X { sign: 1 }));
+    assert!(text.is_none());
+    assert!(matches!(
+        x,
+        Some(crate::ir::XDef::Characteristic {
+            which: crate::ir::CharacteristicKey::Toughness,
+            ..
+        })
+    ));
 }
 
 #[test]

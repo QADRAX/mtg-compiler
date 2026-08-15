@@ -68,8 +68,14 @@
             "effects": [
               {
                 "kind": "pump",
-                "power": -4,
-                "toughness": -4,
+                "power": {
+                  "kind": "fixed",
+                  "n": -4
+                },
+                "toughness": {
+                  "kind": "fixed",
+                  "n": -4
+                },
                 "filter": {
                   "characteristics": {
                     "types": [

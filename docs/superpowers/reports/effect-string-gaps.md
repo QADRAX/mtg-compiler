@@ -22,7 +22,7 @@ Inventory of remaining bare `String` / keep-text fields on `Effect` after waves 
 | `MaySacrificeOrDiscard.sacrifice` / `discard` | `ObjectFilter` | NP wave |
 | `MayPay.cost` | mana string (OK) | leave |
 | `IfCast.text` | residual only | cast-modifiers (done) |
-| `BecomesCopy` / `Becomes` / `VariablePump` / `Continuous` | TypeChange / XDef / Duration | effect-semantic-CR |
+| `BecomesCopy` / `Becomes` / `Continuous` | TypeChange / Duration | effect-semantic-CR waves 3–4 |
 | `Clause.verb` / `text` | last-resort opaque | keep |
 
 **Closed in waves 1–3:** Scry/Surveil/Connive/Investigate → `KeywordAction`; Fight/Damage dealer / CantBeBlocked subject → `ObjectRef`; Discard/Sacrifice/LoseLife who → `Recipient`; LookAtTop/ReturnToHand zone → `Zone`; GainControl.duration → `Duration`.

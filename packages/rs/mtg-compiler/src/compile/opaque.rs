@@ -200,7 +200,6 @@ fn is_bucket_a_keep_text(e: &Effect) -> Option<&str> {
     match e {
         Effect::BecomesCopy { text }
         | Effect::Becomes { text }
-        | Effect::VariablePump { text }
         | Effect::Continuous { text }
         | Effect::LookOrReveal { text }
         | Effect::SearchLibrary { text }
@@ -214,6 +213,7 @@ fn is_bucket_a_keep_text(e: &Effect) -> Option<&str> {
                 Some(text.as_str())
             }
         }
+        Effect::Pump { text: Some(t), .. } if !t.is_empty() => Some(t.as_str()),
         _ => None,
     }
 }

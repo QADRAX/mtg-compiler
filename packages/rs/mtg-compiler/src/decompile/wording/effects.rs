@@ -1,8 +1,8 @@
 //! Single-effect emit + effect-part lists.
 
 use crate::ir::{
-    Ability, AsPermanent, Count, Effect, EffectTo, ObjectFilter, ObjectRef, Quantity,
-    Restriction, Target,
+    Ability, AsPermanent, CharacteristicKey, Count, Effect, EffectTo, ObjectFilter, ObjectRef,
+    PumpAxis, Quantity, Restriction, Target, XDef,
 };
 
 use super::keywords::emit_keyword_slug;
@@ -15,7 +15,7 @@ use super::joins::{
     looks_like_you_draw_and_lose,
 };
 use super::util::{
-    capitalize_first, color_phrase, counter_phrase, format_pt, get_verb, have_verb,
+    capitalize_first, color_phrase, counter_phrase, format_pt, format_pt_half, get_verb, have_verb,
     join_with_list, lowercase_first, must_attack_quote, short_source_name, source_noun,
 };
 use super::EmitCtx;
@@ -139,14 +139,24 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             power,
             toughness,
             filter,
+            x,
             until_end_of_turn,
+            text,
         } => {
+            if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
+                return Some(t.trim().trim_end_matches('.').to_string());
+            }
             let subj = np_filter(filter)?;
-            let pt = format_pt(*power, *toughness);
+            let pt = format_pump_axes(power, toughness)?;
             let verb = get_verb(&subj);
             let mut s = format!("{subj} {verb} {pt}");
             if *until_end_of_turn {
                 s.push_str(" until end of turn");
+            }
+            if let Some(xdef) = x {
+                let where_s = emit_xdef_where(xdef)?;
+                s.push_str(", where X is ");
+                s.push_str(&where_s);
             }
             Some(s)
         }
@@ -289,7 +299,6 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         }
         Effect::BecomesCopy { text }
         | Effect::Becomes { text }
-        | Effect::VariablePump { text }
         | Effect::Continuous { text } => {
             let t = text.trim().trim_end_matches('.');
             if t.is_empty() {
@@ -695,6 +704,49 @@ pub(crate) fn emit_create_token(quantity: Option<&Quantity>, bp: &AsPermanent) -
     Some(s)
 }
 
+
+fn format_pump_axes(power: &PumpAxis, toughness: &PumpAxis) -> Option<String> {
+    match (power, toughness) {
+        (PumpAxis::Fixed { n: p }, PumpAxis::Fixed { n: t }) => Some(format_pt(*p, *t)),
+        _ => {
+            let neg = axis_negative(power) || axis_negative(toughness);
+            Some(format!(
+                "{}/{}",
+                format_pump_axis(power, neg)?,
+                format_pump_axis(toughness, neg)?
+            ))
+        }
+    }
+}
+
+fn axis_negative(axis: &PumpAxis) -> bool {
+    matches!(axis, PumpAxis::Fixed { n } if *n < 0)
+        || matches!(axis, PumpAxis::X { sign: -1 })
+}
+
+fn format_pump_axis(axis: &PumpAxis, neg_context: bool) -> Option<String> {
+    match axis {
+        PumpAxis::Fixed { n } => Some(format_pt_half(*n, neg_context)),
+        PumpAxis::X { sign: 1 } => Some("+X".into()),
+        PumpAxis::X { sign: -1 } => Some("-X".into()),
+        PumpAxis::X { .. } => None,
+    }
+}
+
+fn emit_xdef_where(x: &XDef) -> Option<String> {
+    match x {
+        XDef::Characteristic { of, which } => {
+            let name = of.emit_short()?;
+            let char_word = match which {
+                CharacteristicKey::Power => "power",
+                CharacteristicKey::Toughness => "toughness",
+                CharacteristicKey::ManaValue => "mana value",
+            };
+            Some(format!("{name}'s {char_word}"))
+        }
+        XDef::Count { .. } => None,
+    }
+}
 
 pub(crate) fn emit_put_counters(
     counter: &str,

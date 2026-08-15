@@ -101,8 +101,14 @@
                   "effects": [
                     {
                       "kind": "pump",
-                      "power": 1,
-                      "toughness": 1,
+                      "power": {
+                        "kind": "fixed",
+                        "n": 1
+                      },
+                      "toughness": {
+                        "kind": "fixed",
+                        "n": 1
+                      },
                       "filter": {
                         "text": "Creatures you control"
                       },

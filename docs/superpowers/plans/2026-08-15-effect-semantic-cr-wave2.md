@@ -221,9 +221,9 @@ rg '"kind": "variable_pump"' fixtures
 cargo run -q -p mtg-compiler-cli --bin mtg-compiler -- write-golden <slug>
 ```
 
-- [ ] **Step 1: Batch `write-golden` for all pump / former variable_pump slugs**
+- [x] **Step 1: Batch `write-golden` for all pump / former variable_pump slugs**
 
-- [ ] **Step 2: Assert** no `"kind": "variable_pump"` left; variable anchors look like:
+- [x] **Step 2: Assert** no `"kind": "variable_pump"` left; variable anchors look like:
 
 ```json
 {
@@ -236,7 +236,7 @@ cargo run -q -p mtg-compiler-cli --bin mtg-compiler -- write-golden <slug>
 }
 ```
 
-- [ ] **Step 3: Run**
+- [x] **Step 3: Run**
 
 ```bash
 cargo test -p mtg-compiler --tests
@@ -245,7 +245,7 @@ cargo run -q -p mtg-compiler-cli --bin mtg-compiler -- check-baseline msh
 
 Expected: PASS; baseline unchanged.
 
-- [ ] **Step 4: Tick** wave 2 success notes in `docs/superpowers/specs/2026-08-15-effect-semantic-cr-design.md` (anchors no longer keep-text for variable pump)
+- [x] **Step 4: Tick** wave 2 success notes in `docs/superpowers/specs/2026-08-15-effect-semantic-cr-design.md` (anchors no longer keep-text for variable pump)
 
 - [ ] **Step 5: Commit only if user asked**
 

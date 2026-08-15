@@ -537,7 +537,7 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
             Effect::Clause { .. }
                 | Effect::BecomesCopy { .. }
                 | Effect::Becomes { .. }
-                | Effect::VariablePump { .. }
+                | Effect::Pump { text: Some(_), .. }
                 | Effect::Continuous { .. }
                 | Effect::LookOrReveal { .. }
                 | Effect::SearchLibrary { .. }
@@ -571,6 +571,7 @@ fn try_becomes(lower: &str, text: &str) -> Option<Effect> {
 
 fn try_variable_pump(lower: &str, text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
+    let text = text.trim().trim_end_matches('.');
     let has_x = lower.contains(" gets +x/")
         || lower.contains(" get +x/")
         || lower.contains(" gets -x/")
@@ -578,9 +579,128 @@ fn try_variable_pump(lower: &str, text: &str) -> Option<Effect> {
     if !has_x || !lower.contains(" where x is ") {
         return None;
     }
-    Some(Effect::VariablePump {
-        text: text.trim().trim_end_matches('.').to_string(),
+    let idx = lower
+        .find(" gets ")
+        .or_else(|| lower.find(" get "))?;
+    let verb_len = if lower[idx..].starts_with(" gets ") {
+        " gets ".len()
+    } else {
+        " get ".len()
+    };
+    let after_verb = &lower[idx + verb_len..];
+    let (power, toughness, rest) = parse_pump_axes(after_verb)?;
+    let rest = rest.trim();
+    let (ueot, rest) = if let Some(r) = rest.strip_prefix("until end of turn") {
+        (true, r.trim_start_matches(',').trim())
+    } else {
+        (false, rest)
+    };
+    let where_rest = rest.strip_prefix("where x is ")?;
+    let (xdef, ok) = parse_x_characteristic(where_rest, text)?;
+    let filter = text[..text.len().min(idx)]
+        .trim()
+        .trim_end_matches(',')
+        .to_string();
+    if filter.is_empty() {
+        return None;
+    }
+    let full = text.to_string();
+    Some(Effect::Pump {
+        power,
+        toughness,
+        filter: np::parse(&filter),
+        x: Some(xdef),
+        until_end_of_turn: ueot,
+        text: if ok { None } else { Some(full) },
     })
+}
+
+/// Parse `+x/+0`, `+x/+x`, `-x/-x`, etc. Returns axes + remainder after the PT token.
+fn parse_pump_axes(s: &str) -> Option<(crate::ir::PumpAxis, crate::ir::PumpAxis, &str)> {
+    let s = s.trim_start();
+    let (p_tok, rest) = s.split_once('/')?;
+    let power = parse_pump_axis_token(p_tok.trim())?;
+    let rest = rest.trim_start();
+    let (t_tok, rest) = if let Some(sp) = rest.find(char::is_whitespace) {
+        (&rest[..sp], &rest[sp..])
+    } else {
+        (rest, "")
+    };
+    let toughness = parse_pump_axis_token(t_tok.trim())?;
+    Some((power, toughness, rest))
+}
+
+fn parse_pump_axis_token(tok: &str) -> Option<crate::ir::PumpAxis> {
+    use crate::ir::PumpAxis;
+    let tok = tok.trim();
+    if tok.eq_ignore_ascii_case("+x") {
+        return Some(PumpAxis::X { sign: 1 });
+    }
+    if tok.eq_ignore_ascii_case("-x") {
+        return Some(PumpAxis::X { sign: -1 });
+    }
+    let n: i64 = tok.parse().ok()?;
+    Some(PumpAxis::Fixed { n })
+}
+
+/// `NAME's power|toughness` — uses original `text` casing for the name when possible.
+fn parse_x_characteristic(
+    where_lower: &str,
+    full_text: &str,
+) -> Option<(crate::ir::XDef, bool)> {
+    use crate::ir::{CharacteristicKey, ObjectRef, XDef};
+    let where_lower = where_lower.trim();
+    let (which, name_end) = if where_lower.ends_with(" power") {
+        (CharacteristicKey::Power, where_lower.len() - " power".len())
+    } else if where_lower.ends_with(" toughness") {
+        (
+            CharacteristicKey::Toughness,
+            where_lower.len() - " toughness".len(),
+        )
+    } else if where_lower.ends_with(" mana value") {
+        (
+            CharacteristicKey::ManaValue,
+            where_lower.len() - " mana value".len(),
+        )
+    } else {
+        return None;
+    };
+    let name_l = where_lower[..name_end]
+        .trim()
+        .trim_end_matches("'s")
+        .trim_end_matches("’s")
+        .trim();
+    if name_l.is_empty() {
+        return None;
+    }
+    // Recover casing from full text after "where X is " / "where x is ".
+    let name = {
+        let fl = full_text.to_ascii_lowercase();
+        if let Some(i) = fl.find("where x is ") {
+            let after = &full_text[i + "where x is ".len()..];
+            let after_l = after.to_ascii_lowercase();
+            let end = after_l
+                .find(" power")
+                .or_else(|| after_l.find(" toughness"))
+                .or_else(|| after_l.find(" mana value"))
+                .unwrap_or(after.len());
+            after[..end]
+                .trim()
+                .trim_end_matches("'s")
+                .trim_end_matches("’s")
+                .trim()
+                .to_string()
+        } else {
+            name_l.to_string()
+        }
+    };
+    Some((
+        XDef::Characteristic {
+            of: ObjectRef::from_printed(&name),
+            which,
+        },
+        true,
+    ))
 }
 
 fn try_draw_for(lower: &str, _text: &str) -> Option<Effect> {
@@ -1444,12 +1564,12 @@ fn try_pump(lower: &str, text: &str) -> Option<Effect> {
     } else {
         filter
     };
-    Some(Effect::Pump {
+    Some(Effect::pump_fixed(
         power,
         toughness,
-        filter: np::parse(&filter),
-        until_end_of_turn: lower.contains("until end of turn"),
-    })
+        np::parse(&filter),
+        lower.contains("until end of turn"),
+    ))
 }
 
 fn try_pump_and_gains(lower: &str, text: &str) -> Option<Vec<Effect>> {
@@ -1487,12 +1607,7 @@ fn try_pump_and_gains(lower: &str, text: &str) -> Option<Vec<Effect>> {
     }
     let keyword = kw_part.replace(' ', "_");
     Some(vec![
-        Effect::Pump {
-            power,
-            toughness,
-            filter: np::parse(&filter),
-            until_end_of_turn: true,
-        },
+        Effect::pump_fixed(power, toughness, np::parse(&filter), true),
         Effect::GrantKeyword {
             keyword,
             to: EffectTo::Filter {

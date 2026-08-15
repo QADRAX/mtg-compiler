@@ -159,12 +159,16 @@ fn strip_effect(e: &mut Effect) {
         | Effect::MayPlayThatCard { .. }
         | Effect::BecomesCopy { .. }
         | Effect::Becomes { .. }
-        | Effect::VariablePump { .. }
         | Effect::Continuous { .. }
         | Effect::MaySacrificeOrDiscard { .. }
         | Effect::MayPay { .. }
         | Effect::GainControl { .. }
         | Effect::CantBeBlocked { .. } => {}
+        Effect::Pump { text, power, toughness, x, .. } => {
+            if pump_emit_complete(power, toughness, x.as_ref()) {
+                *text = None;
+            }
+        }
         Effect::IfCast { text, effects, .. } => {
             strip_effects(effects);
             if teamwork_effects_emit_complete(effects) {
@@ -174,6 +178,19 @@ fn strip_effect(e: &mut Effect) {
         Effect::IfYouDo { effects, .. } => strip_effects(effects),
         _ => {}
     }
+}
+
+fn pump_emit_complete(
+    power: &crate::ir::PumpAxis,
+    toughness: &crate::ir::PumpAxis,
+    x: Option<&crate::ir::XDef>,
+) -> bool {
+    use crate::ir::PumpAxis;
+    let needs_x = matches!(power, PumpAxis::X { .. }) || matches!(toughness, PumpAxis::X { .. });
+    if needs_x && x.is_none() {
+        return false;
+    }
+    true
 }
 
 fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
@@ -186,7 +203,6 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
             Effect::Clause { .. }
                 | Effect::BecomesCopy { .. }
                 | Effect::Becomes { .. }
-                | Effect::VariablePump { .. }
                 | Effect::Continuous { .. }
                 | Effect::LookOrReveal { .. }
                 | Effect::SearchLibrary { .. }
@@ -194,6 +210,7 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
                 | Effect::Copy { .. }
                 | Effect::CounterSpell { .. }
                 | Effect::IfCast { .. }
+                | Effect::Pump { text: Some(_), .. }
         )
     })
 }

@@ -167,8 +167,8 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             }
             Effect::BecomesCopy { text }
             | Effect::Becomes { text }
-            | Effect::VariablePump { text }
             | Effect::Continuous { text } => mark_swallowed(text, out),
+            Effect::Pump { text: Some(t), .. } => mark_swallowed(t, out),
             _ => {}
         }
     }

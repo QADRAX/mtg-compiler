@@ -211,12 +211,7 @@ fn emits_destroy_target_creature() {
 
 #[test]
 fn emits_pump_ueot() {
-    let e = Effect::Pump {
-        power: 2,
-        toughness: 2,
-        filter: "target creature".into(),
-        until_end_of_turn: true,
-    };
+    let e = Effect::pump_fixed(2, 2, "target creature".into(), true);
     let ctx = EmitCtx::default();
     assert_eq!(
         emit_effect(&e, &ctx).as_deref(),

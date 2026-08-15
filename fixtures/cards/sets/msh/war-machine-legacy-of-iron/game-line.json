@@ -61,8 +61,29 @@
             },
             "effects": [
               {
-                "kind": "variable_pump",
-                "text": "another target creature you control gets +X/+0 until end of turn, where X is War Machine's power"
+                "kind": "pump",
+                "power": {
+                  "kind": "x",
+                  "sign": 1
+                },
+                "toughness": {
+                  "kind": "fixed",
+                  "n": 0
+                },
+                "filter": {
+                  "text": "another target creature you control"
+                },
+                "x": {
+                  "kind": "characteristic",
+                  "of": {
+                    "kind": "filter",
+                    "filter": {
+                      "text": "War Machine"
+                    }
+                  },
+                  "which": "power"
+                },
+                "untilEndOfTurn": true
               }
             ]
           }

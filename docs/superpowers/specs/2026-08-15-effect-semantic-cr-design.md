@@ -182,9 +182,10 @@ Do not claim fully typed until except is structured or proven unnecessary for an
 
 - [x] Shared blocks documented and present in IR (`Duration`, `XDef` scaffolds)
 - [x] Waves 0–1 done: no `DrawFor`; Teamwork wrapper has nested `effects` when payoff types; opaque radar covers keep-text A (`parse.keep_text_effect`, does not fail honest leftovers)
+- [x] Wave 2 done: `VariablePump` removed; anchors War Machine / Captain America Wings of Freedom are typed `Pump` + `PumpAxis` + `XDef` with no keep-text; fixed pumps serialize axes as objects
 - [ ] Each closed wave: anchor fixtures have no keep-text payload (except documented residual except) — EMH teamwork residual still keep-text until zone verbs
 - [ ] `Clause` remains escape; volume trends down, not forced to zero
-- [ ] Analytics queries possible: becomes-copy present; pump with X=toughness; draw for-each — draw for-each done; rest later waves
+- [ ] Analytics queries possible: becomes-copy present; pump with X=toughness; draw for-each — draw for-each + pump+X done; becomes-copy later waves
 
 ## Risks
 

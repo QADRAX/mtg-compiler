@@ -51,8 +51,14 @@
             "effects": [
               {
                 "kind": "pump",
-                "power": 2,
-                "toughness": 2,
+                "power": {
+                  "kind": "fixed",
+                  "n": 2
+                },
+                "toughness": {
+                  "kind": "fixed",
+                  "n": 2
+                },
                 "filter": {
                   "text": "he"
                 },

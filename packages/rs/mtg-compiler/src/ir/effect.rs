@@ -7,6 +7,16 @@ use crate::ir::duration::Duration;
 use crate::ir::filter::{ObjectFilter, ObjectRef, Quantity, Recipient, Zone};
 use crate::ir::object::AsPermanent;
 use crate::ir::target::{EffectTo, Target};
+use crate::ir::x_def::XDef;
+
+/// One axis of a P/T pump (`+2` or `+X`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+pub enum PumpAxis {
+    Fixed { n: i64 },
+    /// `sign` is `+1` for `+X`, `-1` for `-X`.
+    X { sign: i8 },
+}
 
 /// Typed effect kinds produced by the pattern registry.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -53,13 +63,17 @@ pub enum Effect {
         toughness: i64,
         to: EffectTo,
     },
-    /// One-shot / UEOT pump on a filter string.
+    /// One-shot / UEOT pump (fixed or +X / -X with [`XDef`]).
     Pump {
-        power: i64,
-        toughness: i64,
+        power: PumpAxis,
+        toughness: PumpAxis,
         filter: ObjectFilter,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        x: Option<XDef>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         until_end_of_turn: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
     },
     CantAttackOrBlock {
         to: EffectTo,
@@ -239,10 +253,6 @@ pub enum Effect {
     Becomes {
         text: String,
     },
-    /// `… gets +X/+0 until end of turn, where X is …` (kept).
-    VariablePump {
-        text: String,
-    },
     /// Continuous static English kept through strip (restrictions / as-long-as).
     Continuous {
         text: String,
@@ -303,6 +313,23 @@ impl Effect {
             amount: None,
             subject,
             optional,
+        }
+    }
+
+    /// Fixed P/T pump (no X).
+    pub fn pump_fixed(
+        power: i64,
+        toughness: i64,
+        filter: ObjectFilter,
+        until_end_of_turn: bool,
+    ) -> Self {
+        Self::Pump {
+            power: PumpAxis::Fixed { n: power },
+            toughness: PumpAxis::Fixed { n: toughness },
+            filter,
+            x: None,
+            until_end_of_turn,
+            text: None,
         }
     }
 
