@@ -137,13 +137,19 @@ CondPred =
   | Unknown
 ```
 
-**Removed (do not keep as IR kinds):** `ThisAuraLeavesBattlefield`, `ThisEnchantmentLeavesBattlefield`, `OpponentHasCastSpellThisTurn`. Those were typographic shortcuts.
+**Removed (do not keep as IR kinds):** `ThisAuraLeavesBattlefield`, `ThisEnchantmentLeavesBattlefield`, `OpponentHasCastSpellThisTurn`. Those were typographic shortcuts that incorrectly treated Aura and enchantment as alternate spellings of the same fact.
 
 | Former shortcut | Generic form |
 |-----------------|--------------|
-| `ThisAuraLeavesBattlefield` | `LeavesBattlefield { This }` — emit uses source noun (“this Aura” / “this enchantment”) |
-| `ThisEnchantmentLeavesBattlefield` | same |
-| `OpponentHasCastSpellThisTurn` | `HasCastThisTurn { Opponent, spell: {} }` |
+| `ThisAuraLeavesBattlefield` | `LeavesBattlefield { who: This }` |
+| `ThisEnchantmentLeavesBattlefield` | `LeavesBattlefield { who: This }` |
+| `OpponentHasCastSpellThisTurn` | `HasCastThisTurn { who: Opponent, spell: {} }` |
+
+**Aura vs enchantment (CR):** Aura is an **enchantment subtype** (205 / 303.4); enchantment is a **card type**. That distinction lives on the permanent’s characteristics (`ObjectState` / `EmitCtx`: `subtypes` contains `Aura`, `types` contains `enchantment`) — **not** as two `CondPred` kinds.
+
+- Same IR: `LeavesBattlefield { This }` on an Aura card and on a non-Aura enchantment.
+- Decompile/`source_noun` **must** prefer subtype `Aura` over type `enchantment` (already the rule in emit util) so Oracle gets “this Aura” vs “this enchantment” from game identity, not from a condition tag.
+- Non-self tips (“until target Aura leaves…”) use `who: ObjectRef::Target/Filter` with `ObjectFilter.characteristics.subtypes = ["Aura"]` (or `types = ["enchantment"]`) — again characteristics, not CondPred forks.
 
 `HasCastThisTurn` is a **sticky fact in a turn window**, not `Event::Casts` (a moment). A later `OccurredThisTurn { event }` generalization is out of scope.
 
