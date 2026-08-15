@@ -13,40 +13,51 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     let (ability_name, body_src) = split_ability_word(stripped);
     let (body, once_restriction) = strip_once_per_turn(body_src);
     let lower = body.to_ascii_lowercase();
-    let when = if lower.starts_with("whenever ") {
-        classify_trigger(
+
+    let (timing, after_lower, after_orig) = if lower.starts_with("whenever ") {
+        (
+            TriggerTiming::Whenever,
             &lower["whenever ".len()..],
             &body["whenever ".len()..],
-            &ctx.card.name,
-        )?
+        )
     } else if lower.starts_with("when ") {
-        classify_trigger(
+        (
+            TriggerTiming::When,
             &lower["when ".len()..],
             &body["when ".len()..],
-            &ctx.card.name,
-        )?
+        )
     } else if lower.starts_with("at the beginning of ") {
-        let rest_l = &lower["at the beginning of ".len()..];
-        if rest_l.starts_with("combat on your turn") {
-            TriggerPred::begin_combat_you()
-        } else {
-            classify_trigger(
-                rest_l,
-                &body["at the beginning of ".len()..],
-                &ctx.card.name,
-            )?
-        }
+        (
+            TriggerTiming::At,
+            &lower["at the beginning of ".len()..],
+            &body["at the beginning of ".len()..],
+        )
     } else if lower.starts_with("at the beginning ") {
-        classify_trigger(
+        (
+            TriggerTiming::At,
             &lower["at the beginning ".len()..],
             &body["at the beginning ".len()..],
-            &ctx.card.name,
-        )?
+        )
     } else {
         return None;
     };
 
-    let effects = payoff_effects(&body);
+    // Keep existing special-case: combat on your turn before generic classify
+    let when = if timing == TriggerTiming::At
+        && after_lower.starts_with("combat on your turn")
+    {
+        TriggerPred::begin_combat_you()
+    } else {
+        classify_trigger(after_lower, after_orig, &ctx.card.name).unwrap_or(TriggerPred {
+            timing,
+            event: EventExpr::Unknown,
+        })
+    };
+
+    let mut effects = payoff_effects(&body);
+    if effects.is_empty() {
+        effects.push(Effect::Unknown);
+    }
     let restrictions = match once_restriction {
         Some(r) => vec![r],
         None => vec![],

@@ -299,3 +299,57 @@ fn classifies_short_name_etb() {
         other => panic!("{other:?}"),
     }
 }
+
+#[test]
+fn always_frames_unrecognized_whenever() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let text = "Whenever the galactic council convenes, draw a card.";
+    let m = try_parse(text, text, &pctx).expect("should frame");
+    match &m.abilities[0] {
+        Ability::TriggeredAbility {
+            when: Some(w),
+            effects,
+            ..
+        } => {
+            assert_eq!(w.timing, crate::ir::TriggerTiming::Whenever);
+            assert!(matches!(w.event, EventExpr::Unknown));
+            assert!(!effects.is_empty());
+        }
+        other => panic!("expected TriggeredAbility, got {other:?}"),
+    }
+}
+
+#[test]
+fn always_frames_unrecognized_when() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let text = "When the galactic council convenes, exile it.";
+    let m = try_parse(text, text, &pctx).expect("should frame");
+    match &m.abilities[0] {
+        Ability::TriggeredAbility {
+            when: Some(w), ..
+        } => {
+            assert_eq!(w.timing, crate::ir::TriggerTiming::When);
+            assert!(matches!(w.event, EventExpr::Unknown));
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn always_frames_unrecognized_at_beginning() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let text = "At the beginning of the galactic phase, draw a card.";
+    let m = try_parse(text, text, &pctx).expect("should frame");
+    match &m.abilities[0] {
+        Ability::TriggeredAbility {
+            when: Some(w), ..
+        } => {
+            assert_eq!(w.timing, crate::ir::TriggerTiming::At);
+            assert!(matches!(w.event, EventExpr::Unknown));
+        }
+        other => panic!("{other:?}"),
+    }
+}
