@@ -51,8 +51,8 @@ These are **not** effect text and **not** the same as triggered/static `Restrict
 | Timing | Reuse `Speed` + `During { step, whose }` (not `Instant`) |
 | Frequency | Compositional `Frequency` (`AtMost` × `FreqWindow` + `And` + `Unknown`) |
 | Freq window | Reuse `StepOrPhase` + `TurnWhose` for `Each { … }` |
-| only-if | Same `Condition` type as intervening-if / `Span::AsLongAs` |
-| Condition shape | Compositional: `Atom \| Or \| And \| Unknown` |
+| only-if | Same compositional `Condition` as intervening-if / `Span::AsLongAs` |
+| Condition shape | `Atom \| Or \| And \| Unknown`; `CondPred` generic (no aura/opponent shortcuts) |
 | Effects | Unchanged; instructions never stored as effect English |
 | Mana | Still `ActivatedAbility` + `AddMana` |
 | Trigger `OncePerTurn` | Same `Frequency` type later; not required to migrate this wave |
@@ -127,16 +127,29 @@ Condition =
 CondPred =
   | EnteredThisTurn { who: ObjectRef }
   | Controls { filter: ObjectFilter }
-  | HasCounter { counter, on }                 // existing
-  | ThisAuraLeavesBattlefield                  // existing (AsLongAs)
-  | ThisEnchantmentLeavesBattlefield           // existing
-  | OpponentHasCastSpellThisTurn               // existing
+  | HasCounter { counter: String, on: ObjectRef }   // was `on: String`
+  | OnBattlefield { who: ObjectRef }                // “as long as … is on the battlefield”
+  | LeavesBattlefield { who: ObjectRef }            // Span “until … leaves the battlefield”
+  | HasCastThisTurn {
+        who: PlayerSubject,                         // Opponent / You / …
+        spell: ObjectFilter                         // empty / default = any spell
+    }
   | Unknown
 ```
 
+**Removed (do not keep as IR kinds):** `ThisAuraLeavesBattlefield`, `ThisEnchantmentLeavesBattlefield`, `OpponentHasCastSpellThisTurn`. Those were typographic shortcuts.
+
+| Former shortcut | Generic form |
+|-----------------|--------------|
+| `ThisAuraLeavesBattlefield` | `LeavesBattlefield { This }` — emit uses source noun (“this Aura” / “this enchantment”) |
+| `ThisEnchantmentLeavesBattlefield` | same |
+| `OpponentHasCastSpellThisTurn` | `HasCastThisTurn { Opponent, spell: {} }` |
+
+`HasCastThisTurn` is a **sticky fact in a turn window**, not `Event::Casts` (a moment). A later `OccurredThisTurn { event }` generalization is out of scope.
+
 - `Controls` reuses `ObjectFilter` (`characteristics`, `context.controller`, …).
 - **Basic land:** `types: ["land"]` + `supertypes: ["Basic"]` per ObjectMatch design. If `Characteristics.supertypes` is not yet on the wire type, add it in this wave (already specified there).
-- Serde: prefer additive wrappers; if existing goldens store bare `has_counter` objects, provide a migration path (version bump or dual-deserialize) and update goldens in the same PR.
+- Migrate all compile/decompile/golden sites that matched the three removed variants; rewrite nested `Condition` JSON in the same PR.
 
 ### Wave-1 MSH templates
 

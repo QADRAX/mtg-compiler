@@ -246,11 +246,15 @@ git commit -m "feat(ir): ActivationInstructions on ActivatedAbility"
 - Consumes: `ObjectRef`, `ObjectFilter` / `ObjectMatch`
 - Produces:
   - `Condition::{Atom, Or, And, Unknown}`
-  - `CondPred::{EnteredThisTurn, Controls, HasCounter, ThisAuraLeavesBattlefield, ThisEnchantmentLeavesBattlefield, OpponentHasCastSpellThisTurn, Unknown}`
+  - `CondPred::{EnteredThisTurn, Controls, HasCounter, OnBattlefield, LeavesBattlefield, HasCastThisTurn, Unknown}`
   - Helpers: `Condition::atom(pred)`, `Condition::or(parts)`, `has_unknown()`
   - `Characteristics.supertypes` (skip if empty)
+  - **Delete** IR kinds: `ThisAuraLeavesBattlefield`, `ThisEnchantmentLeavesBattlefield`, `OpponentHasCastSpellThisTurn`
 
-**Migration rule:** Prefer **breaking update of in-repo goldens** in this task (few Condition JSON sites). Keep `IR_VERSION` at `0.3.0` unless external consumers exist — document in commit body. Update every Rust match arm from `Condition::HasCounter { .. }` to nested `Condition::Atom { pred: CondPred::HasCounter { .. } }` or use helpers.
+**Migration rule:** Prefer **breaking update of in-repo goldens** in this task (few Condition JSON sites). Keep `IR_VERSION` at `0.3.0` unless external consumers exist — document in commit body. Update every Rust match arm from flat `Condition::HasCounter { .. }` / aura/opponent shortcuts to `Condition::Atom { pred: CondPred::… }`. Map:
+- aura/enchantment leaves → `LeavesBattlefield { This }` (emit via `source_noun`)
+- opponent has cast a spell this turn → `HasCastThisTurn { who: Opponent, spell: default }`
+- `HasCounter.on: String` → `ObjectRef` (`This` for former `"self"`)
 
 - [ ] **Step 1: Failing tests for Or / Controls / EnteredThisTurn**
 
@@ -310,25 +314,29 @@ pub enum Condition {
 pub enum CondPred {
     EnteredThisTurn { who: ObjectRef },
     Controls { filter: ObjectFilter },
-    HasCounter { counter: String, on: String },
-    ThisAuraLeavesBattlefield,
-    ThisEnchantmentLeavesBattlefield,
-    OpponentHasCastSpellThisTurn,
+    HasCounter { counter: String, on: ObjectRef },
+    OnBattlefield { who: ObjectRef },
+    LeavesBattlefield { who: ObjectRef },
+    HasCastThisTurn {
+        who: PlayerSubject,
+        #[serde(default)]
+        spell: ObjectFilter,
+    },
     Unknown,
 }
 ```
 
-Add constructors wrapping atoms for old call sites (`opponent_has_cast_spell_this_turn()`, etc.).
+Helpers (optional): `Condition::leaves_battlefield_this()`, `Condition::opponent_has_cast_spell_this_turn()` as thin wrappers over atoms — **not** separate serde kinds.
 
 Update:
-- `compile/patterns/static_as_long_as.rs`
+- `compile/patterns/static_as_long_as.rs` → `LeavesBattlefield` / `HasCastThisTurn`
 - `compile/patterns/static_grant.rs`
 - `compile/effect_text/continuous_effect.rs`
-- `decompile/wording/static_grant.rs`
-- `decompile/wording/effects.rs` (OpponentHasCastSpell match)
+- `decompile/wording/static_grant.rs` — emit Leaves via `source_noun` (“this Aura” / “this enchantment”); HasCast via player subject
+- `decompile/wording/effects.rs`
 - `ir/game_time.rs` Span parse/emit AsLongAs arms
 - `tests_unit/ir/game_time.rs`
-- Fixture JSON: nest former condition objects under `"kind":"atom","pred":{…}`
+- Fixture JSON: nest under `"kind":"atom","pred":{…}` with generic preds only
 
 In `Characteristics`, add:
 
