@@ -58,7 +58,15 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "merfolk_attack_player"
+              "event": "attacks",
+              "player": "any",
+              "filter": {
+                "subtypes": [
+                  "Merfolk"
+                ],
+                "controller": "you",
+                "quantity": "one_or_more"
+              }
             },
             "effects": [
               {

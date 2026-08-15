@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "swordsman-sharp-scoundrel",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

@@ -1,20 +1,20 @@
 {
-  "id": "go-nuts",
-  "harnessFor": [
-    "cost.teamwork",
-    "spell.modal_choose"
-  ],
-  "patterns": [
-    "cost.teamwork",
-    "spell.modal_choose"
-  ],
-  "scryfallId": null,
+  "compileGolden": true,
   "crRefs": [
     "700.2",
     "601.2"
   ],
+  "harnessFor": [
+    "cost.teamwork",
+    "spell.modal_choose"
+  ],
+  "id": "go-nuts",
   "notes": "Teamwork additional cost + modal choose one/both.",
+  "patterns": [
+    "cost.teamwork",
+    "spell.modal_choose"
+  ],
   "roundTrip": "strict",
-  "compileGolden": false,
+  "scryfallId": null,
   "setCode": "msh"
 }

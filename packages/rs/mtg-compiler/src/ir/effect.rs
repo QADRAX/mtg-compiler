@@ -22,9 +22,12 @@ pub enum Effect {
     },
     AddMana {
         mana: String,
-        /// Optional “Spend this mana only to …” text (without leading verb).
+        /// Optional “Spend this mana only to …” remainder (after “to ”).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         spend_only: Option<String>,
+        /// Optional “This mana can't be spent to …” remainder (after “to ”).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cant_spend_to: Option<String>,
     },
     PutCounters {
         counter: String,
@@ -106,6 +109,20 @@ pub enum Effect {
     Copy {
         text: String,
     },
+    /// `You may choose new targets for the copy`.
+    ChooseNewTargets {
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        optional: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        for_what: Option<String>,
+    },
+    /// Continuous: `Artifact spells you cast cost {1} less to cast`.
+    SpellsCostLess {
+        spells: String,
+        amount: String,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        this_turn: bool,
+    },
     OpponentsCantCast {
         during: String,
     },
@@ -137,6 +154,9 @@ pub enum Effect {
         /// Printed subject (`it` / `she` / `M.O.D.O.K.` / `Target Villain you control`).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         subject: Option<String>,
+        /// `you may … connive` / `you may have it connive`.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        optional: bool,
     },
     /// `investigate` / `investigate twice`.
     Investigate {
@@ -155,16 +175,80 @@ pub enum Effect {
         zone: String,
         anytime: bool,
     },
+    /// `Put the rest on the bottom of your library in any/random order.`
+    PutRestOnBottom {
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        random: bool,
+    },
+    /// `Until the end of your next turn, you may play that card.`
+    MayPlayThatCard {
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        until_end_of_your_next_turn: bool,
+    },
     SacrificeSelf,
-    /// `discard a card` / `discard N cards` / `discard your hand`.
+    /// `discard a card` / `discard N cards` / `discard your hand` / `each opponent discards…`.
     Discard {
         amount: i64,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         your_hand: bool,
+        /// Printed discarder when not the default controller (`each opponent`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        who: Option<String>,
     },
-    /// `sacrifice a creature` / similar short filters (not self).
+    /// `sacrifice a creature` / `each player sacrifices …` (not self).
     Sacrifice {
         filter: String,
+        /// Printed sacrificer when not the default controller (`each player`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        who: Option<String>,
+    },
+    /// `Gain control of … until end of turn` / duration text.
+    GainControl {
+        filter: String,
+        duration: String,
+    },
+    /// `NAME can't be blocked`.
+    CantBeBlocked {
+        subject: String,
+    },
+    /// `you may sacrifice an artifact or discard a card`.
+    MaySacrificeOrDiscard {
+        sacrifice: String,
+        discard: String,
+    },
+    /// `you may pay {1}`.
+    MayPay {
+        cost: String,
+    },
+    /// `If you do, …` / `When you do, …` followed by typed payoffs.
+    IfYouDo {
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        when: bool,
+        effects: Vec<Effect>,
+    },
+    /// `If this spell was cast using teamwork, [instead] …` (payload text kept).
+    TeamworkInstead {
+        text: String,
+    },
+    /// `… becomes a copy of …` (payload text kept).
+    BecomesCopy {
+        text: String,
+    },
+    /// `Until end of turn, NAME becomes a … with base power and toughness …` (kept).
+    Becomes {
+        text: String,
+    },
+    /// `… gets +X/+0 until end of turn, where X is …` (kept).
+    VariablePump {
+        text: String,
+    },
+    /// `Draw a card for each …` (kept).
+    DrawFor {
+        text: String,
+    },
+    /// Continuous static English kept through strip (restrictions / as-long-as).
+    Continuous {
+        text: String,
     },
     /// `return … from your graveyard to your hand`.
     ReturnToHand {

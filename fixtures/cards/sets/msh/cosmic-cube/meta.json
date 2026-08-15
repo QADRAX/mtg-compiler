@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "cosmic-cube",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

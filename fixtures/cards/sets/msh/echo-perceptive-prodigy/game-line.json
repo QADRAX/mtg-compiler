@@ -1,0 +1,80 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Echo, Perceptive Prodigy",
+  "name": "Echo, Perceptive Prodigy",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Hero",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Vigilance"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{U}",
+      "costs": {
+        "manaCost": "{2}{U}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Echo, Perceptive Prodigy",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Hero"
+          ],
+          "power": "1",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Vigilance"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "vigilance"
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{1}",
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "copy",
+                "text": "Copy target activated or triggered ability you control from a creature source"
+              },
+              {
+                "kind": "choose_new_targets",
+                "optional": true,
+                "forWhat": "the copy"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "oracleKey": "War Machine, Legacy of Iron",
+  "name": "War Machine, Legacy of Iron",
+  "manaCost": "{2}{R/W}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Artifact Creature — Human Hero",
+  "oracleText": "Flying\nAt the beginning of combat on your turn, another target creature you control gets +X/+0 until end of turn, where X is War Machine's power.",
+  "colors": [
+    "R",
+    "W"
+  ],
+  "colorIdentity": [
+    "R",
+    "W"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "power": "1",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

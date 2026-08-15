@@ -13,7 +13,17 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     let effects = parse_put_effects(rest).unwrap_or_else(|| {
         crate::compile::parse_effect_text(body[prefix.len()..].trim().trim_end_matches('.'))
     });
-    let mut ability = Ability::triggered(TriggerEvent::named("landfall"), effects);
+    let mut ability = Ability::triggered(
+        TriggerEvent::filtered(
+            "etb",
+            crate::ir::ObjectFilter {
+                types: vec!["land".into()],
+                controller: Some("you".into()),
+                ..Default::default()
+            },
+        ),
+        effects,
+    );
     if let Ability::TriggeredAbility { name, .. } = &mut ability {
         *name = ability_name;
     }

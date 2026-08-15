@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Okoye, Dora Milaje Leader",
+  "name": "Okoye, Dora Milaje Leader",
+  "manaCost": "{3}{W}",
+  "cmc": 4.0,
+  "typeLine": "Legendary Creature — Human Warrior Hero",
+  "oracleText": "When Okoye enters, create two 1/1 white Soldier creature tokens.\nAttacking creature tokens you control have first strike.",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [],
+  "power": "3",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

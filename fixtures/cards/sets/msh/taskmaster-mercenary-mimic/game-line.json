@@ -1,0 +1,74 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Taskmaster, Mercenary Mimic",
+  "name": "Taskmaster, Mercenary Mimic",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Mercenary Villain",
+  "colorIdentity": [
+    "B",
+    "U"
+  ],
+  "keywords": [
+    "Photographic Reflexes"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{U}{B}",
+      "costs": {
+        "manaCost": "{2}{U}{B}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Taskmaster, Mercenary Mimic",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Mercenary",
+            "Villain"
+          ],
+          "power": "3",
+          "toughness": "5",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B",
+            "U"
+          ],
+          "keywords": [
+            "Photographic Reflexes"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "name": "Photographic Reflexes",
+            "when": {
+              "event": "your_first_main"
+            },
+            "effects": [
+              {
+                "kind": "becomes_copy",
+                "text": "until your next turn, Taskmaster becomes a copy of up to one target creature on the battlefield or creature card in a graveyard, except his name is Taskmaster, Mercenary Mimic and he's a legendary Human Mercenary Villain creature"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

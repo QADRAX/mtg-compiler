@@ -1,0 +1,69 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Misty Knight, Hero for Hire",
+  "name": "Misty Knight, Hero for Hire",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Detective Hero",
+  "colorIdentity": [
+    "R"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{R}",
+      "costs": {
+        "manaCost": "{1}{R}",
+        "manaValue": 2.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Misty Knight, Hero for Hire",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Detective",
+            "Hero"
+          ],
+          "power": "3",
+          "toughness": "1",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{2}",
+              "tap": true,
+              "extra": [
+                "Discard a card"
+              ]
+            },
+            "effects": [
+              {
+                "kind": "draw_for",
+                "text": "Draw a card for each card you've discarded this turn"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

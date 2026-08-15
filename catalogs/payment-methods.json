@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0",
+  "methods": {
+    "improvise": { "display": "Improvise" },
+    "convoke": { "display": "Convoke" },
+    "delve": { "display": "Delve" }
+  }
+}

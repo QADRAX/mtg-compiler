@@ -1,0 +1,106 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Fin Fang Foom",
+  "name": "Fin Fang Foom",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Alien Dragon Villain",
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{R}{R}",
+      "costs": {
+        "manaCost": "{2}{R}{R}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Fin Fang Foom",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Alien",
+            "Dragon",
+            "Villain"
+          ],
+          "power": "3",
+          "toughness": "5",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Flying"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flying"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "cast_spell",
+              "filter": {
+                "types": [
+                  "instant",
+                  "sorcery"
+                ]
+              },
+              "targetFilter": {
+                "types": [
+                  "artifact",
+                  "land"
+                ]
+              }
+            },
+            "effects": [
+              {
+                "kind": "copy",
+                "text": "copy that spell"
+              },
+              {
+                "kind": "choose_new_targets",
+                "optional": true,
+                "forWhat": "the copy"
+              },
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Fin Fang Foom"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 2
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

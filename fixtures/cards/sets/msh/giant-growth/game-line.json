@@ -36,7 +36,7 @@
         },
         "abilities": [
           {
-            "kind": "static_ability",
+            "kind": "spell_ability",
             "effects": [
               {
                 "kind": "pump",

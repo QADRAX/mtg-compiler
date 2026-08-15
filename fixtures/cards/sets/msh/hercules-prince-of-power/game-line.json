@@ -1,0 +1,113 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Hercules, Prince of Power",
+  "name": "Hercules, Prince of Power",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Demigod Warrior Hero",
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Power-up"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{G}",
+      "costs": {
+        "manaCost": "{2}{G}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Hercules, Prince of Power",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Demigod",
+            "Warrior",
+            "Hero"
+          ],
+          "power": "3",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Power-up"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{4}{G}"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Hercules"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              },
+              {
+                "kind": "grant_keyword",
+                "keyword": "vigilance",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "He"
+                }
+              },
+              {
+                "kind": "grant_keyword",
+                "keyword": "indestructible",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "He"
+                }
+              },
+              {
+                "kind": "grant_keyword",
+                "keyword": "haste",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "He"
+                }
+              }
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            },
+            "oracleSnippet": "Power-up — {4}{G}: Put a +1/+1 counter on Hercules. He gains vigilance, indestructible, and haste until end of turn."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

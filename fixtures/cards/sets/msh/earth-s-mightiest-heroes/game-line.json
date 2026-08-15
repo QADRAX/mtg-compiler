@@ -1,0 +1,78 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Earth's Mightiest Heroes",
+  "name": "Earth's Mightiest Heroes",
+  "layout": "normal",
+  "typeLine": "Sorcery",
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Teamwork"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{4}{G}{G}",
+      "costs": {
+        "manaCost": "{4}{G}{G}",
+        "manaValue": 6.0,
+        "additional": {
+          "kind": "teamwork",
+          "power": 5
+        }
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Earth's Mightiest Heroes",
+          "supertypes": [],
+          "types": [
+            "sorcery"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Teamwork"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "look_or_reveal",
+                "text": "Reveal the top eight cards of your library"
+              },
+              {
+                "kind": "look_or_reveal",
+                "text": "You may put a creature card from among them onto the battlefield"
+              },
+              {
+                "kind": "teamwork_instead",
+                "text": "If this spell was cast using teamwork, put any number of creature cards from among them onto the battlefield instead"
+              },
+              {
+                "kind": "look_or_reveal",
+                "text": "Put the rest into your graveyard"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

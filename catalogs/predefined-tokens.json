@@ -9,6 +9,16 @@
       "name": "Food",
       "types": ["artifact"],
       "subtypes": ["Food"]
+    },
+    "clue": {
+      "name": "Clue",
+      "types": ["artifact"],
+      "subtypes": ["Clue"]
+    },
+    "junk": {
+      "name": "Junk",
+      "types": ["artifact"],
+      "subtypes": ["Junk"]
     }
   }
 }

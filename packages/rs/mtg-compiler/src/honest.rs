@@ -143,15 +143,31 @@ fn strip_effect(e: &mut Effect) {
         Effect::TransformPermanent { text } => *text = None,
         Effect::SearchLibrary { text }
         | Effect::Return { text }
-        | Effect::LookOrReveal { text }
-        | Effect::Copy { text }
         | Effect::Clause { text, .. } => {
             text.clear();
         }
         // Typed operands kept through strip.
         Effect::Fight { .. }
         | Effect::GrantAbility { .. }
-        | Effect::CounterSpell { .. } => {}
+        | Effect::CounterSpell { .. }
+        | Effect::ReturnToBattlefield { .. }
+        | Effect::Copy { .. }
+        | Effect::ChooseNewTargets { .. }
+        | Effect::SpellsCostLess { .. }
+        | Effect::LookOrReveal { .. }
+        | Effect::PutRestOnBottom { .. }
+        | Effect::MayPlayThatCard { .. }
+        | Effect::TeamworkInstead { .. }
+        | Effect::BecomesCopy { .. }
+        | Effect::Becomes { .. }
+        | Effect::VariablePump { .. }
+        | Effect::DrawFor { .. }
+        | Effect::Continuous { .. }
+        | Effect::MaySacrificeOrDiscard { .. }
+        | Effect::MayPay { .. }
+        | Effect::GainControl { .. }
+        | Effect::CantBeBlocked { .. } => {}
+        Effect::IfYouDo { effects, .. } => strip_effects(effects),
         _ => {}
     }
 }

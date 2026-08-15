@@ -1,0 +1,81 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Ironheart, Clever Champion",
+  "name": "Ironheart, Clever Champion",
+  "layout": "normal",
+  "typeLine": "Legendary Artifact Creature — Human Hero",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying",
+    "Improvise"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{4}{U}",
+      "costs": {
+        "manaCost": "{4}{U}",
+        "manaValue": 5.0,
+        "paymentMethods": [
+          "improvise"
+        ]
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Ironheart, Clever Champion",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "artifact",
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Hero"
+          ],
+          "power": "3",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying",
+            "Improvise"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flying"
+          },
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "grant_keyword",
+                "keyword": "improvise",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "Noncreature spells you cast"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

@@ -12,12 +12,29 @@ pub struct ObjectFilter {
     pub subtypes: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub not_subtypes: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub not_types: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub controller: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub players: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
+    /// Printed “another …”.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub another: bool,
+    /// Printed “nontoken …”.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nontoken: bool,
+    /// e.g. `"one_or_more"`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quantity: Option<String>,
+    /// e.g. `"attacking"`, `"equipped"`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub status: Vec<String>,
+    /// Printed `with flying` / `with deathtouch` (keyword ability names).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub keywords: Vec<String>,
 }
 
 /// Who an effect applies to (CR 109 `it` / `this` / 115 target).
@@ -40,6 +57,16 @@ impl ObjectRef {
     /// Source object (`this enchantment` / `this creature`).
     pub fn this() -> Self {
         Self::This
+    }
+
+    /// CR 115 `target creature`.
+    pub fn target_creature() -> Self {
+        Self::Target {
+            filter: ObjectFilter {
+                types: vec!["creature".into()],
+                ..ObjectFilter::default()
+            },
+        }
     }
 
     /// CR 115 `target creature you control`.

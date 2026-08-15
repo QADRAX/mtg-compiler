@@ -1,0 +1,86 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Reptil, Dinomorpher",
+  "name": "Reptil, Dinomorpher",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Hero",
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Brontosaurus",
+    "Tyrannosaurus Rex"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{G}",
+      "costs": {
+        "manaCost": "{G}",
+        "manaValue": 1.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Reptil, Dinomorpher",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Hero"
+          ],
+          "power": "1",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Brontosaurus",
+            "Tyrannosaurus Rex"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "name": "Brontosaurus",
+            "costs": {
+              "manaCost": "{3}"
+            },
+            "effects": [
+              {
+                "kind": "becomes",
+                "text": "Until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 3/5 and gains reach and vigilance"
+              }
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "name": "Tyrannosaurus Rex",
+            "costs": {
+              "manaCost": "{6}"
+            },
+            "effects": [
+              {
+                "kind": "becomes",
+                "text": "Until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 6/6 and gains trample"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

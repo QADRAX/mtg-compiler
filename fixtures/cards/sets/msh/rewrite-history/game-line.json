@@ -1,0 +1,92 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Rewrite History",
+  "name": "Rewrite History",
+  "layout": "normal",
+  "typeLine": "Enchantment — Plan",
+  "colorIdentity": [
+    "U"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{U}",
+      "costs": {
+        "manaCost": "{2}{U}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Rewrite History",
+          "supertypes": [],
+          "types": [
+            "enchantment"
+          ],
+          "subtypes": [
+            "Plan"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "creatures_you_control_become_tapped"
+            },
+            "effects": [
+              {
+                "kind": "draw_cards",
+                "amount": 1
+              },
+              {
+                "kind": "discard",
+                "amount": 1
+              },
+              {
+                "kind": "put_counters",
+                "counter": "plan",
+                "on": {
+                  "kind": "this"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "plan_counter_4"
+            },
+            "effects": [
+              {
+                "kind": "sacrifice_self"
+              },
+              {
+                "kind": "return_to_hand",
+                "filter": "up to two target instant and/or sorcery cards",
+                "from": "graveyard"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

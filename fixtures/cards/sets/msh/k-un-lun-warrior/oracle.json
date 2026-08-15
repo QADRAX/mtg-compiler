@@ -1,0 +1,21 @@
+{
+  "oracleKey": "K'un-Lun Warrior",
+  "name": "K'un-Lun Warrior",
+  "manaCost": "{1}{R}",
+  "cmc": 2.0,
+  "typeLine": "Creature — Human Warrior Hero",
+  "oracleText": "When this creature enters, you may sacrifice an artifact or discard a card. If you do, draw a card.",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

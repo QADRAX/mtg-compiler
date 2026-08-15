@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Wiccan, Rising Magician",
+  "name": "Wiccan, Rising Magician",
+  "manaCost": "{4}{U}",
+  "cmc": 5.0,
+  "typeLine": "Legendary Creature — Mutant Warlock Hero",
+  "oracleText": "Flying\nWhenever you cast a noncreature spell, exile another target nonland, nontoken permanent. Return that card to the battlefield under its owner's control at the beginning of the next end step.",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "power": "4",
+  "toughness": "4",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

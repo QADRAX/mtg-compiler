@@ -1,0 +1,85 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Ares, God of War",
+  "name": "Ares, God of War",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — God Warrior Villain",
+  "colorIdentity": [
+    "B",
+    "R"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{B}{R}",
+      "costs": {
+        "manaCost": "{1}{B}{R}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Ares, God of War",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "God",
+            "Warrior",
+            "Villain"
+          ],
+          "power": "4",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B",
+            "R"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "static_ability",
+            "restrictions": [
+              {
+                "kind": "must_attack"
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "dies",
+              "filter": {
+                "types": [
+                  "creature"
+                ],
+                "controller": "you",
+                "status": [
+                  "attacking"
+                ]
+              }
+            },
+            "effects": [
+              {
+                "kind": "return_to_hand",
+                "filter": "that card",
+                "from": "battlefield"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

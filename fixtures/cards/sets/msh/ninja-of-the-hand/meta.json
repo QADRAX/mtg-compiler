@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "ninja-of-the-hand",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

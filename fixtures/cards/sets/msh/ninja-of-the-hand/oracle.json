@@ -1,0 +1,24 @@
+{
+  "oracleKey": "Ninja of the Hand",
+  "name": "Ninja of the Hand",
+  "manaCost": "{2}{B}",
+  "cmc": 3.0,
+  "typeLine": "Creature — Human Ninja Villain",
+  "oracleText": "Deathtouch\nPower-up — {4}{B}: Each opponent discards a card. Put a +1/+1 counter on this creature. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Power-up",
+    "Deathtouch"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

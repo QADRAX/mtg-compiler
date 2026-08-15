@@ -1,0 +1,86 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Training Regimen",
+  "name": "Training Regimen",
+  "layout": "normal",
+  "typeLine": "Enchantment",
+  "colorIdentity": [
+    "G"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{G}",
+      "costs": {
+        "manaCost": "{3}{G}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Training Regimen",
+          "supertypes": [],
+          "types": [
+            "enchantment"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "grant_keyword",
+                "keyword": "trample",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "Creatures you control with +1/+1 counters on them"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "begin_combat",
+              "player": "you"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "target",
+                  "filter": {
+                    "types": [
+                      "creature"
+                    ],
+                    "controller": "you"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Frozen in Ice",
+  "name": "Frozen in Ice",
+  "manaCost": "{2}{U}",
+  "cmc": 3.0,
+  "typeLine": "Enchantment — Aura",
+  "oracleText": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature loses all abilities and can't become untapped.",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Enchant"
+  ],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

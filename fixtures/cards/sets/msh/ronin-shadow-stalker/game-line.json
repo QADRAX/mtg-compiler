@@ -1,0 +1,88 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Ronin, Shadow Stalker",
+  "name": "Ronin, Shadow Stalker",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Rogue Hero",
+  "colorIdentity": [
+    "B"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{B}",
+      "costs": {
+        "manaCost": "{2}{B}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Ronin, Shadow Stalker",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Rogue",
+            "Hero"
+          ],
+          "power": "3",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "extra": [
+                "Pay 2 life"
+              ]
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "2 any_one",
+                "spendOnly": "cast Equipment spells or activate equip abilities"
+              }
+            ],
+            "timing": "Activate only once each turn"
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true,
+              "extra": [
+                "Sacrifice an Equipment attached to Ronin"
+              ]
+            },
+            "effects": [
+              {
+                "kind": "pump",
+                "power": -4,
+                "toughness": -4,
+                "filter": "Target creature",
+                "untilEndOfTurn": true
+              }
+            ],
+            "timing": "Activate only as a sorcery"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

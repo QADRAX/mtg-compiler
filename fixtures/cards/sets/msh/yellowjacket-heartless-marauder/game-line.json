@@ -54,15 +54,29 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb_other_villain"
+              "event": "etb",
+              "filter": {
+                "subtypes": [
+                  "Villain"
+                ],
+                "controller": "you",
+                "another": true
+              }
             },
             "effects": [
+              {
+                "kind": "pump",
+                "power": 1,
+                "toughness": 0,
+                "filter": "Yellowjacket",
+                "untilEndOfTurn": true
+              },
               {
                 "kind": "grant_keyword",
                 "keyword": "lifelink",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "Yellowjacket gets +1/+0 and"
+                  "youAndOther": "Yellowjacket"
                 }
               }
             ]

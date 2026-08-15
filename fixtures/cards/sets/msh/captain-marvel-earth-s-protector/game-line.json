@@ -1,0 +1,120 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Captain Marvel, Earth's Protector",
+  "name": "Captain Marvel, Earth's Protector",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Kree Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Flying",
+    "Power-up",
+    "Lifelink",
+    "Flash"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{W}{W}",
+      "costs": {
+        "manaCost": "{3}{W}{W}",
+        "manaValue": 5.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Captain Marvel, Earth's Protector",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Kree",
+            "Hero"
+          ],
+          "power": "5",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Flying",
+            "Power-up",
+            "Lifelink",
+            "Flash"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flash"
+          },
+          {
+            "kind": "keyword_abilities",
+            "keywords": [
+              "flying",
+              "lifelink"
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{5}{W}{W}"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Captain Marvel"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              },
+              {
+                "kind": "put_counters",
+                "counter": "indestructible",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Captain Marvel"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            },
+            "oracleSnippet": "Power-up — {5}{W}{W}: Put a +1/+1 counter and an indestructible counter on Captain Marvel."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "taskmaster-mercenary-mimic",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

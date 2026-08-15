@@ -1,13 +1,15 @@
 //! Generic `{costs}: effects` activated abilities (fallback after specific patterns).
 
+use crate::compile::ability_word::split_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, ActivationCosts, Effect};
 
 /// Parses a generic activated ability with typed costs and best-effort effects.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
-    let colon = stripped.find(':')?;
-    let before = stripped[..colon].trim();
-    let after = stripped[colon + 1..].trim();
+    let (ability_name, body) = split_ability_word(stripped);
+    let colon = body.find(':')?;
+    let before = body[..colon].trim();
+    let after = body[colon + 1..].trim();
     if after.is_empty() || !looks_like_cost(before) {
         return None;
     }
@@ -17,14 +19,14 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     Some(PatternMatch::abilities(
         "",
         vec![Ability::ActivatedAbility {
-            name: None,
+            name: ability_name,
             costs: Some(costs),
             effects: Some(effects),
             tags: None,
             limits: None,
             oracle_snippet: None,
             timing,
-                    oracle_paragraph: None,
+            oracle_paragraph: None,
         }],
     ))
 }
@@ -51,6 +53,7 @@ fn looks_like_cost(before: &str) -> bool {
         || lower.contains("{t}")
         || lower.starts_with("discard ")
         || lower.starts_with("sacrifice ")
+        || lower.starts_with("pay ")
 }
 
 fn is_mana_chunk(s: &str) -> bool {
@@ -122,6 +125,7 @@ fn parse_effects(text: &str) -> Vec<Effect> {
             return vec![Effect::AddMana {
                 mana,
                 spend_only: None,
+                cant_spend_to: None,
             }];
         }
     }

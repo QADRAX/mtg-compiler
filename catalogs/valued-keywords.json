@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0",
+  "notes": "Valued keyword emit templates. `{n}` is replaced by the numeric suffix. Use `{{n}}` in JSON so the printed form is `{N}` (e.g. Ward {2}).",
+  "templates": {
+    "ward": "Ward {{n}}",
+    "crew": "Crew {n}",
+    "cycling": "Cycling {{n}}",
+    "landcycling": "Landcycling {{n}}",
+    "basic_landcycling": "Basic landcycling {{n}}",
+    "typecycling": "Typecycling {{n}}"
+  }
+}

@@ -2,12 +2,12 @@
 
 use crate::compile::ability_word::split_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect, Restriction, TriggerEvent};
+use crate::ir::{Ability, Effect, ObjectFilter, Restriction, TriggerEvent};
 
 /// Parses unmatched triggered abilities into a typed frame + best-effort effects.
 pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
     let (ability_name, body_src) = split_ability_word(stripped);
-    let (body, once_per_turn) = strip_once_per_turn(body_src);
+    let (body, once_restriction) = strip_once_per_turn(body_src);
     let lower = body.to_ascii_lowercase();
     let when = if lower.starts_with("whenever ") {
         classify_trigger(
@@ -43,10 +43,9 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     };
 
     let effects = payoff_effects(&body);
-    let restrictions = if once_per_turn {
-        vec![Restriction::OncePerTurn]
-    } else {
-        vec![]
+    let restrictions = match once_restriction {
+        Some(r) => vec![r],
+        None => vec![],
     };
     Some(PatternMatch::abilities(
         "",
@@ -72,18 +71,342 @@ fn classify_trigger(lower_after: &str, orig_after: &str, card_name: &str) -> Tri
     let chunk = lower_after[..stop].trim();
     let orig_chunk = orig_after[..orig_after.len().min(stop)].trim();
 
-    if let Some(ev) = named_trigger(chunk) {
-        return TriggerEvent::named(ev);
-    }
     if let Some((ev, subject)) = self_named_trigger(chunk, orig_chunk, card_name) {
         return TriggerEvent {
             event: ev.into(),
             player: None,
             filter: None,
+            target_filter: None,
             text: Some(subject),
+            counter: None,
         };
     }
+    if let Some(ev) = parametric_trigger(chunk, orig_chunk) {
+        return ev;
+    }
+    if let Some(ev) = named_trigger(chunk) {
+        return TriggerEvent::named(ev);
+    }
     TriggerEvent::raw(orig_chunk)
+}
+
+/// Type/subtype/controller-parametric board & spell triggers.
+fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerEvent> {
+    // you put a +1/+1 counter on …
+    if let Some(rest) = chunk.strip_prefix("you put a ") {
+        if let Some((counter, on)) = rest.split_once(" counter on ") {
+            let filter = parse_trigger_np(on, orig_after_suffix(orig_chunk, " counter on "))?;
+            return Some(TriggerEvent::put_counter(counter.trim(), filter));
+        }
+    }
+
+    // you cast a … spell
+    if let Some(rest) = chunk.strip_prefix("you cast a ") {
+        if let Some(kind) = rest.strip_suffix(" spell") {
+            if kind == "noncreature" {
+                return Some(TriggerEvent::named("cast_noncreature_spell"));
+            }
+            let filter = kind_word_to_filter(kind, orig_kind_word(orig_chunk, kind))?;
+            return Some(TriggerEvent::filtered("cast_spell", filter));
+        }
+    }
+
+    // … deal damage to a player
+    if let Some(subj) = chunk.strip_suffix(" deal damage to a player") {
+        let filter = parse_trigger_np(subj, orig_subject(orig_chunk, " deal damage to a player"))?;
+        return Some(TriggerEvent {
+            event: "deal_damage".into(),
+            player: Some("any".into()),
+            filter: Some(filter),
+            target_filter: None,
+            text: None,
+            counter: None,
+        });
+    }
+
+    // … attack a player
+    if let Some(subj) = chunk.strip_suffix(" attack a player") {
+        let filter = parse_trigger_np(subj, orig_subject(orig_chunk, " attack a player"))?;
+        return Some(TriggerEvent {
+            event: "attacks".into(),
+            player: Some("any".into()),
+            filter: Some(filter),
+            target_filter: None,
+            text: None,
+            counter: None,
+        });
+    }
+
+    // … attacks (board subject; not “attacks alone”)
+    if let Some(subj) = chunk.strip_suffix(" attacks") {
+        if !subj.ends_with(" alone") && !subj.starts_with("this ") && subj != "equipped creature"
+        {
+            let filter = parse_trigger_np(subj, orig_subject(orig_chunk, " attacks"))?;
+            return Some(TriggerEvent::filtered("attacks", filter));
+        }
+    }
+
+    // … enters / dies (not self “this …”)
+    for (suf, event) in [(" enters", "etb"), (" dies", "dies")] {
+        if let Some(subj) = chunk.strip_suffix(suf) {
+            if subj.starts_with("this ") {
+                continue;
+            }
+            // land you control enters → parametric etb (was landfall alias)
+            let filter = parse_trigger_np(subj, orig_subject(orig_chunk, suf))?;
+            return Some(TriggerEvent::filtered(event, filter));
+        }
+    }
+
+    // you cast … that targets …
+    if let Some(rest) = chunk.strip_prefix("you cast ") {
+        if let Some((spell_l, target_l)) = rest.split_once(" that targets ") {
+            let spell = parse_cast_spell_filter(spell_l, orig_chunk)?;
+            let target = parse_trigger_np(target_l, orig_after_suffix(orig_chunk, " that targets "))?;
+            return Some(TriggerEvent::cast_spell_targeting(spell, target));
+        }
+    }
+
+    None
+}
+
+fn parse_cast_spell_filter(spell_l: &str, orig_chunk: &str) -> Option<Option<ObjectFilter>> {
+    let spell_l = spell_l.trim();
+    if spell_l == "a spell" || spell_l == "spell" {
+        return Some(None);
+    }
+    let rest = spell_l
+        .strip_prefix("an ")
+        .or_else(|| spell_l.strip_prefix("a "))
+        .unwrap_or(spell_l);
+    let kind = rest.strip_suffix(" spell")?.trim();
+    if kind == "noncreature" {
+        return Some(Some(ObjectFilter {
+            not_types: vec!["creature".into()],
+            ..Default::default()
+        }));
+    }
+    if kind == "instant or sorcery" {
+        return Some(Some(ObjectFilter {
+            types: vec!["instant".into(), "sorcery".into()],
+            ..Default::default()
+        }));
+    }
+    let orig_kind = orig_kind_word(orig_chunk, kind);
+    Some(Some(kind_word_to_filter(kind, orig_kind)?))
+}
+
+fn orig_subject<'a>(orig_chunk: &'a str, suffix_lower: &str) -> &'a str {
+    let l = orig_chunk.to_ascii_lowercase();
+    if let Some(idx) = l.rfind(suffix_lower) {
+        orig_chunk[..idx].trim()
+    } else {
+        orig_chunk
+    }
+}
+
+fn orig_after_suffix<'a>(orig_chunk: &'a str, marker: &str) -> &'a str {
+    let l = orig_chunk.to_ascii_lowercase();
+    if let Some(idx) = l.find(marker) {
+        orig_chunk[idx + marker.len()..].trim()
+    } else {
+        orig_chunk
+    }
+}
+
+fn orig_kind_word(orig_chunk: &str, kind_lower: &str) -> String {
+    let l = orig_chunk.to_ascii_lowercase();
+    if let Some(idx) = l.find("you cast a ") {
+        let after = &orig_chunk[idx + "you cast a ".len()..];
+        let al = after.to_ascii_lowercase();
+        if let Some(end) = al.find(" spell") {
+            return after[..end].trim().to_string();
+        }
+    }
+    kind_lower.to_string()
+}
+
+fn kind_word_to_filter(kind_lower: &str, orig_kind: String) -> Option<ObjectFilter> {
+    let mut f = ObjectFilter::default();
+    if is_card_type(kind_lower) {
+        f.types.push(kind_lower.to_string());
+    } else {
+        // Prefer printed casing for subtypes (Villain, Hero, …).
+        let printed = if orig_kind.is_empty() {
+            title_case_word(kind_lower)
+        } else {
+            orig_kind
+        };
+        f.subtypes.push(printed);
+    }
+    Some(f)
+}
+
+pub(crate) fn parse_trigger_np(lower: &str, orig: &str) -> Option<ObjectFilter> {
+    let mut s = lower.trim();
+    let mut o = orig.trim();
+    let mut f = ObjectFilter::default();
+
+    if let Some(r) = s.strip_prefix("another ") {
+        f.another = true;
+        s = r;
+        o = o.strip_prefix("another ").or_else(|| o.strip_prefix("Another ")).unwrap_or(o).trim();
+    }
+    if let Some(r) = s.strip_prefix("nontoken ") {
+        f.nontoken = true;
+        s = r;
+        o = o
+            .strip_prefix("nontoken ")
+            .or_else(|| o.strip_prefix("Nontoken "))
+            .unwrap_or(o)
+            .trim();
+    }
+    if let Some(r) = s.strip_prefix("one or more ") {
+        f.quantity = Some("one_or_more".into());
+        s = r;
+        o = o
+            .strip_prefix("one or more ")
+            .or_else(|| o.strip_prefix("One or more "))
+            .unwrap_or(o)
+            .trim();
+    } else if let Some(r) = s.strip_prefix("an ") {
+        s = r;
+        o = o.strip_prefix("an ").or_else(|| o.strip_prefix("An ")).unwrap_or(o).trim();
+    } else if let Some(r) = s.strip_prefix("a ") {
+        s = r;
+        o = o.strip_prefix("a ").or_else(|| o.strip_prefix("A ")).unwrap_or(o).trim();
+    }
+
+    for st in ["attacking", "equipped"] {
+        let pref = format!("{st} ");
+        if let Some(r) = s.strip_prefix(&pref) {
+            f.status.push(st.to_string());
+            s = r;
+            let olen = pref.len();
+            if o.len() >= olen {
+                o = o[olen..].trim();
+            }
+        }
+    }
+
+    // Trailing `with flying` / `with deathtouch` (after optional you control).
+    if let Some((head, withs)) = s.rsplit_once(" with ") {
+        let kws: Vec<String> = withs
+            .split(" and ")
+            .map(|k| k.trim().replace(' ', "_"))
+            .filter(|k| !k.is_empty() && !k.contains(','))
+            .collect();
+        if kws.is_empty() || kws.len() > 4 {
+            return None;
+        }
+        f.keywords = kws;
+        s = head.trim();
+        if let Some((oh, _)) = o.to_ascii_lowercase().rsplit_once(" with ") {
+            let end = oh.len().min(o.len());
+            o = o[..end].trim();
+        }
+    }
+
+    if let Some(r) = s.strip_suffix(" you control") {
+        f.controller = Some("you".into());
+        s = r.trim();
+        o = o
+            .strip_suffix(" you control")
+            .or_else(|| o.strip_suffix(" You control"))
+            .unwrap_or(o)
+            .trim();
+    }
+
+    if s.is_empty() {
+        return None;
+    }
+
+    if s.contains(',') {
+        return None;
+    }
+
+    // `artifact or land` / `instant or sorcery` (OR of card types)
+    if s.contains(" or ") {
+        let parts: Vec<&str> = s.split(" or ").map(str::trim).collect();
+        if parts.len() == 2 && parts.iter().all(|p| is_card_type(p)) {
+            f.types = parts.iter().map(|p| (*p).to_string()).collect();
+            return Some(f);
+        }
+        return None;
+    }
+
+    if s == "nonland permanent" || s == "nonland permanents" {
+        f.types.push("permanent".into());
+        f.not_types.push("land".into());
+        return Some(f);
+    }
+
+    let (canon, printed) = normalize_head(s, o)?;
+    if is_card_type(&canon) {
+        f.types.push(canon);
+    } else {
+        f.subtypes.push(printed);
+    }
+    Some(f)
+}
+
+fn normalize_head(lower: &str, orig: &str) -> Option<(String, String)> {
+    let lower = lower.trim();
+    let orig = orig.trim();
+    // Plural → singular canon for IR; emit re-pluralizes via quantity.
+    let (canon, is_type) = match lower {
+        "creatures" | "creature" => ("creature".into(), true),
+        "artifacts" | "artifact" => ("artifact".into(), true),
+        "enchantments" | "enchantment" => ("enchantment".into(), true),
+        "lands" | "land" => ("land".into(), true),
+        "permanents" | "permanent" => ("permanent".into(), true),
+        "vehicles" | "vehicle" => ("vehicle".into(), true),
+        "heroes" | "hero" => ("Hero".into(), false),
+        "villains" | "villain" => ("Villain".into(), false),
+        "merfolk" => ("Merfolk".into(), false),
+        other if is_card_type(other) => (other.to_string(), true),
+        other => {
+            let printed = if !orig.is_empty() && orig.split_whitespace().count() == 1 {
+                if orig.chars().next().is_some_and(|c| c.is_uppercase()) {
+                    orig.to_string()
+                } else {
+                    title_case_word(other)
+                }
+            } else {
+                title_case_word(other)
+            };
+            (printed, false)
+        }
+    };
+    if is_type {
+        Some((canon.clone(), canon))
+    } else {
+        Some((canon.clone(), canon))
+    }
+}
+
+fn title_case_word(s: &str) -> String {
+    let mut c = s.chars();
+    match c.next() {
+        Some(f) => f.to_ascii_uppercase().to_string() + c.as_str(),
+        None => String::new(),
+    }
+}
+
+fn is_card_type(s: &str) -> bool {
+    matches!(
+        s,
+        "creature"
+            | "artifact"
+            | "enchantment"
+            | "land"
+            | "planeswalker"
+            | "battle"
+            | "permanent"
+            | "vehicle"
+            | "instant"
+            | "sorcery"
+    )
 }
 
 fn named_trigger(chunk: &str) -> Option<&'static str> {
@@ -108,12 +431,6 @@ fn named_trigger(chunk: &str) -> Option<&'static str> {
     // P0 — common board events
     if chunk == "a creature you control attacks alone" {
         return Some("attacks_alone");
-    }
-    if chunk == "another villain you control enters" {
-        return Some("etb_other_villain");
-    }
-    if chunk == "a villain you control enters" {
-        return Some("etb_villain");
     }
     if chunk == "you cast a noncreature spell" {
         return Some("cast_noncreature_spell");
@@ -149,61 +466,19 @@ fn named_trigger(chunk: &str) -> Option<&'static str> {
     if chunk == "enchanted creature attacks or blocks" {
         return Some("enchanted_attacks_or_blocks");
     }
-    if chunk == "you cast a spell that targets a creature you control" {
-        return Some("cast_spell_targeting_creature_you_control");
-    }
 
-    // Extra stable P1 from MSH frequency
-    if chunk == "another creature you control enters" {
-        return Some("etb_other_creature");
-    }
-    if chunk == "a creature you control enters" {
-        return Some("etb_creature_you_control");
-    }
-    if chunk == "an artifact you control enters" {
-        return Some("etb_artifact_you_control");
-    }
-    if chunk == "another artifact you control enters" {
-        return Some("etb_other_artifact");
-    }
-    if chunk == "a villain you control dies" {
-        return Some("dies_villain");
-    }
+    // Stable non-parametric leftovers
     if chunk == "you discard a card" {
         return Some("you_discard_a_card");
-    }
-    if chunk == "you cast a villain spell" {
-        return Some("cast_villain_spell");
-    }
-    if chunk == "landfall" || chunk == "a land you control enters" {
-        return Some("landfall");
-    }
-    if chunk == "one or more merfolk you control attack a player" {
-        return Some("merfolk_attack_player");
     }
     if chunk == "a creature you control becomes tapped during your turn" {
         return Some("creature_tapped_during_your_turn");
     }
-    if chunk == "an equipment you control enters" {
-        return Some("etb_equipment_you_control");
-    }
-    if chunk == "an attacking creature you control dies" {
-        return Some("dies_attacking_creature_you_control");
-    }
-    if chunk == "an equipped creature you control attacks" {
-        return Some("equipped_creature_you_control_attacks");
-    }
-    if chunk == "you put a +1/+1 counter on another creature" {
-        return Some("put_p1p1_on_other_creature");
-    }
-    if chunk == "you put a +1/+1 counter on a creature" {
-        return Some("put_p1p1_on_a_creature");
+    if chunk == "one or more creatures you control become tapped" {
+        return Some("creatures_you_control_become_tapped");
     }
     if chunk == "a player or permanent becomes the target of an ability you control" {
         return Some("ability_targets_player_or_permanent");
-    }
-    if chunk == "one or more heroes you control deal damage to a player" {
-        return Some("heroes_deal_damage_to_player");
     }
     if chunk == "another nonland permanent you control is returned to its owner's hand" {
         return Some("other_nonland_returned_to_hand");
@@ -218,6 +493,14 @@ fn self_named_trigger(
     chunk_orig: &str,
     card_name: &str,
 ) -> Option<(&'static str, String)> {
+    let prefix = "a player casts a spell that targets ";
+    if let Some(subj_l) = chunk_lower.strip_prefix(prefix) {
+        let subj_l = subj_l.trim();
+        if name_matches_subject(subj_l, card_name) {
+            let orig = chunk_orig.get(prefix.len()..).unwrap_or(subj_l).trim();
+            return Some(("cast_spell_targeting_named", orig.to_string()));
+        }
+    }
     let suffixes: &[(&str, &str)] = &[
         (" becomes tapped to pay a teamwork cost", "tapped_teamwork_named"),
         (" enters or attacks", "etb_or_attacks_named"),
@@ -272,15 +555,24 @@ fn name_matches_subject(subject_lower: &str, card_name: &str) -> bool {
     false
 }
 
-fn strip_once_per_turn(s: &str) -> (String, bool) {
+fn strip_once_per_turn(s: &str) -> (String, Option<Restriction>) {
     let lower = s.to_ascii_lowercase();
-    const PHRASE: &str = "this ability triggers only once each turn";
-    if let Some(idx) = lower.rfind(PHRASE) {
-        let head = s[..idx].trim().trim_end_matches('.').trim().to_string();
-        (head, true)
-    } else {
-        (s.to_string(), false)
+    for (phrase, r) in [
+        (
+            "this ability triggers only once each turn",
+            Restriction::OncePerTurn,
+        ),
+        (
+            "do this only once each turn",
+            Restriction::DoThisOnlyOncePerTurn,
+        ),
+    ] {
+        if let Some(idx) = lower.rfind(phrase) {
+            let head = s[..idx].trim().trim_end_matches('.').trim().to_string();
+            return (head, Some(r));
+        }
     }
+    (s.to_string(), None)
 }
 
 fn payoff_effects(body: &str) -> Vec<Effect> {

@@ -1,0 +1,77 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Ghost, Spectral Saboteur",
+  "name": "Ghost, Spectral Saboteur",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Rogue Villain",
+  "colorIdentity": [
+    "B",
+    "U"
+  ],
+  "keywords": [
+    "Intangibility",
+    "Flash"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{U/B}",
+      "costs": {
+        "manaCost": "{2}{U/B}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Ghost, Spectral Saboteur",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Rogue",
+            "Villain"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B",
+            "U"
+          ],
+          "keywords": [
+            "Intangibility",
+            "Flash"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flash"
+          },
+          {
+            "kind": "static_ability",
+            "name": "Intangibility",
+            "effects": [
+              {
+                "kind": "cant_be_blocked",
+                "subject": "Ghost"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

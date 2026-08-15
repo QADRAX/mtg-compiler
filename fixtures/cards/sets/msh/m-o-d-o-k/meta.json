@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "m-o-d-o-k",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

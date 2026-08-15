@@ -1,0 +1,70 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Cruel Alliance",
+  "name": "Cruel Alliance",
+  "layout": "normal",
+  "typeLine": "Sorcery",
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Teamwork"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{B}",
+      "costs": {
+        "manaCost": "{2}{B}",
+        "manaValue": 3.0,
+        "additional": {
+          "kind": "teamwork",
+          "power": 2
+        }
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Cruel Alliance",
+          "supertypes": [],
+          "types": [
+            "sorcery"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Teamwork"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "exile",
+                "filter": "target creature with mana value 3 or less"
+              },
+              {
+                "kind": "teamwork_instead",
+                "text": "If this spell was cast using teamwork, instead exile target creature and you gain 3 life"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

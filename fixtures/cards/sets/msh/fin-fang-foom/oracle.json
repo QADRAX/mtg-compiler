@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Fin Fang Foom",
+  "name": "Fin Fang Foom",
+  "manaCost": "{2}{R}{R}",
+  "cmc": 4.0,
+  "typeLine": "Legendary Creature — Alien Dragon Villain",
+  "oracleText": "Flying\nWhenever you cast an instant or sorcery spell that targets an artifact or land, copy that spell. You may choose new targets for the copy. Put two +1/+1 counters on Fin Fang Foom.",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "power": "3",
+  "toughness": "5",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

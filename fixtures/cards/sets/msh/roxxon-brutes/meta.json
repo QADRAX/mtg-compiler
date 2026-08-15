@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "roxxon-brutes",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

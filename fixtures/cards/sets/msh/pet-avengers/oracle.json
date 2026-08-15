@@ -1,0 +1,24 @@
+{
+  "oracleKey": "Pet Avengers",
+  "name": "Pet Avengers",
+  "manaCost": "{3}{G}",
+  "cmc": 4.0,
+  "typeLine": "Creature — Dragon Cat Dog Bird Frog Hero",
+  "oracleText": "Reach\nPower-up — {6}{G}: Put a +1/+1 counter on this creature and create a 3/2 white Hero creature token with vigilance. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Power-up",
+    "Reach"
+  ],
+  "power": "4",
+  "toughness": "4",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

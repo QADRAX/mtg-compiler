@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "war-machine-legacy-of-iron",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

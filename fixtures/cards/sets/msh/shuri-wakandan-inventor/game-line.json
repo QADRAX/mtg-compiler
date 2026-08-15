@@ -1,0 +1,77 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Shuri, Wakandan Inventor",
+  "name": "Shuri, Wakandan Inventor",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Artificer Hero",
+  "colorIdentity": [
+    "U"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{U}",
+      "costs": {
+        "manaCost": "{1}{U}",
+        "manaValue": 2.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Shuri, Wakandan Inventor",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Artificer",
+            "Hero"
+          ],
+          "power": "2",
+          "toughness": "1",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "spells_cost_less",
+                "spells": "Artifact spells you cast",
+                "amount": "{1}"
+              }
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{1}",
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "becomes_copy",
+                "text": "Target artifact you control becomes a copy of a second target artifact you control until end of turn, except it isn't legendary"
+              }
+            ],
+            "timing": "Activate only as a sorcery"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

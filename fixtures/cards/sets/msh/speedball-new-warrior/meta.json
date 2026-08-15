@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "speedball-new-warrior",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

@@ -1,0 +1,95 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Ninja of the Hand",
+  "name": "Ninja of the Hand",
+  "layout": "normal",
+  "typeLine": "Creature — Human Ninja Villain",
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Power-up",
+    "Deathtouch"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{B}",
+      "costs": {
+        "manaCost": "{2}{B}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Ninja of the Hand",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Ninja",
+            "Villain"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Power-up",
+            "Deathtouch"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "deathtouch"
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{4}{B}"
+            },
+            "effects": [
+              {
+                "kind": "discard",
+                "amount": 1,
+                "who": "each opponent"
+              },
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "this"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            },
+            "oracleSnippet": "Power-up — {4}{B}: Each opponent discards a card. Put a +1/+1 counter on this creature."
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

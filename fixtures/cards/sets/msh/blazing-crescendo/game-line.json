@@ -1,0 +1,72 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Blazing Crescendo",
+  "name": "Blazing Crescendo",
+  "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "R"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{R}",
+      "costs": {
+        "manaCost": "{1}{R}",
+        "manaValue": 2.0
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Blazing Crescendo",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "pump",
+                "power": 3,
+                "toughness": 1,
+                "filter": "Target creature",
+                "untilEndOfTurn": true
+              }
+            ]
+          },
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "exile",
+                "filter": "the top card of your library"
+              },
+              {
+                "kind": "may_play_that_card",
+                "untilEndOfYourNextTurn": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

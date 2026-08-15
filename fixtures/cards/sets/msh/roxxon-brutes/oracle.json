@@ -1,0 +1,27 @@
+{
+  "oracleKey": "Roxxon Brutes",
+  "name": "Roxxon Brutes",
+  "manaCost": "{4}{B}",
+  "cmc": 5.0,
+  "typeLine": "Creature — Human Berserker Villain",
+  "oracleText": "Menace (This creature can't be blocked except by two or more creatures.)\nWhenever you draw your second card each turn, put a +1/+1 counter on target creature.\nBasic landcycling {2} ({2}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.)",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Landcycling",
+    "Menace",
+    "Basic landcycling",
+    "Typecycling",
+    "Cycling"
+  ],
+  "power": "4",
+  "toughness": "4",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

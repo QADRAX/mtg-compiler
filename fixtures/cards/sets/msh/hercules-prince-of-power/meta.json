@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "hercules-prince-of-power",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

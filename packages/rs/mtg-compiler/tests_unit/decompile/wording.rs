@@ -1,5 +1,8 @@
 ﻿use super::*;
-use crate::ir::{AsPermanent, ObjectState, Quantity};
+use crate::ir::{
+    AsPermanent, Count, EffectTo, ObjectFilter, ObjectRef, ObjectState, Quantity, TriggerEvent,
+};
+use super::effects::emit_effect;
 
 fn alien_effects() -> Vec<Effect> {
     let bp = AsPermanent::token(
@@ -103,6 +106,7 @@ fn emits_tap_add_white() {
         effects: Some(vec![Effect::AddMana {
             mana: "{W}".into(),
             spend_only: None,
+            cant_spend_to: None,
         }]),
         tags: None,
         limits: None,
@@ -333,29 +337,149 @@ fn emits_equip_and_enters_tapped() {
 }
 
 #[test]
-fn emits_damage_any_target() {
-    let name = "Lightning Strike";
+fn emits_landfall_put_counters_and() {
+    let types = vec!["enchantment".into()];
     let ctx = EmitCtx {
-        source_types: &[],
+        source_types: &types,
         source_supertypes: &[],
-        source_subtypes: &[],
-        source_name: Some(name),
+        source_subtypes: &["Plan".into()],
+        source_name: None,
     };
-    let a = Ability::SpellAbility {
-        effects: Some(vec![Effect::Damage {
-            amount: 3,
-            targets: vec![Target::Target {
-                filter: crate::ir::TargetFilter::any_target(),
-            }],
-            recipients: vec![],
-            dealer: None,
-        }]),
+    let a = Ability::TriggeredAbility {
+        name: Some("Landfall".into()),
+        when: Some(crate::ir::TriggerEvent::filtered(
+            "etb",
+            ObjectFilter {
+                types: vec!["land".into()],
+                controller: Some("you".into()),
+                ..Default::default()
+            },
+        )),
+        effects: vec![
+            Effect::put_n_counters("+1/+1", ObjectRef::target_creature_you_control(), 1),
+            Effect::put_n_counters("plan", ObjectRef::this(), 1),
+        ],
+        condition: None,
+        restrictions: vec![],
         modal: None,
+        limits: None,
         oracle_paragraph: None,
     };
     assert_eq!(
         emit_ability(&a, &ctx).as_deref(),
-        Some("Lightning Strike deals 3 damage to any target.")
+        Some(
+            "Landfall — Whenever a land you control enters, put a +1/+1 counter on target creature you control and a plan counter on this enchantment."
+        )
+    );
+}
+
+#[test]
+fn emits_creatures_become_tapped_draw_discard_put() {
+    let types = vec!["enchantment".into()];
+    let ctx = EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+        source_subtypes: &["Plan".into()],
+        source_name: None,
+    };
+    let a = Ability::TriggeredAbility {
+        name: None,
+        when: Some(crate::ir::TriggerEvent::named(
+            "creatures_you_control_become_tapped",
+        )),
+        effects: vec![
+            Effect::DrawCards { amount: 1 },
+            Effect::Discard {
+                amount: 1,
+                your_hand: false,
+                who: None,
+            },
+            Effect::put_n_counters("plan", ObjectRef::this(), 1),
+        ],
+        condition: None,
+        restrictions: vec![],
+        modal: None,
+        limits: None,
+        oracle_paragraph: None,
+    };
+    assert_eq!(
+        emit_ability(&a, &ctx).as_deref(),
+        Some(
+            "Whenever one or more creatures you control become tapped, draw a card, then discard a card and put a plan counter on this enchantment."
+        )
+    );
+}
+
+#[test]
+fn emits_parametric_villain_etb() {
+    let ctx = EmitCtx::default();
+    let when = TriggerEvent::filtered(
+        "etb",
+        ObjectFilter {
+            subtypes: vec!["Villain".into()],
+            controller: Some("you".into()),
+            another: true,
+            ..Default::default()
+        },
+    );
+    assert_eq!(
+        emit_trigger_event(&when, &ctx).as_deref(),
+        Some("Whenever another Villain you control enters, ")
+    );
+}
+
+#[test]
+fn emits_parametric_put_counter() {
+    let ctx = EmitCtx::default();
+    let when = TriggerEvent::put_counter(
+        "+1/+1",
+        ObjectFilter {
+            types: vec!["creature".into()],
+            another: true,
+            ..Default::default()
+        },
+    );
+    assert_eq!(
+        emit_trigger_event(&when, &ctx).as_deref(),
+        Some("Whenever you put a +1/+1 counter on another creature, ")
+    );
+}
+
+#[test]
+fn emits_cast_spell_targeting_creature_you_control() {
+    let ctx = EmitCtx::default();
+    let when = TriggerEvent::cast_spell_targeting(
+        None,
+        ObjectFilter {
+            types: vec!["creature".into()],
+            controller: Some("you".into()),
+            ..Default::default()
+        },
+    );
+    assert_eq!(
+        emit_trigger_event(&when, &ctx).as_deref(),
+        Some("Whenever you cast a spell that targets a creature you control, ")
+    );
+}
+
+#[test]
+fn emits_instant_sorcery_targeting_artifact_or_land() {
+    let ctx = EmitCtx::default();
+    let when = TriggerEvent::cast_spell_targeting(
+        Some(ObjectFilter {
+            types: vec!["instant".into(), "sorcery".into()],
+            ..Default::default()
+        }),
+        ObjectFilter {
+            types: vec!["artifact".into(), "land".into()],
+            ..Default::default()
+        },
+    );
+    assert_eq!(
+        emit_trigger_event(&when, &ctx).as_deref(),
+        Some(
+            "Whenever you cast an instant or sorcery spell that targets an artifact or land, "
+        )
     );
 }
 

@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "fin-fang-foom",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

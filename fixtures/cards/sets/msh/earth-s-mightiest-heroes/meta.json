@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "earth-s-mightiest-heroes",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

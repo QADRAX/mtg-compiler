@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "ghost-spectral-saboteur",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

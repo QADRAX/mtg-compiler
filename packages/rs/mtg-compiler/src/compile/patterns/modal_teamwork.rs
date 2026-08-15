@@ -116,7 +116,16 @@ fn trigger_when(lower: &str, raw: &str, card_name: &str) -> Option<TriggerEvent>
         return Some(TriggerEvent::named("cast_noncreature_spell"));
     }
     if header.contains("whenever another nontoken hero you control enters") {
-        return Some(TriggerEvent::named("etb_other_nontoken_hero"));
+        return Some(TriggerEvent::filtered(
+            "etb",
+            crate::ir::ObjectFilter {
+                subtypes: vec!["Hero".into()],
+                controller: Some("you".into()),
+                another: true,
+                nontoken: true,
+                ..Default::default()
+            },
+        ));
     }
     if header.contains("becomes tapped") {
         return Some(TriggerEvent::named("becomes_tapped"));
@@ -179,7 +188,9 @@ fn named_etb_modal(header_lower: &str, header_orig: &str, card_name: &str) -> Op
         event: "etb_named".into(),
         player: None,
         filter: None,
+        target_filter: None,
         text: Some(subj),
+        counter: None,
     })
 }
 

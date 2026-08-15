@@ -53,7 +53,15 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "heroes_deal_damage_to_player"
+              "event": "deal_damage",
+              "player": "any",
+              "filter": {
+                "subtypes": [
+                  "Hero"
+                ],
+                "controller": "you",
+                "quantity": "one_or_more"
+              }
             },
             "effects": [
               {

@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Bullseye, Death Dealer",
+  "name": "Bullseye, Death Dealer",
+  "manaCost": "{2}{B/R}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Human Assassin Villain",
+  "oracleText": "When Bullseye enters, you may sacrifice an artifact or discard a nonland card. When you do, Bullseye deals 2 damage to any target.\n{3}, {T}, Sacrifice an artifact or discard a nonland card: Bullseye deals 2 damage to any target.",
+  "colors": [
+    "B",
+    "R"
+  ],
+  "colorIdentity": [
+    "B",
+    "R"
+  ],
+  "keywords": [],
+  "power": "2",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

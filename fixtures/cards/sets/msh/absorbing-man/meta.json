@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "absorbing-man",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

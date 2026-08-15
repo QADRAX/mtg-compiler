@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Crimson Operative",
+  "name": "Crimson Operative",
+  "manaCost": "{3}{R}",
+  "cmc": 4.0,
+  "typeLine": "Artifact Creature — Human Villain",
+  "oracleText": "Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nWhen this creature enters, exile the top card of your library. Until the end of your next turn, you may play that card.",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Prowess"
+  ],
+  "power": "3",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

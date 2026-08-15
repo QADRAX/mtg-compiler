@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "scientist-supreme-of-a-i-m",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

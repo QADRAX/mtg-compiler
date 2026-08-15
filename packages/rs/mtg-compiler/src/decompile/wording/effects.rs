@@ -1,0 +1,685 @@
+//! Single-effect emit + effect-part lists.
+
+use crate::ir::{
+    Ability, AsPermanent, Count, Effect, EffectTo, ObjectFilter, ObjectRef, Quantity,
+    Restriction, Target,
+};
+
+use super::keywords::emit_keyword_slug;
+use super::joins::{
+    join_effect_and, join_effect_parts, join_effect_sentences, join_draw_then_discard_and_put,
+    join_may_then_you_do, join_pump_and_gains, join_put_counters_abbreviated_and,
+    join_trigger_sentences, join_you_draw_and_lose, looks_like_and_chain,
+    looks_like_draw_then_discard_and_put, looks_like_may_then_you_do, looks_like_pump_and_gains,
+    looks_like_put_counters_and, looks_like_sentence_chain, looks_like_then_chain,
+    looks_like_you_draw_and_lose,
+};
+use super::util::{
+    capitalize_first, color_phrase, counter_phrase, format_pt, get_verb, have_verb,
+    join_with_list, lowercase_first, must_attack_quote, short_source_name, source_noun,
+};
+use super::EmitCtx;
+
+pub(crate) fn emit_effects_sentence(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
+    if looks_like_may_then_you_do(fx) {
+        return join_may_then_you_do(fx, ctx).map(|s| capitalize_first(&s));
+    }
+    let parts = emit_effect_parts(fx, ctx)?;
+    // Create-then-pump (and similar) preserve oracle "then" joining.
+    if looks_like_put_counters_and(fx) {
+        join_put_counters_abbreviated_and(fx, &parts, ctx).map(|s| capitalize_first(&s))
+    } else if looks_like_draw_then_discard_and_put(fx) {
+        join_draw_then_discard_and_put(&parts).map(|s| capitalize_first(&s))
+    } else if looks_like_pump_and_gains(fx) {
+        join_pump_and_gains(&parts).map(|s| capitalize_first(&s))
+    } else if looks_like_you_draw_and_lose(fx) {
+        join_you_draw_and_lose(fx).map(|s| capitalize_first(&s))
+    } else if looks_like_then_chain(fx) {
+        let joined = join_effect_parts(&parts)?;
+        Some(capitalize_first(&joined))
+    } else if looks_like_and_chain(fx) {
+        let joined = join_effect_and(&parts)?;
+        Some(capitalize_first(&joined))
+    } else if looks_like_sentence_chain(fx) {
+        join_trigger_sentences(&parts).map(|s| capitalize_first(&s))
+    } else {
+        // Spell/activated bodies are usually separate sentences, not "then".
+        join_effect_sentences(&parts)
+    }
+}
+
+pub(crate) fn emit_effect_parts(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<Vec<String>> {
+    let mut parts = Vec::new();
+    let mut i = 0;
+    while i < effects.len() {
+        if let Effect::GrantKeyword { to, .. } = &effects[i] {
+            let mut kws = Vec::new();
+            let subject_to = to.clone();
+            while i < effects.len() {
+                match &effects[i] {
+                    Effect::GrantKeyword { keyword, to: t2 } if t2 == &subject_to => {
+                        let kw = emit_keyword_slug(keyword)
+                            .map(|s| lowercase_first(&s))
+                            .unwrap_or_else(|| keyword.replace('_', " "));
+                        kws.push(kw);
+                        i += 1;
+                    }
+                    _ => break,
+                }
+            }
+            let subject = emit_effect_to(&subject_to)?;
+            let verb = if have_verb(&subject) == "have" {
+                "gain"
+            } else {
+                "gains"
+            };
+            parts.push(format!(
+                "{subject} {verb} {} until end of turn",
+                join_with_list(&kws)
+            ));
+            continue;
+        }
+        parts.push(emit_effect(&effects[i], ctx)?);
+        i += 1;
+    }
+    Some(parts)
+}
+
+pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
+    match e {
+        Effect::CreateToken {
+            text: None,
+            quantity,
+            token_blueprint: Some(bp),
+        } => emit_create_token(quantity.as_ref(), bp),
+        Effect::CreateToken {
+            text: Some(text), ..
+        } => Some(text.trim().trim_end_matches('.').to_string()),
+        Effect::PutCounters {
+            counter,
+            on,
+            quantity,
+        } => emit_put_counters(counter, on, quantity, ctx),
+        Effect::DrawCards { amount } => Some(match *amount {
+            1 => "draw a card".into(),
+            2 => "draw two cards".into(),
+            -1 => "draw X cards".into(),
+            n if n > 0 => format!("draw {n} cards"),
+            _ => return None,
+        }),
+        Effect::GainLife { amount } => Some(format!("you gain {amount} life")),
+        Effect::Scry { amount } => Some(format!("scry {amount}")),
+        Effect::Surveil { amount } => Some(format!("surveil {amount}")),
+        Effect::AddMana {
+            mana,
+            spend_only,
+            cant_spend_to,
+        } => emit_add_mana(mana, spend_only.as_deref(), cant_spend_to.as_deref()),
+        Effect::Mill { amount } => Some(if *amount == 1 {
+            "mill a card".into()
+        } else {
+            format!("mill {amount} cards")
+        }),
+        Effect::Destroy { filter } => Some(format!("destroy {filter}")),
+        Effect::Exile { filter } => Some(format!("exile {filter}")),
+        Effect::Pump {
+            power,
+            toughness,
+            filter,
+            until_end_of_turn,
+        } => {
+            let pt = format_pt(*power, *toughness);
+            let verb = get_verb(filter);
+            let mut s = format!("{filter} {verb} {pt}");
+            if *until_end_of_turn {
+                s.push_str(" until end of turn");
+            }
+            Some(s)
+        }
+        Effect::GrantKeyword { keyword, to } => {
+            let subject = emit_effect_to(to)?;
+            let kw = emit_keyword_slug(keyword)
+                .map(|s| lowercase_first(&s))
+                .unwrap_or_else(|| keyword.replace('_', " "));
+            let verb = if have_verb(&subject) == "have" {
+                "gain"
+            } else {
+                "gains"
+            };
+            Some(format!("{subject} {verb} {kw} until end of turn"))
+        }
+        Effect::GrantAbility {
+            text,
+            to,
+            until_end_of_turn,
+        } => {
+            let subject = emit_effect_to(to)?;
+            let body = format!("{subject} gains \"{text}\"");
+            if *until_end_of_turn {
+                Some(format!("{body} until end of turn"))
+            } else {
+                Some(body)
+            }
+        }
+        Effect::ModifyPt {
+            power,
+            toughness,
+            to,
+        } => {
+            let subject = emit_effect_to(to)?;
+            let pt = format_pt(*power, *toughness);
+            let verb = get_verb(&subject);
+            Some(format!("{subject} {verb} {pt}"))
+        }
+        Effect::CantAttackOrBlock { to } => {
+            let subject = emit_effect_to(to)?;
+            Some(format!("{subject} can't attack or block"))
+        }
+        Effect::SacrificeSelf => {
+            if ctx.source_types.iter().any(|t| t == "enchantment") {
+                Some("sacrifice it".into())
+            } else {
+                let noun = source_noun(ctx);
+                Some(format!("sacrifice this {noun}"))
+            }
+        }
+        Effect::ReturnToBattlefield {
+            what,
+            tapped,
+            at_next_end_step,
+        } => {
+            let mut s = format!("return {what} to the battlefield");
+            if *tapped {
+                s.push_str(" tapped");
+            }
+            s.push_str(" under its owner's control");
+            if *at_next_end_step {
+                s.push_str(" at the beginning of the next end step");
+            }
+            Some(s)
+        }
+        Effect::Discard {
+            your_hand: true,
+            ..
+        } => Some("discard your hand".into()),
+        Effect::Discard {
+            amount: 1,
+            your_hand: false,
+            who: Some(who),
+        } => Some(format!("{who} discards a card")),
+        Effect::Discard {
+            amount: 1,
+            your_hand: false,
+            who: None,
+        } => Some("discard a card".into()),
+        Effect::Discard {
+            amount: n,
+            your_hand: false,
+            who: None,
+        } => Some(match *n {
+            2 => "discard two cards".into(),
+            3 => "discard three cards".into(),
+            n => format!("discard {n} cards"),
+        }),
+        Effect::MaySacrificeOrDiscard {
+            sacrifice,
+            discard,
+        } => Some(format!(
+            "you may sacrifice {sacrifice} or discard {discard}"
+        )),
+        Effect::MayPay { cost } => Some(format!("you may pay {cost}")),
+        Effect::IfYouDo { .. } => None, // joined with preceding may-* via join helpers
+        Effect::GainControl { filter, duration } => {
+            Some(format!("gain control of {filter} {duration}"))
+        }
+        Effect::CantBeBlocked { subject } => Some(format!("{subject} can't be blocked")),
+        Effect::TeamworkInstead { text }
+        | Effect::BecomesCopy { text }
+        | Effect::Becomes { text }
+        | Effect::VariablePump { text }
+        | Effect::DrawFor { text }
+        | Effect::Continuous { text } => {
+            let t = text.trim().trim_end_matches('.');
+            if t.is_empty() {
+                None
+            } else {
+                Some(t.to_string())
+            }
+        }
+        Effect::Sacrifice {
+            filter,
+            who: Some(who),
+        } => Some(format!("{who} sacrifices {filter}")),
+        Effect::Sacrifice {
+            filter,
+            who: None,
+        } => Some(format!("sacrifice {filter}")),
+        Effect::ReturnToHand { filter, from } => match from.as_str() {
+            "graveyard" => Some(format!("return {filter} from your graveyard to your hand")),
+            "battlefield" => Some(format!("return {filter} to its owner's hand")),
+            _ => None,
+        },
+        Effect::Copy { text } => Some(text.trim().trim_end_matches('.').to_string()),
+        Effect::ChooseNewTargets { optional, for_what } => {
+            let what = for_what.as_deref().unwrap_or("the copy");
+            if *optional {
+                Some(format!("you may choose new targets for {what}"))
+            } else {
+                Some(format!("choose new targets for {what}"))
+            }
+        }
+        Effect::SpellsCostLess {
+            spells,
+            amount,
+            this_turn,
+        } => {
+            let mut s = format!("{spells} cost {amount} less to cast");
+            if *this_turn {
+                s.push_str(" this turn");
+            }
+            Some(s)
+        }
+        Effect::Tap { filter } => Some(format!("tap {filter}")),
+        Effect::Untap { filter } => Some(format!("untap {filter}")),
+        Effect::Fight { subject, filter } => {
+            let filter = filter.trim();
+            if filter.is_empty() {
+                return None;
+            }
+            match subject.as_deref() {
+                Some(s) if !s.is_empty() => Some(format!("{s} fights {filter}")),
+                _ => Some(format!("fight {filter}")),
+            }
+        }
+        Effect::EntersTapped => {
+            let noun = source_noun(ctx);
+            Some(format!("this {noun} enters tapped"))
+        }
+        Effect::Enchant { filter } => Some(format!("Enchant {filter}")),
+        Effect::Connive {
+            subject,
+            optional: true,
+        } => match subject.as_deref() {
+            Some("it") | None => Some("you may have it connive".into()),
+            Some(s) => Some(format!("you may have {s} connive")),
+        },
+        Effect::Connive {
+            subject,
+            optional: false,
+        } => {
+            let s = subject.as_deref().unwrap_or("it");
+            Some(format!("{s} connives"))
+        }
+        Effect::PutRestOnBottom { random: false } => {
+            Some("put the rest on the bottom of your library in any order".into())
+        }
+        Effect::PutRestOnBottom { random: true } => {
+            Some("put the rest on the bottom of your library in a random order".into())
+        }
+        Effect::MayPlayThatCard {
+            until_end_of_your_next_turn: true,
+        } => Some("until the end of your next turn, you may play that card".into()),
+        Effect::MayPlayThatCard {
+            until_end_of_your_next_turn: false,
+        } => Some("you may play that card".into()),
+        Effect::LookOrReveal { text } => {
+            let t = text.trim().trim_end_matches('.');
+            if t.is_empty() {
+                None
+            } else {
+                Some(t.to_string())
+            }
+        }
+        Effect::Investigate { amount: 1 } => Some("investigate".into()),
+        Effect::Investigate { amount: 2 } => Some("investigate twice".into()),
+        Effect::Investigate { amount: n } if *n > 2 => Some(format!("investigate {n} times")),
+        Effect::DrainOpponents { amount } => Some(format!(
+            "each opponent loses {amount} life and you gain {amount} life"
+        )),
+        Effect::LoseLife { amount, who } => Some(format!("{who} loses {amount} life")),
+        Effect::CounterSpell { text } => {
+            let t = text.trim().trim_end_matches('.');
+            if t.is_empty() {
+                None
+            } else {
+                Some(t.to_string())
+            }
+        }
+        Effect::TransformPermanent { text: None } => {
+            let name = short_source_name(ctx)?;
+            Some(format!("Transform {name}"))
+        }
+        Effect::TransformPermanent { text: Some(t) } => {
+            let t = t.trim().trim_end_matches('.');
+            if t.is_empty() {
+                None
+            } else {
+                Some(t.to_string())
+            }
+        }
+        Effect::Attach { to } => {
+            if to == "target_creature_you_control" {
+                Some("attach it to target creature you control".into())
+            } else if to == "target_creature" {
+                Some("attach it to target creature".into())
+            } else if !to.is_empty() && to.len() <= 120 {
+                // Full attach phrase already stored (`up to one target Equipment…`).
+                Some(format!("attach {to}"))
+            } else {
+                None
+            }
+        }
+        Effect::Damage {
+            amount,
+            targets,
+            recipients,
+            dealer,
+        } if targets.is_empty() && !recipients.is_empty() => {
+            emit_damage_recipients(*amount, recipients, dealer.as_deref())
+        }
+        Effect::Damage {
+            amount,
+            targets,
+            recipients,
+            dealer,
+        } if recipients.is_empty() => {
+            if let [Target::Target { filter }] = targets.as_slice() {
+                if filter.any_target == Some(true) {
+                    let name = dealer
+                        .as_deref()
+                        .or(ctx.source_name)
+                        .map(|n| n.split(',').next().unwrap_or(n).trim())?;
+                    return Some(format!("{name} deals {amount} damage to any target"));
+                }
+            }
+            None
+        }
+        // Clause retains recoverable English — never treat as typed emit.
+        Effect::Clause { .. } => None,
+        _ => None,
+    }
+}
+
+pub(crate) fn emit_damage_recipients(
+    amount: i64,
+    recipients: &[crate::ir::Recipient],
+    dealer: Option<&str>,
+) -> Option<String> {
+    use crate::ir::Recipient;
+    let mut parts = Vec::new();
+    for r in recipients {
+        let Recipient::Each { filter } = r;
+        parts.push(emit_each_filter(filter)?);
+    }
+    let who = join_with_list(&parts);
+    let d = dealer.unwrap_or("it");
+    Some(format!("{d} deals {amount} damage to {who}"))
+}
+
+fn emit_each_filter(f: &crate::ir::ObjectFilter) -> Option<String> {
+    if let Some(t) = &f.text {
+        return Some(format!("each {t}"));
+    }
+    if f.players.as_deref() == Some("opponent") || f.players.as_deref() == Some("opponents") {
+        return Some("each opponent".into());
+    }
+    // `each non-Villain creature`
+    if f.types.as_slice() == ["creature"] && f.not_subtypes.len() == 1 && f.subtypes.is_empty() {
+        return Some(format!("each non-{} creature", f.not_subtypes[0]));
+    }
+    if f.types.as_slice() == ["creature"]
+        && f.subtypes.is_empty()
+        && f.not_subtypes.is_empty()
+        && f.controller.is_none()
+    {
+        return Some("each creature".into());
+    }
+    None
+}
+
+pub(crate) fn emit_spell_effects(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
+    if let [Effect::Damage {
+        amount,
+        targets,
+        recipients,
+        ..
+    }] = fx
+    {
+        if recipients.is_empty() {
+            if let [Target::Target { filter }] = targets.as_slice() {
+                if filter.any_target == Some(true) {
+                    let name = ctx.source_name?;
+                    return Some(format!("{name} deals {amount} damage to any target."));
+                }
+            }
+        }
+    }
+    emit_effects_sentence(fx, ctx)
+}
+
+pub(crate) fn emit_effect_to(to: &EffectTo) -> Option<String> {
+    match to {
+        EffectTo::EnchantedCreature => Some("enchanted creature".into()),
+        EffectTo::EquippedCreature => Some("equipped creature".into()),
+        EffectTo::Filter { you_and_other } => Some(you_and_other.clone()),
+    }
+}
+
+pub(crate) fn emit_add_mana(
+    mana: &str,
+    spend_only: Option<&str>,
+    cant_spend_to: Option<&str>,
+) -> Option<String> {
+    // Reject mana blobs that still embed activation timing / leftover sentence text.
+    if mana.contains("Activate") || mana.contains(". ") || mana.contains('\n') {
+        return None;
+    }
+    let core = if mana == "any" {
+        "Add one mana of any color".to_string()
+    } else if mana == "2 any_one" {
+        "Add two mana of any one color".to_string()
+    } else if mana == "X any_one" {
+        "Add X mana of any one color".to_string()
+    } else if mana == "any_combination_4" {
+        "Add four mana in any combination of colors".to_string()
+    } else if let Some(rest) = mana.strip_prefix("any_combination_") {
+        let n: i64 = rest.parse().ok()?;
+        let word = match n {
+            2 => "two".into(),
+            3 => "three".into(),
+            4 => "four".into(),
+            n => n.to_string(),
+        };
+        format!("Add {word} mana in any combination of colors")
+    } else if mana.starts_with('{')
+        && mana.ends_with('}')
+        && mana
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "{}WUBRGCor/ ".contains(c))
+    {
+        format!("Add {mana}")
+    } else {
+        return None;
+    };
+    match (spend_only, cant_spend_to) {
+        (Some(s), None) => Some(format!("{core}. Spend this mana only to {s}")),
+        (None, Some(s)) => Some(format!("{core}. This mana can't be spent to {s}")),
+        (None, None) => Some(core),
+        (Some(_), Some(_)) => None,
+    }
+}
+
+
+pub(crate) fn emit_for_each_objects(f: &ObjectFilter) -> Option<String> {
+    if let Some(t) = &f.text {
+        return Some(format!("for each {t}"));
+    }
+    if f.subtypes.len() == 1 && f.types.as_slice() == ["creature"] {
+        let ctrl = match f.controller.as_deref() {
+            Some("you") | None => " you control",
+            _ => return None,
+        };
+        return Some(format!("for each {}{ctrl}", f.subtypes[0]));
+    }
+    if f.subtypes.len() == 1 && f.types.is_empty() {
+        let ctrl = match f.controller.as_deref() {
+            Some("you") | None => " you control",
+            _ => return None,
+        };
+        return Some(format!("for each {}{ctrl}", f.subtypes[0]));
+    }
+    None
+}
+
+pub(crate) fn emit_create_token(quantity: Option<&Quantity>, bp: &AsPermanent) -> Option<String> {
+    if let Some(Quantity::ForEach {
+        count: Count::Objects { filter },
+    }) = quantity
+    {
+        let fe = emit_for_each_objects(filter)?;
+        if let Some(pre) = bp.predefined.as_deref() {
+            let label = crate::lexicon::display_token_name(pre);
+            return Some(format!("create a {label} token {fe}"));
+        }
+        return None;
+    }
+    let amount = match quantity {
+        Some(Quantity::Fixed { amount }) => *amount,
+        _ => return None,
+    };
+    if amount < 1 {
+        return None;
+    }
+
+    if let Some(pre) = bp.predefined.as_deref() {
+        let label = crate::lexicon::display_token_name(pre);
+        return Some(match amount {
+            1 => format!("create a {label} token"),
+            n => format!("create {n} {label} tokens"),
+        });
+    }
+
+    let state = bp.state.as_ref()?;
+    let power = state.power.as_deref()?;
+    let toughness = state.toughness.as_deref()?;
+    let color = color_phrase(state.colors.as_deref())?;
+    let subtype = state.subtypes.first()?;
+    if !state.types.iter().any(|t| t == "creature") {
+        return None;
+    }
+
+    let mut with_parts: Vec<String> = Vec::new();
+    for a in &bp.abilities {
+        match a {
+            Ability::KeywordAbility { keyword } => {
+                with_parts.push(keyword.replace('_', " "));
+            }
+            Ability::StaticAbility {
+                restrictions,
+                effects,
+                condition: None,
+                ..
+            } if effects.is_empty() && restrictions.as_slice() == [Restriction::MustAttack] => {
+                with_parts.push(format!("\"{}\"", must_attack_quote()));
+            }
+            _ => return None,
+        }
+    }
+
+    let qty = match amount {
+        1 => "a".to_string(),
+        2 => "two".to_string(),
+        3 => "three".to_string(),
+        n => n.to_string(),
+    };
+    let token_word = if amount == 1 { "token" } else { "tokens" };
+    let mut s = format!(
+        "create {qty} {power}/{toughness} {color} {subtype} creature {token_word}"
+    );
+    if !with_parts.is_empty() {
+        s.push_str(" with ");
+        s.push_str(&join_with_list(&with_parts));
+    }
+    Some(s)
+}
+
+
+pub(crate) fn emit_put_counters(
+    counter: &str,
+    on: &ObjectRef,
+    quantity: &Quantity,
+    ctx: &EmitCtx<'_>,
+) -> Option<String> {
+    let article_counter = counter_phrase(counter);
+    let on_phrase = emit_object_ref(on, ctx)?;
+    match quantity {
+        Quantity::Fixed { amount: 1 } => {
+            Some(format!("put {article_counter} on {on_phrase}"))
+        }
+        Quantity::Fixed { amount: 2 } => {
+            Some(format!("put two {counter} counters on {on_phrase}"))
+        }
+        Quantity::Fixed { amount: 3 } => {
+            Some(format!("put three {counter} counters on {on_phrase}"))
+        }
+        Quantity::Fixed { amount: n } if *n > 1 => {
+            Some(format!("put {n} {counter} counters on {on_phrase}"))
+        }
+        Quantity::ForEach {
+            count:
+                Count::Counters {
+                    counter: counted,
+                    on: counted_on,
+                },
+        } => {
+            let counted_on_phrase = emit_object_ref(counted_on, ctx)?;
+            Some(format!(
+                "put {article_counter} on {on_phrase} for each {counted} counter on {counted_on_phrase}"
+            ))
+        }
+        _ => None,
+    }
+}
+
+pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String> {
+    match r {
+        ObjectRef::It => Some("it".into()),
+        ObjectRef::This => Some(format!("this {}", source_noun(ctx))),
+        ObjectRef::You => Some("you".into()),
+        ObjectRef::Target { filter } => emit_target_filter(filter),
+        ObjectRef::Filter {
+            filter: ObjectFilter { text: Some(t), .. },
+        } => Some(t.clone()),
+        ObjectRef::Filter { filter } => emit_typed_filter(filter),
+    }
+}
+
+fn emit_target_filter(f: &ObjectFilter) -> Option<String> {
+    if let Some(t) = &f.text {
+        let t = t.trim();
+        if t.to_ascii_lowercase().starts_with("target ") {
+            return Some(t.to_string());
+        }
+        return Some(format!("target {t}"));
+    }
+    let body = emit_typed_filter(f)?;
+    Some(format!("target {body}"))
+}
+
+pub(crate) fn emit_typed_filter(f: &ObjectFilter) -> Option<String> {
+    if let Some(t) = &f.text {
+        return Some(t.clone());
+    }
+    if f.types.as_slice() == ["creature"]
+        && f.subtypes.is_empty()
+        && f.not_subtypes.is_empty()
+        && f.players.is_none()
+    {
+        return match f.controller.as_deref() {
+            Some("you") => Some("creature you control".into()),
+            None => Some("creature".into()),
+            _ => None,
+        };
+    }
+    None
+}

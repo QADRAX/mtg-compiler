@@ -1,0 +1,26 @@
+{
+  "oracleKey": "Ghost, Spectral Saboteur",
+  "name": "Ghost, Spectral Saboteur",
+  "manaCost": "{2}{U/B}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Human Rogue Villain",
+  "oracleText": "Flash\nIntangibility — Ghost can't be blocked.",
+  "colors": [
+    "B",
+    "U"
+  ],
+  "colorIdentity": [
+    "B",
+    "U"
+  ],
+  "keywords": [
+    "Intangibility",
+    "Flash"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Hercules, Prince of Power",
+  "name": "Hercules, Prince of Power",
+  "manaCost": "{2}{G}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Demigod Warrior Hero",
+  "oracleText": "Power-up — {4}{G}: Put a +1/+1 counter on Hercules. He gains vigilance, indestructible, and haste until end of turn. (Activate each power-up ability only once. Reduce the cost by his mana cost if he entered this turn.)",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Power-up"
+  ],
+  "power": "3",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

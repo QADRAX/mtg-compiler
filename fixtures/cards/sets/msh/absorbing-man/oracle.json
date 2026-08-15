@@ -1,0 +1,25 @@
+{
+  "oracleKey": "Absorbing Man",
+  "name": "Absorbing Man",
+  "manaCost": "{1}{G}{U}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Human Villain",
+  "oracleText": "Vigilance\nAt the beginning of your first main phase, until your next turn, Absorbing Man becomes a copy of up to one target artifact, non-Aura enchantment, or land, except his name is Absorbing Man, he's a legendary 4/4 Human Villain creature in addition to his other types, and he has vigilance.",
+  "colors": [
+    "G",
+    "U"
+  ],
+  "colorIdentity": [
+    "G",
+    "U"
+  ],
+  "keywords": [
+    "Vigilance"
+  ],
+  "power": "4",
+  "toughness": "4",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

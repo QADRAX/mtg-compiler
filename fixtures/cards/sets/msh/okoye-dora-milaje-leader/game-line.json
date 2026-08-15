@@ -1,0 +1,102 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Okoye, Dora Milaje Leader",
+  "name": "Okoye, Dora Milaje Leader",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Warrior Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{W}",
+      "costs": {
+        "manaCost": "{3}{W}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Okoye, Dora Milaje Leader",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Warrior",
+            "Hero"
+          ],
+          "power": "3",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb_named",
+              "text": "Okoye"
+            },
+            "effects": [
+              {
+                "kind": "create_token",
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 2
+                },
+                "tokenBlueprint": {
+                  "kind": "token_blueprint",
+                  "state": {
+                    "name": "Soldier",
+                    "supertypes": [],
+                    "types": [
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Soldier"
+                    ],
+                    "power": "1",
+                    "toughness": "1",
+                    "loyalty": null,
+                    "defense": null,
+                    "colors": [
+                      "W"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "grant_keyword",
+                "keyword": "first_strike",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "Attacking creature tokens you control"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

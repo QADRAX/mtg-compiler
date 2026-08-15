@@ -2,13 +2,19 @@
   "oracleKey": "Go Nuts!",
   "name": "Go Nuts!",
   "manaCost": "{G}",
-  "cmc": 1,
+  "cmc": 1.0,
   "typeLine": "Sorcery",
   "oracleText": "Teamwork 3 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 3 or more.)\nChoose one. If this spell was cast using teamwork, choose both instead.\n• Put a +1/+1 counter on target creature.\n• Target creature you control fights target creature an opponent controls.",
-  "colors": ["G"],
-  "colorIdentity": ["G"],
-  "colorIndicator": null,
-  "keywords": [],
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Fight",
+    "Teamwork"
+  ],
   "power": null,
   "toughness": null,
   "loyalty": null,

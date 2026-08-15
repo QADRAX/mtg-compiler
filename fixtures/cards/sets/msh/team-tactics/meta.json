@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "team-tactics",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

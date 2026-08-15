@@ -2,11 +2,17 @@
   "oracleKey": "Ant-Man, Colony Commander",
   "name": "Ant-Man, Colony Commander",
   "manaCost": "{1}{G}{U}",
-  "cmc": 3,
+  "cmc": 3.0,
   "typeLine": "Legendary Creature — Human Rogue Hero",
   "oracleText": "Whenever Ant-Man attacks, you may pay {1}. When you do, put a +1/+1 counter on target creature.\nWhenever you put a +1/+1 counter on a creature, create a 1/1 green Insect creature token. This ability triggers only once each turn.",
-  "colors": ["G", "U"],
-  "colorIdentity": ["G", "U"],
+  "colors": [
+    "G",
+    "U"
+  ],
+  "colorIdentity": [
+    "G",
+    "U"
+  ],
   "keywords": [],
   "power": "2",
   "toughness": "2",

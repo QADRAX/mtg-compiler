@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "storm-windrider",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

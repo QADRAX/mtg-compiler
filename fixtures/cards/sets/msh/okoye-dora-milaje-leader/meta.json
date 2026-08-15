@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "okoye-dora-milaje-leader",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

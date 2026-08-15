@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "echo-perceptive-prodigy",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "h-e-r-b-i-e-scout-unit",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

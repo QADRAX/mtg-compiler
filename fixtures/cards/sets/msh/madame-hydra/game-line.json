@@ -45,7 +45,12 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "cast_villain_spell"
+              "event": "cast_spell",
+              "filter": {
+                "subtypes": [
+                  "Villain"
+                ]
+              }
             },
             "effects": [
               {

@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Beast, Erudite Aerialist",
+  "name": "Beast, Erudite Aerialist",
+  "manaCost": "{3}{G/U}",
+  "cmc": 4.0,
+  "typeLine": "Legendary Creature — Mutant Scientist Hero",
+  "oracleText": "As long as you've put one or more +1/+1 counters on Beast this turn, he has flying.\nWhenever Beast deals combat damage to a player, draw a card.",
+  "colors": [
+    "G",
+    "U"
+  ],
+  "colorIdentity": [
+    "G",
+    "U"
+  ],
+  "keywords": [],
+  "power": "3",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -149,6 +149,21 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             | Effect::LookOrReveal { text }
             | Effect::Copy { text } => mark_swallowed(text, out),
             Effect::TransformPermanent { text: Some(text) } => mark_swallowed(text, out),
+            Effect::ChooseNewTargets { .. }
+            | Effect::SpellsCostLess { .. }
+            | Effect::PutRestOnBottom { .. }
+            | Effect::MayPlayThatCard { .. }
+            | Effect::MaySacrificeOrDiscard { .. }
+            | Effect::MayPay { .. }
+            | Effect::GainControl { .. }
+            | Effect::CantBeBlocked { .. }
+            | Effect::IfYouDo { .. } => {}
+            Effect::TeamworkInstead { text }
+            | Effect::BecomesCopy { text }
+            | Effect::Becomes { text }
+            | Effect::VariablePump { text }
+            | Effect::DrawFor { text }
+            | Effect::Continuous { text } => mark_swallowed(text, out),
             _ => {}
         }
     }

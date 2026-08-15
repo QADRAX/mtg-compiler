@@ -1,0 +1,88 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "S.H.I.E.L.D. Flying Car",
+  "name": "S.H.I.E.L.D. Flying Car",
+  "layout": "normal",
+  "typeLine": "Artifact — Vehicle",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying",
+    "Crew",
+    "Flash"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{U}",
+      "costs": {
+        "manaCost": "{2}{U}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "S.H.I.E.L.D. Flying Car",
+          "supertypes": [],
+          "types": [
+            "artifact"
+          ],
+          "subtypes": [
+            "Vehicle"
+          ],
+          "power": "3",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying",
+            "Crew",
+            "Flash"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flash"
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "flying"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb"
+            },
+            "effects": [
+              {
+                "kind": "exile",
+                "filter": "up to one target creature you control"
+              },
+              {
+                "kind": "return_to_battlefield",
+                "what": "that card",
+                "atNextEndStep": true
+              }
+            ]
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "crew_1"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 32,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

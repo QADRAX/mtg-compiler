@@ -1,0 +1,136 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Ant-Man, Colony Commander",
+  "name": "Ant-Man, Colony Commander",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Rogue Hero",
+  "colorIdentity": [
+    "G",
+    "U"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{G}{U}",
+      "costs": {
+        "manaCost": "{1}{G}{U}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Ant-Man, Colony Commander",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Rogue",
+            "Hero"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G",
+            "U"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "attacks_named",
+              "text": "Ant-Man"
+            },
+            "effects": [
+              {
+                "kind": "may_pay",
+                "cost": "{1}"
+              },
+              {
+                "kind": "if_you_do",
+                "when": true,
+                "effects": [
+                  {
+                    "kind": "put_counters",
+                    "counter": "+1/+1",
+                    "on": {
+                      "kind": "target",
+                      "filter": {
+                        "types": [
+                          "creature"
+                        ]
+                      }
+                    },
+                    "quantity": {
+                      "kind": "fixed",
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "put_counter",
+              "filter": {
+                "types": [
+                  "creature"
+                ]
+              },
+              "counter": "+1/+1"
+            },
+            "restrictions": [
+              {
+                "kind": "once_per_turn"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "create_token",
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                },
+                "tokenBlueprint": {
+                  "kind": "token_blueprint",
+                  "state": {
+                    "name": "Insect",
+                    "supertypes": [],
+                    "types": [
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Insect"
+                    ],
+                    "power": "1",
+                    "toughness": "1",
+                    "loyalty": null,
+                    "defense": null,
+                    "colors": [
+                      "G"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

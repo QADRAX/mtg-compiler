@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "rewrite-history",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

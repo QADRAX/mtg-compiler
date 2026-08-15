@@ -33,6 +33,7 @@ mod static_grant;
 mod surveil;
 mod transform_self;
 mod triggered_generic;
+pub(crate) use triggered_generic::parse_trigger_np;
 mod wrap_unmatched;
 
 use crate::compile::paragraph::strip_reminders;
@@ -240,7 +241,7 @@ fn is_keyword_only_line(stripped: &str, card: &CardOracle) -> bool {
 fn keyword_abilities_from_printed_line(stripped: &str) -> Vec<Ability> {
     let lower = stripped.to_ascii_lowercase();
     // Payment methods live on Costs.payment_methods (spine) — don't also emit KeywordLine.
-    if matches!(lower.as_str(), "improvise" | "convoke" | "delve") {
+    if crate::lexicon::is_payment_method(&lower) {
         return vec![];
     }
     let parts: Vec<_> = lower

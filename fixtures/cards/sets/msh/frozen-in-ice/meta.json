@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "frozen-in-ice",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

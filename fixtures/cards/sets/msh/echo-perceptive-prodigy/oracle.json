@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Echo, Perceptive Prodigy",
+  "name": "Echo, Perceptive Prodigy",
+  "manaCost": "{2}{U}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Human Hero",
+  "oracleText": "Vigilance\n{1}, {T}: Copy target activated or triggered ability you control from a creature source. You may choose new targets for the copy. (Mana abilities can't be targeted.)",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Vigilance"
+  ],
+  "power": "1",
+  "toughness": "4",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

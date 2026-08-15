@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Vision of Love",
+  "name": "Vision of Love",
+  "manaCost": "{1}{R}",
+  "cmc": 2.0,
+  "typeLine": "Instant",
+  "oracleText": "You may sacrifice an artifact or discard a card. If you do, draw two cards.",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

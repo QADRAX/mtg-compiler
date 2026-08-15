@@ -1,0 +1,24 @@
+{
+  "oracleKey": "Reptil, Dinomorpher",
+  "name": "Reptil, Dinomorpher",
+  "manaCost": "{G}",
+  "cmc": 1.0,
+  "typeLine": "Legendary Creature — Human Hero",
+  "oracleText": "Brontosaurus — {3}: Until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 3/5 and gains reach and vigilance.\nTyrannosaurus Rex — {6}: Until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 6/6 and gains trample.",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Brontosaurus",
+    "Tyrannosaurus Rex"
+  ],
+  "power": "1",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

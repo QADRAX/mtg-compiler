@@ -2,7 +2,7 @@
   "oracleKey": "Training Regimen",
   "name": "Training Regimen",
   "manaCost": "{3}{G}",
-  "cmc": 4,
+  "cmc": 4.0,
   "typeLine": "Enchantment",
   "oracleText": "Creatures you control with +1/+1 counters on them have trample.\nAt the beginning of combat on your turn, put a +1/+1 counter on target creature you control.",
   "colors": [

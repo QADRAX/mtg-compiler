@@ -55,11 +55,18 @@
             },
             "effects": [
               {
+                "kind": "pump",
+                "power": 2,
+                "toughness": 0,
+                "filter": "he",
+                "untilEndOfTurn": true
+              },
+              {
                 "kind": "grant_keyword",
                 "keyword": "indestructible",
                 "to": {
                   "kind": "filter",
-                  "youAndOther": "he gets +2/+0 and"
+                  "youAndOther": "he"
                 }
               }
             ]

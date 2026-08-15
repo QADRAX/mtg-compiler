@@ -1,0 +1,72 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Cosmic Cube",
+  "name": "Cosmic Cube",
+  "layout": "normal",
+  "typeLine": "Artifact",
+  "keywords": [
+    "Ward"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{5}",
+      "costs": {
+        "manaCost": "{5}",
+        "manaValue": 5.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Cosmic Cube",
+          "supertypes": [],
+          "types": [
+            "artifact"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [],
+          "keywords": [
+            "Ward"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "ward_2"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "you_attack"
+            },
+            "effects": [
+              {
+                "kind": "look_or_reveal",
+                "text": "look at the top six cards of your library"
+              },
+              {
+                "kind": "look_or_reveal",
+                "text": "You may cast a spell from among them with mana value less than or equal to the greatest power among attacking creatures you control without paying its mana cost"
+              },
+              {
+                "kind": "put_rest_on_bottom",
+                "random": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

@@ -56,10 +56,10 @@
             "effects": [
               {
                 "kind": "add_mana",
-                "mana": "{U}. This mana can't be spent to cast a nonartifact spell"
+                "mana": "{U}",
+                "cantSpendTo": "cast a nonartifact spell"
               }
-            ],
-            "oracleParagraph": "{T}: Add {U}. This mana can't be spent to cast a nonartifact spell."
+            ]
           }
         ]
       }

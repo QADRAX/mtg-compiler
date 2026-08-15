@@ -1,0 +1,113 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Bullseye, Death Dealer",
+  "name": "Bullseye, Death Dealer",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Assassin Villain",
+  "colorIdentity": [
+    "B",
+    "R"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{B/R}",
+      "costs": {
+        "manaCost": "{2}{B/R}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Bullseye, Death Dealer",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Assassin",
+            "Villain"
+          ],
+          "power": "2",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B",
+            "R"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb_named",
+              "text": "Bullseye"
+            },
+            "effects": [
+              {
+                "kind": "may_sacrifice_or_discard",
+                "sacrifice": "an artifact",
+                "discard": "a nonland card"
+              },
+              {
+                "kind": "if_you_do",
+                "when": true,
+                "effects": [
+                  {
+                    "kind": "damage",
+                    "amount": 2,
+                    "targets": [
+                      {
+                        "kind": "target",
+                        "filter": {
+                          "anyTarget": true
+                        }
+                      }
+                    ],
+                    "dealer": "Bullseye"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{3}",
+              "tap": true,
+              "extra": [
+                "Sacrifice an artifact or discard a nonland card"
+              ]
+            },
+            "effects": [
+              {
+                "kind": "damage",
+                "amount": 2,
+                "targets": [
+                  {
+                    "kind": "target",
+                    "filter": {
+                      "anyTarget": true
+                    }
+                  }
+                ],
+                "dealer": "Bullseye"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

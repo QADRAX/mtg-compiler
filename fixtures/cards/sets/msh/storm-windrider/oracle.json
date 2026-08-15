@@ -1,0 +1,25 @@
+{
+  "oracleKey": "Storm, Windrider",
+  "name": "Storm, Windrider",
+  "manaCost": "{1}{G}{W}{W}",
+  "cmc": 4.0,
+  "typeLine": "Legendary Creature — Mutant Hero",
+  "oracleText": "Flying\nCreatures with flying can't attack you or block creatures you control.\nWhenever you cast a spell that targets one or more creatures, those creatures gain flying until end of turn.",
+  "colors": [
+    "G",
+    "W"
+  ],
+  "colorIdentity": [
+    "G",
+    "W"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "power": "4",
+  "toughness": "4",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,0 +1,85 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Frozen in Ice",
+  "name": "Frozen in Ice",
+  "layout": "normal",
+  "typeLine": "Enchantment — Aura",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Enchant"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{U}",
+      "costs": {
+        "manaCost": "{2}{U}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Frozen in Ice",
+          "supertypes": [],
+          "types": [
+            "enchantment"
+          ],
+          "subtypes": [
+            "Aura"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Enchant"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "enchant",
+                "filter": "creature"
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb"
+            },
+            "effects": [
+              {
+                "kind": "tap",
+                "filter": "enchanted creature"
+              }
+            ]
+          },
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "continuous",
+                "text": "Enchanted creature loses all abilities and can't become untapped"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

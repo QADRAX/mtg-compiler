@@ -1,0 +1,113 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Political Triumph",
+  "name": "Political Triumph",
+  "layout": "normal",
+  "typeLine": "Enchantment — Plan",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Scry"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{W}",
+      "costs": {
+        "manaCost": "{W}",
+        "manaValue": 1.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Political Triumph",
+          "supertypes": [],
+          "types": [
+            "enchantment"
+          ],
+          "subtypes": [
+            "Plan"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Scry"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb",
+              "filter": {
+                "types": [
+                  "creature"
+                ],
+                "controller": "you"
+              }
+            },
+            "effects": [
+              {
+                "kind": "scry",
+                "amount": 1
+              },
+              {
+                "kind": "put_counters",
+                "counter": "plan",
+                "on": {
+                  "kind": "this"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "plan_counter_4"
+            },
+            "effects": [
+              {
+                "kind": "sacrifice_self"
+              },
+              {
+                "kind": "draw_cards",
+                "amount": 1
+              },
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "each creature you control"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

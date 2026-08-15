@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "notes": "Only irregular English plurals for type/subtype heads. Regular heads use +s.",
+  "irregular": {
+    "Hero": "Heroes",
+    "Villain": "Villains",
+    "Merfolk": "Merfolk"
+  }
+}

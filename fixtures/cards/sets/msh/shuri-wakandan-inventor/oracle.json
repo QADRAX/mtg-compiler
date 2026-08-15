@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Shuri, Wakandan Inventor",
+  "name": "Shuri, Wakandan Inventor",
+  "manaCost": "{1}{U}",
+  "cmc": 2.0,
+  "typeLine": "Legendary Creature — Human Artificer Hero",
+  "oracleText": "Artifact spells you cast cost {1} less to cast.\n{1}, {T}: Target artifact you control becomes a copy of a second target artifact you control until end of turn, except it isn't legendary. Activate only as a sorcery.",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [],
+  "power": "2",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

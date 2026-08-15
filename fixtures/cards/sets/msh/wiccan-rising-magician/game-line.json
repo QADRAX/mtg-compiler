@@ -1,0 +1,80 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Wiccan, Rising Magician",
+  "name": "Wiccan, Rising Magician",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Mutant Warlock Hero",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{4}{U}",
+      "costs": {
+        "manaCost": "{4}{U}",
+        "manaValue": 5.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Wiccan, Rising Magician",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Mutant",
+            "Warlock",
+            "Hero"
+          ],
+          "power": "4",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Flying"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flying"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "cast_noncreature_spell"
+            },
+            "effects": [
+              {
+                "kind": "exile",
+                "filter": "another target nonland, nontoken permanent"
+              },
+              {
+                "kind": "return_to_battlefield",
+                "what": "that card",
+                "atNextEndStep": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

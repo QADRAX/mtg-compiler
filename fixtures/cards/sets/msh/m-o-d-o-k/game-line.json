@@ -1,0 +1,102 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "M.O.D.O.K.",
+  "name": "M.O.D.O.K.",
+  "layout": "normal",
+  "typeLine": "Legendary Artifact Creature — Villain",
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Mental Organism",
+    "Flying",
+    "Lifelink",
+    "Connive"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{B}{B}",
+      "costs": {
+        "manaCost": "{3}{B}{B}",
+        "manaValue": 5.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "M.O.D.O.K.",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "artifact",
+            "creature"
+          ],
+          "subtypes": [
+            "Villain"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Mental Organism",
+            "Flying",
+            "Lifelink",
+            "Connive"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_abilities",
+            "keywords": [
+              "flying",
+              "lifelink"
+            ]
+          },
+          {
+            "kind": "activated_ability",
+            "name": "Mental Organism",
+            "costs": {
+              "extra": [
+                "Pay 3 life"
+              ]
+            },
+            "effects": [
+              {
+                "kind": "connive",
+                "subject": "M.O.D.O.K."
+              }
+            ],
+            "timing": "Activate only during your turn"
+          },
+          {
+            "kind": "static_ability",
+            "name": "Designed Only for Killing",
+            "effects": [
+              {
+                "kind": "modify_pt",
+                "power": -1,
+                "toughness": -1,
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "Creatures your opponents control"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

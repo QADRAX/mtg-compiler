@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "shuri-wakandan-inventor",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

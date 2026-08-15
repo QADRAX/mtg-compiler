@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "ronin-shadow-stalker",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

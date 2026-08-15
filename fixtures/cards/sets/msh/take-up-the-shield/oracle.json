@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Take Up the Shield",
+  "name": "Take Up the Shield",
+  "manaCost": "{1}{W}",
+  "cmc": 2.0,
+  "typeLine": "Instant",
+  "oracleText": "Put a +1/+1 counter on target creature. It gains lifelink and indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy it.)",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,0 +1,74 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Team Tactics",
+  "name": "Team Tactics",
+  "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Teamwork"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{R}",
+      "costs": {
+        "manaCost": "{1}{R}",
+        "manaValue": 2.0,
+        "additional": {
+          "kind": "teamwork",
+          "power": 1
+        }
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Team Tactics",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Teamwork"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "grant_keyword",
+                "keyword": "double_strike",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "target creature"
+                }
+              },
+              {
+                "kind": "teamwork_instead",
+                "text": "If this spell was cast using teamwork, that creature also gains trample until end of turn"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

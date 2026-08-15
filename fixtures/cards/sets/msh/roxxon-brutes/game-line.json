@@ -1,0 +1,97 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Roxxon Brutes",
+  "name": "Roxxon Brutes",
+  "layout": "normal",
+  "typeLine": "Creature — Human Berserker Villain",
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Landcycling",
+    "Menace",
+    "Basic landcycling",
+    "Typecycling",
+    "Cycling"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{4}{B}",
+      "costs": {
+        "manaCost": "{4}{B}",
+        "manaValue": 5.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Roxxon Brutes",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Berserker",
+            "Villain"
+          ],
+          "power": "4",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B"
+          ],
+          "keywords": [
+            "Landcycling",
+            "Menace",
+            "Basic landcycling",
+            "Typecycling",
+            "Cycling"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "menace"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "draw_second_card"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "target",
+                  "filter": {
+                    "types": [
+                      "creature"
+                    ]
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "basic_landcycling_2"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

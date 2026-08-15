@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "baron-strucker-hydra-overlord",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

@@ -52,7 +52,14 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "put_p1p1_on_other_creature"
+              "event": "put_counter",
+              "filter": {
+                "types": [
+                  "creature"
+                ],
+                "another": true
+              },
+              "counter": "+1/+1"
             },
             "restrictions": [
               {

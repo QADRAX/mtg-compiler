@@ -1,0 +1,80 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Captain Mar-Vell, Space-Born",
+  "name": "Captain Mar-Vell, Space-Born",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Kree Soldier Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Flying",
+    "Vigilance",
+    "Cosmic Awareness"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{4}{W}",
+      "costs": {
+        "manaCost": "{4}{W}",
+        "manaValue": 5.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Captain Mar-Vell, Space-Born",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Kree",
+            "Soldier",
+            "Hero"
+          ],
+          "power": "4",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Flying",
+            "Vigilance",
+            "Cosmic Awareness"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_abilities",
+            "keywords": [
+              "flying",
+              "vigilance"
+            ]
+          },
+          {
+            "kind": "static_ability",
+            "name": "Cosmic Awareness",
+            "effects": [
+              {
+                "kind": "continuous",
+                "text": "As long as an opponent has cast a spell this turn, you may cast spells as though they had flash"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

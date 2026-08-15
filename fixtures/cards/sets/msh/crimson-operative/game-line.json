@@ -1,0 +1,77 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Crimson Operative",
+  "name": "Crimson Operative",
+  "layout": "normal",
+  "typeLine": "Artifact Creature — Human Villain",
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [
+    "Prowess"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{R}",
+      "costs": {
+        "manaCost": "{3}{R}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Crimson Operative",
+          "supertypes": [],
+          "types": [
+            "artifact",
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Villain"
+          ],
+          "power": "3",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R"
+          ],
+          "keywords": [
+            "Prowess"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "prowess"
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "etb"
+            },
+            "effects": [
+              {
+                "kind": "exile",
+                "filter": "the top card of your library"
+              },
+              {
+                "kind": "may_play_that_card",
+                "untilEndOfYourNextTurn": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

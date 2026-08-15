@@ -1,0 +1,25 @@
+{
+  "oracleKey": "Captain America, Wings of Freedom",
+  "name": "Captain America, Wings of Freedom",
+  "manaCost": "{2}{W}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Human Soldier Hero",
+  "oracleText": "Flying, first strike, ward {1}\nWhenever Captain America attacks, each other Hero you control gets +X/+X until end of turn, where X is Captain America's toughness.",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Flying",
+    "First strike",
+    "Ward"
+  ],
+  "power": "3",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

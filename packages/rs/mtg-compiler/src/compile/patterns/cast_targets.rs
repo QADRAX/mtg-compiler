@@ -1,35 +1,75 @@
 //! `Whenever you cast a spell that targets …`
 
-use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect, ObjectRef, TriggerEvent};
+use crate::compile::patterns::{parse_trigger_np, PatternCtx, PatternMatch};
+use crate::ir::{Ability, Effect, ObjectFilter, ObjectRef, TriggerEvent};
 
 /// Parses cast-a-spell-that-targets triggers.
 pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
     let lower = stripped.to_ascii_lowercase();
-    let prefix = "whenever you cast a spell that targets ";
+    let prefix = "whenever you cast ";
     if !lower.starts_with(prefix) {
         return None;
     }
-    let after_prefix = &stripped[prefix.len()..];
-    let (filter, payoff) = after_prefix.split_once(", ")?;
+    let after = &stripped[prefix.len()..];
+    let after_l = after.to_ascii_lowercase();
+    let targets_idx = after_l.find(" that targets ")?;
+    let spell_raw = after[..targets_idx].trim();
+    let after_targets = &after[targets_idx + " that targets ".len()..];
+    let (target_raw, payoff) = after_targets.split_once(", ")?;
+
     let effects = parse_payoff(payoff, ctx.card.name.as_str()).unwrap_or_else(|| {
         crate::compile::parse_effect_text(payoff.trim().trim_end_matches('.'))
     });
-    let filter = filter.trim();
-    let when = if filter.eq_ignore_ascii_case("a creature you control") {
-        TriggerEvent::named("cast_spell_targeting_creature_you_control")
-    } else {
-        TriggerEvent {
-            event: "cast".into(),
-            player: None,
-            filter: None,
-            text: Some(filter.to_string()),
-        }
-    };
+
+    let target = parse_trigger_np(&target_raw.to_ascii_lowercase(), target_raw.trim())?;
+    let spell = parse_spell_np(spell_raw)?;
+    let when = TriggerEvent::cast_spell_targeting(spell, target);
     Some(PatternMatch::abilities(
         "",
         vec![Ability::triggered(when, effects)],
     ))
+}
+
+/// `None` = bare “a spell”; `Some(filter)` = typed/subtype spell.
+fn parse_spell_np(raw: &str) -> Option<Option<ObjectFilter>> {
+    let lower = raw.trim().to_ascii_lowercase();
+    if lower == "a spell" || lower == "spell" {
+        return Some(None);
+    }
+    let rest = lower
+        .strip_prefix("an ")
+        .or_else(|| lower.strip_prefix("a "))
+        .unwrap_or(lower.as_str());
+    let kind = rest.strip_suffix(" spell")?.trim();
+    if kind == "noncreature" {
+        return Some(Some(ObjectFilter {
+            not_types: vec!["creature".into()],
+            ..Default::default()
+        }));
+    }
+    if kind == "instant or sorcery" {
+        return Some(Some(ObjectFilter {
+            types: vec!["instant".into(), "sorcery".into()],
+            ..Default::default()
+        }));
+    }
+    let mut f = ObjectFilter::default();
+    if matches!(
+        kind,
+        "instant" | "sorcery" | "creature" | "artifact" | "enchantment"
+    ) {
+        f.types.push(kind.to_string());
+    } else {
+        let title = {
+            let mut c = kind.chars();
+            match c.next() {
+                Some(ch) => ch.to_ascii_uppercase().to_string() + c.as_str(),
+                None => kind.to_string(),
+            }
+        };
+        f.subtypes.push(title);
+    }
+    Some(Some(f))
 }
 
 fn parse_payoff(payoff: &str, card_name: &str) -> Option<Vec<Effect>> {

@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "k-un-lun-warrior",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

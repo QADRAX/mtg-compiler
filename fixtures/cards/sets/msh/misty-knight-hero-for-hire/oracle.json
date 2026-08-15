@@ -2,7 +2,7 @@
   "oracleKey": "Misty Knight, Hero for Hire",
   "name": "Misty Knight, Hero for Hire",
   "manaCost": "{1}{R}",
-  "cmc": 2,
+  "cmc": 2.0,
   "typeLine": "Legendary Creature — Human Detective Hero",
   "oracleText": "{2}, {T}, Discard a card: Draw a card for each card you've discarded this turn.",
   "colors": [

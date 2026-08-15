@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Ares, God of War",
+  "name": "Ares, God of War",
+  "manaCost": "{1}{B}{R}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — God Warrior Villain",
+  "oracleText": "Ares attacks each combat if able.\nWhenever an attacking creature you control dies, return that card to its owner's hand.",
+  "colors": [
+    "B",
+    "R"
+  ],
+  "colorIdentity": [
+    "B",
+    "R"
+  ],
+  "keywords": [],
+  "power": "4",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

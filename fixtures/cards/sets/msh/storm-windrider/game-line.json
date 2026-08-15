@@ -1,0 +1,95 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Storm, Windrider",
+  "name": "Storm, Windrider",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Mutant Hero",
+  "colorIdentity": [
+    "G",
+    "W"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{G}{W}{W}",
+      "costs": {
+        "manaCost": "{1}{G}{W}{W}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Storm, Windrider",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Mutant",
+            "Hero"
+          ],
+          "power": "4",
+          "toughness": "4",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G",
+            "W"
+          ],
+          "keywords": [
+            "Flying"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flying"
+          },
+          {
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "continuous",
+                "text": "Creatures with flying can't attack you or block creatures you control"
+              }
+            ]
+          },
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "event": "cast_spell",
+              "targetFilter": {
+                "types": [
+                  "creature"
+                ],
+                "quantity": "one_or_more"
+              }
+            },
+            "effects": [
+              {
+                "kind": "grant_keyword",
+                "keyword": "flying",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "those creatures"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

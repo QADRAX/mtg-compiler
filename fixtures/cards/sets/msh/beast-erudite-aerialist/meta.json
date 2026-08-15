@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "beast-erudite-aerialist",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

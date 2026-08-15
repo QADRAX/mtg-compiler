@@ -1,0 +1,19 @@
+{
+  "oracleKey": "H.E.R.B.I.E. Scout Unit",
+  "name": "H.E.R.B.I.E. Scout Unit",
+  "manaCost": "{4}",
+  "cmc": 4.0,
+  "typeLine": "Artifact Creature — Robot Scout",
+  "oracleText": "Flying\nWhen this creature enters, draw a card, then you may put a land card from your hand onto the battlefield tapped.",
+  "colors": [],
+  "colorIdentity": [],
+  "keywords": [
+    "Flying"
+  ],
+  "power": "2",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

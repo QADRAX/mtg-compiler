@@ -1,0 +1,84 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Take Up the Shield",
+  "name": "Take Up the Shield",
+  "layout": "normal",
+  "typeLine": "Instant",
+  "colorIdentity": [
+    "W"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{W}",
+      "costs": {
+        "manaCost": "{1}{W}",
+        "manaValue": 2.0
+      },
+      "speed": "instant",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Take Up the Shield",
+          "supertypes": [],
+          "types": [
+            "instant"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "target",
+                  "filter": {
+                    "types": [
+                      "creature"
+                    ]
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              },
+              {
+                "kind": "grant_keyword",
+                "keyword": "lifelink",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "It"
+                }
+              },
+              {
+                "kind": "grant_keyword",
+                "keyword": "indestructible",
+                "to": {
+                  "kind": "filter",
+                  "youAndOther": "It"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

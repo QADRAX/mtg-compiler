@@ -1,0 +1,75 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Scientist Supreme of A.I.M.",
+  "name": "Scientist Supreme of A.I.M.",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Scientist Villain",
+  "colorIdentity": [
+    "B",
+    "U"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{U}{B}",
+      "costs": {
+        "manaCost": "{U}{B}",
+        "manaValue": 2.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Scientist Supreme of A.I.M.",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Scientist",
+            "Villain"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "B",
+            "U"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "extra": [
+                "Pay 2 life"
+              ]
+            },
+            "effects": [
+              {
+                "kind": "copy",
+                "text": "Copy target activated or triggered ability you control from an artifact source"
+              },
+              {
+                "kind": "choose_new_targets",
+                "optional": true,
+                "forWhat": "the copy"
+              }
+            ],
+            "timing": "Activate only during your turn and only once each turn"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

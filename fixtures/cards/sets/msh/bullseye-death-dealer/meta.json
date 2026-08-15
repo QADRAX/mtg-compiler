@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "bullseye-death-dealer",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

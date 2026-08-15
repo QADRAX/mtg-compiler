@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Baron Strucker, HYDRA Overlord",
+  "name": "Baron Strucker, HYDRA Overlord",
+  "manaCost": "{2}{B}",
+  "cmc": 3.0,
+  "typeLine": "Legendary Creature — Human Villain",
+  "oracleText": "Villain spells you cast cost {1} less to cast.\nWhenever another Villain you control enters, you may have it connive. Do this only once each turn. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on that creature.)",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Connive"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

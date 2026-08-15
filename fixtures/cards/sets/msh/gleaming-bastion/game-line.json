@@ -55,10 +55,10 @@
             "effects": [
               {
                 "kind": "add_mana",
-                "mana": "{W} or {U}. Activate only if this land entered this turn or if you control a basic land"
+                "mana": "{W} or {U}"
               }
             ],
-            "oracleParagraph": "{T}: Add {W} or {U}. Activate only if this land entered this turn or if you control a basic land."
+            "timing": "Activate only if this land entered this turn or if you control a basic land"
           }
         ]
       }

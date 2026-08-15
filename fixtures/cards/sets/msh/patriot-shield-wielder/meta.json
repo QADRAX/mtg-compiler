@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "patriot-shield-wielder",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

@@ -46,7 +46,15 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb_other_nontoken_hero"
+              "event": "etb",
+              "filter": {
+                "subtypes": [
+                  "Hero"
+                ],
+                "controller": "you",
+                "another": true,
+                "nontoken": true
+              }
             },
             "effects": [],
             "modal": {

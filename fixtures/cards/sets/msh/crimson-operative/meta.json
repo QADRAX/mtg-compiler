@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "crimson-operative",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

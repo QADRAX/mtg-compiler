@@ -1,0 +1,21 @@
+{
+  "oracleKey": "Kid Loki",
+  "name": "Kid Loki",
+  "manaCost": "{U}",
+  "cmc": 1.0,
+  "typeLine": "Legendary Creature — God Hero Villain",
+  "oracleText": "Each creature you control that you've put one or more +1/+1 counters on this turn has hexproof.\nWhenever you draw your second card each turn, put a +1/+1 counter on Kid Loki.",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [],
+  "power": "1",
+  "toughness": "1",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

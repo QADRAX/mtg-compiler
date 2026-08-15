@@ -80,8 +80,14 @@ fn once_per_turn_limit() {
     let m = try_parse(text, text, &pctx).unwrap();
     match &m.abilities[0] {
         Ability::TriggeredAbility {
-            restrictions, effects, ..
+            when: Some(w),
+            restrictions,
+            effects,
+            ..
         } => {
+            assert_eq!(w.event, "put_counter");
+            assert_eq!(w.counter.as_deref(), Some("+1/+1"));
+            assert!(w.filter.as_ref().is_some_and(|f| f.types == ["creature"]));
             assert!(restrictions.contains(&crate::ir::Restriction::OncePerTurn));
             assert_eq!(effects.len(), 1);
             assert!(matches!(
@@ -91,6 +97,54 @@ fn once_per_turn_limit() {
                     ..
                 }
             ));
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn parametric_other_villain_etb() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let m = try_parse(
+        "Whenever another Villain you control enters, draw a card.",
+        "Whenever another Villain you control enters, draw a card.",
+        &pctx,
+    )
+    .unwrap();
+    match &m.abilities[0] {
+        Ability::TriggeredAbility {
+            when: Some(w), ..
+        } => {
+            assert_eq!(w.event, "etb");
+            let f = w.filter.as_ref().unwrap();
+            assert!(f.another);
+            assert_eq!(f.subtypes, ["Villain"]);
+            assert_eq!(f.controller.as_deref(), Some("you"));
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn parametric_merfolk_attack_player() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let m = try_parse(
+        "Whenever one or more Merfolk you control attack a player, draw a card.",
+        "Whenever one or more Merfolk you control attack a player, draw a card.",
+        &pctx,
+    )
+    .unwrap();
+    match &m.abilities[0] {
+        Ability::TriggeredAbility {
+            when: Some(w), ..
+        } => {
+            assert_eq!(w.event, "attacks");
+            assert_eq!(w.player.as_deref(), Some("any"));
+            let f = w.filter.as_ref().unwrap();
+            assert_eq!(f.quantity.as_deref(), Some("one_or_more"));
+            assert_eq!(f.subtypes, ["Merfolk"]);
         }
         other => panic!("{other:?}"),
     }

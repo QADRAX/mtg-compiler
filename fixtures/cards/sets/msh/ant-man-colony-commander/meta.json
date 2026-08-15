@@ -1,19 +1,19 @@
 {
-  "id": "ant-man-colony-commander",
-  "harnessFor": [
-    "effect.create_token",
-    "ability.trigger_once_per_turn"
-  ],
-  "patterns": [
-    "trigger.generic"
-  ],
-  "scryfallId": null,
+  "compileGolden": true,
   "crRefs": [
     "603",
     "111"
   ],
+  "harnessFor": [
+    "effect.create_token",
+    "ability.trigger_once_per_turn"
+  ],
+  "id": "ant-man-colony-commander",
   "notes": "Insect token blueprint + oncePerTurn. First trigger may remain clause.",
+  "patterns": [
+    "trigger.generic"
+  ],
   "roundTrip": "strict",
-  "compileGolden": false,
+  "scryfallId": null,
   "setCode": "msh"
 }

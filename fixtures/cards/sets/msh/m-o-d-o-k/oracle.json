@@ -1,0 +1,26 @@
+{
+  "oracleKey": "M.O.D.O.K.",
+  "name": "M.O.D.O.K.",
+  "manaCost": "{3}{B}{B}",
+  "cmc": 5.0,
+  "typeLine": "Legendary Artifact Creature — Villain",
+  "oracleText": "Flying, lifelink\nMental Organism — Pay 3 life: M.O.D.O.K. connives. Activate only during your turn. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)\nDesigned Only for Killing — Creatures your opponents control get -1/-1.",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Mental Organism",
+    "Flying",
+    "Lifelink",
+    "Connive"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

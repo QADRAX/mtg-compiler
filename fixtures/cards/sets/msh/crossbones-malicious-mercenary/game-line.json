@@ -54,7 +54,14 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb_other_villain"
+              "event": "etb",
+              "filter": {
+                "subtypes": [
+                  "Villain"
+                ],
+                "controller": "you",
+                "another": true
+              }
             },
             "restrictions": [
               {

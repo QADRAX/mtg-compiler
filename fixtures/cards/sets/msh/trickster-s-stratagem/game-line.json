@@ -1,0 +1,62 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Trickster's Stratagem",
+  "name": "Trickster's Stratagem",
+  "layout": "normal",
+  "typeLine": "Sorcery",
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Connive"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}{U}",
+      "costs": {
+        "manaCost": "{3}{U}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asSpell": {
+        "kind": "as_spell",
+        "state": {
+          "name": "Trickster's Stratagem",
+          "supertypes": [],
+          "types": [
+            "sorcery"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "U"
+          ],
+          "keywords": [
+            "Connive"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "connive",
+                "subject": "The owner of target creature an opponent controls puts it into their library second from the top or on the bottom. Then up to one target creature you control"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

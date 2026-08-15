@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Swordsman, Sharp Scoundrel",
+  "name": "Swordsman, Sharp Scoundrel",
+  "manaCost": "{1}{B}",
+  "cmc": 2.0,
+  "typeLine": "Legendary Creature — Human Hero Villain",
+  "oracleText": "Whenever another Villain you control enters, attach up to one target Equipment you control to target creature you control.\nWhenever an equipped creature you control attacks, it connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on that creature.)",
+  "colors": [
+    "B"
+  ],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [
+    "Connive"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

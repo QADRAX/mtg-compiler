@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "captain-marvel-earth-s-protector",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

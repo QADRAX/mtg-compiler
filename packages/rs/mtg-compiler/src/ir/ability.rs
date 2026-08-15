@@ -77,6 +77,8 @@ pub struct AbilityLimits {
 pub enum Restriction {
     MustAttack,
     OncePerTurn,
+    /// Printed as `Do this only once each turn.` (not the triggered-ability template).
+    DoThisOnlyOncePerTurn,
 }
 
 /// CR 603.2 trigger event (never a 6-word slug).
@@ -88,8 +90,14 @@ pub struct TriggerEvent {
     pub player: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter: Option<ObjectFilter>,
+    /// Target of a cast spell (`… that targets …`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_filter: Option<ObjectFilter>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
+    /// Counter kind for `put_counter` (e.g. `"+1/+1"`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub counter: Option<String>,
 }
 
 impl TriggerEvent {
@@ -99,7 +107,48 @@ impl TriggerEvent {
             event: event.into(),
             player: None,
             filter: None,
+            target_filter: None,
             text: None,
+            counter: None,
+        }
+    }
+
+    /// Parametric board/spell event with typed subject filter.
+    pub fn filtered(event: impl Into<String>, filter: ObjectFilter) -> Self {
+        Self {
+            event: event.into(),
+            player: None,
+            filter: Some(filter),
+            target_filter: None,
+            text: None,
+            counter: None,
+        }
+    }
+
+    /// `Whenever you cast [a SPELL] that targets TARGET`.
+    pub fn cast_spell_targeting(
+        spell: Option<ObjectFilter>,
+        target: ObjectFilter,
+    ) -> Self {
+        Self {
+            event: "cast_spell".into(),
+            player: None,
+            filter: spell,
+            target_filter: Some(target),
+            text: None,
+            counter: None,
+        }
+    }
+
+    /// `Whenever you put a COUNTER counter on …`.
+    pub fn put_counter(counter: impl Into<String>, filter: ObjectFilter) -> Self {
+        Self {
+            event: "put_counter".into(),
+            player: None,
+            filter: Some(filter),
+            target_filter: None,
+            text: None,
+            counter: Some(counter.into()),
         }
     }
 
@@ -109,7 +158,9 @@ impl TriggerEvent {
             event: "begin_combat".into(),
             player: Some("you".into()),
             filter: None,
+            target_filter: None,
             text: None,
+            counter: None,
         }
     }
 
@@ -119,7 +170,9 @@ impl TriggerEvent {
             event: "raw".into(),
             player: None,
             filter: None,
+            target_filter: None,
             text: Some(text.into()),
+            counter: None,
         }
     }
 }

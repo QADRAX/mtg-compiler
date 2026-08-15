@@ -1,10 +1,14 @@
 //! GameLine → CardOracle reconstruction (full-card round-trip).
+//!
+//! Emit path is wording-only: typed abilities go through `wording::emit_ability`;
+//! opaque leftovers use `oracle_paragraph` / RawClause text. There is no second
+//! thin `emit_effect` pipeline (that drifted from wording).
 
 mod wording;
 
 pub use wording::{can_emit_ability, emit_ability, emit_ability_list, EmitCtx};
 
-use crate::ir::{Ability, Effect, GameLine, PlayLine};
+use crate::ir::{Ability, GameLine, PlayLine};
 use crate::oracle::{CardFace, CardOracle};
 use crate::Result;
 
@@ -178,9 +182,17 @@ fn emit_oracle_text(abilities: &[Ability], ctx: &EmitCtx<'_>) -> Option<String> 
             i += 1;
             continue;
         }
-        // Typed emitters first (honest round-trip / Alien oleada).
+        // Typed emitters first (honest round-trip).
         if let Some(typed) = wording::emit_ability(&abilities[i], ctx) {
             paras.push(typed);
+            i += 1;
+            continue;
+        }
+        if let Ability::RawClause { text } = &abilities[i] {
+            let t = text.trim();
+            if !t.is_empty() {
+                paras.push(t.to_string());
+            }
             i += 1;
             continue;
         }
@@ -188,12 +200,7 @@ fn emit_oracle_text(abilities: &[Ability], ctx: &EmitCtx<'_>) -> Option<String> 
             let t = p.trim();
             if !t.is_empty() {
                 paras.push(t.to_string());
-                i += 1;
-                continue;
             }
-        }
-        if let Some(fallback) = emit_typed_fallback(&abilities[i]) {
-            paras.push(fallback);
         }
         i += 1;
     }
@@ -224,129 +231,12 @@ fn keyword_covered_by_line(slug: &str, abilities: &[Ability]) -> bool {
         let line = text.to_ascii_lowercase().replace('-', " ");
         line.split(',').any(|part| {
             let p = part.trim();
-            p == title_l || p == slug_l || p.starts_with(&format!("{title_l} ")) || p.starts_with(&format!("{slug_l} "))
+            p == title_l
+                || p == slug_l
+                || p.starts_with(&format!("{title_l} "))
+                || p.starts_with(&format!("{slug_l} "))
         }) || line.contains(&title_l)
     })
-}
-
-fn emit_typed_fallback(a: &Ability) -> Option<String> {
-    match a {
-        Ability::SpellAbility {
-            effects: Some(fx), ..
-        } => emit_effects(fx),
-        Ability::ActivatedAbility {
-            costs,
-            effects: Some(fx),
-            ..
-        } => {
-            let cost = costs
-                .as_ref()
-                .map(|c| c.to_oracle_prefix())
-                .unwrap_or_default();
-            let body = emit_effects(fx)?;
-            if cost.is_empty() {
-                Some(body)
-            } else {
-                Some(format!("{cost}{body}"))
-            }
-        }
-        Ability::RawClause { text } => Some(text.clone()),
-        Ability::SagaChapter {
-            chapter, effects, ..
-        } => {
-            let roman = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
-            let r = roman.get(*chapter as usize).copied().unwrap_or("I");
-            let body = emit_effects(effects).unwrap_or_else(|| "...".into());
-            Some(format!("{r} — {body}"))
-        }
-        _ => None,
-    }
-}
-
-fn emit_effects(fx: &[Effect]) -> Option<String> {
-    let parts: Vec<String> = fx.iter().filter_map(emit_effect).collect();
-    if parts.is_empty() {
-        None
-    } else {
-        Some(parts.join(" "))
-    }
-}
-
-fn emit_effect(e: &Effect) -> Option<String> {
-    match e {
-        Effect::Clause { text, .. }
-        | Effect::LookOrReveal { text }
-        | Effect::SearchLibrary { text }
-        | Effect::Return { text }
-        | Effect::Copy { text }
-        | Effect::CounterSpell { text } => {
-            Some(text.trim().trim_end_matches('.').to_string() + ".")
-        }
-        Effect::Fight { subject, filter } => {
-            let body = match subject.as_deref() {
-                Some(s) if !s.is_empty() => format!("{s} fights {filter}"),
-                _ => format!("fight {filter}"),
-            };
-            Some(format!("{}.", body.trim().trim_end_matches('.')))
-        }
-        Effect::CreateToken {
-            text: Some(text), ..
-        } => Some(text.trim().trim_end_matches('.').to_string() + "."),
-        Effect::CreateToken { text: None, .. } => None,
-        Effect::Destroy { filter } | Effect::Exile { filter } => {
-            let verb = if matches!(e, Effect::Destroy { .. }) {
-                "Destroy"
-            } else {
-                "Exile"
-            };
-            Some(format!("{verb} {filter}."))
-        }
-        Effect::DrawCards { amount } => Some(if *amount == 1 {
-            "Draw a card.".into()
-        } else {
-            format!("Draw {amount} cards.")
-        }),
-        Effect::GainLife { amount } => Some(format!("You gain {amount} life.")),
-        Effect::Scry { amount } => Some(format!("Scry {amount}.")),
-        Effect::Surveil { amount } => Some(format!("Surveil {amount}.")),
-        Effect::AddMana { mana, spend_only } => {
-            let mut line = if mana == "any" {
-                "Add one mana of any color.".into()
-            } else {
-                format!("Add {mana}.")
-            };
-            if let Some(r) = spend_only {
-                line.push_str(&format!(" Spend this mana only to {r}."));
-            }
-            Some(line)
-        }
-        Effect::Damage { amount, .. } => Some(format!("deals {amount} damage to any target.")),
-        _ => None,
-    }
-}
-
-trait ActivationOracle {
-    fn to_oracle_prefix(&self) -> String;
-}
-
-impl ActivationOracle for crate::ir::ActivationCosts {
-    fn to_oracle_prefix(&self) -> String {
-        let mut parts = Vec::new();
-        if let Some(m) = &self.mana_cost {
-            parts.push(m.clone());
-        }
-        if self.tap == Some(true) {
-            parts.push("{T}".into());
-        }
-        if let Some(extra) = &self.extra {
-            parts.extend(extra.iter().cloned());
-        }
-        if parts.is_empty() {
-            String::new()
-        } else {
-            format!("{}: ", parts.join(", "))
-        }
-    }
 }
 
 trait PlayLineDecompile {

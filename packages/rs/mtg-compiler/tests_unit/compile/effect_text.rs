@@ -119,11 +119,11 @@ fn damage_any_target_unchanged() {
 }
 
 #[test]
-fn opaque_becomes_clause() {
+fn becomes_copy_is_typed() {
     let fx = parse_effect_text(
         "until your next turn, Absorbing Man becomes a copy of up to one target artifact",
     );
-    assert!(matches!(fx[0], Effect::Clause { .. }));
+    assert!(matches!(fx[0], Effect::BecomesCopy { .. }));
 }
 
 #[test]
@@ -199,13 +199,112 @@ fn with_non_keyword_stays_opaque() {
 }
 
 #[test]
+fn put_two_counters_on_name() {
+    let fx = parse_effect_text(
+        "Put a +1/+1 counter and an indestructible counter on Captain Marvel",
+    );
+    assert_eq!(fx.len(), 2);
+    match &fx[0] {
+        Effect::PutCounters {
+            counter,
+            on: ObjectRef::Filter { filter },
+            quantity: Quantity::Fixed { amount: 1 },
+        } => {
+            assert_eq!(counter, "+1/+1");
+            assert_eq!(filter.text.as_deref(), Some("Captain Marvel"));
+        }
+        other => panic!("{other:?}"),
+    }
+    match &fx[1] {
+        Effect::PutCounters {
+            counter,
+            on: ObjectRef::Filter { filter },
+            quantity: Quantity::Fixed { amount: 1 },
+        } => {
+            assert_eq!(counter, "indestructible");
+            assert_eq!(filter.text.as_deref(), Some("Captain Marvel"));
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn put_counter_and_create() {
+    let fx = parse_effect_text(
+        "Put a +1/+1 counter on this creature and create a 3/2 white Hero creature token with vigilance",
+    );
+    assert!(matches!(
+        &fx[0],
+        Effect::PutCounters {
+            counter,
+            on: ObjectRef::This,
+            ..
+        } if counter == "+1/+1"
+    ));
+    assert!(matches!(
+        &fx[1],
+        Effect::CreateToken {
+            token_blueprint: Some(_),
+            ..
+        }
+    ));
+}
+
+#[test]
+fn put_counter_on_target_creature() {
+    let fx = parse_effect_text("put a +1/+1 counter on target creature");
+    assert!(matches!(
+        &fx[0],
+        Effect::PutCounters {
+            counter,
+            on: ObjectRef::Target { filter },
+            quantity: Quantity::Fixed { amount: 1 },
+        } if counter == "+1/+1" && filter.types == ["creature"] && filter.controller.is_none()
+    ));
+}
+
+#[test]
+fn pump_and_gains_hexproof() {
+    let fx = parse_effect_text(
+        "Another target creature you control gets +2/+0 and gains hexproof until end of turn",
+    );
+    assert_eq!(fx.len(), 2);
+    assert!(matches!(
+        &fx[0],
+        Effect::Pump {
+            power: 2,
+            toughness: 0,
+            until_end_of_turn: true,
+            ..
+        }
+    ));
+    assert!(matches!(
+        &fx[1],
+        Effect::GrantKeyword { keyword, .. } if keyword == "hexproof"
+    ));
+}
+
+#[test]
+fn choose_new_targets_optional() {
+    let fx = parse_effect_text("You may choose new targets for the copy");
+    assert!(matches!(
+        &fx[0],
+        Effect::ChooseNewTargets {
+            optional: true,
+            for_what: Some(w),
+        } if w == "the copy"
+    ));
+}
+
+#[test]
 fn discard_a_card() {
     let fx = parse_effect_text("Discard a card");
     assert!(matches!(
         fx[0],
         Effect::Discard {
             amount: 1,
-            your_hand: false
+            your_hand: false,
+            who: None,
         }
     ));
 }
@@ -221,8 +320,74 @@ fn sacrifice_a_creature() {
     let fx = parse_effect_text("Sacrifice a creature");
     assert!(matches!(
         &fx[0],
-        Effect::Sacrifice { filter } if filter == "a creature"
+        Effect::Sacrifice {
+            filter,
+            who: None,
+        } if filter == "a creature"
     ));
+}
+
+#[test]
+fn each_player_sacrifices_of_choice() {
+    let fx = parse_effect_text("Each player sacrifices a creature of their choice");
+    assert!(matches!(
+        &fx[0],
+        Effect::Sacrifice {
+            filter,
+            who: Some(who),
+        } if filter == "a creature of their choice" && who == "each player"
+    ));
+}
+
+#[test]
+fn target_opponent_loses_life() {
+    let fx = parse_effect_text("Target opponent loses 2 life");
+    assert!(matches!(
+        &fx[0],
+        Effect::LoseLife { amount: 2, who } if who == "target opponent"
+    ));
+}
+
+#[test]
+fn gains_keyword_list_ueot() {
+    let fx = parse_effect_text(
+        "He gains vigilance, indestructible, and haste until end of turn",
+    );
+    assert_eq!(fx.len(), 3);
+    assert!(matches!(
+        &fx[0],
+        Effect::GrantKeyword { keyword, .. } if keyword == "vigilance"
+    ));
+}
+
+#[test]
+fn teamwork_without_instead() {
+    let fx = parse_effect_text(
+        "If this spell was cast using teamwork, that creature also gains trample until end of turn",
+    );
+    assert!(matches!(fx[0], Effect::TeamworkInstead { .. }));
+}
+
+#[test]
+fn variable_pump_where_x() {
+    let fx = parse_effect_text(
+        "another target creature you control gets +X/+0 until end of turn, where X is War Machine's power",
+    );
+    assert!(matches!(fx[0], Effect::VariablePump { .. }));
+}
+
+#[test]
+fn becomes_dinosaur() {
+    let fx = parse_effect_text(
+        "Until end of turn, Reptil becomes a Dinosaur Hero with base power and toughness 3/5 and gains reach and vigilance",
+    );
+    assert!(matches!(fx[0], Effect::Becomes { .. }));
+}
+
+#[test]
+fn draw_for_each() {
+    let fx = parse_effect_text("Draw a card for each card you've discarded this turn");
+    assert!(matches!(fx[0], Effect::DrawFor { .. }));
 }
 
 #[test]

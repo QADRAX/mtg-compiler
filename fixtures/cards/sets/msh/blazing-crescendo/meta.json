@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "blazing-crescendo",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

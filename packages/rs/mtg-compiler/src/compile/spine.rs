@@ -70,17 +70,19 @@ pub fn build_state(card: &CardOracle, parts: &TypeParts) -> ObjectState {
     }
 }
 
-/// Extracts convoke/delve/improvise as payment methods (not keyword abilities).
+/// Extracts payment methods (not keyword abilities) from Scryfall keywords.
 pub fn payment_methods(card: &CardOracle) -> Vec<String> {
     card.keywords
         .iter()
         .filter_map(|k| {
-            let l = k.to_ascii_lowercase();
-            match l.as_str() {
-                "convoke" => Some("convoke".into()),
-                "delve" => Some("delve".into()),
-                "improvise" => Some("improvise".into()),
-                _ => None,
+            let slug = k
+                .to_ascii_lowercase()
+                .replace(' ', "_")
+                .replace('-', "_");
+            if crate::lexicon::is_payment_method(&slug) {
+                Some(slug)
+            } else {
+                None
             }
         })
         .collect()
@@ -237,12 +239,12 @@ pub(crate) fn is_stamped_keyword(slug: &str) -> bool {
 
 /// Keywords / actions modeled elsewhere (costs, use lines, effects) — never spine abilities.
 fn is_non_ability_keyword(slug: &str) -> bool {
+    if crate::lexicon::is_payment_method(slug) {
+        return true;
+    }
     matches!(
         slug,
-        "convoke"
-            | "delve"
-            | "improvise"
-            | "flashback"
+        "flashback"
             | "equip"
             | "enchant"
             | "crew"

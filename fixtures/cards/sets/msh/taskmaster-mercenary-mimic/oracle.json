@@ -1,0 +1,25 @@
+{
+  "oracleKey": "Taskmaster, Mercenary Mimic",
+  "name": "Taskmaster, Mercenary Mimic",
+  "manaCost": "{2}{U}{B}",
+  "cmc": 4.0,
+  "typeLine": "Legendary Creature — Human Mercenary Villain",
+  "oracleText": "Photographic Reflexes — At the beginning of your first main phase, until your next turn, Taskmaster becomes a copy of up to one target creature on the battlefield or creature card in a graveyard, except his name is Taskmaster, Mercenary Mimic and he's a legendary Human Mercenary Villain creature.",
+  "colors": [
+    "B",
+    "U"
+  ],
+  "colorIdentity": [
+    "B",
+    "U"
+  ],
+  "keywords": [
+    "Photographic Reflexes"
+  ],
+  "power": "3",
+  "toughness": "5",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

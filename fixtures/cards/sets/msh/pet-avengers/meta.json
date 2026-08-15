@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "pet-avengers",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

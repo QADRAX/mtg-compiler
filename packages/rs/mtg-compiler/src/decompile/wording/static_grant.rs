@@ -1,0 +1,132 @@
+//! Static / aura / condition / enters-with-counters emit.
+
+use crate::ir::{Effect, ObjectRef, Quantity};
+
+use super::effects::{emit_effect, emit_effect_to, emit_effects_sentence};
+use super::keywords::emit_keyword_slug;
+use super::util::{
+    capitalize_first, ensure_sentence_period, format_pt, get_verb, have_verb,
+    lowercase_first, short_source_name, starts_with_vowel_sound,
+};
+use super::EmitCtx;
+
+pub(crate) fn emit_static_grants(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
+    if let [e @ Effect::SpellsCostLess { .. }] = effects {
+        let body = emit_effect(e, ctx)?;
+        return Some(ensure_sentence_period(&capitalize_first(&body)));
+    }
+    // Pacifism / Bonesplitter style: one subject, multiple grant fragments.
+    if let [Effect::CantAttackOrBlock { to }] = effects {
+        let subject = emit_effect_to(to)?;
+        return Some(capitalize_first(&format!(
+            "{subject} can't attack or block."
+        )));
+    }
+    // Enchanted/equipped creature gets +N/+M [, has keywords…] [, and is …]
+    let (subject, rest) = match effects.first() {
+        Some(Effect::ModifyPt { to, power, toughness }) => {
+            let subject = emit_effect_to(to)?;
+            let pt = format_pt(*power, *toughness);
+            let verb = get_verb(&subject);
+            (subject, format!("{verb} {pt}"))
+        }
+        Some(Effect::GrantKeyword { to, keyword }) if effects.len() == 1 => {
+            let subject = emit_effect_to(to)?;
+            let kw = emit_keyword_slug(keyword)
+                .map(|s| lowercase_first(&s))
+                .unwrap_or_else(|| keyword.replace('_', " "));
+            let verb = have_verb(&subject);
+            return Some(capitalize_first(&format!("{subject} {verb} {kw}.")));
+        }
+        _ => {
+            return emit_effects_sentence(effects, ctx);
+        }
+    };
+    let mut body = rest;
+    let mut has_keywords = false;
+    let has_type_clause = effects.iter().any(|e| {
+        matches!(e, Effect::Clause { text, .. } if text.to_ascii_lowercase().starts_with("is a"))
+    });
+    for e in effects.iter().skip(1) {
+        match e {
+            Effect::GrantKeyword { keyword, to: t2 } => {
+                let _ = emit_effect_to(t2)?;
+                let kw = emit_keyword_slug(keyword)
+                    .map(|s| lowercase_first(&s))
+                    .unwrap_or_else(|| keyword.replace('_', " "));
+                if has_keywords {
+                    body.push_str(" and ");
+                    body.push_str(&kw);
+                } else if has_type_clause {
+                    // Three-clause aura style: "gets +2/+2, has …, and is …"
+                    body.push_str(", has ");
+                    body.push_str(&kw);
+                    has_keywords = true;
+                } else {
+                    body.push_str(" and has ");
+                    body.push_str(&kw);
+                    has_keywords = true;
+                }
+            }
+            Effect::Clause { text, .. } => {
+                let t = text.trim().trim_end_matches('.');
+                body.push_str(", and ");
+                body.push_str(&lowercase_first(t));
+            }
+            Effect::ModifyPt { .. } => return None,
+            _ => {
+                let frag = emit_effect(e, ctx)?;
+                body.push_str(" and ");
+                body.push_str(&lowercase_first(&frag));
+            }
+        }
+    }
+    Some(capitalize_first(&format!("{subject} {body}.")))
+}
+
+pub(crate) fn emit_enters_with_counters(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
+    let [Effect::PutCounters {
+        counter,
+        on: ObjectRef::This,
+        quantity: Quantity::Fixed { amount: 1 },
+    }] = effects
+    else {
+        return None;
+    };
+    let subject = short_source_name(ctx)?;
+    let article = if starts_with_vowel_sound(counter) {
+        "an"
+    } else {
+        "a"
+    };
+    // Cap America–style: "Captain America enters with a shield counter on him."
+    Some(format!(
+        "{subject} enters with {article} {counter} counter on him."
+    ))
+}
+
+pub(crate) fn emit_condition(cond: &crate::ir::Condition, ctx: &EmitCtx<'_>) -> Option<String> {
+    use crate::ir::Condition;
+    match cond {
+        Condition::HasCounter { counter, on } if on == "self" => {
+            let subject = short_source_name(ctx)?;
+            Some(format!(
+                "{subject} has a {counter} counter on him"
+            ))
+        }
+        Condition::RawCondition { text } => {
+            let t = text
+                .trim()
+                .trim_start_matches("As long as ")
+                .trim_start_matches("as long as ")
+                .trim_end_matches('.')
+                .to_string();
+            if t.is_empty() {
+                None
+            } else {
+                Some(t)
+            }
+        }
+        _ => None,
+    }
+}

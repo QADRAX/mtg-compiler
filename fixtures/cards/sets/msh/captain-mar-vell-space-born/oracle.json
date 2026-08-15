@@ -1,0 +1,25 @@
+{
+  "oracleKey": "Captain Mar-Vell, Space-Born",
+  "name": "Captain Mar-Vell, Space-Born",
+  "manaCost": "{4}{W}",
+  "cmc": 5.0,
+  "typeLine": "Legendary Creature — Kree Soldier Hero",
+  "oracleText": "Flying, vigilance\nCosmic Awareness — As long as an opponent has cast a spell this turn, you may cast spells as though they had flash.",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Flying",
+    "Vigilance",
+    "Cosmic Awareness"
+  ],
+  "power": "4",
+  "toughness": "4",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}
