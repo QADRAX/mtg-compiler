@@ -201,10 +201,11 @@ Do not claim fully typed until except closes for anchors.
 1. `TeamworkInstead` → later became `IfCast` (cast-modifiers) — closed.
 2. **`VariablePump` → extend `Pump` with `PumpAxis` + `x`** — closed (wave 2).
 3. **`CopySpec.source`: `ObjectRef`** — locked wave 3 (not bare ObjectMatch).
-4. `LookOrReveal`: split kinds vs one kind + `mode` — still open (wave 5).
+4. **`Look` / `Reveal` separate kinds** — locked wave 5 (delete `LookOrReveal`).
 5. Whether wave 0 changes strip **before** any kind is fully typed (radar-only) or only when first typed shapes land — closed (radar + strip-as-typed).
 
-Wave 3–4 locked shapes: [wave 3–4 design](./2026-08-15-effect-semantic-cr-wave3-4-design.md).
+Wave 3–4 locked shapes: [wave 3–4 design](./2026-08-15-effect-semantic-cr-wave3-4-design.md).  
+Wave 5 locked shapes: [wave 5 design](./2026-08-15-effect-semantic-cr-wave5-design.md).
 
 ### Wave 2 locked IR (`PumpAxis`)
 
@@ -226,7 +227,7 @@ Pump {
 
 Anchors: War Machine `+X/+0` + power of name; Captain America `+X/+X` + toughness of name.
 
-**Defaults unless overruled:** `CopySpec.source` = `ObjectRef`; typed `CopyExcept` in wave 3; `TypeChange.abilities` as quoted strings through wave 4; split `Look`/`Reveal` when emitting differs (wave 5).
+**Defaults unless overruled:** `CopySpec.source` = `ObjectRef`; typed `CopyExcept` in wave 3; `TypeChange.abilities` as quoted strings through wave 4; **Look/Reveal split** (wave 5); Search collapses `SearchLibrary`.
 
 ## Spec self-review
 
