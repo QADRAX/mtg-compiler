@@ -159,9 +159,9 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             | Effect::CantBeBlocked { .. }
             | Effect::GrantAbility { .. } => {}
             Effect::IfYouDo { effects, .. } => walk_effects(effects, out),
-            Effect::TeamworkInstead { text, effects, .. } => {
+            Effect::IfCast { text, effects, .. } => {
                 walk_effects(effects, out);
-                if let Some(t) = text {
+                if let Some(t) = text.as_deref() {
                     mark_swallowed(t, out);
                 }
             }

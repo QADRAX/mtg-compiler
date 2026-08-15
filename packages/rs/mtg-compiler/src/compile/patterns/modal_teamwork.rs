@@ -24,9 +24,7 @@ pub fn try_parse_teamwork(
         pattern_id: "",
         abilities: vec![],
         use_lines: vec![],
-        cost_patch: Some(CostPatch::additional(AdditionalCost::Teamwork {
-            power: n,
-        })),
+        cost_patch: Some(CostPatch::additional(AdditionalCost::teamwork(n))),
     })
 }
 

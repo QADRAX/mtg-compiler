@@ -239,13 +239,20 @@ pub(crate) fn is_stamped_keyword(slug: &str) -> bool {
 
 /// Keywords / actions modeled elsewhere (costs, use lines, effects) — never spine abilities.
 fn is_non_ability_keyword(slug: &str) -> bool {
-    if crate::lexicon::is_payment_method(slug) {
+    use crate::lexicon::CastModifierFamily;
+    if crate::lexicon::family_of(slug).is_some_and(|f| {
+        matches!(
+            f,
+            CastModifierFamily::PaymentMethod
+                | CastModifierFamily::AdditionalCost
+                | CastModifierFamily::AlternativeCost
+        )
+    }) {
         return true;
     }
     matches!(
         slug,
-        "flashback"
-            | "equip"
+        "equip"
             | "enchant"
             | "crew"
             | "scry"
@@ -262,7 +269,6 @@ fn is_non_ability_keyword(slug: &str) -> bool {
             | "investigate"
             | "treasure"
             | "food"
-            | "teamwork"
             | "power_up"
     )
 }

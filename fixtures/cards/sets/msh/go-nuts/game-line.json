@@ -19,8 +19,12 @@
         "manaCost": "{G}",
         "manaValue": 1.0,
         "additional": {
-          "kind": "teamwork",
-          "power": 3
+          "id": "teamwork",
+          "optional": true,
+          "value": {
+            "kind": "power",
+            "n": 3
+          }
         }
       },
       "speed": "sorcery",

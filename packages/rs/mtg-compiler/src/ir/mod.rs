@@ -1,6 +1,7 @@
 //! Typed GameLine IR — enums and structs in dedicated files.
 
 mod ability;
+mod cast_condition;
 mod condition;
 mod costs;
 mod coverage;
@@ -18,9 +19,10 @@ mod use_line;
 mod x_def;
 
 pub use ability::{Ability, AbilityLimits, Mode, Modal, Restriction, TriggerEvent};
+pub use cast_condition::CastCondition;
 pub use condition::Condition;
 pub use costs::{
-    ActivationCosts, AdditionalCost, CostPatch, CostReduction, Costs, Payment,
+    ActivationCosts, AdditionalCost, AdditionalValue, CostPatch, CostReduction, Costs, Payment,
 };
 pub use coverage::Coverage;
 pub use diagnostic::Diagnostic;

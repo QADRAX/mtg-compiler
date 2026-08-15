@@ -367,7 +367,8 @@ fn teamwork_without_instead() {
     let fx = parse_effect_text(
         "If this spell was cast using teamwork, that creature also gains trample until end of turn",
     );
-    let Effect::TeamworkInstead {
+    let Effect::IfCast {
+        when,
         effects,
         instead,
         text,
@@ -375,6 +376,7 @@ fn teamwork_without_instead() {
     else {
         panic!("{:?}", fx);
     };
+    assert_eq!(when, &crate::ir::CastCondition::additional_paid("teamwork"));
     assert!(!*instead);
     assert!(text.is_none());
     assert!(matches!(
@@ -396,7 +398,8 @@ fn teamwork_instead_exile_gain_life() {
     let fx = parse_effect_text(
         "If this spell was cast using teamwork, instead exile target creature and you gain 3 life",
     );
-    let Effect::TeamworkInstead {
+    let Effect::IfCast {
+        when,
         effects,
         instead,
         text,
@@ -404,6 +407,7 @@ fn teamwork_instead_exile_gain_life() {
     else {
         panic!("{:?}", fx);
     };
+    assert_eq!(when, &crate::ir::CastCondition::additional_paid("teamwork"));
     assert!(*instead);
     assert!(
         text.is_none(),

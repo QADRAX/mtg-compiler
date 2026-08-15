@@ -18,8 +18,12 @@
         "manaCost": "{1}{B}",
         "manaValue": 2.0,
         "additional": {
-          "kind": "teamwork",
-          "power": 3
+          "id": "teamwork",
+          "optional": true,
+          "value": {
+            "kind": "power",
+            "n": 3
+          }
         }
       },
       "speed": "instant",

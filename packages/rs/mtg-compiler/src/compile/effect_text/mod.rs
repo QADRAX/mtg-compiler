@@ -2,8 +2,8 @@
 
 use crate::np;
 use crate::ir::{
-    Ability, AsPermanent, Count, Effect, EffectTo, ObjectFilter, ObjectRef, ObjectState, Quantity,
-    Recipient, Restriction, Target, TargetFilter,
+    Ability, AsPermanent, CastCondition, Count, Effect, EffectTo, ObjectFilter, ObjectRef,
+    ObjectState, Quantity, Recipient, Restriction, Target, TargetFilter,
 };
 
 /// Parses one or more effect sentences into typed IR.
@@ -510,13 +510,15 @@ fn try_teamwork_instead(lower: &str, text: &str) -> Option<Effect> {
     let emit_ok = teamwork_effects_emit_complete(&effects);
     // Opaque payoffs: keep full-sentence text and do not nest Clause leftovers.
     if !emit_ok {
-        return Some(Effect::TeamworkInstead {
+        return Some(Effect::IfCast {
+            when: CastCondition::additional_paid("teamwork"),
             effects: vec![],
             instead,
             text: Some(full),
         });
     }
-    Some(Effect::TeamworkInstead {
+    Some(Effect::IfCast {
+        when: CastCondition::additional_paid("teamwork"),
         effects,
         instead,
         text: None,
@@ -540,7 +542,7 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
                 | Effect::Return { .. }
                 | Effect::Copy { .. }
                 | Effect::CounterSpell { .. }
-                | Effect::TeamworkInstead { .. }
+                | Effect::IfCast { .. }
         ) || matches!(e, Effect::GrantAbility { text, .. } if !text.is_empty())
     })
 }

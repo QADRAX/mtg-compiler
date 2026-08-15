@@ -165,7 +165,7 @@ fn strip_effect(e: &mut Effect) {
         | Effect::MayPay { .. }
         | Effect::GainControl { .. }
         | Effect::CantBeBlocked { .. } => {}
-        Effect::TeamworkInstead { text, effects, .. } => {
+        Effect::IfCast { text, effects, .. } => {
             strip_effects(effects);
             if teamwork_effects_emit_complete(effects) {
                 *text = None;
@@ -193,7 +193,7 @@ fn teamwork_effects_emit_complete(effects: &[Effect]) -> bool {
                 | Effect::Return { .. }
                 | Effect::Copy { .. }
                 | Effect::CounterSpell { .. }
-                | Effect::TeamworkInstead { .. }
+                | Effect::IfCast { .. }
         )
     })
 }

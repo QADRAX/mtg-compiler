@@ -18,8 +18,12 @@
         "manaCost": "{4}{G}{G}",
         "manaValue": 6.0,
         "additional": {
-          "kind": "teamwork",
-          "power": 5
+          "id": "teamwork",
+          "optional": true,
+          "value": {
+            "kind": "power",
+            "n": 5
+          }
         }
       },
       "speed": "sorcery",
@@ -57,7 +61,11 @@
                 "text": "You may put a creature card from among them onto the battlefield"
               },
               {
-                "kind": "teamwork_instead",
+                "kind": "if_cast",
+                "when": {
+                  "kind": "additional_paid",
+                  "id": "teamwork"
+                },
                 "effects": [],
                 "text": "If this spell was cast using teamwork, put any number of creature cards from among them onto the battlefield instead"
               },

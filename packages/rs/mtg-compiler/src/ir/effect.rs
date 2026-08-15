@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::ir::cast_condition::CastCondition;
 use crate::ir::filter::{ObjectFilter, ObjectRef, Quantity, Recipient};
 use crate::ir::object::AsPermanent;
 use crate::ir::target::{EffectTo, Target};
@@ -228,13 +229,12 @@ pub enum Effect {
         when: bool,
         effects: Vec<Effect>,
     },
-    /// `If this spell was cast using teamwork, [instead] …`
-    TeamworkInstead {
-        effects: Vec<Effect>,
-        /// Printed `instead` (replacement of the prior instruction).
+    /// `If this spell was cast …, [instead] …`
+    IfCast {
+        when: CastCondition,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         instead: bool,
-        /// Full-sentence residual when nested effects are not emit-complete.
+        effects: Vec<Effect>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         text: Option<String>,
     },

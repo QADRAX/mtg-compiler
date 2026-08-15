@@ -1,45 +1,23 @@
-//! Payment methods (CR 702.50 / Improvise / Delve) — not keyword abilities.
+//! Payment methods — thin facade over [`super::cast_modifiers`].
+//!
+//! Prefer `cast_modifiers` for new code. `catalogs/payment-methods.json` is
+//! deprecated (entries live under `cast-modifiers.json` → `payment_method`).
 
-use serde::Deserialize;
-use std::collections::HashMap;
-use std::sync::OnceLock;
-
-#[derive(Deserialize)]
-struct Entry {
-    display: String,
-}
-
-#[derive(Deserialize)]
-struct Catalog {
-    methods: HashMap<String, Entry>,
-}
-
-fn catalog() -> &'static Catalog {
-    static CATALOG: OnceLock<Catalog> = OnceLock::new();
-    CATALOG.get_or_init(|| {
-        serde_json::from_str(include_str!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../catalogs/payment-methods.json"
-        )))
-        .expect("payment-methods.json")
-    })
-}
+use super::cast_modifiers;
 
 /// True if `slug` is a payment method (improvise / convoke / delve, …).
 pub fn is_payment_method(slug: &str) -> bool {
-    let key = slug.to_ascii_lowercase().replace(' ', "_").replace('-', "_");
-    catalog().methods.contains_key(&key)
+    cast_modifiers::is_payment_method(slug)
 }
 
 /// Oracle display form (`Improvise`), or `None` if unknown.
 pub fn display_payment_method(slug: &str) -> Option<&'static str> {
-    let key = slug.to_ascii_lowercase().replace(' ', "_").replace('-', "_");
-    catalog().methods.get(&key).map(|e| e.display.as_str())
+    cast_modifiers::display(slug).filter(|_| cast_modifiers::is_payment_method(slug))
 }
 
 /// All payment-method slugs (for spine extraction / tests).
 pub fn payment_method_slugs() -> impl Iterator<Item = &'static str> {
-    catalog().methods.keys().map(|k| k.as_str())
+    cast_modifiers::payment_method_slugs()
 }
 
 #[cfg(test)]

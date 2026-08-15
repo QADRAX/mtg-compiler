@@ -362,20 +362,20 @@ pub(crate) fn looks_like_sentence_chain(fx: &[Effect]) -> bool {
             ]
             | [Effect::Exile { .. }, Effect::MayPlayThatCard { .. }]
             | [Effect::LookOrReveal { .. }, Effect::LookOrReveal { .. }]
-            | [Effect::Exile { .. }, Effect::TeamworkInstead { .. }]
-            | [Effect::Destroy { .. }, Effect::TeamworkInstead { .. }]
+            | [Effect::Exile { .. }, Effect::IfCast { .. }]
+            | [Effect::Destroy { .. }, Effect::IfCast { .. }]
             | [Effect::Exile { .. }, Effect::BecomesCopy { .. }]
-            | [Effect::GrantKeyword { .. }, Effect::TeamworkInstead { .. }]
-            | [Effect::LookOrReveal { .. }, Effect::TeamworkInstead { .. }]
+            | [Effect::GrantKeyword { .. }, Effect::IfCast { .. }]
+            | [Effect::LookOrReveal { .. }, Effect::IfCast { .. }]
             | [
                 Effect::LookOrReveal { .. },
-                Effect::TeamworkInstead { .. },
+                Effect::IfCast { .. },
                 Effect::PutRestOnBottom { .. }
             ]
             | [
                 Effect::LookOrReveal { .. },
                 Effect::LookOrReveal { .. },
-                Effect::TeamworkInstead { .. },
+                Effect::IfCast { .. },
                 Effect::PutRestOnBottom { .. }
             ]
     )

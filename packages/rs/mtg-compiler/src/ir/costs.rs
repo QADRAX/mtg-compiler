@@ -119,11 +119,38 @@ pub struct Payment {
     pub mode: String,
 }
 
-/// Additional cost kinds (teamwork, kicker, …).
+/// Catalog-backed additional cost (118.8) — id under `cast-modifiers` `additional_cost`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AdditionalCost {
+    pub id: String,
+    #[serde(default = "default_optional_true")]
+    pub optional: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<AdditionalValue>,
+}
+
+fn default_optional_true() -> bool {
+    true
+}
+
+/// Valued parameter for an additional cost (teamwork power, kicker mana, …).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
-pub enum AdditionalCost {
-    Teamwork { power: i64 },
+pub enum AdditionalValue {
+    Power { n: i64 },
+    Mana { cost: String },
+}
+
+impl AdditionalCost {
+    /// Teamwork N (tap creatures with total power N or more).
+    pub fn teamwork(power: i64) -> Self {
+        Self {
+            id: "teamwork".into(),
+            optional: true,
+            value: Some(AdditionalValue::Power { n: power }),
+        }
+    }
 }
 
 /// Conditional mana-cost reduction on the cast play line.

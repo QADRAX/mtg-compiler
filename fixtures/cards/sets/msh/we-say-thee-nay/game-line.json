@@ -18,8 +18,12 @@
         "manaCost": "{1}{U}",
         "manaValue": 2.0,
         "additional": {
-          "kind": "teamwork",
-          "power": 2
+          "id": "teamwork",
+          "optional": true,
+          "value": {
+            "kind": "power",
+            "n": 2
+          }
         }
       },
       "speed": "instant",
@@ -62,6 +66,24 @@
           }
         ]
       }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "parse.keep_text_effect",
+      "severity": "warning",
+      "oracleKey": "We Say Thee Nay!",
+      "message": "Effect kind tagged but payload is keep-text",
+      "path": "playLines[0].asSpell.abilities[0].effects[0]",
+      "snippet": "Counter target spell unless its controller pays {2}"
+    },
+    {
+      "code": "parse.keep_text_effect",
+      "severity": "warning",
+      "oracleKey": "We Say Thee Nay!",
+      "message": "Effect kind tagged but payload is keep-text",
+      "path": "playLines[0].asSpell.abilities[0].effects[1]",
+      "snippet": "Counter that spell unless its controller pays {4} instead if this spell was cast"
     }
   ],
   "coverage": {

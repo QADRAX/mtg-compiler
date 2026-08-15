@@ -170,7 +170,7 @@ fn check_effect(e: &Effect, oracle_key: &str, path: &str, out: &mut Vec<Diagnost
                 check_effect(child, oracle_key, &format!("{path}.effects[{ei}]"), out);
             }
         }
-        Effect::TeamworkInstead {
+        Effect::IfCast {
             effects,
             text,
             ..

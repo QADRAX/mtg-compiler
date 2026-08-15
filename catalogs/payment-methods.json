@@ -1,5 +1,6 @@
 {
   "version": "0.1.0",
+  "_deprecated": "Use cast-modifiers.json families.payment_method. Kept as a mirror for external tools.",
   "methods": {
     "improvise": { "display": "Improvise" },
     "convoke": { "display": "Convoke" },

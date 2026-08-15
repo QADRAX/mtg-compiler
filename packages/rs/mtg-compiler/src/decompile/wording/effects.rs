@@ -249,7 +249,8 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             Some(format!("gain control of {} {duration}", np_filter(filter)?))
         }
         Effect::CantBeBlocked { subject } => Some(format!("{subject} can't be blocked")),
-        Effect::TeamworkInstead {
+        Effect::IfCast {
+            when,
             effects,
             instead,
             text,
@@ -257,6 +258,12 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             if let Some(t) = text.as_ref().filter(|s| !s.is_empty()) {
                 return Some(t.trim().trim_end_matches('.').to_string());
             }
+            let paid = match when {
+                crate::ir::CastCondition::AdditionalPaid { id } => {
+                    crate::lexicon::emit_paid(id)?
+                }
+                _ => return None,
+            };
             let body = match effects.as_slice() {
                 [Effect::GrantKeyword { keyword, to }] => {
                     let subject = emit_effect_to(to)?;
@@ -276,9 +283,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             } else {
                 body
             };
-            Some(format!(
-                "If this spell was cast using teamwork, {body}"
-            ))
+            Some(format!("If this spell was cast {paid}, {body}"))
         }
         Effect::BecomesCopy { text }
         | Effect::Becomes { text }

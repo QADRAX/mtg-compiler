@@ -1,0 +1,42 @@
+{
+  "version": "0.1.0",
+  "families": {
+    "payment_method": {
+      "improvise": { "display": "Improvise", "cr": "702.125" },
+      "convoke": { "display": "Convoke", "cr": "702.50" },
+      "delve": { "display": "Delve", "cr": "702.65" }
+    },
+    "additional_cost": {
+      "teamwork": {
+        "display": "Teamwork",
+        "optional": true,
+        "valued": "power",
+        "emitPaid": "using teamwork"
+      },
+      "kicker": {
+        "display": "Kicker",
+        "optional": true,
+        "valued": "mana",
+        "emitPaid": "kicked"
+      },
+      "bargain": {
+        "display": "Bargain",
+        "optional": true,
+        "emitPaid": "bargained"
+      }
+    },
+    "alternative_cost": {
+      "flashback": { "display": "Flashback", "from": "graveyard" },
+      "escape": { "display": "Escape", "from": "graveyard" },
+      "evoke": { "display": "Evoke" }
+    },
+    "cast_origin": {
+      "graveyard": {
+        "display": "from your graveyard",
+        "emitCastFrom": "from your graveyard"
+      },
+      "exile": { "display": "from exile", "emitCastFrom": "from exile" },
+      "hand": { "display": "from your hand", "emitCastFrom": "from your hand" }
+    }
+  }
+}

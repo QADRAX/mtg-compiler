@@ -18,8 +18,12 @@
         "manaCost": "{2}{B}",
         "manaValue": 3.0,
         "additional": {
-          "kind": "teamwork",
-          "power": 2
+          "id": "teamwork",
+          "optional": true,
+          "value": {
+            "kind": "power",
+            "n": 2
+          }
         }
       },
       "speed": "sorcery",
@@ -65,7 +69,12 @@
                 }
               },
               {
-                "kind": "teamwork_instead",
+                "kind": "if_cast",
+                "when": {
+                  "kind": "additional_paid",
+                  "id": "teamwork"
+                },
+                "instead": true,
                 "effects": [
                   {
                     "kind": "exile",
@@ -84,8 +93,7 @@
                     "kind": "gain_life",
                     "amount": 3
                   }
-                ],
-                "instead": true
+                ]
               }
             ]
           }

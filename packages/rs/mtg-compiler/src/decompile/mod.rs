@@ -114,8 +114,12 @@ fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -
                 }
             }
         }
-        if let Some(crate::ir::AdditionalCost::Teamwork { power }) = &c.additional {
-            paras.push(format!("Teamwork {power}"));
+        if let Some(add) = &c.additional {
+            if add.id == "teamwork" {
+                if let Some(crate::ir::AdditionalValue::Power { n }) = &add.value {
+                    paras.push(format!("Teamwork {n}"));
+                }
+            }
         }
         if let Some(red) = &c.cost_reduction {
             paras.push(wording::emit_cost_reduction(red));
