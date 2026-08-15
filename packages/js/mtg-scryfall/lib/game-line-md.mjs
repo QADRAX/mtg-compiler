@@ -11,6 +11,7 @@
  *   closedOk?: boolean,
  *   closedReasons?: unknown[],
  *   diagnostics?: object[],
+ *   gaps?: Array<{shape?: string}>,
  *   hasClause?: boolean,
  *   hasRawClause?: boolean,
  *   hasOpaqueEffect?: boolean,
@@ -45,6 +46,9 @@ export function renderGameLineMd(graph, meta = {}) {
     coverageLine(graph?.coverage),
     meta.closedReasons?.length
       ? `- reasons: ${meta.closedReasons.map((r) => `\`${typeof r === "string" ? r : JSON.stringify(r)}\``).join(", ")}`
+      : null,
+    meta.gaps?.length
+      ? `- gaps: ${meta.gaps.map((g) => `\`${g.shape}\``).join(", ")}`
       : null,
     "",
     "## Oracle (input)",
@@ -84,7 +88,7 @@ export function renderGameLineMd(graph, meta = {}) {
 }
 
 /**
- * @param {Array<{slug: string, oracleKey: string, closedOk?: boolean, hasClause?: boolean, typedRatio?: number}>} rows
+ * @param {Array<{slug: string, oracleKey: string, closedOk?: boolean, hasClause?: boolean, typedRatio?: number, gapShapes?: string[]}>} rows
  * @param {string} set
  */
 export function renderTreeIndexMd(rows, set) {
@@ -93,6 +97,7 @@ export function renderTreeIndexMd(rows, set) {
       const marks = [
         r.closedOk === false ? "closed✗" : "closed✓",
         r.hasClause ? "clause" : "",
+        ...(r.gapShapes ?? []).slice(0, 2).map((s) => s.replace(/^gap\./, "")),
       ]
         .filter(Boolean)
         .join(" ");

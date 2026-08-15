@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { renderGameLineMd, renderTreeIndexMd } from "../lib/game-line-md.mjs";
+import { gapsFromDiagnostics } from "../lib/gap-shape.mjs";
 import {
   compilerBin,
   corporaDataDir,
@@ -95,6 +96,12 @@ const treeIndex = [];
 const eligible = [];
 /** @type {Map<string, number>} */
 const closedReasonCounts = new Map();
+/** @type {Map<string, number>} */
+const shapeCounts = new Map();
+/** @type {Map<string, number>} */
+const templateCounts = new Map();
+/** @type {Map<string, string[]>} */
+const shapeCards = new Map();
 
 const tmp = await mkdtemp(join(tmpdir(), "mtg-corpus-"));
 
@@ -219,17 +226,78 @@ try {
       closedOk++;
       eligible.push(slug);
     } else {
+      const gaps = gapsFromDiagnostics(diags, oracle.oracleKey);
       failures.push(
         JSON.stringify({
           oracleKey: oracle.oracleKey,
+          slug,
           closedReasons,
-          error: closedReasons[0] ?? "closed_fail",
+          gaps,
+          error: gaps[0]?.shape ?? closedReasons[0] ?? "closed_fail",
         }),
       );
       for (const r of closedReasons) {
         const key = typeof r === "string" ? r : String(r);
         closedReasonCounts.set(key, (closedReasonCounts.get(key) ?? 0) + 1);
       }
+      const cardShapes = new Set();
+      for (const g of gaps) {
+        shapeCounts.set(g.shape, (shapeCounts.get(g.shape) ?? 0) + 1);
+        const tplKey = `${g.shape} | ${g.template}`;
+        templateCounts.set(tplKey, (templateCounts.get(tplKey) ?? 0) + 1);
+        cardShapes.add(g.shape);
+      }
+      for (const shape of cardShapes) {
+        const list = shapeCards.get(shape) ?? [];
+        if (list.length < 12) list.push(slug);
+        shapeCards.set(shape, list);
+      }
+      cardLines.push(
+        JSON.stringify({
+          oracleKey: oracle.oracleKey,
+          layout: oracle.layout,
+          typedRatio,
+          hasRawClause: hasRaw,
+          hasClause,
+          closedOk: false,
+          closedReasons,
+          gaps,
+          tree: `trees/${slug}.md`,
+          diagnostics: diags.length,
+        }),
+      );
+      treeIndex.push({
+        slug,
+        oracleKey: oracle.oracleKey,
+        closedOk: false,
+        hasClause,
+        typedRatio,
+        gapShapes: [...cardShapes],
+      });
+      await writeFile(
+        join(treesDir, `${slug}.md`),
+        renderGameLineMd(graph, {
+          oracle,
+          compiled: {
+            graph,
+            coverage: result.coverage ?? graph.coverage,
+            diagnostics: diags,
+            closedOk: false,
+            closedReasons,
+            gaps,
+          },
+          decompiled,
+          closedOk: false,
+          closedReasons,
+          diagnostics: diags,
+          gaps,
+          hasClause,
+          hasRawClause: hasRaw,
+          hasOpaqueEffect,
+        }),
+        "utf8",
+      );
+      continue;
     }
     treeIndex.push({
       slug,
@@ -317,11 +385,40 @@ const rawFxSorted = [...rawEffectGapCounts.entries()].sort(
 const opaqueSorted = [...opaqueGapCounts.entries()].sort(
   (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
 );
+const shapesSorted = [...shapeCounts.entries()].sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+);
+const templatesSorted = [...templateCounts.entries()].sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+);
+
+function mdEsc(s) {
+  return String(s).replace(/\|/g, "\\|").replace(/`/g, "\\`");
+}
+
 const gapsMd =
   "# Gaps top-k\n\n" +
-  `closedOk: **${closedOk}** (${((closedOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) · ` +
-  `withRawClause: **${withRaw}** · withClause: **${withClause}** · withRawEffect: **${withRawEffect}** · withOpaqueEffect: **${withOpaqueEffect}**\n\n` +
-  "## closed failures\n\n| count | reason |\n|---:|---|\n" +
+  `closedOk: **${closedOk}** (${((closedOk / Math.max(cardsN, 1)) * 100).toFixed(1)}%) · open: **${cardsN - closedOk}**\n\n` +
+  "## Gap shapes (from diagnostics)\n\n| count | shape | sample cards |\n|---:|---|---|\n" +
+  (shapesSorted.length
+    ? shapesSorted
+        .map(([shape, c]) => {
+          const samples = (shapeCards.get(shape) ?? [])
+            .slice(0, 5)
+            .map((s) => `[\`${s}\`](./trees/${s}.md)`)
+            .join(", ");
+          return `| ${c} | \`${shape}\` | ${samples || "—"} |`;
+        })
+        .join("\n")
+    : "| 0 | _(none)_ | |") +
+  "\n\n## Top templates (normalized snippet)\n\n| count | shape \\| template |\n|---:|---|\n" +
+  (templatesSorted.length
+    ? templatesSorted
+        .slice(0, 50)
+        .map(([s, c]) => `| ${c} | \`${mdEsc(s)}\` |`)
+        .join("\n")
+    : "| 0 | _(none)_ |") +
+  "\n\n## closedReasons (coarse gate)\n\n| count | reason |\n|---:|---|\n" +
   ([...closedReasonCounts.entries()]
     .sort((a, b) => b[1] - a[1])
     .map(([s, c]) => `| ${c} | \`${s}\` |`)
@@ -330,21 +427,14 @@ const gapsMd =
   (gapsSorted.length
     ? gapsSorted
         .slice(0, 40)
-        .map(([s, c]) => `| ${c} | \`${s.replace(/\|/g, "\\|")}\` |`)
+        .map(([s, c]) => `| ${c} | \`${mdEsc(s)}\` |`)
         .join("\n")
     : "| 0 | _(none)_ |") +
-  "\n\n## raw_effect prefixes (legacy)\n\n| count | sample |\n|---:|---|\n" +
-  (rawFxSorted.length
-    ? rawFxSorted
-        .slice(0, 40)
-        .map(([s, c]) => `| ${c} | \`${s.replace(/\|/g, "\\|")}\` |`)
-        .join("\n")
-    : "| 0 | _(none)_ |") +
-  "\n\n## opaque effect snippets (`parse.opaque_effect`)\n\n| count | sample |\n|---:|---|\n" +
+  "\n\n## opaque effect snippets\n\n| count | sample |\n|---:|---|\n" +
   (opaqueSorted.length
     ? opaqueSorted
         .slice(0, 40)
-        .map(([s, c]) => `| ${c} | \`${s.replace(/\|/g, "\\|")}\` |`)
+        .map(([s, c]) => `| ${c} | \`${mdEsc(s)}\` |`)
         .join("\n")
     : "| 0 | _(none)_ |") +
   "\n";
@@ -359,10 +449,18 @@ const summaryMd = `# Corpus ${set}
 - withRawClause: **${withRaw}** / withRawEffect: **${withRawEffect}**
 - eligible: **${eligible.length}** (\`promote-set ${set}\`)
 
-See \`trees/index.md\` for per-card reports: Oracle input, compiled GameLine (tree + JSON), and decompiled Oracle.
-See \`gaps-topk.md\` for triage. Closed gate = fully typed graph + structural decompile equals oracle.
+Top open shapes: ${
+  shapesSorted
+    .slice(0, 5)
+    .map(([s, c]) => `\`${s}\`×${c}`)
+    .join(", ") || "_(none)_"
+}
+
+See \`trees/index.md\` for per-card reports.
+See \`gaps-topk.md\` for shape/template triage (not coarse \`untyped\`).
 `;
 
+summary.totals.gapShapes = Object.fromEntries(shapesSorted);
 await writeFile(
   join(reportRoot, "summary.json"),
   JSON.stringify(summary, null, 2) + "\n",
