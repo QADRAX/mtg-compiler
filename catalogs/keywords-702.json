@@ -42,6 +42,13 @@
       "crCategory": "static",
       "cr": "702.xxx",
       "notes": "Additional cost (tap creatures with total power N+); may unlock modal both."
-    }
+    },
+    "prowess": { "crCategory": "triggered", "cr": "702.107" },
+    "ward": {
+      "crCategory": "triggered",
+      "cr": "702.21",
+      "notes": "Valued keyword compiles as ward_N."
+    },
+    "double_strike": { "crCategory": "static", "cr": "702.4" }
   }
 }

@@ -1,12 +1,13 @@
 //! Generic When/Whenever/At-the-beginning triggers (ability-word optional).
 
+use crate::compile::ability_word::split_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, Effect, Restriction, TriggerEvent};
 
 /// Parses unmatched triggered abilities into a typed frame + best-effort effects.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
-    let body = strip_ability_word(stripped);
-    let (body, once_per_turn) = strip_once_per_turn(body);
+    let (ability_name, body_src) = split_ability_word(stripped);
+    let (body, once_per_turn) = strip_once_per_turn(body_src);
     let lower = body.to_ascii_lowercase();
     let when = if lower.starts_with("whenever ") {
         trigger_event(&lower["whenever ".len()..], &body["whenever ".len()..])
@@ -37,6 +38,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     Some(PatternMatch::abilities(
         "",
         vec![Ability::TriggeredAbility {
+            name: ability_name,
             when: Some(when),
             condition: None,
             restrictions,
@@ -68,30 +70,6 @@ fn strip_once_per_turn(s: &str) -> (String, bool) {
     }
 }
 
-fn strip_ability_word(s: &str) -> &str {
-    let Some((left, right)) = s.split_once('—') else {
-        return s;
-    };
-    let l = left.trim();
-    if l.contains(':') || l.len() > 48 {
-        return s;
-    }
-    let lu = l.to_ascii_uppercase();
-    if is_roman(&lu) || l == "∞" {
-        return s;
-    }
-    // Avoid stripping "Choose one —" style (handled elsewhere).
-    let ll = l.to_ascii_lowercase();
-    if ll.starts_with("choose ") {
-        return s;
-    }
-    right.trim()
-}
-
-fn is_roman(s: &str) -> bool {
-    !s.is_empty() && s.chars().all(|c| matches!(c, 'I' | 'V' | 'X'))
-}
-
 fn payoff_effects(body: &str) -> Vec<Effect> {
     let lower = body.to_ascii_lowercase();
     let payoff = if let Some(idx) = body.find(',') {
@@ -106,4 +84,3 @@ fn payoff_effects(body: &str) -> Vec<Effect> {
 #[cfg(test)]
 #[path = "../../../tests_unit/compile/patterns/triggered_generic.rs"]
 mod tests;
-

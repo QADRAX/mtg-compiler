@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "a-i-m-synthoids",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

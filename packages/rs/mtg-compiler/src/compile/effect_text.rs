@@ -315,6 +315,7 @@ fn try_create_custom(_full: &str, amount: i64, rest: &str) -> Option<Effect> {
                     .trim();
                 debug_assert!(!oracle.is_empty());
                 abilities.push(Ability::StaticAbility {
+                    name: None,
                     layer: None,
                     condition: None,
                     restrictions: vec![Restriction::MustAttack],

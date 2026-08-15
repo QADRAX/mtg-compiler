@@ -1,0 +1,19 @@
+{
+  "oracleKey": "Forest",
+  "name": "Forest",
+  "manaCost": "",
+  "cmc": 0.0,
+  "typeLine": "Basic Land — Forest",
+  "oracleText": "({T}: Add {G}.)",
+  "colors": [],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

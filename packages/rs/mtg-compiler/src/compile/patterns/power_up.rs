@@ -20,6 +20,7 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
     Some(PatternMatch::abilities(
         "",
         vec![Ability::ActivatedAbility {
+            name: None,
             costs: Some(ActivationCosts::mana(cost)),
             effects: Some(effects),
             tags: Some(vec!["power_up".into()]),

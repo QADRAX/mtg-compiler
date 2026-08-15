@@ -12,6 +12,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         return Some(PatternMatch::abilities(
             "",
             vec![Ability::ActivatedAbility {
+                name: None,
                 costs: Some(ActivationCosts::mana(cost)),
                 effects: Some(vec![Effect::TransformPermanent { text: None }]),
                 tags: None,
@@ -29,6 +30,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         return Some(PatternMatch::abilities(
             "",
             vec![Ability::TriggeredAbility {
+                name: None,
                 when: None,
                 condition: None,
                 restrictions: vec![],

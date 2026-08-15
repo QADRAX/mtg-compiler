@@ -23,6 +23,7 @@ pub fn try_parse_enchant(
     Some(PatternMatch::abilities(
         "",
         vec![Ability::StaticAbility {
+            name: None,
             layer: None,
             condition: None,
             restrictions: vec![],
@@ -52,6 +53,7 @@ pub fn try_parse_equip(
     Some(PatternMatch::abilities(
         "",
         vec![Ability::ActivatedAbility {
+            name: None,
             costs: Some(ActivationCosts::mana(cost)),
             effects: Some(vec![Effect::Attach {
                 to: "target_creature_you_control".into(),

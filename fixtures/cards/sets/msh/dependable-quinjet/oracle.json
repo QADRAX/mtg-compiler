@@ -1,0 +1,20 @@
+{
+  "oracleKey": "Dependable Quinjet",
+  "name": "Dependable Quinjet",
+  "manaCost": "{3}",
+  "cmc": 3.0,
+  "typeLine": "Artifact — Vehicle",
+  "oracleText": "Flying\n{T}: Add one mana of any color.\nCrew 4 (Tap any number of creatures you control with total power 4 or more: This Vehicle becomes an artifact creature until end of turn.)",
+  "colors": [],
+  "colorIdentity": [],
+  "keywords": [
+    "Flying",
+    "Crew"
+  ],
+  "power": "3",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

@@ -1,0 +1,65 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Agent of Atlas",
+  "name": "Agent of Atlas",
+  "layout": "normal",
+  "typeLine": "Creature — Human Spy Hero",
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Prowess"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{W}",
+      "costs": {
+        "manaCost": "{1}{W}",
+        "manaValue": 2.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Agent of Atlas",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Spy",
+            "Hero"
+          ],
+          "power": "2",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ],
+          "keywords": [
+            "Prowess"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "prowess"
+          },
+          {
+            "kind": "keyword_line",
+            "text": "Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

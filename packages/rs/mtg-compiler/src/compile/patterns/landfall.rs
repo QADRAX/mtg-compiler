@@ -1,32 +1,23 @@
 //! Landfall — `Whenever a land you control enters, …`
 
+use crate::compile::ability_word::split_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, Effect, ObjectRef, TriggerEvent};
 
 /// Parses landfall triggers (ability word optional).
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
-    let body = strip_ability_word(stripped);
+    let (ability_name, body) = split_ability_word(stripped);
     let lower = body.to_ascii_lowercase();
     let prefix = "whenever a land you control enters, ";
     let rest = lower.strip_prefix(prefix)?;
     let effects = parse_put_effects(rest).unwrap_or_else(|| {
         crate::compile::parse_effect_text(body[prefix.len()..].trim().trim_end_matches('.'))
     });
-    Some(PatternMatch::abilities(
-        "",
-        vec![Ability::triggered(TriggerEvent::named("landfall"), effects)],
-    ))
-}
-
-fn strip_ability_word(s: &str) -> &str {
-    if let Some((left, right)) = s.split_once('—') {
-        let l = left.trim().to_ascii_lowercase();
-        // Only strip when left looks like an ability word (short, no colon).
-        if !left.contains(':') && l.len() <= 24 {
-            return right.trim();
-        }
+    let mut ability = Ability::triggered(TriggerEvent::named("landfall"), effects);
+    if let Ability::TriggeredAbility { name, .. } = &mut ability {
+        *name = ability_name;
     }
-    s
+    Some(PatternMatch::abilities("", vec![ability]))
 }
 
 fn parse_put_effects(rest: &str) -> Option<Vec<Effect>> {

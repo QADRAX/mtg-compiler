@@ -20,6 +20,9 @@ pub struct Modal {
 #[serde(rename_all = "camelCase")]
 pub struct Mode {
     pub kind: ModeKind,
+    /// Ability word on the bullet (`Technopathy — …`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub effects: Vec<Effect>,
 }
 
@@ -41,6 +44,16 @@ impl Mode {
     pub fn with_effects(effects: Vec<Effect>) -> Self {
         Self {
             kind: ModeKind::Mode,
+            name: None,
+            effects,
+        }
+    }
+
+    /// Mode with an ability-word name prefix.
+    pub fn named(name: impl Into<String>, effects: Vec<Effect>) -> Self {
+        Self {
+            kind: ModeKind::Mode,
+            name: Some(name.into()),
             effects,
         }
     }
@@ -132,6 +145,9 @@ pub enum Ability {
         oracle_paragraph: Option<String>,
     },
     ActivatedAbility {
+        /// Ability word (`Title — …`), when present.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         costs: Option<ActivationCosts>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -148,6 +164,9 @@ pub enum Ability {
         oracle_paragraph: Option<String>,
     },
     TriggeredAbility {
+        /// Ability word (`Avian Telepathy — …`), when present.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         when: Option<TriggerEvent>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -164,6 +183,9 @@ pub enum Ability {
         oracle_paragraph: Option<String>,
     },
     StaticAbility {
+        /// Ability word (`Title — …`), when present.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         layer: Option<i64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -203,6 +225,7 @@ impl Ability {
     /// Triggered ability with a typed event and no extra slots.
     pub fn triggered(when: TriggerEvent, effects: Vec<Effect>) -> Self {
         Self::TriggeredAbility {
+            name: None,
             when: Some(when),
             condition: None,
             restrictions: vec![],
@@ -303,3 +326,7 @@ pub fn coverage_chars(abilities: &[Ability]) -> (i64, i64) {
     }
     (typed, raw)
 }
+
+#[cfg(test)]
+#[path = "../../tests_unit/ir/ability_name.rs"]
+mod ability_name_tests;

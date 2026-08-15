@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "swamp",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

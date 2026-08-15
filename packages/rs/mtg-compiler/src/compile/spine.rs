@@ -96,33 +96,76 @@ pub fn base_costs(card: &CardOracle) -> Costs {
 }
 
 /// Keyword abilities from `card.keywords`, excluding payment/keyword actions.
+///
+/// Only CR 702 (and valued forms like `ward_2`) are stamped. Ability words and
+/// keyword actions listed by Scryfall are skipped so they can live as `name` /
+/// effect text instead of `unknown_keyword` leftovers.
 pub fn keyword_abilities(card: &CardOracle) -> Vec<Ability> {
     card.keywords
         .iter()
-        .filter(|k| {
-            let l = k.to_ascii_lowercase();
-            !matches!(
-                l.as_str(),
-                "convoke"
-                    | "delve"
-                    | "improvise"
-                    | "flashback"
-                    | "equip"
-                    | "enchant"
-                    | "crew"
-                    | "scry"
-                    | "landfall"
-                    | "cycling"
-                    | "landcycling"
-                    | "basic landcycling"
-                    | "typecycling"
-                    | "connive"
-                    | "surveil"
-                    | "radar sense"
-            )
+        .filter_map(|kw| {
+            let slug = kw
+                .to_ascii_lowercase()
+                .replace(' ', "_")
+                .replace('-', "_");
+            if is_stamped_keyword(&slug) {
+                Some(Ability::keyword(slug))
+            } else {
+                None
+            }
         })
-        .map(|kw| Ability::keyword(kw.to_ascii_lowercase().replace(' ', "_")))
         .collect()
+}
+
+fn is_stamped_keyword(slug: &str) -> bool {
+    if is_non_ability_keyword(slug) {
+        return false;
+    }
+    // Scryfall lists bare `ward`; the cost lives in oracle text (Ward—… / Ward {2}).
+    // Only valued `ward_N` is a spine KeywordAbility.
+    if slug == "ward" {
+        return false;
+    }
+    if crate::compile::keywords_702::is_keyword(slug) {
+        return true;
+    }
+    if let Some((base, n)) = slug.rsplit_once('_') {
+        return !n.is_empty()
+            && n.chars().all(|c| c.is_ascii_digit())
+            && !is_non_ability_keyword(base)
+            && crate::compile::keywords_702::is_keyword(base);
+    }
+    false
+}
+
+/// Keywords / actions modeled elsewhere (costs, use lines, effects) — never spine abilities.
+fn is_non_ability_keyword(slug: &str) -> bool {
+    matches!(
+        slug,
+        "convoke"
+            | "delve"
+            | "improvise"
+            | "flashback"
+            | "equip"
+            | "enchant"
+            | "crew"
+            | "scry"
+            | "landfall"
+            | "cycling"
+            | "landcycling"
+            | "basic_landcycling"
+            | "typecycling"
+            | "connive"
+            | "surveil"
+            | "radar_sense"
+            | "mill"
+            | "fight"
+            | "investigate"
+            | "treasure"
+            | "food"
+            | "teamwork"
+            | "power_up"
+    )
 }
 
 /// Instant if type line contains Instant; otherwise sorcery-speed default.
@@ -176,3 +219,7 @@ pub fn empty_cast(
         )
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests_unit/compile/spine_keywords.rs"]
+mod spine_keywords_tests;

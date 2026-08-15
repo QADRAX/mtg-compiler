@@ -2,6 +2,7 @@
 //!
 //! Pipeline is typed end-to-end; JSON appears only at API edges.
 
+pub(crate) mod ability_word;
 mod effect_text;
 mod fallback;
 pub(crate) mod keywords_702;
@@ -61,6 +62,7 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
     let source_types = parts.types.clone();
     let emit_ctx = EmitCtx {
         source_types: &source_types,
+        source_supertypes: &parts.supertypes,
     };
     for para in &paragraphs {
         match try_match_paragraph(para, &ctx) {

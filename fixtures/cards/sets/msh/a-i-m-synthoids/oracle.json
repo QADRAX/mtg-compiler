@@ -1,0 +1,19 @@
+{
+  "oracleKey": "A.I.M. Synthoids",
+  "name": "A.I.M. Synthoids",
+  "manaCost": "{2}",
+  "cmc": 2.0,
+  "typeLine": "Artifact Creature — Robot Villain",
+  "oracleText": "When this creature enters, surveil 2. (Look at the top two cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.)",
+  "colors": [],
+  "colorIdentity": [],
+  "keywords": [
+    "Surveil"
+  ],
+  "power": "1",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

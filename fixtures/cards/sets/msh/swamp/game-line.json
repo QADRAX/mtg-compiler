@@ -1,0 +1,62 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Swamp",
+  "name": "Swamp",
+  "layout": "normal",
+  "typeLine": "Basic Land — Swamp",
+  "colorIdentity": [
+    "B"
+  ],
+  "playLines": [
+    {
+      "kind": "play_land",
+      "from": "hand",
+      "costs": {
+        "manaCost": null,
+        "manaValue": 0.0,
+        "payment": {
+          "mode": "land_play"
+        }
+      },
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Swamp",
+          "supertypes": [
+            "Basic"
+          ],
+          "types": [
+            "land"
+          ],
+          "subtypes": [
+            "Swamp"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": []
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "{B}"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

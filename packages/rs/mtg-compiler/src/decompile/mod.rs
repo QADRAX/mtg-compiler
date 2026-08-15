@@ -2,7 +2,7 @@
 
 mod wording;
 
-pub use wording::{can_emit_ability, emit_ability, EmitCtx};
+pub use wording::{can_emit_ability, emit_ability, emit_ability_list, EmitCtx};
 
 use crate::ir::{Ability, Effect, GameLine, PlayLine};
 use crate::oracle::{CardFace, CardOracle};
@@ -92,7 +92,11 @@ fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -
     let cmc = costs.map(|c| c.mana_value);
     let abilities = pl.ability_slice();
     let source_types = state.map(|s| s.types.as_slice()).unwrap_or(&[]);
-    let ctx = EmitCtx { source_types };
+    let source_supertypes = state.map(|s| s.supertypes.as_slice()).unwrap_or(&[]);
+    let ctx = EmitCtx {
+        source_types,
+        source_supertypes,
+    };
     let oracle_text = emit_oracle_text(abilities, &ctx);
 
     CardOracle {
@@ -116,39 +120,81 @@ fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -
 
 fn emit_oracle_text(abilities: &[Ability], ctx: &EmitCtx<'_>) -> Option<String> {
     let mut paras = Vec::new();
-    for a in abilities {
-        // KeywordAbility is IR-only; wording comes from KeywordLine / other paragraphs.
-        if matches!(a, Ability::KeywordAbility { .. }) {
+    let mut i = 0;
+    while i < abilities.len() {
+        // Coalesce KeywordAbility, skipping those already covered by a KeywordLine.
+        if matches!(&abilities[i], Ability::KeywordAbility { .. }) {
+            let start = i;
+            while i < abilities.len()
+                && matches!(&abilities[i], Ability::KeywordAbility { .. })
+            {
+                i += 1;
+            }
+            let mut uncovered = Vec::new();
+            for a in &abilities[start..i] {
+                if let Ability::KeywordAbility { keyword } = a {
+                    if !keyword_covered_by_line(keyword, abilities) {
+                        uncovered.push(Ability::keyword(keyword.clone()));
+                    }
+                }
+            }
+            if !uncovered.is_empty() {
+                if let Some(line) = wording::emit_ability_list(&uncovered, ctx) {
+                    paras.push(line);
+                }
+            }
             continue;
         }
-        if let Ability::KeywordLine { text } = a {
+        if let Ability::KeywordLine { text } = &abilities[i] {
             let t = text.trim();
             if !t.is_empty() {
                 paras.push(t.to_string());
             }
+            i += 1;
             continue;
         }
         // Typed emitters first (honest round-trip / Alien oleada).
-        if let Some(typed) = wording::emit_ability(a, ctx) {
+        if let Some(typed) = wording::emit_ability(&abilities[i], ctx) {
             paras.push(typed);
+            i += 1;
             continue;
         }
-        if let Some(p) = a.oracle_paragraph() {
+        if let Some(p) = abilities[i].oracle_paragraph() {
             let t = p.trim();
             if !t.is_empty() {
                 paras.push(t.to_string());
+                i += 1;
                 continue;
             }
         }
-        if let Some(fallback) = emit_typed_fallback(a) {
+        if let Some(fallback) = emit_typed_fallback(&abilities[i]) {
             paras.push(fallback);
         }
+        i += 1;
     }
     if paras.is_empty() {
         None
     } else {
         Some(paras.join("\n"))
     }
+}
+
+fn keyword_covered_by_line(slug: &str, abilities: &[Ability]) -> bool {
+    let Some(title) = wording::emit_keyword_slug(slug) else {
+        return false;
+    };
+    let title_l = title.to_ascii_lowercase();
+    let slug_l = slug.replace('_', " ");
+    abilities.iter().any(|a| {
+        let Ability::KeywordLine { text } = a else {
+            return false;
+        };
+        let line = text.to_ascii_lowercase().replace('-', " ");
+        line.split(',').any(|part| {
+            let p = part.trim();
+            p == title_l || p == slug_l || p.starts_with(&format!("{title_l} ")) || p.starts_with(&format!("{slug_l} "))
+        }) || line.contains(&title_l)
+    })
 }
 
 fn emit_typed_fallback(a: &Ability) -> Option<String> {

@@ -28,11 +28,34 @@ fn parses_enrage() {
     let text =
         "Enrage — Whenever Red Hulk is dealt damage, put two +1/+1 counters on him.";
     let m = try_parse(text, text, &pctx).unwrap();
-    assert!(matches!(
-        &m.abilities[0],
-        Ability::TriggeredAbility { when: Some(w), .. }
-            if w.text.as_deref().is_some_and(|t| t.to_ascii_lowercase().contains("dealt"))
-    ));
+    match &m.abilities[0] {
+        Ability::TriggeredAbility {
+            name,
+            when: Some(w),
+            ..
+        } => {
+            assert_eq!(name.as_deref(), Some("Enrage"));
+            assert!(w
+                .text
+                .as_deref()
+                .is_some_and(|t| t.to_ascii_lowercase().contains("dealt")));
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn triggered_generic_sets_name() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let text = "Avian Telepathy — When Falcon enters, draw a card.";
+    let m = try_parse(text, text, &pctx).unwrap();
+    match &m.abilities[0] {
+        Ability::TriggeredAbility { name, .. } => {
+            assert_eq!(name.as_deref(), Some("Avian Telepathy"));
+        }
+        other => panic!("{other:?}"),
+    }
 }
 
 #[test]

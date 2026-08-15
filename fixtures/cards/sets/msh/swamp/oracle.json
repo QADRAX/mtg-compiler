@@ -1,0 +1,19 @@
+{
+  "oracleKey": "Swamp",
+  "name": "Swamp",
+  "manaCost": "",
+  "cmc": 0.0,
+  "typeLine": "Basic Land — Swamp",
+  "oracleText": "({T}: Add {B}.)",
+  "colors": [],
+  "colorIdentity": [
+    "B"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

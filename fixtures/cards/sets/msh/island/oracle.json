@@ -1,0 +1,19 @@
+{
+  "oracleKey": "Island",
+  "name": "Island",
+  "manaCost": "",
+  "cmc": 0.0,
+  "typeLine": "Basic Land — Island",
+  "oracleText": "({T}: Add {U}.)",
+  "colors": [],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

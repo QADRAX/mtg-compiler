@@ -4,6 +4,11 @@
       "name": "Treasure",
       "types": ["artifact"],
       "subtypes": ["Treasure"]
+    },
+    "food": {
+      "name": "Food",
+      "types": ["artifact"],
+      "subtypes": ["Food"]
     }
   }
 }

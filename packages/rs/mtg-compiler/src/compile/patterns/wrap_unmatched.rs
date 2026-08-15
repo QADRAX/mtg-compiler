@@ -26,6 +26,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     Some(PatternMatch::abilities(
         "",
         vec![Ability::StaticAbility {
+            name: None,
             layer: None,
             condition: None,
             restrictions: vec![],

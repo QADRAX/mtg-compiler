@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Hydraulic Helper",
+  "name": "Hydraulic Helper",
+  "manaCost": "{1}{U}",
+  "cmc": 2.0,
+  "typeLine": "Artifact Creature — Robot",
+  "oracleText": "Defender\n{T}: Add {U}. This mana can't be spent to cast a nonartifact spell.",
+  "colors": [
+    "U"
+  ],
+  "colorIdentity": [
+    "U"
+  ],
+  "keywords": [
+    "Defender"
+  ],
+  "power": "2",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

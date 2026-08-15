@@ -681,7 +681,17 @@ pub fn run_promote_set(root: PathBuf, flags: Flags) -> ExitCode {
         return ExitCode::FAILURE;
     }
     let mut promoted = 0u32;
+    let core_slugs: std::collections::HashSet<String> = mtg_compiler::discover_fixtures(&root)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|f| f.set_code.is_none())
+        .map(|f| f.slug)
+        .collect();
     for (slug, card) in &honest_cards {
+        if core_slugs.contains(slug) {
+            println!("skip (core harness)  {slug}");
+            continue;
+        }
         let dir = set_root.join(slug);
         if let Err(e) = fs::create_dir_all(&dir) {
             eprintln!("{slug}: {e}");

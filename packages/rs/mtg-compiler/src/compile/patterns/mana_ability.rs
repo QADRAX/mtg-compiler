@@ -9,6 +9,7 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
     Some(PatternMatch::abilities(
         "",
         vec![Ability::ActivatedAbility {
+            name: None,
             costs: Some(costs),
             effects: Some(vec![Effect::AddMana { mana, spend_only }]),
             tags: None,

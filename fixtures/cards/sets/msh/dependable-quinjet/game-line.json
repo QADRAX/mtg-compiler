@@ -1,0 +1,76 @@
+{
+  "irVersion": "0.2.0",
+  "oracleKey": "Dependable Quinjet",
+  "name": "Dependable Quinjet",
+  "layout": "normal",
+  "typeLine": "Artifact — Vehicle",
+  "keywords": [
+    "Flying",
+    "Crew"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}",
+      "costs": {
+        "manaCost": "{3}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Dependable Quinjet",
+          "supertypes": [],
+          "types": [
+            "artifact"
+          ],
+          "subtypes": [
+            "Vehicle"
+          ],
+          "power": "3",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [],
+          "keywords": [
+            "Flying",
+            "Crew"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "keyword_ability",
+            "keyword": "flying"
+          },
+          {
+            "kind": "keyword_line",
+            "text": "Flying"
+          },
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "any"
+              }
+            ]
+          },
+          {
+            "kind": "keyword_ability",
+            "keyword": "crew_4"
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 32,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

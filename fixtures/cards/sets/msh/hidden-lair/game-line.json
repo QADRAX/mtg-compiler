@@ -45,8 +45,7 @@
                 "kind": "add_mana",
                 "mana": "{C}"
               }
-            ],
-            "oracleParagraph": "{T}: Add {C}."
+            ]
           },
           {
             "kind": "activated_ability",

@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Agent of Atlas",
+  "name": "Agent of Atlas",
+  "manaCost": "{1}{W}",
+  "cmc": 2.0,
+  "typeLine": "Creature — Human Spy Hero",
+  "oracleText": "Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)",
+  "colors": [
+    "W"
+  ],
+  "colorIdentity": [
+    "W"
+  ],
+  "keywords": [
+    "Prowess"
+  ],
+  "power": "2",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

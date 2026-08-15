@@ -1,36 +1,130 @@
 //! Typed GameLine → oracle wording (no recoverable English required).
 
 use crate::ir::{
-    Ability, AsPermanent, Count, Effect, ObjectRef, Quantity, Restriction, TriggerEvent,
+    Ability, ActivationCosts, AsPermanent, Count, Effect, Mode, Modal, ObjectRef, Quantity,
+    Restriction, TriggerEvent,
 };
 
 /// Source permanent types for `this enchantment` / `this creature` phrasing.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct EmitCtx<'a> {
     pub source_types: &'a [String],
+    pub source_supertypes: &'a [String],
 }
 
 /// True when this ability can be reconstructed without `oracleParagraph` / effect `text`.
 pub fn can_emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> bool {
-    emit_ability(a, ctx).is_some()
+    match a {
+        Ability::KeywordAbility { keyword } => emit_keyword_slug(keyword).is_some(),
+        Ability::KeywordLine { text } => !text.trim().is_empty(),
+        _ => emit_ability(a, ctx).is_some(),
+    }
+}
+
+/// Emit a list of abilities as oracle paragraphs (coalesces adjacent keywords).
+pub fn emit_ability_list(abilities: &[Ability], ctx: &EmitCtx<'_>) -> Option<String> {
+    let mut paras = Vec::new();
+    let mut i = 0;
+    while i < abilities.len() {
+        if let Ability::KeywordAbility { .. } = &abilities[i] {
+            let mut slugs = Vec::new();
+            while i < abilities.len() {
+                if let Ability::KeywordAbility { keyword } = &abilities[i] {
+                    slugs.push(keyword.as_str());
+                    i += 1;
+                } else {
+                    break;
+                }
+            }
+            paras.push(emit_keyword_line(&slugs)?);
+            continue;
+        }
+        if let Some(p) = emit_ability(&abilities[i], ctx) {
+            paras.push(p);
+        } else {
+            return None;
+        }
+        i += 1;
+    }
+    if paras.is_empty() {
+        None
+    } else {
+        Some(paras.join("\n"))
+    }
 }
 
 /// Emit one ability paragraph from typed IR.
 pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
     match a {
+        Ability::KeywordAbility { keyword } => emit_keyword_slug(keyword),
+        Ability::KeywordLine { text } => {
+            let t = text.trim();
+            if t.is_empty() {
+                None
+            } else {
+                Some(t.to_string())
+            }
+        }
         Ability::TriggeredAbility {
+            name,
             when: Some(when),
             effects,
             condition: None,
             restrictions,
             modal: None,
             ..
-        } if restrictions.is_empty() => emit_triggered(when, effects, ctx),
+        } if restrictions.is_empty()
+            || restrictions.as_slice() == [Restriction::OncePerTurn] =>
+        {
+            let mut body = emit_triggered(when, effects, ctx)?;
+            if restrictions.as_slice() == [Restriction::OncePerTurn] {
+                body = format!(
+                    "{} This ability triggers only once each turn.",
+                    body.trim_end_matches('.')
+                );
+            }
+            Some(with_ability_name(name, body))
+        }
+        Ability::TriggeredAbility {
+            name,
+            when: Some(when),
+            effects,
+            condition: None,
+            restrictions,
+            modal: Some(modal),
+            ..
+        } if effects.is_empty() && restrictions.is_empty() => {
+            let body = emit_triggered_modal(when, modal, ctx)?;
+            Some(with_ability_name(name, body))
+        }
         Ability::SpellAbility {
             effects: Some(fx),
             modal: None,
             ..
         } => emit_effects_sentence(fx, ctx),
+        Ability::SpellAbility {
+            effects: None,
+            modal: Some(modal),
+            ..
+        } => emit_spell_modal(modal, ctx),
+        Ability::ActivatedAbility {
+            name,
+            costs: Some(costs),
+            effects: Some(fx),
+            limits: None,
+            tags,
+            timing: None,
+            ..
+        } if tags.as_ref().map(|t| t.is_empty()).unwrap_or(true) => {
+            let body = emit_effects_sentence(fx, ctx)?;
+            let prefix = activation_prefix(costs);
+            let mut s = with_ability_name(name, format!("{prefix}{body}"));
+            if is_basic_land(ctx) && name.is_none() {
+                // Basic lands print intrinsic mana as reminder text.
+                s = format!("({s})");
+            }
+            Some(s)
+        }
         Ability::StaticAbility {
             restrictions,
             effects,
@@ -43,20 +137,165 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
     }
 }
 
+fn is_basic_land(ctx: &EmitCtx<'_>) -> bool {
+    ctx.source_supertypes
+        .iter()
+        .any(|s| s.eq_ignore_ascii_case("Basic"))
+        && ctx.source_types.iter().any(|t| t == "land")
+}
+
+fn with_ability_name(name: &Option<String>, body: String) -> String {
+    match name {
+        Some(n) if !n.is_empty() => format!("{n} — {body}"),
+        _ => body,
+    }
+}
+
+fn activation_prefix(costs: &ActivationCosts) -> String {
+    let mut parts = Vec::new();
+    if let Some(m) = &costs.mana_cost {
+        parts.push(m.clone());
+    }
+    if costs.tap == Some(true) {
+        parts.push("{T}".into());
+    }
+    if let Some(extra) = &costs.extra {
+        parts.extend(extra.iter().cloned());
+    }
+    if parts.is_empty() {
+        String::new()
+    } else {
+        format!("{}: ", parts.join(", "))
+    }
+}
+
+/// Emit CR title for a keyword slug (`flying` → `Flying`, `ward_2` → `Ward {2}`).
+pub fn emit_keyword_slug(slug: &str) -> Option<String> {
+    let s = slug.trim().to_ascii_lowercase();
+    if let Some((base, n)) = s.rsplit_once('_') {
+        if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) {
+            return match base {
+                "ward" => Some(format!("Ward {{{n}}}")),
+                "crew" => Some(format!("Crew {n}")),
+                "cycling" => Some(format!("Cycling {{{n}}}")),
+                _ => {
+                    let title = keyword_title(base)?;
+                    Some(format!("{title} {n}"))
+                }
+            };
+        }
+    }
+    keyword_title(&s)
+}
+
+fn keyword_title(slug: &str) -> Option<String> {
+    let words: Vec<&str> = slug.split('_').filter(|w| !w.is_empty()).collect();
+    if words.is_empty() {
+        return None;
+    }
+    // Known multi-word CR titles.
+    let joined = words.join(" ");
+    Some(capitalize_first(&joined))
+}
+
+fn emit_keyword_line(slugs: &[&str]) -> Option<String> {
+    if slugs.is_empty() {
+        return None;
+    }
+    let mut parts = Vec::new();
+    for (i, slug) in slugs.iter().enumerate() {
+        let t = emit_keyword_slug(slug)?;
+        if i == 0 {
+            parts.push(t);
+        } else {
+            parts.push(lowercase_first(&t));
+        }
+    }
+    Some(parts.join(", "))
+}
+
 fn emit_triggered(when: &TriggerEvent, effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
-    let prefix = emit_trigger_event(when)?;
+    let prefix = emit_trigger_event(when, ctx)?;
     let body = join_triggered_effects(effects, ctx)?;
     Some(format!("{prefix}{body}"))
 }
 
-fn emit_trigger_event(when: &TriggerEvent) -> Option<String> {
+fn emit_triggered_modal(when: &TriggerEvent, modal: &Modal, ctx: &EmitCtx<'_>) -> Option<String> {
+    let prefix = emit_trigger_event(when, ctx)?;
+    let choose = emit_choose(&modal.choose)?;
+    let bullets = emit_modes(&modal.modes, ctx)?;
+    Some(format!("{prefix}{choose}\n{bullets}"))
+}
+
+fn emit_spell_modal(modal: &Modal, ctx: &EmitCtx<'_>) -> Option<String> {
+    let choose = emit_choose(&modal.choose)?;
+    let bullets = emit_modes(&modal.modes, ctx)?;
+    Some(format!("{choose}\n{bullets}"))
+}
+
+fn emit_choose(choose: &str) -> Option<String> {
+    match choose {
+        "one" => Some("Choose one —".into()),
+        "one_not_chosen_this_turn" => {
+            Some("Choose one that hasn't been chosen this turn —".into())
+        }
+        "two" => Some("Choose two —".into()),
+        _ => None,
+    }
+}
+
+fn emit_modes(modes: &[Mode], ctx: &EmitCtx<'_>) -> Option<String> {
+    let mut lines = Vec::new();
+    for m in modes {
+        let body = emit_effects_sentence(&m.effects, ctx)?;
+        let line = match &m.name {
+            Some(n) if !n.is_empty() => format!("• {n} — {body}"),
+            _ => format!("• {body}"),
+        };
+        lines.push(line);
+    }
+    if lines.is_empty() {
+        None
+    } else {
+        Some(lines.join("\n"))
+    }
+}
+
+fn emit_trigger_event(when: &TriggerEvent, ctx: &EmitCtx<'_>) -> Option<String> {
+    if when.filter.is_some() {
+        return None;
+    }
     if when.event == "begin_combat" && when.player.as_deref() == Some("you") {
-        if when.filter.is_some() || when.text.is_some() {
+        if when.text.is_some() {
             return None;
         }
         return Some("At the beginning of combat on your turn, ".into());
     }
+    if when.event == "etb" && when.text.is_none() {
+        let noun = source_noun(ctx);
+        return Some(format!("When this {noun} enters, "));
+    }
+    if when.event == "landfall" && when.text.is_none() {
+        return Some("Whenever a land you control enters, ".into());
+    }
+    if when.event == "cast_noncreature_spell" && when.text.is_none() {
+        return Some("Whenever you cast a noncreature spell, ".into());
+    }
     None
+}
+
+fn source_noun(ctx: &EmitCtx<'_>) -> &'static str {
+    if ctx.source_types.iter().any(|t| t == "enchantment") {
+        "enchantment"
+    } else if ctx.source_types.iter().any(|t| t == "creature") {
+        "creature"
+    } else if ctx.source_types.iter().any(|t| t == "artifact") {
+        "artifact"
+    } else if ctx.source_types.iter().any(|t| t == "land") {
+        "land"
+    } else {
+        "permanent"
+    }
 }
 
 fn join_triggered_effects(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
@@ -113,35 +352,78 @@ fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             on,
             quantity,
         } => emit_put_counters(counter, on, quantity, ctx),
-        Effect::DrawCards { amount } => Some(if *amount == 1 {
-            "Draw a card".into()
-        } else {
-            format!("Draw {amount} cards")
+        Effect::DrawCards { amount } => Some(match *amount {
+            1 => "draw a card".into(),
+            2 => "draw two cards".into(),
+            n => format!("draw {n} cards"),
         }),
-        Effect::GainLife { amount } => Some(format!("You gain {amount} life")),
-        Effect::Scry { amount } => Some(format!("Scry {amount}")),
-        Effect::Surveil { amount } => Some(format!("Surveil {amount}")),
-        Effect::Clause { text, .. } => Some(text.trim().trim_end_matches('.').to_string()),
+        Effect::GainLife { amount } => Some(format!("you gain {amount} life")),
+        Effect::Scry { amount } => Some(format!("scry {amount}")),
+        Effect::Surveil { amount } => Some(format!("surveil {amount}")),
+        Effect::AddMana { mana, spend_only } => emit_add_mana(mana, spend_only.as_deref()),
+        Effect::Mill { amount } => Some(if *amount == 1 {
+            "mill a card".into()
+        } else {
+            format!("mill {amount} cards")
+        }),
+        // Clause retains recoverable English — never treat as typed emit.
+        Effect::Clause { .. } => None,
         _ => None,
     }
 }
 
-fn emit_create_token(quantity: Option<&Quantity>, bp: &AsPermanent) -> Option<String> {
-    if bp.predefined.is_some() {
-        // Predefined tokens not in this Alien oleada emitter set.
+fn emit_add_mana(mana: &str, spend_only: Option<&str>) -> Option<String> {
+    // Reject mana blobs that still embed activation timing / leftover sentence text.
+    if mana.contains("Activate") || mana.contains(". ") || mana.contains('\n') {
         return None;
     }
-    let state = bp.state.as_ref()?;
+    let core = if mana == "any" {
+        "Add one mana of any color".to_string()
+    } else if mana == "2 any_one" {
+        "Add two mana of any one color".to_string()
+    } else if mana == "X any_one" {
+        "Add X mana of any one color".to_string()
+    } else if mana.starts_with('{')
+        && mana.ends_with('}')
+        && mana
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "{}WUBRGCor/ ".contains(c))
+    {
+        format!("Add {mana}")
+    } else {
+        return None;
+    };
+    match spend_only {
+        Some(s) => Some(format!("{core}. Spend this mana only to {s}")),
+        None => Some(core),
+    }
+}
+
+fn emit_create_token(quantity: Option<&Quantity>, bp: &AsPermanent) -> Option<String> {
     let amount = match quantity {
         Some(Quantity::Fixed { amount }) => *amount,
         _ => return None,
     };
-    if amount != 1 {
+    if amount < 1 {
         return None;
     }
+
+    if let Some(pre) = bp.predefined.as_deref() {
+        let label = match pre.to_ascii_lowercase().as_str() {
+            "treasure" => "Treasure",
+            "food" => "Food",
+            other => return Some(format!("create a {} token", capitalize_first(other))),
+        };
+        return Some(match amount {
+            1 => format!("create a {label} token"),
+            n => format!("create {n} {label} tokens"),
+        });
+    }
+
+    let state = bp.state.as_ref()?;
     let power = state.power.as_deref()?;
     let toughness = state.toughness.as_deref()?;
-    let color = state.colors.as_ref()?.first().and_then(|c| color_word(c))?;
+    let color = color_phrase(state.colors.as_deref())?;
     let subtype = state.subtypes.first()?;
     if !state.types.iter().any(|t| t == "creature") {
         return None;
@@ -165,12 +447,29 @@ fn emit_create_token(quantity: Option<&Quantity>, bp: &AsPermanent) -> Option<St
         }
     }
 
-    let mut s = format!("create a {power}/{toughness} {color} {subtype} creature token");
+    let qty = match amount {
+        1 => "a".to_string(),
+        2 => "two".to_string(),
+        3 => "three".to_string(),
+        n => n.to_string(),
+    };
+    let token_word = if amount == 1 { "token" } else { "tokens" };
+    let mut s = format!(
+        "create {qty} {power}/{toughness} {color} {subtype} creature {token_word}"
+    );
     if !with_parts.is_empty() {
         s.push_str(" with ");
         s.push_str(&join_with_list(&with_parts));
     }
     Some(s)
+}
+
+fn color_phrase(colors: Option<&[String]>) -> Option<String> {
+    match colors {
+        None | Some([]) => Some("colorless".into()),
+        Some([c]) => color_word(c).map(str::to_string),
+        Some(_) => None, // multi-color: later oleada
+    }
 }
 
 fn emit_put_counters(
@@ -184,6 +483,9 @@ fn emit_put_counters(
     match quantity {
         Quantity::Fixed { amount: 1 } => {
             Some(format!("Put {article_counter} on {on_phrase}"))
+        }
+        Quantity::Fixed { amount: n } if *n > 1 => {
+            Some(format!("Put {n} {counter} counters on {on_phrase}"))
         }
         Quantity::ForEach {
             count:
@@ -204,18 +506,7 @@ fn emit_put_counters(
 fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String> {
     match r {
         ObjectRef::It => Some("it".into()),
-        ObjectRef::This => {
-            let noun = if ctx.source_types.iter().any(|t| t == "enchantment") {
-                "enchantment"
-            } else if ctx.source_types.iter().any(|t| t == "creature") {
-                "creature"
-            } else if let Some(t) = ctx.source_types.first() {
-                t.as_str()
-            } else {
-                "permanent"
-            };
-            Some(format!("this {noun}"))
-        }
+        ObjectRef::This => Some(format!("this {}", source_noun(ctx))),
         ObjectRef::You => Some("you".into()),
         _ => None,
     }
@@ -292,4 +583,3 @@ fn lowercase_first(s: &str) -> String {
 #[cfg(test)]
 #[path = "../../tests_unit/decompile/wording.rs"]
 mod tests;
-

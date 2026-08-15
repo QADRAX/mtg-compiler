@@ -1,19 +1,19 @@
 {
-  "id": "surveillance-room",
-  "harnessFor": [
-    "ability.mana_tap",
-    "trigger.etb_surveil"
-  ],
-  "patterns": [
-    "trigger.etb_surveil",
-    "ability.mana_tap"
-  ],
-  "notes": "ETB surveil + tap C + {1},{T} any color.",
-  "roundTrip": "partial",
-  "compileGolden": false,
+  "compileGolden": true,
   "crRefs": [
     "701.42",
     "605"
   ],
+  "harnessFor": [
+    "ability.mana_tap",
+    "trigger.etb_surveil"
+  ],
+  "id": "surveillance-room",
+  "notes": "ETB surveil + tap C + {1},{T} any color.",
+  "patterns": [
+    "trigger.etb_surveil",
+    "ability.mana_tap"
+  ],
+  "roundTrip": "strict",
   "setCode": "msh"
 }

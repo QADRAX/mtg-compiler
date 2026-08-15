@@ -1,5 +1,6 @@
 //! Teamwork additional cost + modal choose (spell or triggered).
 
+use crate::compile::ability_word::split_mode_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, AdditionalCost, CostPatch, Mode, Modal, TriggerEvent};
 
@@ -44,9 +45,11 @@ pub fn try_parse_modal(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Opti
         .map(str::trim)
         .filter(|l| l.starts_with('•'))
         .map(|l| {
-            let text = l.trim_start_matches('•').trim().to_string();
-            let body = strip_mode_name(&text);
-            Mode::with_effects(crate::compile::parse_effect_text(body))
+            let text = l.trim_start_matches('•').trim();
+            let (name, body) = split_mode_ability_word(text);
+            let mut mode = Mode::with_effects(crate::compile::parse_effect_text(body));
+            mode.name = name;
+            mode
         })
         .collect();
     if modes.is_empty() {
@@ -59,6 +62,7 @@ pub fn try_parse_modal(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Opti
         return Some(PatternMatch::abilities(
             "",
             vec![Ability::TriggeredAbility {
+                name: None,
                 when: Some(when),
                 condition: None,
                 restrictions: vec![],
@@ -127,11 +131,3 @@ fn trigger_when(lower: &str) -> Option<TriggerEvent> {
     None
 }
 
-fn strip_mode_name(text: &str) -> &str {
-    if let Some((_, rest)) = text.split_once('—') {
-        if !text.contains(':') && text.split('—').next().map(|s| s.len()).unwrap_or(0) <= 32 {
-            return rest.trim();
-        }
-    }
-    text
-}
