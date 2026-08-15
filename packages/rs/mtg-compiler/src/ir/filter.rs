@@ -225,4 +225,63 @@ pub enum Quantity {
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
 pub enum Recipient {
     Each { filter: ObjectFilter },
+    You,
+    EachOpponent,
+    EachPlayer,
+    TargetOpponent,
+    TargetPlayer,
+}
+
+impl Recipient {
+    /// Parse printed who phrases used on discard / sacrifice / lose-life.
+    pub fn parse_who(s: &str) -> Option<Self> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "you" => Some(Self::You),
+            "each opponent" => Some(Self::EachOpponent),
+            "each player" => Some(Self::EachPlayer),
+            "target opponent" => Some(Self::TargetOpponent),
+            "target player" => Some(Self::TargetPlayer),
+            _ => None,
+        }
+    }
+
+    /// English who fragment for emit.
+    pub fn emit_who(&self) -> Option<String> {
+        Some(match self {
+            Self::You => "you".into(),
+            Self::EachOpponent => "each opponent".into(),
+            Self::EachPlayer => "each player".into(),
+            Self::TargetOpponent => "target opponent".into(),
+            Self::TargetPlayer => "target player".into(),
+            Self::Each { filter } => {
+                if let Some(t) = &filter.text {
+                    format!("each {t}")
+                } else {
+                    return None;
+                }
+            }
+        })
+    }
+}
+
+impl ObjectRef {
+    /// Tip from printed subject/dealer English (`it` / `this` / residual name).
+    pub fn from_printed(s: &str) -> Self {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "it" => Self::It,
+            "this" => Self::This,
+            "you" => Self::You,
+            _ => Self::filter_text(s.trim()),
+        }
+    }
+
+    /// Short English for dealer / fight subject / cant-be-blocked (anaphora or residual text).
+    pub fn emit_short(&self) -> Option<String> {
+        match self {
+            Self::It => Some("it".into()),
+            Self::This => Some("this".into()),
+            Self::You => Some("you".into()),
+            Self::Filter { filter } | Self::Target { filter } => filter.text.clone(),
+        }
+    }
 }

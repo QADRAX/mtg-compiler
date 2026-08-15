@@ -182,6 +182,11 @@ fn check_effect(e: &Effect, oracle_key: &str, path: &str, out: &mut Vec<Diagnost
                 check_effect(child, oracle_key, &format!("{path}.effects[{ei}]"), out);
             }
         }
+        Effect::GrantKeyword { keyword, .. } => {
+            if !crate::lexicon::is_keyword(keyword) {
+                out.push(Diagnostic::unknown_keyword(oracle_key, path, keyword));
+            }
+        }
         other => {
             if let Some(snip) = is_bucket_a_keep_text(other) {
                 out.push(Diagnostic::keep_text_effect(oracle_key, path, snip));

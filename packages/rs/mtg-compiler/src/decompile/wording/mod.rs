@@ -107,10 +107,12 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
                 && when.text.is_none()
                 && matches!(
                     effects.as_slice(),
-                    [Effect::Connive {
-                        subject: None,
-                        optional: false
-                    }]
+                    [Effect::KeywordAction {
+                        id,
+                        subject: Some(crate::ir::ObjectRef::It) | None,
+                        optional: false,
+                        ..
+                    }] if id == "connive"
                 )
             {
                 let noun = source_noun(ctx);

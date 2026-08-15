@@ -70,8 +70,14 @@
             },
             "effects": [
               {
-                "kind": "connive",
-                "subject": "Target Villain you control"
+                "kind": "keyword_action",
+                "id": "connive",
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Target Villain you control"
+                  }
+                }
               }
             ],
             "timing": "Activate only as a sorcery"

@@ -79,8 +79,11 @@
             ],
             "effects": [
               {
-                "kind": "connive",
-                "subject": "it",
+                "kind": "keyword_action",
+                "id": "connive",
+                "subject": {
+                  "kind": "it"
+                },
                 "optional": true
               }
             ]

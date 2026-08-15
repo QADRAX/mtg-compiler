@@ -57,7 +57,8 @@
             },
             "effects": [
               {
-                "kind": "scry",
+                "kind": "keyword_action",
+                "id": "scry",
                 "amount": 2
               }
             ]

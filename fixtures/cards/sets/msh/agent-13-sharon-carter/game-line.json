@@ -54,7 +54,8 @@
             },
             "effects": [
               {
-                "kind": "investigate",
+                "kind": "keyword_action",
+                "id": "investigate",
                 "amount": 1
               }
             ]

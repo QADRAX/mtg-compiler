@@ -84,7 +84,12 @@
                   "effects": [
                     {
                       "kind": "fight",
-                      "subject": "Target creature you control",
+                      "subject": {
+                        "kind": "filter",
+                        "filter": {
+                          "text": "Target creature you control"
+                        }
+                      },
                       "filter": {
                         "characteristics": {
                           "types": [

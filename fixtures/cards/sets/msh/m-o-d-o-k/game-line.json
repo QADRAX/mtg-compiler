@@ -69,8 +69,14 @@
             },
             "effects": [
               {
-                "kind": "connive",
-                "subject": "M.O.D.O.K."
+                "kind": "keyword_action",
+                "id": "connive",
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "M.O.D.O.K."
+                  }
+                }
               }
             ],
             "timing": "Activate only during your turn"

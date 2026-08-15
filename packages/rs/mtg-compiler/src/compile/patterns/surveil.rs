@@ -20,7 +20,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         "",
         vec![Ability::triggered(
             TriggerEvent::named("etb"),
-            vec![Effect::Surveil { amount: n }],
+            vec![Effect::keyword_action_amount("surveil", n)],
         )],
     ))
 }

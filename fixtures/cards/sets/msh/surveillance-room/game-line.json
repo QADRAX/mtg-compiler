@@ -44,7 +44,8 @@
             },
             "effects": [
               {
-                "kind": "surveil",
+                "kind": "keyword_action",
+                "id": "surveil",
                 "amount": 1
               }
             ]

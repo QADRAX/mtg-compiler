@@ -90,11 +90,13 @@ fn damage_each_creature_and_opponents() {
                     assert_eq!(filter.characteristics.types, ["creature"]);
                     assert_eq!(filter.characteristics.not_subtypes, ["Villain"]);
                 }
+                other => panic!("{other:?}"),
             }
             match &recipients[1] {
                 Recipient::Each { filter } => {
                     assert_eq!(filter.context.players.as_deref(), Some("opponents"));
                 }
+                other => panic!("{other:?}"),
             }
         }
         other => panic!("{other:?}"),
@@ -337,7 +339,7 @@ fn each_player_sacrifices_of_choice() {
             who: Some(who),
         } if crate::np::emit(filter, crate::np::VerbNumber::Singular).as_deref()
             == Some("a creature of their choice")
-            && who == "each player"
+            && *who == crate::ir::Recipient::EachPlayer
     ));
 }
 
@@ -346,7 +348,10 @@ fn target_opponent_loses_life() {
     let fx = parse_effect_text("Target opponent loses 2 life");
     assert!(matches!(
         &fx[0],
-        Effect::LoseLife { amount: 2, who } if who == "target opponent"
+        Effect::LoseLife {
+            amount: 2,
+            who: crate::ir::Recipient::TargetOpponent
+        }
     ));
 }
 
@@ -359,6 +364,15 @@ fn gains_keyword_list_ueot() {
     assert!(matches!(
         &fx[0],
         Effect::GrantKeyword { keyword, .. } if keyword == "vigilance"
+    ));
+}
+
+#[test]
+fn scry_parses_as_keyword_action() {
+    let fx = parse_effect_text("scry 2");
+    assert!(matches!(
+        &fx[0],
+        Effect::KeywordAction { id, amount: Some(2), .. } if id == "scry"
     ));
 }
 
@@ -459,7 +473,7 @@ fn return_creature_from_gy() {
         Effect::ReturnToHand { filter, from }
             if crate::np::emit(filter, crate::np::VerbNumber::Singular).as_deref()
                 == Some("target creature card")
-                && from == "graveyard"
+                && *from == crate::ir::Zone::Graveyard
     ));
 }
 

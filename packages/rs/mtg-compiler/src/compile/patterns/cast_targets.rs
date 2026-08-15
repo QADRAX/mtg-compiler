@@ -110,7 +110,7 @@ fn parse_payoff(payoff: &str, card_name: &str) -> Option<Vec<Effect>> {
             .trim_end_matches('.')
             .parse()
             .ok()?;
-        effects.push(Effect::Scry { amount: n });
+        effects.push(Effect::keyword_action_amount("scry", n));
         rem.clear();
     }
 

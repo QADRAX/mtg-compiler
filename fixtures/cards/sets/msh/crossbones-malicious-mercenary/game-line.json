@@ -100,7 +100,12 @@
                     }
                   }
                 ],
-                "dealer": "He"
+                "dealer": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "He"
+                  }
+                }
               }
             ]
           }

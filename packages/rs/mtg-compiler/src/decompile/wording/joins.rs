@@ -80,8 +80,11 @@ pub(crate) fn looks_like_you_draw_and_lose(fx: &[Effect]) -> bool {
         fx,
         [
             Effect::DrawCards { amount: 1, .. },
-            Effect::LoseLife { who, .. }
-        ] if who == "you"
+            Effect::LoseLife {
+                who: crate::ir::Recipient::You,
+                ..
+            }
+        ]
     )
 }
 
@@ -89,7 +92,7 @@ pub(crate) fn join_you_draw_and_lose(fx: &[Effect]) -> Option<String> {
     let [Effect::DrawCards { amount: 1, .. }, Effect::LoseLife { amount, who }] = fx else {
         return None;
     };
-    if who != "you" {
+    if *who != crate::ir::Recipient::You {
         return None;
     }
     Some(format!("you draw a card and lose {amount} life."))
@@ -313,7 +316,7 @@ pub(crate) fn looks_like_and_chain(fx: &[Effect]) -> bool {
     matches!(
         fx,
         [Effect::PutCounters { .. }, Effect::DrawCards { .. }]
-            | [Effect::Scry { .. }, Effect::PutCounters { .. }]
+            | [Effect::KeywordAction { .. }, Effect::PutCounters { .. }]
             | [Effect::DrawCards { .. }, Effect::PutCounters { .. }]
             | [Effect::CreateToken { .. }, Effect::PutCounters { .. }]
             | [Effect::PutCounters { .. }, Effect::CreateToken { .. }]
@@ -333,7 +336,7 @@ pub(crate) fn looks_like_sentence_chain(fx: &[Effect]) -> bool {
         fx,
         [Effect::PutCounters { .. }, Effect::Damage { .. }]
             | [Effect::PutCounters { .. }, Effect::Fight { .. }]
-            | [Effect::PutCounters { .. }, Effect::Scry { .. }]
+            | [Effect::PutCounters { .. }, Effect::KeywordAction { .. }]
             | [Effect::DrainOpponents { .. }, Effect::PutCounters { .. }]
             | [Effect::LoseLife { .. }, Effect::PutCounters { .. }]
             | [Effect::Attach { .. }, Effect::GrantKeyword { .. }]

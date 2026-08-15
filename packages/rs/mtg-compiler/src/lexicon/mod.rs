@@ -10,6 +10,8 @@
 //! belong in catalogs — not in wording `match` arms.
 
 pub mod cast_modifiers;
+pub mod counters;
+pub mod keyword_actions;
 pub mod keywords;
 pub mod payment;
 pub mod plurals;
@@ -18,6 +20,11 @@ pub mod tokens;
 pub use cast_modifiers::{
     additional_valued, display as display_cast_modifier, emit_cast_from, emit_paid, family_of,
     is_additional_cost, is_payment_method, CastModifierFamily,
+};
+pub use counters::{display_counter, is_counter, normalize_counter};
+pub use keyword_actions::{
+    actor_of as keyword_action_actor, emit as emit_keyword_action, is_keyword_action,
+    KeywordActionActor, KeywordActionArgs,
 };
 pub use keywords::{emit_keyword_line, emit_keyword_slug, is_keyword};
 pub use payment::{display_payment_method, payment_method_slugs};

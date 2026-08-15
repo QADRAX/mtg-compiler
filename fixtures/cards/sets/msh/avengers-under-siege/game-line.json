@@ -117,7 +117,12 @@
                     }
                   }
                 ],
-                "dealer": "This Saga"
+                "dealer": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "This Saga"
+                  }
+                }
               }
             ]
           },

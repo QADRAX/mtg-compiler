@@ -1,0 +1,29 @@
+{
+  "version": "0.1.0",
+  "actions": {
+    "scry": {
+      "cr": "701.18",
+      "actor": "player",
+      "args": ["amount"],
+      "emit": "scry {amount}"
+    },
+    "surveil": {
+      "cr": "701.42",
+      "actor": "player",
+      "args": ["amount"],
+      "emit": "surveil {amount}"
+    },
+    "investigate": {
+      "cr": "701.36",
+      "actor": "player",
+      "args": ["amount"],
+      "emitSpecial": "investigate_times"
+    },
+    "connive": {
+      "cr": "701.50",
+      "actor": "object",
+      "args": ["subject", "optional"],
+      "emit": "{subject} connives"
+    }
+  }
+}

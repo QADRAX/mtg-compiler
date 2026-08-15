@@ -1,7 +1,7 @@
 //! `You may look at the top card of your library any time.`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, Effect};
+use crate::ir::{Ability, Effect, Zone};
 
 /// Parses anytime top-card look static abilities (ability word optional).
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -18,7 +18,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             condition: None,
             restrictions: vec![],
             effects: vec![Effect::LookAtTop {
-                zone: "library".into(),
+                zone: Zone::Library,
                 anytime: true,
             }],
                     oracle_paragraph: None,

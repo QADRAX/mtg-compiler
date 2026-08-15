@@ -61,7 +61,12 @@
             "effects": [
               {
                 "kind": "cant_be_blocked",
-                "subject": "Ghost"
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Ghost"
+                  }
+                }
               }
             ]
           }

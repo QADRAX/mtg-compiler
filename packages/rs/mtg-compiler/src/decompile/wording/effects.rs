@@ -121,8 +121,6 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             ..
         } => None,
         Effect::GainLife { amount } => Some(format!("you gain {amount} life")),
-        Effect::Scry { amount } => Some(format!("scry {amount}")),
-        Effect::Surveil { amount } => Some(format!("surveil {amount}")),
         Effect::AddMana {
             mana,
             spend_only,
@@ -222,7 +220,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             amount: 1,
             your_hand: false,
             who: Some(who),
-        } => Some(format!("{who} discards a card")),
+        } => Some(format!("{} discards a card", who.emit_who()?)),
         Effect::Discard {
             amount: 1,
             your_hand: false,
@@ -245,10 +243,14 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         )),
         Effect::MayPay { cost } => Some(format!("you may pay {cost}")),
         Effect::IfYouDo { .. } => None, // joined with preceding may-* via join helpers
-        Effect::GainControl { filter, duration } => {
-            Some(format!("gain control of {} {duration}", np_filter(filter)?))
-        }
-        Effect::CantBeBlocked { subject } => Some(format!("{subject} can't be blocked")),
+        Effect::GainControl { filter, duration } => Some(format!(
+            "gain control of {} {}",
+            np_filter(filter)?,
+            duration.emit_english()?
+        )),
+        Effect::CantBeBlocked { subject } => {
+            Some(format!("{} can't be blocked", subject.emit_short()?))
+        },
         Effect::IfCast {
             when,
             effects,
@@ -299,16 +301,24 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::Sacrifice {
             filter,
             who: Some(who),
-        } => Some(format!("{who} sacrifices {}", np_filter(filter)?)),
+        } => Some(format!(
+            "{} sacrifices {}",
+            who.emit_who()?,
+            np_filter(filter)?
+        )),
         Effect::Sacrifice {
             filter,
             who: None,
         } => Some(format!("sacrifice {}", np_filter(filter)?)),
         Effect::ReturnToHand { filter, from } => {
             let f = np_filter(filter)?;
-            match from.as_str() {
-                "graveyard" => Some(format!("return {f} from your graveyard to your hand")),
-                "battlefield" => Some(format!("return {f} to its owner's hand")),
+            match from {
+                crate::ir::Zone::Graveyard => {
+                    Some(format!("return {f} from your graveyard to your hand"))
+                }
+                crate::ir::Zone::Battlefield => {
+                    Some(format!("return {f} to its owner's hand"))
+                }
                 _ => None,
             }
         }
@@ -339,7 +349,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             if filter.is_empty() {
                 return None;
             }
-            match subject.as_deref() {
+            match subject.as_ref().and_then(|s| s.emit_short()) {
                 Some(s) if !s.is_empty() => Some(format!("{s} fights {filter}")),
                 _ => Some(format!("fight {filter}")),
             }
@@ -367,20 +377,19 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 Some(format!("Enchant {head}"))
             }
         }
-        Effect::Connive {
+        Effect::KeywordAction {
+            id,
+            amount,
             subject,
-            optional: true,
-        } => match subject.as_deref() {
-            Some("it") | None => Some("you may have it connive".into()),
-            Some(s) => Some(format!("you may have {s} connive")),
-        },
-        Effect::Connive {
-            subject,
-            optional: false,
-        } => {
-            let s = subject.as_deref().unwrap_or("it");
-            Some(format!("{s} connives"))
-        }
+            optional,
+        } => crate::lexicon::keyword_actions::emit(
+            id,
+            &crate::lexicon::keyword_actions::KeywordActionArgs {
+                amount: *amount,
+                subject: subject.as_ref(),
+                optional: *optional,
+            },
+        ),
         Effect::PutRestOnBottom { random: false } => {
             Some("put the rest on the bottom of your library in any order".into())
         }
@@ -401,13 +410,12 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 Some(t.to_string())
             }
         }
-        Effect::Investigate { amount: 1 } => Some("investigate".into()),
-        Effect::Investigate { amount: 2 } => Some("investigate twice".into()),
-        Effect::Investigate { amount: n } if *n > 2 => Some(format!("investigate {n} times")),
         Effect::DrainOpponents { amount } => Some(format!(
             "each opponent loses {amount} life and you gain {amount} life"
         )),
-        Effect::LoseLife { amount, who } => Some(format!("{who} loses {amount} life")),
+        Effect::LoseLife { amount, who } => {
+            Some(format!("{} loses {amount} life", who.emit_who()?))
+        }
         Effect::CounterSpell { text } => {
             let t = text.trim().trim_end_matches('.');
             if t.is_empty() {
@@ -446,7 +454,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             recipients,
             dealer,
         } if targets.is_empty() && !recipients.is_empty() => {
-            emit_damage_recipients(*amount, recipients, dealer.as_deref())
+            emit_damage_recipients(*amount, recipients, dealer.as_ref())
         }
         Effect::Damage {
             amount,
@@ -457,9 +465,9 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             if let [Target::Target { filter }] = targets.as_slice() {
                 if filter.any_target == Some(true) {
                     let name = dealer
-                        .as_deref()
-                        .or(ctx.source_name)
-                        .map(|n| n.split(',').next().unwrap_or(n).trim())?;
+                        .as_ref()
+                        .and_then(|d| d.emit_short())
+                        .or_else(|| ctx.source_name.map(|n| n.split(',').next().unwrap_or(n).trim().to_string()))?;
                     return Some(format!("{name} deals {amount} damage to any target"));
                 }
             }
@@ -474,16 +482,20 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
 pub(crate) fn emit_damage_recipients(
     amount: i64,
     recipients: &[crate::ir::Recipient],
-    dealer: Option<&str>,
+    dealer: Option<&crate::ir::ObjectRef>,
 ) -> Option<String> {
     use crate::ir::Recipient;
     let mut parts = Vec::new();
     for r in recipients {
-        let Recipient::Each { filter } = r;
+        let Recipient::Each { filter } = r else {
+            return None;
+        };
         parts.push(emit_each_filter(filter)?);
     }
     let who = join_with_list(&parts);
-    let d = dealer.unwrap_or("it");
+    let d = dealer
+        .and_then(|r| r.emit_short())
+        .unwrap_or_else(|| "it".into());
     Some(format!("{d} deals {amount} damage to {who}"))
 }
 

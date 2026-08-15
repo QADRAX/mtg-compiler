@@ -56,8 +56,14 @@
             },
             "effects": [
               {
-                "kind": "connive",
-                "subject": "he"
+                "kind": "keyword_action",
+                "id": "connive",
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "he"
+                  }
+                }
               }
             ]
           },

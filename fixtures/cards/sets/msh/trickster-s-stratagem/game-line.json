@@ -45,8 +45,14 @@
             "kind": "spell_ability",
             "effects": [
               {
-                "kind": "connive",
-                "subject": "The owner of target creature an opponent controls puts it into their library second from the top or on the bottom. Then up to one target creature you control"
+                "kind": "keyword_action",
+                "id": "connive",
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "The owner of target creature an opponent controls puts it into their library second from the top or on the bottom. Then up to one target creature you control"
+                  }
+                }
               }
             ]
           }

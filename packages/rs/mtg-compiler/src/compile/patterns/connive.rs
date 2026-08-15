@@ -19,10 +19,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
         "",
         vec![Ability::triggered(
             TriggerEvent::named("etb"),
-            vec![Effect::Connive {
-                subject: None,
-                optional: false,
-            }],
+            vec![Effect::connive(Some(crate::ir::ObjectRef::it()), false)],
         )],
     ))
 }

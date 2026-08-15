@@ -2,8 +2,8 @@
 
 use crate::np;
 use crate::ir::{
-    Ability, AsPermanent, CastCondition, Count, Effect, EffectTo, ObjectFilter, ObjectRef,
-    ObjectState, Quantity, Recipient, Restriction, Target, TargetFilter,
+    Ability, AsPermanent, CastCondition, Count, Duration, Effect, EffectTo, ObjectFilter, ObjectRef,
+    ObjectState, Quantity, Recipient, Restriction, Target, TargetFilter, Zone,
 };
 
 /// Parses one or more effect sentences into typed IR.
@@ -447,7 +447,7 @@ fn try_gain_control(lower: &str, text: &str) -> Option<Effect> {
     let _ = filter_l;
     Some(Effect::GainControl {
         filter: np::parse(&filter),
-        duration: duration.trim().to_string(),
+        duration: Duration::parse_english(duration.trim())?,
     })
 }
 
@@ -469,7 +469,9 @@ fn try_cant_be_blocked(lower: &str, text: &str) -> Option<Effect> {
         .unwrap_or(subj)
         .trim()
         .to_string();
-    Some(Effect::CantBeBlocked { subject: orig })
+    Some(Effect::CantBeBlocked {
+        subject: ObjectRef::from_printed(&orig),
+    })
 }
 
 fn try_teamwork_instead(lower: &str, text: &str) -> Option<Effect> {
@@ -614,7 +616,7 @@ fn try_discard(lower: &str) -> Option<Effect> {
         return Some(Effect::Discard {
             amount: 1,
             your_hand: false,
-            who: Some("each opponent".into()),
+            who: Some(Recipient::EachOpponent),
         });
     }
     if lower == "discard your hand" {
@@ -661,7 +663,7 @@ fn try_sacrifice(lower: &str, text: &str) -> Option<Effect> {
                 .unwrap_or_else(|| rest.trim().to_string());
             return Some(Effect::Sacrifice {
                 filter: np::parse(&filter),
-                who: Some(who.to_string()),
+                who: Recipient::parse_who(who),
             });
         }
     }
@@ -730,7 +732,7 @@ fn try_return_to_hand(lower: &str, text: &str) -> Option<Effect> {
             .unwrap_or_else(|| head.to_string());
         return Some(Effect::ReturnToHand {
             filter: np::parse(&filter),
-            from: "graveyard".into(),
+            from: Zone::Graveyard,
         });
     }
     // `return … to its owner's hand` / `to their owner's hand`
@@ -749,7 +751,7 @@ fn try_return_to_hand(lower: &str, text: &str) -> Option<Effect> {
                 .unwrap_or_else(|| head.to_string());
             return Some(Effect::ReturnToHand {
                 filter: np::parse(&filter),
-                from: "battlefield".into(),
+                from: Zone::Battlefield,
             });
         }
     }
@@ -1169,7 +1171,7 @@ fn try_lose_life(lower: &str) -> Option<Effect> {
         let amount = parse_small_amount(n)?;
         return Some(Effect::LoseLife {
             amount,
-            who: who.into(),
+            who: Recipient::parse_who(who)?,
         });
     }
     None
@@ -1177,8 +1179,8 @@ fn try_lose_life(lower: &str) -> Option<Effect> {
 
 fn try_investigate(lower: &str) -> Option<Effect> {
     match lower.trim().trim_end_matches('.') {
-        "investigate" => Some(Effect::Investigate { amount: 1 }),
-        "investigate twice" => Some(Effect::Investigate { amount: 2 }),
+        "investigate" => Some(Effect::keyword_action_amount("investigate", 1)),
+        "investigate twice" => Some(Effect::keyword_action_amount("investigate", 2)),
         _ => None,
     }
 }
@@ -1186,22 +1188,13 @@ fn try_investigate(lower: &str) -> Option<Effect> {
 fn try_connive(lower: &str, text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
     if lower == "you may have it connive" {
-        return Some(Effect::Connive {
-            subject: Some("it".into()),
-            optional: true,
-        });
+        return Some(Effect::connive(Some(ObjectRef::it()), true));
     }
     if lower == "you may connive" {
-        return Some(Effect::Connive {
-            subject: None,
-            optional: true,
-        });
+        return Some(Effect::connive(None, true));
     }
     if lower == "connive" || lower == "it connives" {
-        return Some(Effect::Connive {
-            subject: None,
-            optional: false,
-        });
+        return Some(Effect::connive(Some(ObjectRef::it()), false));
     }
     if let Some(subj) = lower.strip_suffix(" connives") {
         let subj = subj.trim();
@@ -1216,10 +1209,7 @@ fn try_connive(lower: &str, text: &str) -> Option<Effect> {
             .unwrap_or(subj)
             .trim()
             .to_string();
-        return Some(Effect::Connive {
-            subject: Some(orig),
-            optional: false,
-        });
+        return Some(Effect::connive(Some(ObjectRef::filter_text(orig)), false));
     }
     None
 }
@@ -1294,7 +1284,7 @@ fn try_scry_surveil(lower: &str) -> Option<Effect> {
         if parts.next().is_some() {
             return None;
         }
-        return Some(Effect::Scry { amount: n });
+        return Some(Effect::keyword_action_amount("scry", n));
     }
     if let Some(rest) = lower.strip_prefix("surveil ") {
         let mut parts = rest.split_whitespace();
@@ -1306,7 +1296,7 @@ fn try_scry_surveil(lower: &str) -> Option<Effect> {
         if parts.next().is_some() {
             return None;
         }
-        return Some(Effect::Surveil { amount: n });
+        return Some(Effect::keyword_action_amount("surveil", n));
     }
     None
 }
@@ -1634,7 +1624,7 @@ fn try_draw_and_lose_life(lower: &str) -> Option<Vec<Effect>> {
         Effect::draw_cards(1),
         Effect::LoseLife {
             amount,
-            who: "you".into(),
+            who: Recipient::You,
         },
     ])
 }
@@ -1698,7 +1688,7 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
         if d.is_empty() || d.eq_ignore_ascii_case("it") {
             None
         } else {
-            Some(d.to_string())
+            Some(ObjectRef::from_printed(d))
         }
     };
     let after = &lower[idx + " deals ".len()..];
@@ -1847,7 +1837,7 @@ fn try_fight(lower: &str, text: &str) -> Option<Effect> {
         if s.is_empty() || s.eq_ignore_ascii_case("it") {
             None
         } else {
-            Some(s.to_string())
+            Some(ObjectRef::from_printed(s))
         }
     };
     let filter = text[idx + " fights ".len()..].trim().to_string();

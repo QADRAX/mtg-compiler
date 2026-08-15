@@ -52,4 +52,16 @@ impl Diagnostic {
             snippet: Some(snippet.chars().take(80).collect()),
         }
     }
+
+    /// `GrantKeyword` id not present in `keywords-702` catalog.
+    pub fn unknown_keyword(oracle_key: &str, path: &str, keyword: &str) -> Self {
+        Self {
+            code: "lexicon.unknown_keyword".into(),
+            severity: "warning".into(),
+            oracle_key: oracle_key.into(),
+            message: "GrantKeyword id not in keywords-702 catalog".into(),
+            path: Some(path.into()),
+            snippet: Some(keyword.chars().take(80).collect()),
+        }
+    }
 }

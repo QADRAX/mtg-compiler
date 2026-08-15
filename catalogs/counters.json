@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0",
+  "counters": {
+    "p1p1": { "display": "+1/+1", "aliases": ["+1/+1"] },
+    "m1m1": { "display": "-1/-1", "aliases": ["-1/-1"] },
+    "loyalty": { "display": "loyalty" },
+    "charge": { "display": "charge" },
+    "plan": { "display": "plan" },
+    "indestructible": { "display": "indestructible" }
+  }
+}

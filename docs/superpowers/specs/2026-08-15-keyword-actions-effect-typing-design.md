@@ -190,11 +190,11 @@ Residual keep-text only when NP cannot close (honest strip clears when structure
 
 ## Success criteria
 
-- [ ] `keyword-actions-701.json` present; lexicon wired
-- [ ] Zero `Effect::{Scry,Surveil,Connive,Investigate}` variants
-- [ ] Wave 2: subject/who/zone/duration fields typed as above on touched kinds
-- [ ] Wave 3: `GrantKeyword` id catalog-checked; counter seed; string gap inventory written
-- [ ] MSH baseline OK
+- [x] `keyword-actions-701.json` present; lexicon wired
+- [x] Zero `Effect::{Scry,Surveil,Connive,Investigate}` variants
+- [x] Wave 2: subject/who/zone/duration fields typed as above on touched kinds
+- [x] Wave 3: `GrantKeyword` id catalog-checked; counter seed; string gap inventory written
+- [x] MSH baseline OK
 
 ## Risks
 

@@ -78,7 +78,12 @@
               },
               {
                 "kind": "fight",
-                "subject": "He",
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "He"
+                  }
+                },
                 "filter": {
                   "text": "up to one target creature an opponent controls"
                 }

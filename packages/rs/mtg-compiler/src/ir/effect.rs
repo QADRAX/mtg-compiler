@@ -3,7 +3,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::ir::cast_condition::CastCondition;
-use crate::ir::filter::{ObjectFilter, ObjectRef, Quantity, Recipient};
+use crate::ir::duration::Duration;
+use crate::ir::filter::{ObjectFilter, ObjectRef, Quantity, Recipient, Zone};
 use crate::ir::object::AsPermanent;
 use crate::ir::target::{EffectTo, Target};
 
@@ -19,7 +20,7 @@ pub enum Effect {
         recipients: Vec<Recipient>,
         /// Printed dealer (`He` / `it` / card name). Default emit uses `it`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        dealer: Option<String>,
+        dealer: Option<ObjectRef>,
     },
     AddMana {
         mana: String,
@@ -104,7 +105,7 @@ pub enum Effect {
     Fight {
         /// Printed subject (`He` / `it` / card name). Default emit uses none → `fight …`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        subject: Option<String>,
+        subject: Option<ObjectRef>,
         filter: ObjectFilter,
     },
     Copy {
@@ -147,23 +148,15 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         quantity: Option<Quantity>,
     },
-    Scry {
-        amount: i64,
-    },
-    Surveil {
-        amount: i64,
-    },
-    Connive {
-        /// Printed subject (`it` / `she` / `M.O.D.O.K.` / `Target Villain you control`).
+    /// CR 701 keyword action (`scry`, `surveil`, `connive`, `investigate`, …).
+    KeywordAction {
+        id: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        subject: Option<String>,
-        /// `you may … connive` / `you may have it connive`.
+        amount: Option<i64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        subject: Option<ObjectRef>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         optional: bool,
-    },
-    /// `investigate` / `investigate twice`.
-    Investigate {
-        amount: i64,
     },
     /// `each opponent loses N life and you gain N life`.
     DrainOpponents {
@@ -172,10 +165,10 @@ pub enum Effect {
     /// `each opponent loses N life` (no gain).
     LoseLife {
         amount: i64,
-        who: String,
+        who: Recipient,
     },
     LookAtTop {
-        zone: String,
+        zone: Zone,
         anytime: bool,
     },
     /// `Put the rest on the bottom of your library in any/random order.`
@@ -194,25 +187,25 @@ pub enum Effect {
         amount: i64,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         your_hand: bool,
-        /// Printed discarder when not the default controller (`each opponent`).
+        /// Discarder when not the default controller (`each opponent`).
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        who: Option<String>,
+        who: Option<Recipient>,
     },
     /// `sacrifice a creature` / `each player sacrifices …` (not self).
     Sacrifice {
         filter: ObjectFilter,
-        /// Printed sacrificer when not the default controller (`each player`).
+        /// Sacrificer when not the default controller (`each player`).
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        who: Option<String>,
+        who: Option<Recipient>,
     },
-    /// `Gain control of … until end of turn` / duration text.
+    /// `Gain control of … until end of turn` / duration.
     GainControl {
         filter: ObjectFilter,
-        duration: String,
+        duration: Duration,
     },
     /// `NAME can't be blocked`.
     CantBeBlocked {
-        subject: String,
+        subject: ObjectRef,
     },
     /// `you may sacrifice an artifact or discard a card`.
     MaySacrificeOrDiscard {
@@ -257,7 +250,7 @@ pub enum Effect {
     /// `return … from your graveyard to your hand`.
     ReturnToHand {
         filter: ObjectFilter,
-        from: String,
+        from: Zone,
     },
     /// `tap enchanted creature` / short tap filters.
     Tap {
@@ -290,6 +283,26 @@ impl Effect {
         Self::DrawCards {
             amount,
             quantity: None,
+        }
+    }
+
+    /// CR 701 action with a numeric amount (`scry N`, `surveil N`, `investigate`).
+    pub fn keyword_action_amount(id: impl Into<String>, amount: i64) -> Self {
+        Self::KeywordAction {
+            id: id.into(),
+            amount: Some(amount),
+            subject: None,
+            optional: false,
+        }
+    }
+
+    /// CR 701.50 connive.
+    pub fn connive(subject: Option<ObjectRef>, optional: bool) -> Self {
+        Self::KeywordAction {
+            id: "connive".into(),
+            amount: None,
+            subject,
+            optional,
         }
     }
 

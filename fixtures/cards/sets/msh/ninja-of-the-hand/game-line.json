@@ -60,7 +60,9 @@
               {
                 "kind": "discard",
                 "amount": 1,
-                "who": "each opponent"
+                "who": {
+                  "kind": "each_opponent"
+                }
               },
               {
                 "kind": "put_counters",

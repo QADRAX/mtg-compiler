@@ -70,7 +70,12 @@
                         }
                       }
                     ],
-                    "dealer": "Bullseye"
+                    "dealer": {
+                      "kind": "filter",
+                      "filter": {
+                        "text": "Bullseye"
+                      }
+                    }
                   }
                 ]
               }
@@ -97,7 +102,12 @@
                     }
                   }
                 ],
-                "dealer": "Bullseye"
+                "dealer": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "Bullseye"
+                  }
+                }
               }
             ]
           }

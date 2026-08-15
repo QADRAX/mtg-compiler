@@ -54,8 +54,14 @@
             },
             "effects": [
               {
-                "kind": "connive",
-                "subject": "she"
+                "kind": "keyword_action",
+                "id": "connive",
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "text": "she"
+                  }
+                }
               }
             ]
           },

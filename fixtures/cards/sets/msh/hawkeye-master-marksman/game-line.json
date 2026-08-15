@@ -99,7 +99,12 @@
                           }
                         }
                       ],
-                      "dealer": "Hawkeye"
+                      "dealer": {
+                        "kind": "filter",
+                        "filter": {
+                          "text": "Hawkeye"
+                        }
+                      }
                     }
                   ]
                 },
