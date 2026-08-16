@@ -1540,10 +1540,12 @@ fn parse_counter_name(phrase: &str) -> Option<String> {
 fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef> {
     let c = chunk_lower.trim().trim_end_matches('.');
     match c {
+        "him" | "her" => Some(ObjectRef::Source),
+        // Token anaphora (`on it` after create) shares this parser without ParseCtx.
         "it" => Some(ObjectRef::it()),
         "this" | "this creature" | "this permanent" | "this artifact" | "this enchantment"
         | "this land" => Some(ObjectRef::this()),
-        "him" | "her" | "them" => Some(ObjectRef::filter_text(chunk_orig.trim().trim_end_matches('.'))),
+        "them" => Some(ObjectRef::filter_text(chunk_orig.trim().trim_end_matches('.'))),
         "target creature" => Some(ObjectRef::target_creature()),
         "target creature you control" => Some(ObjectRef::target_creature_you_control()),
         _ if c.starts_with("up to ") && c.contains(" target ") => {

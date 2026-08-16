@@ -64,7 +64,7 @@
                 "kind": "put_counters",
                 "counter": "+1/+1",
                 "on": {
-                  "kind": "it"
+                  "kind": "source"
                 },
                 "quantity": {
                   "kind": "fixed",

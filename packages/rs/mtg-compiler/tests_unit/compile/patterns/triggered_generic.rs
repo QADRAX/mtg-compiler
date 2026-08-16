@@ -432,14 +432,13 @@ fn trigger_put_counter_on_source_name_round_trips() {
     let Effect::PutCounters { on, .. } = &effects[0] else {
         panic!("expected put counters effect");
     };
-    assert!(matches!(
-        on,
-        ObjectRef::Filter { filter } if filter.kind == ObjectKind::Source
-    ));
+    assert!(
+        matches!(on, ObjectRef::Source),
+        "on Tigra should remap to ObjectRef::Source, got {on:?}"
+    );
 
     let json = serde_json::to_value(on).expect("source reference should serialize");
-    assert_eq!(json["kind"], "filter");
-    assert_eq!(json["filter"]["kind"], "source");
+    assert_eq!(json["kind"], "source");
     let decoded: ObjectRef =
         serde_json::from_value(json).expect("source reference should deserialize");
     assert_eq!(&decoded, on);
@@ -616,8 +615,8 @@ fn maria_hill_put_counters_on_it_and_feminine() {
         panic!("expected put counters, got {:?}", effects[0]);
     };
     assert!(
-        matches!(on, ObjectRef::It),
-        "on her should remap to ObjectRef::It, got {on:?}"
+        matches!(on, ObjectRef::Source),
+        "on her should remap to ObjectRef::Source, got {on:?}"
     );
     assert!(matches!(effects[1], Effect::DrawCards { .. }));
 

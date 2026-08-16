@@ -822,12 +822,8 @@ pub(super) fn fix_source_name_payoff_refs(
     }
     if let Some(recipient) = put_counter_recipient(payoff) {
         let r = recipient.to_ascii_lowercase();
-        if matches!(r.as_str(), "her" | "him" | "it") {
-            apply_it_refs(effects);
-            return;
-        }
-        if name_matches_subject(&r, card_name) {
-            apply_source_name_refs(effects);
+        if matches!(r.as_str(), "her" | "him" | "it") || name_matches_subject(&r, card_name) {
+            apply_source_refs(effects);
             return;
         }
     }
@@ -883,24 +879,24 @@ fn x_characteristic_subject(payoff: &str) -> Option<String> {
     )
 }
 
-fn apply_it_refs(effects: &mut [Effect]) {
+fn apply_source_refs(effects: &mut [Effect]) {
     for effect in effects.iter_mut() {
         match effect {
             Effect::Damage {
                 dealer: Some(dealer),
                 ..
-            } if is_empty_object_ref(dealer) => {
-                *dealer = ObjectRef::It;
+            } if is_source_remap_ref(dealer) => {
+                *dealer = ObjectRef::Source;
             }
-            Effect::PutCounters { on, .. } if is_empty_object_ref(on) => {
-                *on = ObjectRef::It;
+            Effect::PutCounters { on, .. } if is_source_remap_ref(on) => {
+                *on = ObjectRef::Source;
             }
-            Effect::Pump { on, .. } if is_empty_object_ref(on) => {
-                *on = ObjectRef::It;
+            Effect::Pump { on, .. } if is_source_remap_ref(on) => {
+                *on = ObjectRef::Source;
             }
-            Effect::GrantKeyword { to, .. } if is_empty_effect_to_filter(to) => {
+            Effect::GrantKeyword { to, .. } if is_source_remap_to(to) => {
                 *to = EffectTo::Ref {
-                    what: ObjectRef::It,
+                    what: ObjectRef::Source,
                 };
             }
             Effect::IfYouDo {
@@ -908,7 +904,7 @@ fn apply_it_refs(effects: &mut [Effect]) {
             }
             | Effect::IfCast {
                 effects: nested, ..
-            } => apply_it_refs(nested),
+            } => apply_source_refs(nested),
             _ => {}
         }
     }
@@ -982,8 +978,16 @@ fn is_empty_object_ref(on: &ObjectRef) -> bool {
     matches!(on, ObjectRef::Filter { filter } if filter.is_empty_match())
 }
 
+fn is_source_remap_ref(on: &ObjectRef) -> bool {
+    is_empty_object_ref(on) || matches!(on, ObjectRef::It)
+}
+
 fn is_empty_effect_to_filter(to: &EffectTo) -> bool {
     matches!(to, EffectTo::Filter { filter } if filter.is_empty_match())
+}
+
+fn is_source_remap_to(to: &EffectTo) -> bool {
+    is_empty_effect_to_filter(to) || matches!(to, EffectTo::Ref { what: ObjectRef::It })
 }
 
 fn pump_or_grant_subject(payoff: &str) -> Option<String> {
