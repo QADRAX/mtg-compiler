@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.8.0",
+  "irVersion": "0.8.1",
   "oracleKey": "Decoy Ploy",
   "name": "Decoy Ploy",
   "layout": "normal",
@@ -38,7 +38,11 @@
           {
             "kind": "spell_ability",
             "modal": {
-              "choose": "one_or_both",
+              "choose": {
+                "count": {
+                  "kind": "one_or_both"
+                }
+              },
               "modes": [
                 {
                   "kind": "mode",

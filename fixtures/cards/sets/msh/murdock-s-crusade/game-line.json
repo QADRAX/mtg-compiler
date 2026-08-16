@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.8.0",
+  "irVersion": "0.8.1",
   "oracleKey": "Murdock's Crusade",
   "name": "Murdock's Crusade",
   "layout": "normal",
@@ -58,7 +58,14 @@
           {
             "kind": "spell_ability",
             "modal": {
-              "choose": "one_or_both_if_teamwork",
+              "choose": {
+                "count": {
+                  "kind": "one_or_both"
+                },
+                "gate": {
+                  "kind": "if_teamwork"
+                }
+              },
               "modes": [
                 {
                   "kind": "mode",
