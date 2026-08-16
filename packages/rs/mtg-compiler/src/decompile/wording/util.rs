@@ -130,6 +130,20 @@ pub(crate) fn short_source_name(ctx: &EmitCtx<'_>) -> Option<String> {
     )
 }
 
+/// Nominative source (`He` / `She` / `It` / `this creature` / short name).
+pub(crate) fn source_nominative(ctx: &EmitCtx<'_>) -> Option<String> {
+    match ctx.grammatical_gender {
+        Some(crate::ir::GrammaticalGender::Feminine) => Some("she".into()),
+        Some(crate::ir::GrammaticalGender::Masculine) => Some("he".into()),
+        Some(crate::ir::GrammaticalGender::Neuter) => Some("it".into()),
+        None if source_is_legendary(ctx) => short_source_name(ctx),
+        None if !ctx.source_types.is_empty() || !ctx.source_subtypes.is_empty() => {
+            Some(format!("this {}", source_noun(ctx)))
+        }
+        None => Some("it".into()),
+    }
+}
+
 pub(crate) fn color_phrase(colors: Option<&[String]>) -> Option<String> {
     match colors {
         None | Some([]) => Some("colorless".into()),

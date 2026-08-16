@@ -4,7 +4,7 @@ use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, AbilityLimits, CostCombo, Effect, ObjectRef};
 
 /// Parses `Power-up — {cost}: Put … counters …`.
-pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
+pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
     let lower = stripped.to_ascii_lowercase();
     if !lower.starts_with("power-up") && !lower.starts_with("power up") {
         return None;
@@ -14,11 +14,14 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     let colon = rest.find(':')?;
     let cost = rest[..colon].trim().to_string();
     let effect_text = rest[colon + 1..].trim().trim_end_matches('.');
+    let card_name = ctx.card.name.as_str();
     // Only short-circuit to put-counters when that is the entire payload.
     let effects = if put_counters_only(effect_text) {
-        parse_put_counters(effect_text).unwrap_or_else(|| crate::compile::parse_effect_text(effect_text))
+        parse_put_counters(effect_text).unwrap_or_else(|| {
+            crate::compile::parse_effect_text_with_source_name(effect_text, card_name)
+        })
     } else {
-        crate::compile::parse_effect_text(effect_text)
+        crate::compile::parse_effect_text_with_source_name(effect_text, card_name)
     };
     Some(PatternMatch::abilities(
         "",
@@ -60,7 +63,11 @@ fn parse_put_counters(text: &str) -> Option<Vec<Effect>> {
     if !rest.contains("+1/+1") {
         return None;
     }
-    Some(vec![Effect::put_n_counters("+1/+1", ObjectRef::source(), count)])
+    Some(vec![Effect::put_n_counters(
+        "+1/+1",
+        ObjectRef::source(),
+        count,
+    )])
 }
 
 fn put_counters_only(text: &str) -> bool {
@@ -73,3 +80,7 @@ fn put_counters_only(text: &str) -> bool {
         || lower.ends_with(" on this permanent")
         || lower.ends_with(" on it")
 }
+
+#[cfg(test)]
+#[path = "../../../tests_unit/compile/patterns/power_up.rs"]
+mod tests;

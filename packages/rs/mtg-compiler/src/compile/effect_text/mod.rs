@@ -9,13 +9,15 @@ mod zone_effect;
 use crate::np;
 use crate::ir::{
     Ability, ActionCombo, AsPermanent, CastCondition, CondPred, Condition, CostAtom, CostCombo,
-    Count, DiscourseRole, Duration, Effect, EffectTo, ObjectFilter, ObjectRef, ObjectState,
-    Instant, Quantity, Recipient, Restriction, Target, TargetFilter, TriggerPred, Zone,
+    Count, DiscourseRole, Duration, Effect, EffectTo, ObjectFilter, ObjectKind, ObjectRef,
+    ObjectState, Instant, Quantity, Recipient, Restriction, Target, TargetFilter, TriggerPred,
+    Zone,
 };
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 
 thread_local! {
     static DEFAULT_DEIXIS: Cell<Option<DiscourseRole>> = const { Cell::new(None) };
+    static SOURCE_CARD_NAME: RefCell<Option<String>> = const { RefCell::new(None) };
 }
 
 fn current_deixis() -> Option<DiscourseRole> {
@@ -32,7 +34,64 @@ pub fn parse_effect_text_with_deixis(text: &str, role: DiscourseRole) -> Vec<Eff
     })
 }
 
+/// Parse effects with the source permanent's printed name (named hosts → Source).
+pub fn parse_effect_text_with_source_name(text: &str, card_name: &str) -> Vec<Effect> {
+    SOURCE_CARD_NAME.with(|c| {
+        let prev = c.replace(Some(card_name.to_string()));
+        let out = parse_effect_text(text);
+        *c.borrow_mut() = prev;
+        out
+    })
+}
+
+fn current_source_name() -> Option<String> {
+    SOURCE_CARD_NAME.with(|c| c.borrow().clone())
+}
+
+fn source_name_matches(printed: &str) -> bool {
+    current_source_name()
+        .is_some_and(|card| name_matches_source(&printed.to_ascii_lowercase(), &card))
+}
+
+fn name_matches_source(subject_lower: &str, card_name: &str) -> bool {
+    let card = card_name.to_ascii_lowercase();
+    if subject_lower.is_empty() {
+        return false;
+    }
+    if subject_lower == card {
+        return true;
+    }
+    if card.starts_with(subject_lower) {
+        let rest = &card[subject_lower.len()..];
+        return rest.is_empty()
+            || rest.starts_with(',')
+            || rest.starts_with(' ')
+            || rest.starts_with("//");
+    }
+    if let Some((a, b)) = card.split_once(" // ") {
+        return name_matches_source(subject_lower, a) || name_matches_source(subject_lower, b);
+    }
+    false
+}
+
+fn named_source_ref() -> ObjectRef {
+    ObjectRef::Filter {
+        filter: ObjectFilter {
+            kind: ObjectKind::Source,
+            ..ObjectFilter::default()
+        },
+    }
+}
+
 fn printed_ref(s: &str) -> ObjectRef {
+    let t = s.trim();
+    let lower = t.to_ascii_lowercase();
+    if matches!(lower.as_str(), "he" | "she") {
+        return ObjectRef::Source;
+    }
+    if source_name_matches(t) {
+        return named_source_ref();
+    }
     ObjectRef::from_printed_deixis(s, current_deixis())
 }
 
@@ -1639,7 +1698,14 @@ fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef>
     match c {
         "him" | "her" => Some(ObjectRef::Source),
         // Token anaphora (`on it` after create) — CreatedByEffect, creature tip.
-        "it" => Some(ObjectRef::created_by_effect()),
+        // Power-up / named-host parse sets SOURCE_CARD_NAME so `on it` is the source.
+        "it" => {
+            if current_source_name().is_some() {
+                Some(ObjectRef::Source)
+            } else {
+                Some(ObjectRef::created_by_effect())
+            }
+        }
         "this" | "this creature" | "this permanent" | "this artifact" | "this enchantment"
         | "this land" => Some(ObjectRef::source()),
         "them" => Some(ObjectRef::filter_text(chunk_orig.trim().trim_end_matches('.'))),
@@ -1664,7 +1730,9 @@ fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef>
                 .is_some_and(|ch| ch.is_uppercase() || ch == '"')
                 || orig.to_ascii_lowercase().starts_with("each ")
                 || orig.to_ascii_lowercase().starts_with("all ");
-            if ok {
+            if source_name_matches(orig) {
+                Some(named_source_ref())
+            } else if ok {
                 Some(ObjectRef::filter_text(orig))
             } else {
                 None
@@ -2255,8 +2323,14 @@ fn try_fight(lower: &str, text: &str) -> Option<Effect> {
     }
     let subject = {
         let s = text[..idx].trim();
-        if s.is_empty() || s.eq_ignore_ascii_case("it") {
+        let sl = s.to_ascii_lowercase();
+        if s.is_empty() {
             None
+        } else if matches!(
+            sl.as_str(),
+            "it" | "this" | "this creature" | "this permanent"
+        ) {
+            Some(ObjectRef::Source)
         } else {
             Some(printed_ref(s))
         }

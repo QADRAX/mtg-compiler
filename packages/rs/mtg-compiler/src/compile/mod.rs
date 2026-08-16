@@ -16,7 +16,10 @@ mod resolution;
 mod spend_restriction;
 pub mod spine;
 
-pub use effect_text::{parse_effect_text, parse_effect_text_with_deixis, split_instructions};
+pub use effect_text::{
+    parse_effect_text, parse_effect_text_with_deixis, parse_effect_text_with_source_name,
+    split_instructions,
+};
 
 #[cfg(test)]
 #[path = "../../tests_unit/compile/trigger_soft_gate.rs"]

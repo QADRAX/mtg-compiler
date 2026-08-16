@@ -20,7 +20,7 @@ use super::joins::{
 use super::util::{
     capitalize_first, color_phrase, counter_phrase, format_pt, format_pt_half, get_verb, have_verb,
     join_with_list, lowercase_first, mid_sentence_clause, must_attack_quote, short_source_name,
-    source_is_legendary, source_noun, source_possessive,
+    source_is_legendary, source_nominative, source_noun, source_possessive,
 };
 use super::EmitCtx;
 use crate::ir::{Condition, CondPred, Span};
@@ -546,7 +546,17 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             if filter.is_empty() {
                 return None;
             }
-            match subject.as_ref().and_then(|s| s.emit_short()) {
+            let subj = match subject.as_ref() {
+                Some(ObjectRef::Source) => source_nominative(ctx),
+                Some(ObjectRef::Filter { filter: f })
+                    if f.kind == crate::ir::ObjectKind::Source =>
+                {
+                    short_source_name(ctx)
+                }
+                Some(s) => s.emit_short().filter(|x| !x.is_empty()),
+                None => None,
+            };
+            match subj {
                 Some(s) if !s.is_empty() => Some(format!("{s} fights {filter}")),
                 _ => Some(format!("fight {filter}")),
             }
@@ -904,7 +914,7 @@ pub(crate) fn emit_effect_to(to: &EffectTo, ctx: &EmitCtx<'_>) -> Option<String>
         EffectTo::Filter { filter } => np_filter(filter),
         EffectTo::Ref {
             what: ObjectRef::Source,
-        } => emit_object_ref(&ObjectRef::Source, ctx),
+        } => source_nominative(ctx),
         EffectTo::Ref { what } => emit_object_ref(what, ctx),
     }
 }
