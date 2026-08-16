@@ -8,6 +8,7 @@
 - [gameplay-objectref-design](./2026-08-16-gameplay-objectref-design.md) (Source / SameAs — shipped through 0.4.0)
 - [source-this-retirement-design](./2026-08-16-source-this-retirement-design.md) (**Wave A** — merged, 0.5.0)
 - [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (**Wave B** — merged, 0.6.0)
+- [may-you-do-wave-c-design](./2026-08-16-may-you-do-wave-c-design.md) (**Wave C** detail — draft)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
@@ -411,16 +412,20 @@ These were the post-A review minors. Status after A cleanup; open items stay own
 
 ### Wave C (sketch) — May / You do (CR 603.12) — next
 
-Defaults locked above (May, YouDoFollowup When|If, Bullseye pattern). Detailed design **at wave start** (this session).
+**Detail SSOT:** [may-you-do-wave-c-design](./2026-08-16-may-you-do-wave-c-design.md) (draft — pending review).  
+**Branch:** `may-you-do-wave-c`.
+
+Compositional (not `YouDoFollowup` facade):
 
 ```text
-Effect::May { action: Action }
-Effect::YouDoFollowup { timing: When | If, effects: [Effect] }
+Effect::May { action: ActionCombo }
+Effect::Conditional { condition: DidPrecedingMay, effects }
+Effect::DelayedTrigger { when: TriggerPred(YouDidPrecedingMay), effects }
 ```
 
-Bullseye ETB: `May(Or(Sacrifice(artifact), Discard(nonland)))` + `YouDoFollowup(When, [Damage(..., dealer: Source)])`.  
-Same `Or(...)` on the activated ability **cost** (already Combo from B).  
-Consume Wave B `ActionAtom` / `ActionCombo` wrappers.
+Bullseye ETB: `May(Or(Sacrifice, Discard))` + `DelayedTrigger(When you do → Damage, dealer: Source)`.  
+Activated Or cost already Combo from B; activated empty dealer remains **E**.  
+Delete `MaySacrificeOrDiscard` / `MayPay` / `IfYouDo`.
 
 ### Waves D–G
 
