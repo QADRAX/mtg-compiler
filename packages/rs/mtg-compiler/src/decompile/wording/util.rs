@@ -112,6 +112,12 @@ pub(crate) fn mid_sentence_clause(s: &str) -> String {
     }
 }
 
+pub(crate) fn source_is_legendary(ctx: &EmitCtx<'_>) -> bool {
+    ctx.source_supertypes
+        .iter()
+        .any(|s| s.eq_ignore_ascii_case("Legendary"))
+}
+
 pub(crate) fn short_source_name(ctx: &EmitCtx<'_>) -> Option<String> {
     let name = ctx.source_name?;
     Some(

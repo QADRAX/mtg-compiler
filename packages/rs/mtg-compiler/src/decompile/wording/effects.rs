@@ -16,8 +16,8 @@ use super::joins::{
 };
 use super::util::{
     capitalize_first, color_phrase, counter_phrase, format_pt, format_pt_half, get_verb, have_verb,
-    join_with_list, lowercase_first, must_attack_quote, short_source_name, source_noun,
-    source_possessive,
+    join_with_list, lowercase_first, must_attack_quote, short_source_name, source_is_legendary,
+    source_noun, source_possessive,
 };
 use super::EmitCtx;
 use crate::ir::{Condition, CondPred, Span};
@@ -1532,7 +1532,13 @@ pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String
             Some(crate::ir::GrammaticalGender::Feminine) => Some("her".into()),
             Some(crate::ir::GrammaticalGender::Masculine) => Some("him".into()),
             Some(crate::ir::GrammaticalGender::Neuter) => Some("it".into()),
-            None => short_source_name(ctx).or_else(|| Some("it".into())),
+            None if source_is_legendary(ctx) => {
+                short_source_name(ctx).or_else(|| Some("it".into()))
+            }
+            None if !ctx.source_types.is_empty() || !ctx.source_subtypes.is_empty() => {
+                Some(format!("this {}", source_noun(ctx)))
+            }
+            None => Some("it".into()),
         },
         ObjectRef::This => Some(format!("this {}", source_noun(ctx))),
         ObjectRef::You => Some("you".into()),

@@ -380,11 +380,13 @@ fn always_frames_unrecognized_at_beginning() {
 fn assert_round_trip(card: &CardOracle, text: &str) {
     let pctx = PatternCtx { card };
     let m = try_parse(text, text, &pctx).expect("trigger should parse");
-    let types = vec!["creature".into()];
+    let parts = crate::compile::spine::parse_type_line(
+        card.type_line.as_deref().unwrap_or("Creature"),
+    );
     let emit_ctx = crate::decompile::EmitCtx {
-        source_types: &types,
-        source_supertypes: &[],
-        source_subtypes: &[],
+        source_types: &parts.types,
+        source_supertypes: &parts.supertypes,
+        source_subtypes: &parts.subtypes,
         source_name: Some(&card.name),
         grammatical_gender: None,
     };
@@ -421,6 +423,7 @@ fn trigger_draw_a_card_round_trips() {
 fn trigger_put_counter_on_source_name_round_trips() {
     let mut card = ctx();
     card.name = "Tigra, Feline Fury".into();
+    card.type_line = Some("Legendary Creature — Cat Human Hero".into());
     let text = "Whenever you gain life, put a +1/+1 counter on Tigra.";
     assert_round_trip(&card, text);
 
@@ -448,6 +451,7 @@ fn trigger_put_counter_on_source_name_round_trips() {
 fn trigger_yellowjacket_pump_and_gains_round_trips() {
     let mut card = ctx();
     card.name = "Yellowjacket, Heartless Marauder".into();
+    card.type_line = Some("Legendary Creature — Human Rogue Villain".into());
     let text = "Whenever another Villain you control enters, Yellowjacket gets +1/+0 and gains lifelink until end of turn.";
     assert_round_trip(&card, text);
 
@@ -486,6 +490,7 @@ fn trigger_mjolnir_enters_damage_up_to_one_creature_round_trips() {
 fn trigger_human_torch_damage_to_target_opponent_round_trips() {
     let mut card = ctx();
     card.name = "Human Torch, Johnny Storm".into();
+    card.type_line = Some("Legendary Creature".into());
     let text = "Whenever you draw a card, Human Torch deals 1 damage to target opponent.";
     assert_round_trip(&card, text);
 
@@ -511,6 +516,7 @@ fn trigger_human_torch_damage_to_target_opponent_round_trips() {
 fn trigger_bullseye_named_damage_dealer_round_trips() {
     let mut card = ctx();
     card.name = "Bullseye, Death Dealer".into();
+    card.type_line = Some("Legendary Creature — Human Assassin Villain".into());
     let text = "When Bullseye enters, you may sacrifice an artifact or discard a nonland card. When you do, Bullseye deals 2 damage to any target.";
     assert_round_trip(&card, text);
     // Activated sibling must keep named dealer (not emit "It deals…").
@@ -566,6 +572,7 @@ fn trigger_create_named_colorless_token_round_trips() {
 fn trigger_colleen_wing_counter_and_scry_round_trips() {
     let mut card = ctx();
     card.name = "Colleen Wing, Street Samurai".into();
+    card.type_line = Some("Legendary Creature — Human Samurai Hero".into());
     let text = "Whenever you cast a spell that targets a creature you control, put a +1/+1 counter on Colleen Wing. Scry 1.";
     assert_round_trip(&card, text);
     assert_full_round_trip(&card, text);
@@ -575,6 +582,7 @@ fn trigger_colleen_wing_counter_and_scry_round_trips() {
 fn trigger_war_machine_characteristic_pump_round_trips() {
     let mut card = ctx();
     card.name = "War Machine, Legacy of Iron".into();
+    card.type_line = Some("Legendary Artifact Creature — Human Hero".into());
     let text = "At the beginning of combat on your turn, another target creature you control gets +X/+0 until end of turn, where X is War Machine's power.";
     assert_round_trip(&card, text);
     assert_full_round_trip(&card, text);
@@ -601,6 +609,7 @@ fn trigger_war_machine_characteristic_pump_round_trips() {
 fn trigger_captain_america_characteristic_pump_round_trips() {
     let mut card = ctx();
     card.name = "Captain America, Wings of Freedom".into();
+    card.type_line = Some("Legendary Creature — Human Soldier Hero".into());
     let text = "Whenever Captain America attacks, each other Hero you control gets +X/+X until end of turn, where X is Captain America's toughness.";
     assert_round_trip(&card, text);
     assert_full_round_trip(&card, text);

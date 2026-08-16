@@ -592,11 +592,11 @@ fn emits_source_as_it_when_neuter() {
 }
 
 #[test]
-fn emits_source_as_name_when_gender_none() {
+fn emits_source_as_name_when_legendary_no_gender() {
     let ctx = EmitCtx {
         source_types: &["creature".into()],
-        source_supertypes: &[],
-        source_subtypes: &[],
+        source_supertypes: &["Legendary".into()],
+        source_subtypes: &["Cat".into(), "Human".into(), "Hero".into()],
         source_name: Some("Tigra, Feline Fury"),
         grammatical_gender: None,
     };
@@ -607,9 +607,39 @@ fn emits_source_as_name_when_gender_none() {
 }
 
 #[test]
+fn emits_source_as_this_creature_when_nonlegendary_no_gender() {
+    let ctx = EmitCtx {
+        source_types: &["artifact".into(), "creature".into()],
+        source_supertypes: &[],
+        source_subtypes: &["Robot".into(), "Villain".into()],
+        source_name: Some("HYDRA Assault Robot"),
+        grammatical_gender: None,
+    };
+    assert_eq!(
+        emit_object_ref(&ObjectRef::Source, &ctx).as_deref(),
+        Some("this creature")
+    );
+}
+
+#[test]
+fn emits_source_as_this_enchantment_when_enchantment_types() {
+    let ctx = EmitCtx {
+        source_types: &["enchantment".into()],
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("Alien Invasion"),
+        grammatical_gender: None,
+    };
+    assert_eq!(
+        emit_object_ref(&ObjectRef::Source, &ctx).as_deref(),
+        Some("this enchantment")
+    );
+}
+
+#[test]
 fn emits_source_as_it_when_gender_and_name_none() {
     let ctx = EmitCtx {
-        source_types: &["creature".into()],
+        source_types: &[],
         source_supertypes: &[],
         source_subtypes: &[],
         source_name: None,
