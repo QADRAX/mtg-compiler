@@ -1,40 +1,55 @@
-# Task 3 Report — IR 0.9.1 + MSH promotion
+# Task 3 Report — IR 0.10.0 + E3a clean close
 
 ## Status
 
-COMPLETE
+DONE_WITH_CONCERNS
 
-## Release and baseline
+## Summary
 
-- Bumped Rust `IR_VERSION` and the GameLine schema const/description to `0.9.1`.
-- Promoted MSH with the release CLI.
-- Baseline passed at `closedOk=115`, `goldenCount=116`.
-- This is a +2 ratchet from the Wave E1 baseline (`closedOk=113`, `goldenCount=114`).
-- Promotion refreshed 114 MSH goldens; the remaining 67 fixtures were mechanically version-bumped.
-- All 181 checked-in `fixtures/cards/**/game-line.json` files now declare `irVersion: 0.9.1`.
+- Added a compile-path characterization test proving Training Regimen produces `GrantKeyword("trample")` to a creature filter with typed `CounterMatch { counter: "+1/+1", at_least: 1 }`.
+- Bumped Rust `IR_VERSION`, the GameLine schema const/description, and all 181 checked-in GameLine fixtures to `0.10.0`.
+- Built the release CLI, promoted the MSH corpus, demoted stale pseudo-keyword goldens, and pinned the honest live baseline.
+- Marked the E3a design shipped and moved the roadmap's next work to `0.11.0` E3 growth.
 
-## Spot-checks
+## Training Regimen clean close
 
-- **M.O.D.O.K.:** “Designed Only for Killing” is a typed `static_ability` containing `modify_pt`; its filter has `"controller": "opponents"`. The fixture has no Unknown node or diagnostic for that paragraph.
-- **Mana resolution:** A.I.M. Labs’ `{T}: Add {U} or {B}` ability emits `"resolution": "mana_ability"`.
-- **Default stack resolution:** M.O.D.O.K.’s non-mana activated “Mental Organism” ability omits `resolution`, preserving the `UsesStack` default.
-- **Opponents controller:** M.O.D.O.K.’s creature filter serializes `"controller": "opponents"`.
+The promoted Training Regimen golden is closed and contains:
 
-## Verification
+- `context.hasCounter.counter == "+1/+1"`
+- `context.hasCounter.atLeast == 1`
+- an empty/omitted `characteristics.keywords` list for the subject filter
+- no `"+1/+1_counters_on_them"` anywhere in the fixture
 
-- Pre-promotion full library run: 343 passed, 2 failed as expected on stale 0.9.0/pre-promotion fixtures.
-- Release build: passed.
-- `promote-set msh`: passed (`honestOk=115`, `promoted=114`, `goldenCount=116`).
-- `check-baseline msh`: passed with live values matching the new pin (`closedOk=115`, `goldenCount=116`).
-- Final full library suite: 345 passed, 0 failed.
-- Final fixture audit: 181 total, 0 with a version other than `0.9.1`.
-- IDE diagnostics reported no errors in the edited source, schema, or documentation files.
+The static ability grants real keyword `trample`; the triggered counter-placement ability remains typed.
 
-## Documentation
+## Honesty-first baseline result
 
-- Marked the Wave E2 design Shipped.
-- Updated the IR 1.0 roadmap with the E2 `0.9.1` release, closed opponents-control H6 slice, closed X6 ability rollout, and remaining E3+ scope.
+- Previous E2 pin: `closedOk=115`, `goldenCount=116`.
+- E3a live/pin: `closedOk=113`, `goldenCount=114`, cards `281`.
+- `promote-set msh`: `honestOk=113`, `promoted=112`, `goldenCount=114`.
+- Cruel Alliance was intentionally reopened because `mana_value_3_or_less` is not a CR 702 keyword.
+- Murdock's Crusade was intentionally reopened because `toughness_4_or_greater` and `mana_value_4_or_greater` are not CR 702 keywords.
+- Both stale goldens were demoted via `compileGolden: false`; no pseudo-keyword smuggle was reintroduced.
+
+## Tests and verification
+
+- Characterization test: 1 passed, 0 failed.
+- Pre-promotion library run: 360 passed, 3 failed as expected from the version bump, stale goldens, and Cruel Alliance's former honesty assertion.
+- Release CLI build: passed.
+- Final library suite: 364 passed, 0 failed.
+- Final `check-baseline msh`: pin and live both `closedOk=113`, `goldenCount=114`; passed.
+- Fixture version audit: all 181 GameLine fixtures use `0.10.0`; none remain on `0.9.1`.
+- Touched Rust files pass direct `rustfmt --check`; IDE diagnostics report no errors.
+- Workspace-wide `cargo fmt --all -- --check` still fails on broad pre-existing formatting drift outside Task 3.
+
+## Scope and documentation
+
+- Updated the E3a design status to Shipped (`0.10.0`).
+- Updated roadmap status, shipped wave row, baseline history, resolved Training Regimen note, P1/P2 completion, and next wave.
+- Preserved unrelated modifications to `.superpowers/sdd/task-1-report.md`.
+- Did not stage unrelated trigger-shell, gameplay-objectref, or grammatical-gender plans/specs.
 
 ## Concerns
 
-- None at implementation time. Unrelated objectref, grammatical-gender, and trigger-shell plans/specs remain outside this task and must not be staged.
+- The intentional honesty correction lowers both baseline counters by two. This is documented and guarded by a test that keeps Cruel Alliance and Murdock's Crusade open until their comparison filters are typed.
+- Repository-wide rustfmt drift remains, but all Rust files touched by Task 3 pass direct formatting checks.

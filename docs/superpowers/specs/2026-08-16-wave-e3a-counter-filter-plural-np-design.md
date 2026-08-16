@@ -1,7 +1,7 @@
 # Wave E3a — Counter-on-filter (P1) + plural NP heads (P2)
 
 **Date:** 2026-08-16  
-**Status:** Approved for planning (design locked)  
+**Status:** Shipped (`0.10.0`)
 **Roadmap:** [2026-08-16-gameplay-ir-1.0-roadmap-design.md](./2026-08-16-gameplay-ir-1.0-roadmap-design.md) — **E3a** → `irVersion` **0.9.1 → 0.10.0**  
 **Branch:** `wave-e3a`  
 **Approach:** Honesty-first NP. Typed counter predicate on `MatchContext`; strict CR 702 keyword gate on `with …` tails; generic plural card-type heads (no whitelist growth). Clean Training Regimen dirty close.

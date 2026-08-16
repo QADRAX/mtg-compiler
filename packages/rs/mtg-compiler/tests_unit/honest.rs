@@ -97,12 +97,21 @@ fn wave01_anchors_honest() {
     for slug in [
         "misty-knight-hero-for-hire",
         "team-tactics",
-        "cruel-alliance",
         "earth-s-mightiest-heroes",
     ] {
         let card = load_oracle(slug);
         let report = honest_ok(&card).unwrap();
         assert!(report.ok, "{slug} should be honest: {report:?}");
+    }
+}
+
+#[test]
+fn strict_with_reopens_pseudo_keyword_goldens() {
+    for slug in ["cruel-alliance", "murdock-s-crusade"] {
+        let card = load_oracle(slug);
+        let report = honest_ok(&card).unwrap();
+        assert!(!report.ok, "{slug} must remain open: {report:?}");
+        assert!(report.reasons.contains(&ClosedReason::Untyped));
     }
 }
 

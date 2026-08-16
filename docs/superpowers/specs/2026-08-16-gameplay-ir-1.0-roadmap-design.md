@@ -1,7 +1,7 @@
 # Gameplay IR 1.0.0 — language-decoupled roadmap
 
 **Date:** 2026-08-16  
-**Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR merged (`0.6.0`). **Wave C** May / You do shipped (`0.7.0`). **Wave D** shipped through D2 (`0.8.1`). **Wave E1** shipped C5 + H5 (`0.9.0`). **Wave E2** shipped opponents-control + ability `ResolutionKind` (`0.9.1`); E3+ remains open.
+**Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR merged (`0.6.0`). **Wave C** May / You do shipped (`0.7.0`). **Wave D** shipped through D2 (`0.8.1`). **Wave E1** shipped C5 + H5 (`0.9.0`). **Wave E2** shipped opponents-control + ability `ResolutionKind` (`0.9.1`). **Wave E3a** shipped counter-filter honesty + plural NP heads (`0.10.0`); next is **0.11.0 E3 growth**.
 **Goal:** Reach `irVersion` **1.0.0** where GameLine is **100% gameplay** (no English in the graph) **and** MSH **closedOk = 281/281 (100% of set)**. Decompile alone owns style; oracle validates emit via closedOk.
 
 **Related:**
@@ -13,7 +13,7 @@
 - [wave-d2-modal-useline-delayed-design](./2026-08-16-wave-d2-modal-useline-delayed-design.md) (**Wave D2** — shipped, 0.8.1)
 - [wave-e1-spend-restriction-dealer-design](./2026-08-16-wave-e1-spend-restriction-dealer-design.md) (**Wave E1** — shipped, 0.9.0)
 - [wave-e2-opponents-resolution-design](./2026-08-16-wave-e2-opponents-resolution-design.md) (**Wave E2** — shipped, 0.9.1)
-- [wave-e3a-counter-filter-plural-np-design](./2026-08-16-wave-e3a-counter-filter-plural-np-design.md) (**Wave E3a** — design locked, → 0.10.0)
+- [wave-e3a-counter-filter-plural-np-design](./2026-08-16-wave-e3a-counter-filter-plural-np-design.md) (**Wave E3a** — shipped, 0.10.0)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
@@ -370,7 +370,7 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 | **D** | 0.7 → **0.8.1** ✅ | D1 replacements **0.8.0**; D2 modal/UseLine/delayed/play ResolutionKind **0.8.1** | C6, C7, C8, H2, X3, X5, (X6 play) |
 | **E1** | → **0.9.0** ✅ | SpendRestriction; empty dealers → Source | C5, H5 |
 | **E2** | → **0.9.1** ✅ | Opponents control; ability ResolutionKind | H6 slice, X6 abilities |
-| **E3a** | → **0.10.0** | Counter-on-filter (P1) + plural NP heads (P2); clean Training Regimen | P1, P2 |
+| **E3a** | → **0.10.0** ✅ | Counter-on-filter (P1) + plural NP heads (P2); clean Training Regimen | P1, P2 |
 | **E3 growth** | → **0.11.0** | Corpus checkpoints: top `gap.other` / activated / power_up / saga / trigger payoffs (existing IR) | Catalog growth (main closedOk climb) |
 | **E3b+** | → **0.12.0** | H3/H4/residual H6/X1/X2/X4/P3 as templates demand + more peels | H3, H4, residual H6, X2, X4, (X1), P3 |
 | **F** | → **0.13.0** | Domain taxonomy: mana AST, counter/keyword/type registries; payment conditions; ability-word policy | M1–M7 |
@@ -400,12 +400,13 @@ Until 1.0, prefer open + diagnostic over dirty closes (Training Regimen lesson).
 | **0.5.0** | A | ~104→113 band | ~37–40% |
 | **0.6.0**–**0.9.0** | B–E1 | **113** | 40.2% |
 | **0.9.1** | E2 | **115** | **40.9%** (open **166**) |
+| **0.10.0** | E3a | **113** | **40.2%** (open **168**; honesty-first reopen) |
 
 ### Forward path (planning bands)
 
 | IR | Wave | closedOk band | % of 281 | Role |
 |----|------|-------------:|--------:|------|
-| **0.10.0** | E3a | **115–125** | 41–44% | Honesty NP; clean dirty keyword |
+| **0.10.0** | E3a | **113 shipped** | **40.2%** | Honesty NP; Training Regimen clean; two pseudo-keyword closes reopened |
 | **0.11.0** | E3 growth | **180–230** | 64–82% | **Main climb** (gap.other / power_up / activated / saga / triggers) |
 | **0.12.0** | E3b+ | **230–260** | 82–93% | IR unlocks (H3/H4/…) + peels they enable |
 | **0.13.0** | F | **260–280** | 93–99% | Domain registries; ability-word policy |
@@ -531,7 +532,7 @@ Typed `ModalChoose`; typed `UseLine` (`UseMechanism` + `CostCombo` + `Zone`); mi
 
 **Shipped:** `ControllerRef::Opponents` parses/emits “your opponents control”; M.O.D.O.K. “Designed Only for Killing” is a typed static `ModifyPt`; `ResolutionKind` now covers abilities with CR 605 mana detection and quiet defaults; IR **0.9.1**; every GameLine fixture version-bumped; MSH goldens promoted; baseline ratcheted to **closedOk 115 / goldenCount 116**. This closes the opponents-control slice of H6 and X6 on abilities. **E3+** retains H3, H4, broader continuous H6 work, X2, X4, and remaining X1.
 
-**Known-dirty close (Training Regimen):** its E2 `closedOk` gain came from adding sentence-initial `"creatures"` to the NP whitelist, which lets “with …” freeze the pseudo-keyword `"+1/+1_counters_on_them"` in the golden. Treat this as a temporary keyword smuggle, not a clean gameplay-IR closure. **E3+ / F** must replace it with typed counter placement and remove the pseudo-keyword dependency.
+**Resolved in E3a (Training Regimen):** its filter now uses typed `MatchContext.hasCounter` for `+1/+1` (at least one), and `characteristics.keywords` no longer contains `"+1/+1_counters_on_them"`. The same strict `with …` gate intentionally reopened and demoted Cruel Alliance and Murdock's Crusade instead of retaining mana-value/toughness pseudo-keywords; the `0.10.0` baseline therefore records **closedOk 113 / goldenCount 114**, down from 115/116 with an explicit honesty-first exception.
 
 ### Post-E2 backlog (next steps — park here, do not hotfix ad hoc)
 
@@ -541,8 +542,8 @@ Tracked after Wave E2 final review + corpus triage. Prefer a **named slice** (E3
 
 | ID | Issue | Target | Owner |
 |----|--------|--------|-------|
-| **P1** | NP `with …` smuggles non-keywords into `characteristics.keywords` (Training Regimen: `+1/+1_counters_on_them`) | Typed counter predicate on `ObjectMatch` / `MatchContext` (e.g. hasCounter `+1/+1` ≥ 1); refuse unknown “with” tails as Unknown/gap — **do not grow keyword whitelist** | **0.10 E3a** → reinforced by **0.13 F/M2** + **1.0** prose audit |
-| **P2** | Sentence-initial plural card types still fail capitalization / `is_card_type` guard (`Artifacts you control…`, enchantments, lands, vehicles) while singulars + hand-maintained whitelist (`creatures`) work | Route guard through existing `was_plural` / singularize-before-type-check — one generic fix, not more whitelist words | **0.10 E3a** |
+| **P1** | NP `with …` smuggles non-keywords into `characteristics.keywords` (Training Regimen: `+1/+1_counters_on_them`) | Typed counter predicate on `ObjectMatch` / `MatchContext` (e.g. hasCounter `+1/+1` ≥ 1); refuse unknown “with” tails as Unknown/gap — **do not grow keyword whitelist** | **0.10 E3a ✅** → reinforced by **0.13 F/M2** + **1.0** prose audit |
+| **P2** | Sentence-initial plural card types still fail capitalization / `is_card_type` guard (`Artifacts you control…`, enchantments, lands, vehicles) while singulars + hand-maintained whitelist (`creatures`) work | Route guard through existing `was_plural` / singularize-before-type-check — one generic fix, not more whitelist words | **0.10 E3a ✅** |
 | **P3** | Residual empty `Filter {}` ObjectRefs (PutCounters hosts, GrantAbility.to, XDef.of, Iron Fist grant-body dealer) | Prefer `Source` or real filters; grant-body dealers may need “enchanted creature” deixis, not ability Source | **0.12 E3b+** |
 
 #### Priority B — Wave E3+ smells (roadmap table)
@@ -575,7 +576,7 @@ Tracked after Wave E2 final review + corpus triage. Prefer a **named slice** (E3
 | **D3** | Repo-wide `cargo fmt` / clippy drift | Not a wave gate; clean when touching files |
 | **D4** | Stale docs rows (e.g. `effect-string-gaps.md` still listing AddMana spend strings) | Refresh when next E/F doc pass runs |
 
-**Suggested order:** **0.10 E3a** (P1+P2) → **0.11 E3 growth** → **0.12 E3b+** → **0.13 F** → **1.0.0** (prose gate + **281/281**).
+**Suggested order:** **0.11 E3 growth** → **0.12 E3b+** → **0.13 F** → **1.0.0** (prose gate + **281/281**). **0.10 E3a** (P1+P2) is shipped.
 
 #### Corpus gaps → wave home (MSH post-E2 report)
 
@@ -647,7 +648,7 @@ After A–C (minimum) and fully by 1.0:
 4. **Wave C** — done (`0.7.0`)  
 5. **Wave D1 / D2** — done (`0.8.0` / `0.8.1`)  
 6. **Wave E1 / E2** — done (`0.9.0` / `0.9.1`)  
-7. **0.10.0 E3a** — P1 + P2  
+7. **0.10.0 E3a** — done (P1 + P2)
 8. **0.11.0 E3 growth** — corpus checkpoints (main closedOk climb)  
 9. **0.12.0 E3b+** — H3/H4/H6/X*/P3 as needed + peels  
 10. **0.13.0 F** — domain registries / M1–M7  

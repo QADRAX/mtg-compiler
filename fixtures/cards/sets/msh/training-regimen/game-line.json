@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.9.1",
+  "irVersion": "0.10.0",
   "oracleKey": "Training Regimen",
   "name": "Training Regimen",
   "layout": "normal",
@@ -47,14 +47,15 @@
                     "characteristics": {
                       "types": [
                         "creature"
-                      ],
-                      "keywords": [
-                        "+1/+1_counters_on_them"
                       ]
                     },
                     "context": {
                       "controller": "you",
-                      "barePlural": true
+                      "barePlural": true,
+                      "hasCounter": {
+                        "counter": "+1/+1",
+                        "atLeast": 1
+                      }
                     }
                   }
                 }

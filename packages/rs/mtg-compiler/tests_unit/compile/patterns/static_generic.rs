@@ -1,5 +1,5 @@
 use super::*;
-use crate::ir::ControllerRef;
+use crate::ir::{ControllerRef, CounterMatch};
 use crate::oracle::CardOracle;
 
 fn ctx() -> CardOracle {
@@ -53,4 +53,32 @@ fn parses_heroes_pump() {
     let pctx = PatternCtx { card: &card };
     let text = "Heroes you control get +2/+2.";
     assert!(try_parse(text, text, &pctx).is_some());
+}
+
+#[test]
+fn training_regimen_static_uses_has_counter_not_pseudo_keyword() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let text = "Creatures you control with +1/+1 counters on them have trample.";
+    let m = try_parse(text, text, &pctx).expect("static");
+    match &m.abilities[0] {
+        Ability::StaticAbility { effects, .. } => match &effects[0] {
+            Effect::GrantKeyword {
+                keyword,
+                to: EffectTo::Filter { filter },
+            } => {
+                assert_eq!(keyword, "trample");
+                assert!(filter.characteristics.keywords.is_empty());
+                assert_eq!(
+                    filter.context.has_counter,
+                    Some(CounterMatch {
+                        counter: "+1/+1".into(),
+                        at_least: 1,
+                    })
+                );
+            }
+            other => panic!("{other:?}"),
+        },
+        other => panic!("{other:?}"),
+    }
 }

@@ -47,4 +47,4 @@ pub struct CompileResult {
 }
 
 /// Current IR version string (must match schema const).
-pub const IR_VERSION: &str = "0.9.1";
+pub const IR_VERSION: &str = "0.10.0";
