@@ -351,6 +351,17 @@ fn does_not_emit_replacement_with_choices() {
 }
 
 #[test]
+fn does_not_emit_unknown_replacement_event() {
+    let ability = Ability::ReplacementEffect {
+        when: ReplacementEvent::Unknown,
+        choices: vec![],
+        effects: vec![Effect::EntersTapped],
+    };
+
+    assert_eq!(emit_ability(&ability, &EmitCtx::default()), None);
+}
+
+#[test]
 fn does_not_emit_replacement_for_non_source_subject() {
     let ability = Ability::ReplacementEffect {
         when: ReplacementEvent::EntersBattlefield {
@@ -361,6 +372,24 @@ fn does_not_emit_replacement_for_non_source_subject() {
     };
 
     assert_eq!(emit_ability(&ability, &EmitCtx::default()), None);
+}
+
+#[test]
+fn emits_typed_enters_with_counter_replacement() {
+    let types = vec!["creature".into()];
+    let ctx = EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("Captain America, First Avenger"),
+        grammatical_gender: None,
+    };
+    let ability = Ability::enters_with_counters_replacement("shield", ObjectRef::Source, 1);
+
+    assert_eq!(
+        emit_ability(&ability, &ctx).as_deref(),
+        Some("Captain America enters with a shield counter on him.")
+    );
 }
 
 #[test]
