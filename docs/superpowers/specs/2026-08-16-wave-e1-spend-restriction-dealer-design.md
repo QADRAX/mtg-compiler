@@ -1,7 +1,7 @@
 # Wave E1 — SpendRestriction (C5) + empty dealer → Source (H5)
 
 **Date:** 2026-08-16  
-**Status:** Draft  
+**Status:** Shipped
 **Roadmap:** [2026-08-16-gameplay-ir-1.0-roadmap-design.md](./2026-08-16-gameplay-ir-1.0-roadmap-design.md) **Wave E** split — this slice is **E1** (`irVersion` **0.8.1 → 0.9.0**)  
 **Branch:** `wave-e`  
 **Approach:** Parallel C5 + H5 in one bump. Typed `SpendRestriction` on `AddMana`; keep `mana: String` until Wave F (M4). Remap empty damage dealers to `ObjectRef::Source`. No English left in those graph fields.

@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.8.1",
+  "irVersion": "0.9.0",
   "oracleKey": "Hawkeye, Master Marksman",
   "name": "Hawkeye, Master Marksman",
   "layout": "normal",
@@ -111,8 +111,7 @@
                         }
                       ],
                       "dealer": {
-                        "kind": "filter",
-                        "filter": {}
+                        "kind": "source"
                       }
                     }
                   ]

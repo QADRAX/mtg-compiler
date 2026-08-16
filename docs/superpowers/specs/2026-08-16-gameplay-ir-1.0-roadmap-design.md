@@ -1,7 +1,7 @@
 # Gameplay IR 1.0.0 — language-decoupled roadmap
 
 **Date:** 2026-08-16  
-**Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR merged (`0.6.0`). **Wave C** May / You do shipped (`0.7.0`). **Wave D** shipped through D2 (`0.8.1`).
+**Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR merged (`0.6.0`). **Wave C** May / You do shipped (`0.7.0`). **Wave D** shipped through D2 (`0.8.1`). **Wave E1** shipped C5 + H5 (`0.9.0`); E2+ remains open.
 **Goal:** Reach `irVersion` **1.0.0** where GameLine is **100% gameplay**: validable as Magic rules structure and sufficient to author new cards without any English/oracle wording in the graph. Decompile alone owns style and surface English (oracle is the emit validator via closedOk).
 
 **Related:**
@@ -11,6 +11,7 @@
 - [may-you-do-wave-c-design](./2026-08-16-may-you-do-wave-c-design.md) (**Wave C** — shipped, 0.7.0)
 - [wave-d1-typed-replacements-design](./2026-08-16-wave-d1-typed-replacements-design.md) (**Wave D1** — shipped, 0.8.0)
 - [wave-d2-modal-useline-delayed-design](./2026-08-16-wave-d2-modal-useline-delayed-design.md) (**Wave D2** — shipped, 0.8.1)
+- [wave-e1-spend-restriction-dealer-design](./2026-08-16-wave-e1-spend-restriction-dealer-design.md) (**Wave E1** — shipped, 0.9.0)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
@@ -363,7 +364,8 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 | **B** | 0.5 → **0.6.0** | Cost IR: atoms + `All` / `Or`; kill `extra`; keep 118.8 / 118.9 / payment-methods distinct; Cost vs Action shared atoms | C2, parts of C4/C7/M5/M6 |
 | **C** | 0.6 → **0.7.0** | `May` + reflexive **When you do** / conditional **If you do**; delete `MaySacrificeOrDiscard`, string `MayPay` | C3, C4, H1 |
 | **D** | 0.7 → **0.8.1** ✅ | **D1 shipped:** typed replacements → **0.8.0**. **D2 shipped:** typed modal choose, UseLine, delayed next-end-step (killed `at_next_end_step`), `ResolutionKind` on play lines → **0.8.1** (C7, H2, X3 partial, X6 play) | C6, C7, C8, H2, X3, X5, (X1), (X6) |
-| **E** | 0.8 → **0.9.0** | Mana spend restrictions; CopySpec nested abilities; KeywordAction reduction; Continuous cleanup; empty-filter sources; prevention (615); link groups (607); remaining X1; finish `ResolutionKind` on abilities (605 mana vs UsesStack) | C5, H3, H4, H5, H6, X2, X4, (X1), X6 |
+| **E1** | 0.8 → **0.9.0** ✅ | Typed mana spend restrictions; empty damage dealers → `Source` | **C5, H5** |
+| **E2+** | **0.9.1+** | CopySpec nested abilities; KeywordAction reduction; Continuous cleanup; prevention (615); link groups (607); remaining X1; finish `ResolutionKind` on abilities (605 mana vs UsesStack) | H3, H4, H6, X2, X4, (X1), X6 |
 | **F** | 0.9 → **0.9.x / 1.0.0-rc** | Domain taxonomy: mana AST, counter/keyword/type enums or registry IDs; payment/additional/reduction fully typed; ability-word policy | M1–M7 |
 | **G** | **1.0.0** | Hard gate: no English-bearing fields; `Unknown` has no text; schema + corpus audit; CR checklist (C/H/X/M/L = closed or Explicit Unknown gap) | L1–L3 + residual |
 
@@ -450,7 +452,14 @@ Typed `ModalChoose`; typed `UseLine` (`UseMechanism` + `CostCombo` + `Zone`); mi
 
 **Shipped:** typed modal choose and UseLine structures; compositional delayed next-end-step triggers; play-line `ResolutionKind`; MSH goldens promoted; baseline held at **closedOk 113 / goldenCount 114**; full library suite green (**322 passed**). Every checked-in GameLine fixture now declares `irVersion` **0.8.1**.
 
-### Waves E–G
+### Wave E1 (detail) — SpendRestriction + Source dealers — shipped 0.9.0
+
+**Detail SSOT:** [wave-e1-spend-restriction-dealer-design](./2026-08-16-wave-e1-spend-restriction-dealer-design.md).
+**Branch:** `wave-e`.
+
+**Shipped:** typed `SpendRestriction` on `AddMana` (C5); empty damage dealers remapped to `ObjectRef::Source` on activated/modal paths (H5); IR **0.9.0**; all GameLine fixtures version-bumped; MSH goldens promoted; baseline held at **closedOk 113 / goldenCount 114**. **E2+** retains H3, H4, H6, X2, X4, remaining X1, and X6 on abilities.
+
+### Waves E2+–G
 
 Detailed specs at wave start **refine shapes only**; do not reopen **Locked decisions** without a changelog row. Contract: none of **C / H / X / M / L** dropped before 1.0.0.
 
@@ -487,6 +496,7 @@ After A–C (minimum) and fully by 1.0:
 3. **Wave B** — done, merged to `main` (`0.6.0` Cost IR)  
 4. **Wave C** — shipped / merged (IR **0.7.0** May / You do)  
 5. **Wave D1** — shipped (IR **0.8.0**)  
-6. **Wave D2** — modal / UseLine / delayed end-step / play-line ResolutionKind (IR **0.8.1**) → E → … → G  
-7. Do **not** fold H5 empty-filter dealers, M.O.D.O.K. opponents-control static, AddMana strings, ability ResolutionKind, or G-level schema audit into D2  
+6. **Wave D2** — shipped (IR **0.8.1**)
+7. **Wave E1** — shipped C5 + H5 (IR **0.9.0**)
+8. **Wave E2+** — H3 / H4 / H6 / X2 / X4 / remaining X1 / X6 abilities → F → G
 

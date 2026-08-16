@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.8.1",
+  "irVersion": "0.9.0",
   "oracleKey": "Shang-Chi, Master of Kung Fu",
   "name": "Shang-Chi, Master of Kung Fu",
   "layout": "normal",
@@ -56,7 +56,17 @@
               {
                 "kind": "add_mana",
                 "mana": "2 any_one",
-                "spendOnly": "activate abilities of creature sources"
+                "spendOnly": {
+                  "kind": "activate_ability",
+                  "sourceFilter": {
+                    "kind": "source",
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }

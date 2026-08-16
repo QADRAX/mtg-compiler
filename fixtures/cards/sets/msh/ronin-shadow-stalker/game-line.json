@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.8.1",
+  "irVersion": "0.9.0",
   "oracleKey": "Ronin, Shadow Stalker",
   "name": "Ronin, Shadow Stalker",
   "layout": "normal",
@@ -54,7 +54,27 @@
               {
                 "kind": "add_mana",
                 "mana": "2 any_one",
-                "spendOnly": "cast Equipment spells or activate equip abilities"
+                "spendOnly": {
+                  "kind": "or",
+                  "parts": [
+                    {
+                      "kind": "cast_spell",
+                      "filter": {
+                        "kind": "spell",
+                        "characteristics": {
+                          "subtypes": [
+                            "Equipment"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "kind": "activate_ability",
+                      "sourceFilter": {},
+                      "keyword": "equip"
+                    }
+                  ]
+                }
               }
             ],
             "activation": {
