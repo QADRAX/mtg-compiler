@@ -823,6 +823,7 @@ fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
     match r {
         ObjectRef::It => Some("it".into()),
         ObjectRef::This => Some("this".into()),
+        ObjectRef::SourceName => None,
         ObjectRef::You => Some("you".into()),
         ObjectRef::Target { filter } => {
             let mut f = filter.clone();
@@ -978,11 +979,22 @@ pub(crate) fn emit_create_token(quantity: Option<&Quantity>, bp: &AsPermanent) -
     let state = bp.state.as_ref()?;
     let power = state.power.as_deref()?;
     let toughness = state.toughness.as_deref()?;
-    let color = color_phrase(state.colors.as_deref())?;
-    let subtype = state.subtypes.first()?;
+    let color = match state.colors.as_deref() {
+        Some([]) => "colorless".into(),
+        colors => color_phrase(colors)?,
+    };
+    if state.subtypes.is_empty() {
+        return None;
+    }
+    let subtypes = state.subtypes.join(" ");
     if !state.types.iter().any(|t| t == "creature") {
         return None;
     }
+    let artifact = if state.types.iter().any(|t| t == "artifact") {
+        " artifact"
+    } else {
+        ""
+    };
 
     let mut with_parts: Vec<String> = Vec::new();
     for a in &bp.abilities {
@@ -1010,8 +1022,12 @@ pub(crate) fn emit_create_token(quantity: Option<&Quantity>, bp: &AsPermanent) -
     };
     let token_word = if amount == 1 { "token" } else { "tokens" };
     let mut s = format!(
-        "create {qty} {power}/{toughness} {color} {subtype} creature {token_word}"
+        "create {qty} {power}/{toughness} {color} {subtypes}{artifact} creature {token_word}"
     );
+    if state.name != state.subtypes[0] {
+        s.push_str(" named ");
+        s.push_str(&state.name);
+    }
     if !with_parts.is_empty() {
         s.push_str(" with ");
         s.push_str(&join_with_list(&with_parts));
@@ -1447,6 +1463,9 @@ pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String
     match r {
         ObjectRef::It => Some("it".into()),
         ObjectRef::This => Some(format!("this {}", source_noun(ctx))),
+        ObjectRef::SourceName => ctx
+            .source_name
+            .map(|name| name.split(',').next().unwrap_or(name).trim().to_string()),
         ObjectRef::You => Some("you".into()),
         ObjectRef::Target { filter } => {
             let mut f = filter.clone();

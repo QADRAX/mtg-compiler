@@ -1012,23 +1012,52 @@ fn try_create_custom(_full: &str, amount: i64, rest: &str) -> Option<Effect> {
     let (power, toughness, after_pt) = parse_pt(rest)?;
     let after_pt = after_pt.trim();
     let (color_word, after_color) = split_first(after_pt)?;
-    let color = color_letter(color_word)?;
-    let (subtype, after_sub) = split_first(after_color)?;
-    if subtype.is_empty() || !subtype.chars().next()?.is_uppercase() {
-        return None;
-    }
-    let after_sub_orig = after_sub.trim();
-    let after_sub_l = after_sub_orig.to_ascii_lowercase();
-    let (body, with_orig) = match after_sub_l.find(" with ") {
-        Some(i) => (
-            after_sub_l[..i].trim(),
-            Some(after_sub_orig[i + " with ".len()..].trim()),
-        ),
-        None => (after_sub_l.as_str(), None),
+    let colors = if color_word.eq_ignore_ascii_case("colorless") {
+        vec![]
+    } else {
+        vec![color_letter(color_word)?]
     };
-    if body != "creature token" && body != "creature tokens" {
+    let after_color = after_color.trim();
+    let after_color_l = after_color.to_ascii_lowercase();
+    let (body_orig, with_orig) = match after_color_l.find(" with ") {
+        Some(i) => (
+            after_color[..i].trim(),
+            Some(after_color[i + " with ".len()..].trim()),
+        ),
+        None => (after_color, None),
+    };
+    let body_l = body_orig.to_ascii_lowercase();
+    let (body_orig, token_name) = if let Some(i) = body_l.rfind(" named ") {
+        (
+            body_orig[..i].trim(),
+            Some(body_orig[i + " named ".len()..].trim()),
+        )
+    } else {
+        (body_orig, None)
+    };
+    let body_l = body_orig.to_ascii_lowercase();
+    let before_token = body_l
+        .strip_suffix(" creature token")
+        .or_else(|| body_l.strip_suffix(" creature tokens"))?;
+    let before_token_orig = body_orig.get(..before_token.len())?.trim();
+    let mut types = vec!["creature".into()];
+    let mut subtypes = Vec::new();
+    for word in before_token_orig.split_whitespace() {
+        if word.eq_ignore_ascii_case("artifact") {
+            types.insert(0, "artifact".into());
+        } else if word.chars().next().is_some_and(char::is_uppercase) {
+            subtypes.push(word.to_string());
+        } else {
+            return None;
+        }
+    }
+    if subtypes.is_empty() {
         return None;
     }
+    let name = token_name
+        .filter(|name| !name.is_empty())
+        .unwrap_or(&subtypes[0])
+        .to_string();
     let mut keywords = Vec::new();
     let mut abilities = Vec::new();
     if let Some(w) = with_orig {
@@ -1067,15 +1096,15 @@ fn try_create_custom(_full: &str, amount: i64, rest: &str) -> Option<Effect> {
         quantity: Some(Quantity::Fixed { amount }),
         token_blueprint: Some(Box::new(AsPermanent::token(
             ObjectState {
-                name: subtype.to_string(),
+                name,
                 supertypes: vec![],
-                types: vec!["creature".into()],
-                subtypes: vec![subtype.to_string()],
+                types,
+                subtypes,
                 power: Some(power.to_string()),
                 toughness: Some(toughness.to_string()),
                 loyalty: None,
                 defense: None,
-                colors: Some(vec![color]),
+                colors: Some(colors),
                 keywords,
             },
             abilities,

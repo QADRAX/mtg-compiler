@@ -374,3 +374,53 @@ fn always_frames_unrecognized_at_beginning() {
         other => panic!("{other:?}"),
     }
 }
+
+fn assert_round_trip(card: &CardOracle, text: &str) {
+    let pctx = PatternCtx { card };
+    let m = try_parse(text, text, &pctx).expect("trigger should parse");
+    let types = vec!["creature".into()];
+    let emit_ctx = crate::decompile::EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some(&card.name),
+    };
+    let ability = &m.abilities[0];
+    assert!(
+        crate::decompile::can_emit_ability(ability, &emit_ctx),
+        "{ability:?}"
+    );
+    assert_eq!(
+        crate::decompile::emit_ability(ability, &emit_ctx).as_deref(),
+        Some(text)
+    );
+}
+
+#[test]
+fn trigger_draw_a_card_round_trips() {
+    let card = ctx();
+    assert_round_trip(
+        &card,
+        "Whenever one or more Merfolk you control attack a player, draw a card.",
+    );
+}
+
+#[test]
+fn trigger_put_counter_on_source_name_round_trips() {
+    let mut card = ctx();
+    card.name = "Tigra, Feline Fury".into();
+    assert_round_trip(
+        &card,
+        "Whenever you gain life, put a +1/+1 counter on Tigra.",
+    );
+}
+
+#[test]
+fn trigger_create_named_colorless_token_round_trips() {
+    let mut card = ctx();
+    card.name = "Doctor Doom".into();
+    assert_round_trip(
+        &card,
+        "When Doctor Doom enters, create two 3/3 colorless Robot Villain artifact creature tokens named Doombot.",
+    );
+}

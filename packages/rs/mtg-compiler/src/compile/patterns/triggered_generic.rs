@@ -5,7 +5,7 @@ use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::Effect;
 use crate::ir::{
     Ability, AbilityOrSpellFilter, Event, EventExpr, EventSubject, Instant, ObjectFilter,
-    ObjectKind, PlayerSubject, Restriction, TapReason, TriggerPred, TriggerTiming,
+    ObjectKind, ObjectRef, PlayerSubject, Restriction, TapReason, TriggerPred, TriggerTiming,
 };
 
 /// Parses unmatched triggered abilities into a typed frame + best-effort effects.
@@ -52,7 +52,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
         })
     };
 
-    let mut effects = payoff_effects(&body);
+    let mut effects = payoff_effects(&body, &ctx.card.name);
     if effects.is_empty() {
         effects.push(Effect::Unknown);
     }
@@ -799,13 +799,39 @@ fn strip_once_per_turn(s: &str) -> (String, Option<Restriction>) {
     (s.to_string(), None)
 }
 
-fn payoff_effects(body: &str) -> Vec<Effect> {
+fn payoff_effects(body: &str, card_name: &str) -> Vec<Effect> {
     let payoff = if let Some(idx) = body.find(',') {
         body[idx + 1..].trim().trim_end_matches('.')
     } else {
         body.trim().trim_end_matches('.')
     };
-    crate::compile::parse_effect_text(payoff)
+    let mut effects = crate::compile::parse_effect_text(payoff);
+    if let Some(recipient) = put_counter_recipient(payoff) {
+        if name_matches_subject(&recipient.to_ascii_lowercase(), card_name) {
+            for effect in &mut effects {
+                if let Effect::PutCounters { on, .. } = effect {
+                    if matches!(
+                        on,
+                        ObjectRef::Filter { filter } if filter.is_empty_match()
+                    ) {
+                        *on = ObjectRef::SourceName;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    effects
+}
+
+fn put_counter_recipient(payoff: &str) -> Option<&str> {
+    let first = payoff.split('.').next()?.trim();
+    let lower = first.to_ascii_lowercase();
+    if !lower.starts_with("put ") || !lower.contains("counter on ") {
+        return None;
+    }
+    let idx = lower.rfind(" on ")?;
+    first.get(idx + " on ".len()..).map(str::trim)
 }
 
 #[cfg(test)]
