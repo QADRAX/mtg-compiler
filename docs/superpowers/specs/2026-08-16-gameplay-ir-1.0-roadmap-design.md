@@ -1,13 +1,13 @@
 # Gameplay IR 1.0.0 — language-decoupled roadmap
 
 **Date:** 2026-08-16  
-**Status:** Decisions locked. **Wave A merged** (`0.5.0`). **Wave B** Cost IR shipped on branch (`irVersion` **0.6.0**; merge pending). Next: design+plan **Wave C** (`0.6 → 0.7.0` May / You do).  
+**Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR **merged** (`irVersion` **0.6.0**). Next: design+plan **Wave C** (`0.6 → 0.7.0` May / You do) on branch `may-you-do-wave-c`.  
 **Goal:** Reach `irVersion` **1.0.0** where GameLine is **100% gameplay**: validable as Magic rules structure and sufficient to author new cards without any English/oracle wording in the graph. Decompile alone owns style and surface English (oracle is the emit validator via closedOk).
 
 **Related:**
 - [gameplay-objectref-design](./2026-08-16-gameplay-objectref-design.md) (Source / SameAs — shipped through 0.4.0)
 - [source-this-retirement-design](./2026-08-16-source-this-retirement-design.md) (**Wave A** — merged, 0.5.0)
-- [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (**Wave B** — shipped 0.6.0; merge pending)
+- [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (**Wave B** — merged, 0.6.0)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
@@ -394,7 +394,7 @@ These were the post-A review minors. Status after A cleanup; open items stay own
 
 **Detail SSOT:** [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md).  
 **Plan:** [cost-ir-wave-b](../plans/2026-08-16-cost-ir-wave-b.md).  
-**Branch:** `cost-ir-wave-b` (merge pending).
+**Branch:** merged to `main` (was `cost-ir-wave-b`).
 
 **Shipped:** `CostAtom` / `CostCombo`; activated `costs: CostCombo` (killed `extra`); typed play-line `Payment` / `PaymentMethod` / `additional[]` / `reductions[]`; `ActionAtom`/`ActionCombo` wrappers (unused until C); schema Combo SSOT; IR **0.6.0**; MSH promote + baseline pin **closedOk 113**.
 
@@ -456,7 +456,7 @@ After A–C (minimum) and fully by 1.0:
 
 1. Roadmap **Locked decisions** are the SSOT for agents  
 2. **Wave A** — done (merged to `main`, IR 0.5.0 + cleanup)  
-3. **Wave B** — done on branch (`0.6.0` Cost IR); merge then start **C**  
-4. Design+plan **Wave C** (IR **0.7.0** May / You do) → D → … → G (shapes only; decisions stay locked)  
+3. **Wave B** — done, merged to `main` (`0.6.0` Cost IR)  
+4. Design+plan **Wave C** (IR **0.7.0** May / You do) on `may-you-do-wave-c` → D → … → G  
 5. Do **not** fold H5 empty-filter dealers, M.O.D.O.K. opponents-control static, or G-level schema audit into C  
 
