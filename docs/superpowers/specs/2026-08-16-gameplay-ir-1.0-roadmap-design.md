@@ -468,6 +468,8 @@ Typed `ModalChoose`; typed `UseLine` (`UseMechanism` + `CostCombo` + `Zone`); mi
 
 **Shipped:** `ControllerRef::Opponents` parses/emits “your opponents control”; M.O.D.O.K. “Designed Only for Killing” is a typed static `ModifyPt`; `ResolutionKind` now covers abilities with CR 605 mana detection and quiet defaults; IR **0.9.1**; every GameLine fixture version-bumped; MSH goldens promoted; baseline ratcheted to **closedOk 115 / goldenCount 116**. This closes the opponents-control slice of H6 and X6 on abilities. **E3+** retains H3, H4, broader continuous H6 work, X2, X4, and remaining X1.
 
+**Known-dirty close (Training Regimen):** its E2 `closedOk` gain came from adding sentence-initial `"creatures"` to the NP whitelist, which lets “with …” freeze the pseudo-keyword `"+1/+1_counters_on_them"` in the golden. Treat this as a temporary keyword smuggle, not a clean gameplay-IR closure. **E3+ / F** must replace it with typed counter placement and remove the pseudo-keyword dependency.
+
 ### Waves E3+–G
 
 Detailed specs at wave start **refine shapes only**; do not reopen **Locked decisions** without a changelog row. Contract: none of **C / H / X / M / L** dropped before 1.0.0.

@@ -2,8 +2,8 @@
 
 use crate::compile::activation::parse_activate_only;
 use crate::compile::patterns::{parse_costs, PatternCtx, PatternMatch};
-use crate::compile::resolution::cost_combo_is_mana_and_or_tap;
-use crate::ir::{Ability, CostCombo, Effect, ResolutionKind, SpendRestriction};
+use crate::compile::resolution::{activated_resolution, cost_combo_is_mana_and_or_tap};
+use crate::ir::{Ability, CostCombo, Effect, SpendRestriction};
 
 /// Parses a tap-for-mana activated ability (optional mana cost before tap).
 pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -17,20 +17,22 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
         },
         None => None,
     };
+    let effects = vec![Effect::AddMana {
+        mana,
+        spend_only,
+        cant_spend_to,
+    }];
+    let resolution = activated_resolution(Some(&costs), Some(&effects));
     Some(PatternMatch::abilities(
         "",
         vec![Ability::ActivatedAbility {
             name: None,
             costs: Some(costs),
-            effects: Some(vec![Effect::AddMana {
-                mana,
-                spend_only,
-                cant_spend_to,
-            }]),
+            effects: Some(effects),
             tags: None,
             limits: None,
             activation,
-            resolution: ResolutionKind::ManaAbility,
+            resolution,
         }],
     ))
 }
