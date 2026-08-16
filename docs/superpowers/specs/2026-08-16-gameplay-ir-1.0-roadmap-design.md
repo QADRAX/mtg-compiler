@@ -1,13 +1,13 @@
 # Gameplay IR 1.0.0 — language-decoupled roadmap
 
 **Date:** 2026-08-16  
-**Status:** Decisions locked. **Wave A merged** (`irVersion` **0.5.0** + A cleanup). Next: design+plan **Wave B** (`0.5 → 0.6.0` Cost IR). Do not start B until this doc’s Wave A exit notes are current (they are, below).  
+**Status:** Decisions locked. **Wave A merged** (`0.5.0`). **Wave B** Cost IR shipped on branch (`irVersion` **0.6.0**; merge pending). Next: design+plan **Wave C** (`0.6 → 0.7.0` May / You do).  
 **Goal:** Reach `irVersion` **1.0.0** where GameLine is **100% gameplay**: validable as Magic rules structure and sufficient to author new cards without any English/oracle wording in the graph. Decompile alone owns style and surface English (oracle is the emit validator via closedOk).
 
 **Related:**
 - [gameplay-objectref-design](./2026-08-16-gameplay-objectref-design.md) (Source / SameAs — shipped through 0.4.0)
 - [source-this-retirement-design](./2026-08-16-source-this-retirement-design.md) (**Wave A** — merged, 0.5.0)
-- [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (**Wave B** detail — next)
+- [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (**Wave B** — shipped 0.6.0; merge pending)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
@@ -212,6 +212,13 @@ These are **defaults for implementation and for agents**. Do not re-ask unless c
 | Continuous | Typed operands + layer field where relevant; no English remainder. |
 | Mana restrictions | Typed spend-only / can’t-spend (not free strings). |
 
+**Corpus cases parked for E (do not hotfix in B/C):**
+
+| Card / snippet | Gap | Why E |
+|----------------|-----|-------|
+| **M.O.D.O.K.** — `Designed Only for Killing — Creatures your opponents control get -1/-1.` | `static.generic` template exists (`ModifyPt`), but NP lacks `your opponents control` (has `you control` / `an opponent controls` only) → empty filter → honesty → `Unknown` | Continuous/static NP + emit (**H6**); related controller phrasing |
+| Bullseye activated `dealer: Filter {}` | Empty filter standing in for source | **H5** (already listed) |
+
 ### Lexicon & taxonomy (Wave F)
 
 | Decision | Locked choice |
@@ -383,29 +390,28 @@ These were the post-A review minors. Status after A cleanup; open items stay own
 | Activated damage `dealer: Filter {}` | Empty filter standing in for source | **E** (H5) |
 | `may_sacrifice_or_discard` + `if_you_do` + activated `extra: ["Sacrifice…"]` | English/template cost-action | **B** (atoms/`extra`) + **C** (May / When you do) |
 
-### Wave B (sketch) — Cost IR (CR 118) — next
+### Wave B (detail) — Cost IR (CR 118) — shipped 0.6.0
 
-**Detail SSOT:** [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (approved for planning).  
-**Plan:** [cost-ir-wave-b](../plans/2026-08-16-cost-ir-wave-b.md).
+**Detail SSOT:** [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md).  
+**Plan:** [cost-ir-wave-b](../plans/2026-08-16-cost-ir-wave-b.md).  
+**Branch:** `cost-ir-wave-b` (merge pending).
 
-Defaults locked above (Cost atoms, All/Or, 118.8≠118.9≠payment methods, Cost vs Action). May* unchanged until C.
+**Shipped:** `CostAtom` / `CostCombo`; activated `costs: CostCombo` (killed `extra`); typed play-line `Payment` / `PaymentMethod` / `additional[]` / `reductions[]`; `ActionAtom`/`ActionCombo` wrappers (unused until C); schema Combo SSOT; IR **0.6.0**; MSH promote + baseline pin **closedOk 113**.
 
-```text
-Cost := Mana(ManaCost)
-      | Tap
-      | Sacrifice(ObjectFilter)
-      | Discard(ObjectFilter)
-      | PayLife(Quantity)
-      | Exile(...)
-      | ...
-Combo := All([Cost]) | Or([Cost])   // “,” vs “or” within a payment
-```
+#### Wave B exit notes (minors → roadmap ownership)
 
-`ActivationCosts` becomes structured `costs: Combo` (mana/tap folded in). Play-line / UseLine / May-**pay** share the same atoms.
+| Item | Meaning | Roadmap home | Status |
+|------|---------|--------------|--------|
+| Ronin “Sacrifice an Equipment attached to Ronin” | Activated cost → `CostAtom::Unknown` | Honest gap / richer NP later | **Accepted** (Unknown, no English) |
+| Depower `if it targets an attacking creature` | Reduction `Condition::Unknown` → emit drops if-clause | Typed CondPred / M6 leftovers | **Open** — improve when condition coverage expands (not C) |
+| M.O.D.O.K. Mental Organism | `PayLife` + named connive → `Source` | Follow-up on B branch | **Done** (post-B fix) |
+| M.O.D.O.K. Designed Only for Killing | Static `-1/-1` opponents | **E** (H6 / NP `your opponents control`) | **Parked for E** |
+| Bullseye activated `dealer: Filter {}` | Still empty filter | **E** (H5) | **Open for E** |
+| `MaySacrificeOrDiscard` / `MayPay` / `IfYouDo` | Template May frames | **C** | **Open for C** |
 
-### Wave C (sketch) — May / You do (CR 603.12)
+### Wave C (sketch) — May / You do (CR 603.12) — next
 
-Defaults locked above (May, YouDoFollowup When|If, Bullseye pattern).
+Defaults locked above (May, YouDoFollowup When|If, Bullseye pattern). Detailed design **at wave start** (this session).
 
 ```text
 Effect::May { action: Action }
@@ -413,7 +419,8 @@ Effect::YouDoFollowup { timing: When | If, effects: [Effect] }
 ```
 
 Bullseye ETB: `May(Or(Sacrifice(artifact), Discard(nonland)))` + `YouDoFollowup(When, [Damage(..., dealer: Source)])`.  
-Same `Or(...)` on the activated ability **cost**.
+Same `Or(...)` on the activated ability **cost** (already Combo from B).  
+Consume Wave B `ActionAtom` / `ActionCombo` wrappers.
 
 ### Waves D–G
 
@@ -449,7 +456,7 @@ After A–C (minimum) and fully by 1.0:
 
 1. Roadmap **Locked decisions** are the SSOT for agents  
 2. **Wave A** — done (merged to `main`, IR 0.5.0 + cleanup)  
-3. Design+plan **Wave B** (IR **0.6.0** Cost IR) → C (**0.7.0**) → … → G (shapes only; decisions stay locked)  
-4. Do **not** fold H5 empty-filter dealers, trigger-gender “fixes”, or G-level schema audit into B  
+3. **Wave B** — done on branch (`0.6.0` Cost IR); merge then start **C**  
+4. Design+plan **Wave C** (IR **0.7.0** May / You do) → D → … → G (shapes only; decisions stay locked)  
+5. Do **not** fold H5 empty-filter dealers, M.O.D.O.K. opponents-control static, or G-level schema audit into C  
 
-Wave B starts only after Wave A exit notes above are accepted as current.
