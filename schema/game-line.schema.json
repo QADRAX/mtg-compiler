@@ -172,6 +172,7 @@
         },
         "keyword": { "type": "string" },
         "cost": { "type": "string" },
+        "costs": { "$ref": "costs.schema.json#/$defs/CostCombo" },
         "activationCost": { "$ref": "costs.schema.json#/$defs/ActivationCost" },
         "chapter": { "type": "string" },
         "text": { "type": "string" },
