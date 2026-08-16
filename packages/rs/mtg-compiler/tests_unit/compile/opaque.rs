@@ -18,6 +18,7 @@ fn dummy_permanent(abilities: Vec<Ability>) -> PlayLine {
                 defense: None,
                 colors: None,
                 keywords: vec![],
+                grammatical_gender: None,
             },
             abilities,
         ),

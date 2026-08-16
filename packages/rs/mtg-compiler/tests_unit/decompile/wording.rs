@@ -18,6 +18,7 @@ fn alien_effects() -> Vec<Effect> {
             defense: None,
             colors: Some(vec!["R".into()]),
             keywords: vec!["haste".into()],
+            grammatical_gender: None,
         },
         vec![
             Ability::keyword("haste"),
@@ -174,6 +175,7 @@ fn emits_two_colorless_creatures() {
             defense: None,
             colors: Some(vec![]),
             keywords: vec![],
+            grammatical_gender: None,
         },
         vec![],
     );
@@ -282,6 +284,7 @@ fn emits_dies_create() {
                     defense: None,
                     colors: Some(vec!["B".into()]),
                     keywords: vec!["menace".into()],
+                    grammatical_gender: None,
                 },
                 vec![Ability::keyword("menace")],
             ))),

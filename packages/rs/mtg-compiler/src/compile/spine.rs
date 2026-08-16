@@ -67,6 +67,7 @@ pub fn build_state(card: &CardOracle, parts: &TypeParts) -> ObjectState {
         defense: card.defense.clone(),
         colors: card.colors.clone(),
         keywords: card.keywords.clone(),
+        grammatical_gender: None,
     }
 }
 

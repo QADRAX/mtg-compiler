@@ -50,7 +50,7 @@ pub use type_change::TypeChange;
 pub use x_def::{CharacteristicKey, XDef};
 pub use game_line::{CompileResult, GameLine, IR_VERSION};
 pub use kinds::Speed;
-pub use object::{AsPermanent, AsPermanentKind, AsSpell, ObjectState};
+pub use object::{AsPermanent, AsPermanentKind, AsSpell, GrammaticalGender, ObjectState};
 pub use play_line::PlayLine;
 pub use target::{EffectTo, Target, TargetFilter};
 pub use use_line::UseLine;

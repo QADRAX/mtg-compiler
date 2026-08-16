@@ -1106,6 +1106,7 @@ fn try_create_custom(_full: &str, amount: i64, rest: &str) -> Option<Effect> {
                 defense: None,
                 colors: Some(colors),
                 keywords,
+                grammatical_gender: None,
             },
             abilities,
         ))),

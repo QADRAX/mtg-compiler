@@ -46,6 +46,7 @@ fn unknown_effect_is_not_honest() {
                 defense: None,
                 colors: None,
                 keywords: vec![],
+                grammatical_gender: None,
             },
             vec![Ability::SpellAbility {
                 effects: Some(vec![Effect::Unknown]),

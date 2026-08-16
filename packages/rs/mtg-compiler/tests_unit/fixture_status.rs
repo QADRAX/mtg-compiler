@@ -17,6 +17,7 @@ fn dummy_state() -> ObjectState {
         defense: None,
         colors: None,
         keywords: vec![],
+        grammatical_gender: None,
     }
 }
 

@@ -5,6 +5,16 @@ use serde::{Deserialize, Serialize};
 use crate::ir::ability::Ability;
 use crate::ir::serde_util::option_null;
 
+/// Face-level grammatical gender for source anaphora (`him` / `her` / `it`).
+/// Not a CR 109.3 characteristic; wording metadata for emit fidelity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GrammaticalGender {
+    Masculine,
+    Feminine,
+    Neuter,
+}
+
 /// Characteristic blob on a permanent or spell object.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -26,6 +36,9 @@ pub struct ObjectState {
     /// Face-level keywords list (Scryfall face keywords; often empty).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub keywords: Vec<String>,
+    /// Oracle-inferred source gender; omitted when there is no cue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grammatical_gender: Option<GrammaticalGender>,
 }
 
 impl ObjectState {
@@ -141,4 +154,8 @@ impl AsSpell {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests_unit/ir/object_gender.rs"]
+mod tests;
 
