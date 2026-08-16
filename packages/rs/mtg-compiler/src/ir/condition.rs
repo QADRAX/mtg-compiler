@@ -51,7 +51,7 @@ impl Condition {
     /// `LeavesBattlefield { This }` (Aura vs enchantment noun from characteristics).
     pub fn leaves_battlefield_this() -> Self {
         Self::atom(CondPred::LeavesBattlefield {
-            who: ObjectRef::This,
+            who: ObjectRef::Source,
         })
     }
 

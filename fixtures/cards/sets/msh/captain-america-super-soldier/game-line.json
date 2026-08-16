@@ -60,7 +60,7 @@
                 "kind": "put_counters",
                 "counter": "shield",
                 "on": {
-                  "kind": "this"
+                  "kind": "source"
                 },
                 "quantity": {
                   "kind": "fixed",
@@ -78,7 +78,7 @@
                 "kind": "has_counter",
                 "counter": "shield",
                 "on": {
-                  "kind": "this"
+                  "kind": "source"
                 }
               }
             },

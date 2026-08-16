@@ -1578,7 +1578,7 @@ fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef>
         // Token anaphora (`on it` after create) — CreatedByEffect, creature tip.
         "it" => Some(ObjectRef::created_by_effect()),
         "this" | "this creature" | "this permanent" | "this artifact" | "this enchantment"
-        | "this land" => Some(ObjectRef::this()),
+        | "this land" => Some(ObjectRef::source()),
         "them" => Some(ObjectRef::filter_text(chunk_orig.trim().trim_end_matches('.'))),
         "target creature" => Some(ObjectRef::target_creature()),
         "target creature you control" => Some(ObjectRef::target_creature_you_control()),
@@ -1632,7 +1632,7 @@ fn subject_object_ref(printed: &str) -> ObjectRef {
             filter: np::parse(printed),
         }
     } else if lower == "self" {
-        ObjectRef::This
+        ObjectRef::Source
     } else if lower.starts_with("each other ") {
         ObjectRef::Filter {
             filter: np::parse(printed),
@@ -2086,7 +2086,7 @@ fn parse_damage_dealer(dealer_text: &str) -> Option<ObjectRef> {
         lower.as_str(),
         "this creature" | "this permanent" | "this card"
     ) {
-        return Some(ObjectRef::This);
+        return Some(ObjectRef::Source);
     }
     Some(printed_ref(d))
 }

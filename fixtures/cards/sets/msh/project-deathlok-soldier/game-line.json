@@ -48,7 +48,7 @@
               {
                 "kind": "return_to_hand",
                 "what": {
-                  "kind": "this"
+                  "kind": "source"
                 },
                 "from": "graveyard"
               }

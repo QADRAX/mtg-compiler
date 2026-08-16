@@ -121,7 +121,7 @@
                     "kind": "counters",
                     "counter": "invasion",
                     "on": {
-                      "kind": "this"
+                      "kind": "source"
                     }
                   }
                 }
@@ -130,7 +130,7 @@
                 "kind": "put_counters",
                 "counter": "invasion",
                 "on": {
-                  "kind": "this"
+                  "kind": "source"
                 },
                 "quantity": {
                   "kind": "fixed",

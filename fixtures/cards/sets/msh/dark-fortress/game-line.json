@@ -67,7 +67,7 @@
                     "pred": {
                       "kind": "entered_this_turn",
                       "who": {
-                        "kind": "this"
+                        "kind": "source"
                       }
                     }
                   },

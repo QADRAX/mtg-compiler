@@ -29,7 +29,7 @@ fn emit_span(d: &Span, ctx: &EmitCtx<'_>) -> Option<String> {
             condition:
                 Condition::Atom {
                     pred: CondPred::LeavesBattlefield {
-                        who: ObjectRef::This,
+                        who: ObjectRef::This | ObjectRef::Source,
                     },
                 },
         } => Some(format!(
@@ -463,7 +463,9 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         } => Some(format!("sacrifice {}", np_filter(filter)?)),
         Effect::ReturnToHand { what, from } => {
             let f = match (what, from) {
-                (ObjectRef::This, crate::ir::Zone::Graveyard) => "this card".to_string(),
+                (ObjectRef::This | ObjectRef::Source, crate::ir::Zone::Graveyard) => {
+                    "this card".to_string()
+                }
                 _ => emit_object_ref_np(what)?,
             };
             match from {
@@ -1426,7 +1428,7 @@ fn emit_damage_x_amount(
             };
             // Named dealers in grants often use "his" (Iron Fist); source anaphora follow face gender.
             let poss = match dealer {
-                Some(ObjectRef::This) | None => source_possessive(ctx),
+                Some(ObjectRef::This) | Some(ObjectRef::Source) | None => source_possessive(ctx),
                 Some(ObjectRef::Filter { .. }) => "his",
                 _ => source_possessive(ctx),
             };

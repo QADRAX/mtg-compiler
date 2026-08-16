@@ -94,7 +94,7 @@
                 "kind": "put_counters",
                 "counter": "plan",
                 "on": {
-                  "kind": "this"
+                  "kind": "source"
                 },
                 "quantity": {
                   "kind": "fixed",
@@ -115,7 +115,7 @@
                   "on": {
                     "kind": "ref",
                     "object": {
-                      "kind": "this"
+                      "kind": "source"
                     }
                   },
                   "ordinal": 4

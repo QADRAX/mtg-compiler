@@ -121,7 +121,10 @@ fn damage_target_opponent() {
         } => {
             assert!(targets.is_empty());
             assert_eq!(recipients.as_slice(), [Recipient::TargetOpponent]);
-            assert!(matches!(dealer, Some(ObjectRef::This)));
+            assert!(
+                matches!(dealer, Some(ObjectRef::Source)),
+                "this creature dealer should be Source, got {dealer:?}"
+            );
         }
         other => panic!("{other:?}"),
     }
@@ -486,7 +489,7 @@ fn splits_quoted_create_then_put_counters() {
                     count:
                         Count::Counters {
                             counter: c,
-                            on: ObjectRef::This,
+                            on: ObjectRef::Source,
                         },
                 },
         } => {
@@ -499,7 +502,7 @@ fn splits_quoted_create_then_put_counters() {
     match &fx[2] {
         Effect::PutCounters {
             counter,
-            on: ObjectRef::This,
+            on: ObjectRef::Source,
             quantity: Quantity::Fixed { amount: 1 },
         } => {
             assert_eq!(counter, "invasion");
@@ -564,7 +567,7 @@ fn put_counter_and_create() {
         &fx[0],
         Effect::PutCounters {
             counter,
-            on: ObjectRef::This,
+            on: ObjectRef::Source,
             ..
         } if counter == "+1/+1"
     ));

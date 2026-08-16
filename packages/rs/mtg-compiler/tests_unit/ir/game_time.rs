@@ -53,7 +53,7 @@ fn span_as_long_as_aura() {
         Span::AsLongAs {
             condition: Condition::Atom {
                 pred: crate::ir::CondPred::LeavesBattlefield {
-                    who: crate::ir::ObjectRef::This,
+                    who: crate::ir::ObjectRef::Source,
                 },
             },
         }

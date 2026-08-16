@@ -56,7 +56,7 @@
                   "who": {
                     "kind": "ref",
                     "object": {
-                      "kind": "this"
+                      "kind": "source"
                     }
                   }
                 }

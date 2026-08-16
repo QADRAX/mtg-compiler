@@ -218,9 +218,14 @@ pub enum ObjectRef {
 }
 
 impl ObjectRef {
-    /// Source object (`this enchantment` / `this creature`).
+    /// Ability / effect source (CR “source of the ability”).
+    pub fn source() -> Self {
+        Self::Source
+    }
+
+    /// Ability source. Alias of [`Self::source`] while `This` is retired.
     pub fn this() -> Self {
-        Self::This
+        Self::Source
     }
 
     /// CR 115 `target creature`.
@@ -411,8 +416,10 @@ impl ObjectRef {
                     Self::created_by_effect()
                 };
             }
-            "this" | "this card" | "this creature" | "this permanent" | "this land" => {
-                return Self::This;
+            "this" | "this card" | "this creature" | "this permanent" | "this land"
+            | "this artifact" | "this enchantment" | "this aura" | "this equipment"
+            | "this vehicle" | "this saga" => {
+                return Self::Source;
             }
             "you" => return Self::You,
             _ => {}

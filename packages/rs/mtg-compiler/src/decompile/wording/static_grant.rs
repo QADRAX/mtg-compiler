@@ -81,7 +81,7 @@ pub(crate) fn emit_static_grants(effects: &[Effect], ctx: &EmitCtx<'_>) -> Optio
 pub(crate) fn emit_enters_with_counters(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
     let [Effect::PutCounters {
         counter,
-        on: ObjectRef::This,
+        on: ObjectRef::This | ObjectRef::Source,
         quantity: Quantity::Fixed { amount: 1 },
     }] = effects
     else {
@@ -105,7 +105,7 @@ pub(crate) fn emit_condition(cond: &crate::ir::Condition, ctx: &EmitCtx<'_>) -> 
         Condition::Atom {
             pred: CondPred::HasCounter {
                 counter,
-                on: ObjectRef::This,
+                on: ObjectRef::This | ObjectRef::Source,
             },
         } => {
             let subject = short_source_name(ctx)?;
@@ -113,7 +113,7 @@ pub(crate) fn emit_condition(cond: &crate::ir::Condition, ctx: &EmitCtx<'_>) -> 
         }
         Condition::Atom {
             pred: CondPred::LeavesBattlefield {
-                who: ObjectRef::This,
+                who: ObjectRef::This | ObjectRef::Source,
             },
         } => Some(format!("this {} leaves the battlefield", source_noun(ctx))),
         Condition::Atom {

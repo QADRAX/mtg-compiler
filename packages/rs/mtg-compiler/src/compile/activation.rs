@@ -59,7 +59,7 @@ pub fn parse_activate_only(text: &str) -> Option<ActivationInstructions> {
                 timing: None,
                 only_if: Some(Condition::or(vec![
                     Condition::atom(CondPred::EnteredThisTurn {
-                        who: ObjectRef::This,
+                        who: ObjectRef::Source,
                     }),
                     Condition::atom(CondPred::Controls {
                         filter: basic_land_you_control(),
@@ -217,7 +217,7 @@ fn emit_only_if_atom(c: &Condition) -> Option<String> {
     match c {
         Condition::Atom {
             pred: CondPred::EnteredThisTurn {
-                who: ObjectRef::This,
+                who: ObjectRef::Source,
             },
         } => Some("this land entered this turn".into()),
         Condition::Atom {

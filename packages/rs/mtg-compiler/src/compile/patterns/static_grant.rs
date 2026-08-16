@@ -16,7 +16,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     let condition = if lower.contains("shield counter") {
         Condition::atom(CondPred::HasCounter {
             counter: "shield".into(),
-            on: ObjectRef::This,
+            on: ObjectRef::Source,
         })
     } else {
         Condition::opponent_has_cast_spell_this_turn()

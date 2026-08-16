@@ -63,7 +63,9 @@ fn parses_enrage() {
             assert!(matches!(
                 atom_event(w),
                 Event::IsDealtDamage {
-                    who: EventSubject::SourceName
+                    who: EventSubject::Ref {
+                        object: ObjectRef::Source
+                    }
                 }
             ));
         }
@@ -189,7 +191,17 @@ fn classifies_this_creature_enters_as_etb() {
     let m = try_parse(text, text, &pctx).unwrap();
     match &m.abilities[0] {
         Ability::TriggeredAbility { when: Some(w), .. } => {
-            assert_eq!(w, &TriggerPred::etb_this());
+            assert!(
+                matches!(
+                    atom_event(w),
+                    Event::Enters {
+                        who: EventSubject::Ref {
+                            object: ObjectRef::Source
+                        }
+                    }
+                ),
+                "this-creature ETB subject should be Source, got {w:?}"
+            );
         }
         other => panic!("{other:?}"),
     }
@@ -210,7 +222,7 @@ fn classifies_dies_and_attacks_alone() {
             atom_event(w),
             Event::Dies {
                 who: EventSubject::Ref {
-                    object: crate::ir::ObjectRef::This
+                    object: ObjectRef::Source
                 }
             }
         )),
@@ -269,12 +281,17 @@ fn classifies_short_name_etb() {
     .unwrap();
     match &m.abilities[0] {
         Ability::TriggeredAbility { when: Some(w), .. } => {
-            assert!(matches!(
-                atom_event(w),
-                Event::Enters {
-                    who: EventSubject::SourceName
-                }
-            ));
+            assert!(
+                matches!(
+                    atom_event(w),
+                    Event::Enters {
+                        who: EventSubject::Ref {
+                            object: ObjectRef::Source
+                        }
+                    }
+                ),
+                "Bullseye named ETB should be Source, got {w:?}"
+            );
         }
         other => panic!("{other:?}"),
     }
@@ -480,6 +497,7 @@ fn trigger_yellowjacket_pump_and_gains_round_trips() {
 fn trigger_mjolnir_enters_damage_up_to_one_creature_round_trips() {
     let mut card = ctx();
     card.name = "Mjölnir, Hammer of Thor".into();
+    card.type_line = Some("Legendary Artifact — Equipment".into());
     assert_round_trip(
         &card,
         "When Mjölnir enters, it deals 4 damage to up to one target creature.",
@@ -562,6 +580,7 @@ fn trigger_attacks_alone_pump_round_trips() {
 fn trigger_create_named_colorless_token_round_trips() {
     let mut card = ctx();
     card.name = "Doctor Doom".into();
+    card.type_line = Some("Legendary Creature — Human Villain".into());
     assert_round_trip(
         &card,
         "When Doctor Doom enters, create two 3/3 colorless Robot Villain artifact creature tokens named Doombot.",
@@ -663,13 +682,18 @@ fn maria_hill_put_counters_on_it_and_feminine() {
     else {
         panic!("expected triggered ability");
     };
-    assert!(matches!(
-        atom_event(when),
-        Event::BecomesTapped {
-            who: EventSubject::SourceName,
-            reason: Some(TapReason::TeamworkCost),
-        }
-    ));
+    assert!(
+        matches!(
+            atom_event(when),
+            Event::BecomesTapped {
+                who: EventSubject::Ref {
+                    object: ObjectRef::Source
+                },
+                reason: Some(TapReason::TeamworkCost),
+            }
+        ),
+        "Maria Hill trigger subject should be Source, got {when:?}"
+    );
     let Effect::PutCounters { on, .. } = &effects[0] else {
         panic!("expected put counters, got {:?}", effects[0]);
     };
@@ -715,4 +739,84 @@ fn etb_it_connives_is_source() {
         crate::round_trip_ok(&card).expect("etb connive should emit"),
         "ETB it connives must still emit as it, not drop closedOk"
     );
+}
+
+#[test]
+fn tigra_named_etb_trigger_is_source() {
+    let mut card = ctx();
+    card.name = "Tigra, Feline Fury".into();
+    card.type_line = Some("Legendary Creature — Cat Human Hero".into());
+    let text = "When Tigra enters, draw a card.";
+    let pctx = PatternCtx { card: &card };
+    let parsed = try_parse(text, text, &pctx).expect("trigger should parse");
+    let Ability::TriggeredAbility { when: Some(when), .. } = &parsed.abilities[0] else {
+        panic!("expected triggered ability");
+    };
+    assert!(
+        matches!(
+            atom_event(when),
+            Event::Enters {
+                who: EventSubject::Ref {
+                    object: ObjectRef::Source
+                }
+            }
+        ),
+        "Tigra named ETB should be Source, got {when:?}"
+    );
+}
+
+#[test]
+fn hydra_this_creature_dealer_is_source() {
+    let mut card = ctx();
+    card.name = "HYDRA Assault Robot".into();
+    card.type_line = Some("Artifact Creature — Robot Villain".into());
+    let text =
+        "Whenever another Villain and/or artifact you control enters, this creature deals 1 damage to target opponent.";
+    let pctx = PatternCtx { card: &card };
+    let parsed = try_parse(text, text, &pctx).expect("trigger should parse");
+    let Ability::TriggeredAbility { effects, .. } = &parsed.abilities[0] else {
+        panic!("expected triggered ability");
+    };
+    let Effect::Damage {
+        dealer: Some(dealer),
+        ..
+    } = &effects[0]
+    else {
+        panic!("expected damage, got {:?}", effects[0]);
+    };
+    assert!(
+        matches!(dealer, ObjectRef::Source),
+        "HYDRA this-creature dealer should be Source, got {dealer:?}"
+    );
+}
+
+#[test]
+fn alien_invasion_this_enchantment_is_source() {
+    let mut card = ctx();
+    card.name = "Alien Invasion".into();
+    card.type_line = Some("Enchantment".into());
+    let text = "At the beginning of combat on your turn, create a 1/1 red Alien creature token with haste and \"This token attacks each combat if able.\" Put a +1/+1 counter on it for each invasion counter on this enchantment, then put an invasion counter on this enchantment.";
+    let pctx = PatternCtx { card: &card };
+    let parsed = try_parse(text, text, &pctx).expect("trigger should parse");
+    let Ability::TriggeredAbility { effects, .. } = &parsed.abilities[0] else {
+        panic!("expected triggered ability");
+    };
+    let Some(Effect::PutCounters {
+        counter,
+        on: ObjectRef::Source,
+        quantity: crate::ir::Quantity::Fixed { amount: 1 },
+        ..
+    }) = effects.iter().find(|e| {
+        matches!(
+            e,
+            Effect::PutCounters {
+                counter,
+                ..
+            } if counter == "invasion"
+        )
+    })
+    else {
+        panic!("expected invasion counter on Source, got {effects:?}");
+    };
+    assert_eq!(counter, "invasion");
 }

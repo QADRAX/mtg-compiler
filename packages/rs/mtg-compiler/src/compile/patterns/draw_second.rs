@@ -30,7 +30,7 @@ fn parse_put_p1p1_on_self(rest: &str) -> Option<Vec<Effect>> {
     if rest.starts_with("put a +1/+1 counter on this creature")
         || rest.starts_with("put a +1/+1 counter on it")
     {
-        return Some(vec![Effect::put_n_counters("+1/+1", ObjectRef::this(), 1)]);
+        return Some(vec![Effect::put_n_counters("+1/+1", ObjectRef::source(), 1)]);
     }
     None
 }

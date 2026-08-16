@@ -661,7 +661,7 @@ fn named_trigger(chunk: &str) -> Option<TriggerPred> {
     None
 }
 
-/// `{CardName} enters/attacks/dies…` → SourceName event subject.
+## `{CardName} enters/attacks/dies…` → Source event subject.
 fn self_named_trigger(chunk_lower: &str, chunk_orig: &str, card_name: &str) -> Option<TriggerPred> {
     let prefix = "a player casts a spell that targets ";
     if let Some(subj_l) = chunk_lower.strip_prefix(prefix) {

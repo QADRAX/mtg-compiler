@@ -51,7 +51,10 @@
                 "event": {
                   "kind": "becomes_tapped",
                   "who": {
-                    "kind": "source_name"
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
                   },
                   "reason": {
                     "kind": "teamwork_cost"

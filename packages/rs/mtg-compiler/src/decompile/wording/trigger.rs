@@ -9,7 +9,7 @@ use crate::np::{self, VerbNumber};
 
 use super::effects::emit_effects_sentence;
 use super::joins::join_triggered_effects;
-use super::util::{indefinite_article, lowercase_first, source_noun};
+use super::util::{indefinite_article, lowercase_first, source_is_legendary, source_noun};
 use super::EmitCtx;
 
 pub(crate) fn emit_triggered(
@@ -217,18 +217,18 @@ fn emit_instant_trigger(at: &Instant) -> Option<String> {
 fn emit_enters(timing: TriggerTiming, who: &EventSubject, ctx: &EmitCtx<'_>) -> Option<String> {
     match who {
         EventSubject::Ref {
-            object: crate::ir::ObjectRef::This,
-        } => {
+            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+        }
+        | EventSubject::SourceName => {
+            if let Some(n) = emit_legendary_source_name(ctx) {
+                let word = match timing {
+                    TriggerTiming::Whenever => "Whenever",
+                    _ => "When",
+                };
+                return Some(format!("{word} {n} enters, "));
+            }
             let noun = source_noun(ctx);
             Some(format!("When this {noun} enters, "))
-        }
-        EventSubject::SourceName => {
-            let n = short_source_name(ctx)?;
-            let word = match timing {
-                TriggerTiming::Whenever => "Whenever",
-                _ => "When",
-            };
-            Some(format!("{word} {n} enters, "))
         }
         EventSubject::Filter { filter } => {
             let phrase = np::emit(filter, VerbNumber::Singular)?;
@@ -241,15 +241,17 @@ fn emit_enters(timing: TriggerTiming, who: &EventSubject, ctx: &EmitCtx<'_>) -> 
 fn emit_dies(timing: TriggerTiming, who: &EventSubject, ctx: &EmitCtx<'_>) -> Option<String> {
     match who {
         EventSubject::Ref {
-            object: crate::ir::ObjectRef::This,
-        } => Some("When this creature dies, ".into()),
-        EventSubject::SourceName => {
-            let n = short_source_name(ctx)?;
-            let word = match timing {
-                TriggerTiming::Whenever => "Whenever",
-                _ => "When",
-            };
-            Some(format!("{word} {n} dies, "))
+            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+        }
+        | EventSubject::SourceName => {
+            if let Some(n) = emit_legendary_source_name(ctx) {
+                let word = match timing {
+                    TriggerTiming::Whenever => "Whenever",
+                    _ => "When",
+                };
+                return Some(format!("{word} {n} dies, "));
+            }
+            Some("When this creature dies, ".into())
         }
         EventSubject::Filter { filter } => {
             let phrase = np::emit(filter, VerbNumber::Singular)?;
@@ -267,8 +269,11 @@ fn emit_attacks(
 ) -> Option<String> {
     let alone_sfx = if alone { " alone" } else { "" };
     match who {
-        EventSubject::SourceName => {
-            let n = short_source_name(ctx)?;
+        EventSubject::SourceName
+        | EventSubject::Ref {
+            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+        } => {
+            let n = emit_source_trigger_np(ctx)?;
             Some(format!("Whenever {n} attacks{alone_sfx}, "))
         }
         EventSubject::Player {
@@ -387,8 +392,11 @@ fn emit_deals_damage(
         })
     );
     match who {
-        EventSubject::SourceName if combat && to_player => {
-            let n = short_source_name(ctx)?;
+        EventSubject::SourceName
+        | EventSubject::Ref {
+            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+        } if combat && to_player => {
+            let n = emit_source_trigger_np(ctx)?;
             Some(format!("Whenever {n} deals combat damage to a player, "))
         }
         EventSubject::Filter { filter } if to_player => {
@@ -414,15 +422,21 @@ fn emit_becomes_tapped(
     ctx: &EmitCtx<'_>,
 ) -> Option<String> {
     match (who, reason) {
-        (EventSubject::SourceName, Some(TapReason::TeamworkCost)) => {
-            let n = short_source_name(ctx)?;
+        (
+            EventSubject::SourceName
+            | EventSubject::Ref {
+                object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+            },
+            Some(TapReason::TeamworkCost),
+        ) => {
+            let n = emit_source_trigger_np(ctx)?;
             Some(format!(
                 "Whenever {n} becomes tapped to pay a teamwork cost, "
             ))
         }
         (
             EventSubject::Ref {
-                object: crate::ir::ObjectRef::This,
+                object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
             },
             None,
         ) => Some("Whenever this becomes tapped, ".into()),
@@ -460,8 +474,14 @@ fn emit_becomes_target(
                     .into(),
             )
         }
-        (EventSubject::SourceName, Some(AbilityOrSpellFilter::Spell)) => {
-            let n = short_source_name(ctx)?;
+        (
+            EventSubject::SourceName
+            | EventSubject::Ref {
+                object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+            },
+            Some(AbilityOrSpellFilter::Spell),
+        ) => {
+            let n = emit_source_trigger_np(ctx)?;
             Some(format!(
                 "Whenever a player casts a spell that targets {n}, "
             ))
@@ -482,7 +502,7 @@ fn emit_put_counter(
             && matches!(
                 on,
                 EventSubject::Ref {
-                    object: crate::ir::ObjectRef::This
+                    object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source
                 }
             )
         {
@@ -520,6 +540,22 @@ fn ordinal_word(n: u32) -> Option<&'static str> {
     })
 }
 
+fn emit_legendary_source_name(ctx: &EmitCtx<'_>) -> Option<String> {
+    if source_is_legendary(ctx) {
+        short_source_name(ctx).map(|s| s.to_string())
+    } else {
+        None
+    }
+}
+
+fn emit_source_trigger_np(ctx: &EmitCtx<'_>) -> Option<String> {
+    if let Some(n) = emit_legendary_source_name(ctx) {
+        Some(n)
+    } else {
+        Some(format!("this {}", source_noun(ctx)))
+    }
+}
+
 fn short_source_name<'a>(ctx: &'a EmitCtx<'_>) -> Option<&'a str> {
     ctx.source_name
         .map(|s| s.split(',').next().unwrap_or(s).trim())
@@ -527,10 +563,10 @@ fn short_source_name<'a>(ctx: &'a EmitCtx<'_>) -> Option<&'a str> {
 
 fn emit_subject_name(who: &EventSubject, ctx: &EmitCtx<'_>) -> Option<String> {
     match who {
-        EventSubject::SourceName => short_source_name(ctx).map(|s| s.to_string()),
-        EventSubject::Ref {
-            object: crate::ir::ObjectRef::This,
-        } => Some(format!("this {}", source_noun(ctx))),
+        EventSubject::SourceName
+        | EventSubject::Ref {
+            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+        } => emit_source_trigger_np(ctx),
         _ => None,
     }
 }
@@ -538,10 +574,10 @@ fn emit_subject_name(who: &EventSubject, ctx: &EmitCtx<'_>) -> Option<String> {
 fn emit_subject_np(who: &EventSubject, ctx: &EmitCtx<'_>, number: VerbNumber) -> Option<String> {
     match who {
         EventSubject::Filter { filter } => np::emit(filter, number),
-        EventSubject::SourceName => short_source_name(ctx).map(|s| s.to_string()),
-        EventSubject::Ref {
-            object: crate::ir::ObjectRef::This,
-        } => Some(format!("this {}", source_noun(ctx))),
+        EventSubject::SourceName
+        | EventSubject::Ref {
+            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+        } => emit_source_trigger_np(ctx),
         _ => None,
     }
 }

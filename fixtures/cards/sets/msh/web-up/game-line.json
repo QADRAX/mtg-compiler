@@ -46,7 +46,7 @@
                   "who": {
                     "kind": "ref",
                     "object": {
-                      "kind": "this"
+                      "kind": "source"
                     }
                   }
                 }
@@ -75,7 +75,7 @@
                     "pred": {
                       "kind": "leaves_battlefield",
                       "who": {
-                        "kind": "this"
+                        "kind": "source"
                       }
                     }
                   }

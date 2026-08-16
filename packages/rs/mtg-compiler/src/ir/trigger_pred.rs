@@ -39,12 +39,14 @@ pub enum EventSubject {
 impl EventSubject {
     pub fn this() -> Self {
         Self::Ref {
-            object: ObjectRef::This,
+            object: ObjectRef::Source,
         }
     }
 
     pub fn source_name() -> Self {
-        Self::SourceName
+        Self::Ref {
+            object: ObjectRef::Source,
+        }
     }
 
     pub fn you() -> Self {

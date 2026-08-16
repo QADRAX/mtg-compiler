@@ -52,7 +52,10 @@
                 "event": {
                   "kind": "enters",
                   "who": {
-                    "kind": "source_name"
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
                   }
                 }
               }

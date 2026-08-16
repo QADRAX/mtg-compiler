@@ -59,7 +59,7 @@ fn parse_put_counters(text: &str) -> Option<Vec<Effect>> {
     if !rest.contains("+1/+1") {
         return None;
     }
-    Some(vec![Effect::put_n_counters("+1/+1", ObjectRef::this(), count)])
+    Some(vec![Effect::put_n_counters("+1/+1", ObjectRef::source(), count)])
 }
 
 fn put_counters_only(text: &str) -> bool {

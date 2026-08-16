@@ -45,7 +45,7 @@ fn parse_put_effects(rest: &str) -> Option<Vec<Effect>> {
                     ObjectRef::target_creature_you_control(),
                     1,
                 ),
-                Effect::put_n_counters(counter.trim(), ObjectRef::this(), 1),
+                Effect::put_n_counters(counter.trim(), ObjectRef::source(), 1),
             ]);
         }
     }
@@ -58,7 +58,7 @@ fn parse_put_effects(rest: &str) -> Option<Vec<Effect>> {
     }
     if rest.starts_with("put a +1/+1 counter on ") {
         // e.g. Zabu token text
-        return Some(vec![Effect::put_n_counters("+1/+1", ObjectRef::this(), 1)]);
+        return Some(vec![Effect::put_n_counters("+1/+1", ObjectRef::source(), 1)]);
     }
     None
 }

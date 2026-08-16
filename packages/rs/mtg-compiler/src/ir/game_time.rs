@@ -293,7 +293,7 @@ impl Span {
                 condition:
                     Condition::Atom {
                         pred: crate::ir::CondPred::LeavesBattlefield {
-                            who: crate::ir::ObjectRef::This,
+                            who: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
                         },
                     },
             } => None, // needs EmitCtx / source_noun — see wording emit_span
