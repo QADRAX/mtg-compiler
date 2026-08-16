@@ -9,7 +9,20 @@ use crate::ir::effect::Effect;
 use crate::ir::filter::ObjectRef;
 use crate::ir::modal_choose::ModalChoose;
 use crate::ir::replacement::{ReplacementChoice, ReplacementEvent};
+use crate::ir::resolution::ResolutionKind;
 use crate::ir::trigger_pred::TriggerPred;
+
+fn resolution_uses_stack(resolution: &ResolutionKind) -> bool {
+    matches!(resolution, ResolutionKind::UsesStack)
+}
+
+fn static_continuous() -> ResolutionKind {
+    ResolutionKind::StaticContinuous
+}
+
+fn resolution_static_continuous(resolution: &ResolutionKind) -> bool {
+    matches!(resolution, ResolutionKind::StaticContinuous)
+}
 
 /// Modal choose block on a spell ability.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -103,6 +116,8 @@ pub enum Ability {
         effects: Option<Vec<Effect>>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         modal: Option<Modal>,
+        #[serde(default, skip_serializing_if = "resolution_uses_stack")]
+        resolution: ResolutionKind,
     },
     ActivatedAbility {
         /// Ability word (`Title — …`), when present.
@@ -119,6 +134,8 @@ pub enum Ability {
         /// CR 602.1b activation instructions (`Activate only…`).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         activation: Option<ActivationInstructions>,
+        #[serde(default, skip_serializing_if = "resolution_uses_stack")]
+        resolution: ResolutionKind,
     },
     TriggeredAbility {
         /// Ability word (`Avian Telepathy — …`), when present.
@@ -136,6 +153,8 @@ pub enum Ability {
         modal: Option<Modal>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         limits: Option<AbilityLimits>,
+        #[serde(default, skip_serializing_if = "resolution_uses_stack")]
+        resolution: ResolutionKind,
     },
     StaticAbility {
         /// Ability word (`Title — …`), when present.
@@ -149,12 +168,22 @@ pub enum Ability {
         restrictions: Vec<Restriction>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         effects: Vec<Effect>,
+        #[serde(
+            default = "static_continuous",
+            skip_serializing_if = "resolution_static_continuous"
+        )]
+        resolution: ResolutionKind,
     },
     ReplacementEffect {
         when: ReplacementEvent,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         choices: Vec<ReplacementChoice>,
         effects: Vec<Effect>,
+        #[serde(
+            default = "static_continuous",
+            skip_serializing_if = "resolution_static_continuous"
+        )]
+        resolution: ResolutionKind,
     },
     SagaChapter {
         chapter: i64,
@@ -180,6 +209,7 @@ impl Ability {
             effects,
             modal: None,
             limits: None,
+            resolution: ResolutionKind::UsesStack,
         }
     }
 
@@ -188,6 +218,7 @@ impl Ability {
             when: ReplacementEvent::enters_source(),
             choices: vec![],
             effects: vec![Effect::EntersTapped],
+            resolution: ResolutionKind::StaticContinuous,
         }
     }
 
@@ -200,6 +231,7 @@ impl Ability {
             when: ReplacementEvent::enters_source(),
             choices: vec![],
             effects: vec![Effect::put_n_counters(counter, on, n)],
+            resolution: ResolutionKind::StaticContinuous,
         }
     }
 
@@ -232,3 +264,7 @@ pub fn coverage_chars(abilities: &[Ability]) -> (i64, i64) {
 #[cfg(test)]
 #[path = "../../tests_unit/ir/ability_name.rs"]
 mod ability_name_tests;
+
+#[cfg(test)]
+#[path = "../../tests_unit/ir/ability_resolution.rs"]
+mod ability_resolution_tests;

@@ -12,6 +12,7 @@ mod opaque;
 mod paragraph;
 mod patterns;
 mod predefined_tokens;
+mod resolution;
 mod spend_restriction;
 pub mod spine;
 

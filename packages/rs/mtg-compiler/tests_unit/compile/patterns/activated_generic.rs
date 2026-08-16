@@ -1,5 +1,5 @@
 use super::*;
-use crate::ir::{CostAtom, CostCombo, ObjectRef};
+use crate::ir::{CostAtom, CostCombo, ObjectRef, ResolutionKind};
 use crate::oracle::CardOracle;
 
 fn ctx() -> CardOracle {
@@ -59,6 +59,23 @@ fn parses_draw_with_extra_cost() {
             assert!(matches!(fx[0], Effect::DrawCards { amount: 1, .. }));
         }
         _ => panic!("expected activated"),
+    }
+}
+
+#[test]
+fn activated_draw_uses_the_stack() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let text = "{2}: Draw a card.";
+    let parsed = try_parse(text, text, &pctx).unwrap();
+
+    match &parsed.abilities[0] {
+        Ability::ActivatedAbility { resolution, .. } => {
+            assert_eq!(*resolution, ResolutionKind::UsesStack);
+            let value = serde_json::to_value(&parsed.abilities[0]).unwrap();
+            assert!(value.get("resolution").is_none());
+        }
+        other => panic!("expected activated ability, got {other:?}"),
     }
 }
 

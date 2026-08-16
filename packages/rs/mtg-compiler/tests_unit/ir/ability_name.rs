@@ -11,6 +11,7 @@ fn triggered_ability_name_round_trips_json() {
         effects: vec![Effect::draw_cards(1)],
         modal: None,
         limits: None,
+        resolution: crate::ir::ResolutionKind::UsesStack,
     };
     let v = serde_json::to_value(&a).unwrap();
     assert_eq!(v["name"], "Avian Telepathy");

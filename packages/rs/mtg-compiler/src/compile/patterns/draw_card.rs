@@ -18,6 +18,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         vec![Ability::SpellAbility {
             effects: Some(vec![Effect::draw_cards(amount)]),
             modal: None,
+            resolution: crate::ir::ResolutionKind::UsesStack,
         }],
     ))
 }

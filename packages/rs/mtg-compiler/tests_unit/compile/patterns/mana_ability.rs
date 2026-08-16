@@ -1,5 +1,5 @@
 use super::*;
-use crate::ir::ObjectKind;
+use crate::ir::{ObjectKind, ResolutionKind};
 use crate::oracle::CardOracle;
 
 fn ctx() -> CardOracle {
@@ -30,8 +30,10 @@ fn parses_basic_mana() {
     match &m.abilities[0] {
         Ability::ActivatedAbility {
             effects: Some(fx),
+            resolution,
             ..
         } => {
+            assert_eq!(*resolution, ResolutionKind::ManaAbility);
             match &fx[0] {
                 Effect::AddMana {
                     mana,

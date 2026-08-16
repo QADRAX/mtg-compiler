@@ -37,6 +37,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
                         tags: None,
                         limits: None,
                         activation,
+                        resolution: crate::ir::ResolutionKind::UsesStack,
                     }],
                 ));
             }
@@ -57,6 +58,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
                 effects: vec![Effect::TransformPermanent],
                 modal: None,
                 limits: None,
+                resolution: crate::ir::ResolutionKind::UsesStack,
             }],
         ));
     }

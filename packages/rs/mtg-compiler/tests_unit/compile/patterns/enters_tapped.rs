@@ -41,6 +41,7 @@ fn enters_tapped_uses_typed_replacement_event() {
             when,
             choices,
             effects,
+            ..
         } => {
             assert!(matches!(
                 when,

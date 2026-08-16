@@ -2,7 +2,8 @@
 
 use crate::compile::activation::parse_activate_only;
 use crate::compile::patterns::{parse_costs, PatternCtx, PatternMatch};
-use crate::ir::{Ability, CostCombo, Effect, SpendRestriction};
+use crate::compile::resolution::cost_combo_is_mana_and_or_tap;
+use crate::ir::{Ability, CostCombo, Effect, ResolutionKind, SpendRestriction};
 
 /// Parses a tap-for-mana activated ability (optional mana cost before tap).
 pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -29,6 +30,7 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
             tags: None,
             limits: None,
             activation,
+            resolution: ResolutionKind::ManaAbility,
         }],
     ))
 }
@@ -51,16 +53,6 @@ fn cost_combo_has_tap(c: &CostCombo) -> bool {
         } => true,
         CostCombo::All { parts } | CostCombo::Or { parts } => parts.iter().any(cost_combo_has_tap),
         _ => false,
-    }
-}
-
-fn cost_combo_is_mana_and_or_tap(c: &CostCombo) -> bool {
-    match c {
-        CostCombo::Atom {
-            atom: crate::ir::CostAtom::Mana { .. } | crate::ir::CostAtom::Tap,
-        } => true,
-        CostCombo::All { parts } => parts.iter().all(cost_combo_is_mana_and_or_tap),
-        CostCombo::Or { .. } | CostCombo::Atom { .. } => false,
     }
 }
 

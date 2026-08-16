@@ -8,6 +8,7 @@ fn enters_battlefield_replacement_roundtrips() {
         },
         choices: vec![],
         effects: vec![Effect::EntersTapped],
+        resolution: ResolutionKind::StaticContinuous,
     };
     let v = serde_json::to_value(&ab).unwrap();
     assert_eq!(v["kind"], "replacement_effect");
@@ -27,6 +28,7 @@ fn replacement_choice_color_roundtrips() {
         },
         choices: vec![ReplacementChoice::Color],
         effects: vec![Effect::EntersTapped],
+        resolution: ResolutionKind::StaticContinuous,
     };
     let v = serde_json::to_value(&ab).unwrap();
     assert_eq!(v["choices"][0]["kind"], "color");

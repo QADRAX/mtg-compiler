@@ -1140,6 +1140,7 @@ fn try_create_custom(_full: &str, amount: i64, rest: &str) -> Option<Effect> {
                     condition: None,
                     restrictions: vec![Restriction::MustAttack],
                     effects: vec![],
+                    resolution: crate::ir::ResolutionKind::StaticContinuous,
                 });
             } else if super::keywords_702::is_keyword(trimmed) {
                 let slug = trimmed.to_ascii_lowercase().replace(' ', "_");

@@ -72,6 +72,7 @@ pub fn try_parse_modal(raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Optio
                 effects: vec![],
                 modal: Some(modal),
                 limits: None,
+                resolution: crate::ir::ResolutionKind::UsesStack,
             }],
         ));
     }
@@ -81,6 +82,7 @@ pub fn try_parse_modal(raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Optio
         vec![Ability::SpellAbility {
             effects: None,
             modal: Some(modal),
+            resolution: crate::ir::ResolutionKind::UsesStack,
         }],
     ))
 }

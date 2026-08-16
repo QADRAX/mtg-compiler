@@ -1,3 +1,33 @@
+# Task 2 Report — X6 Resolution on Abilities + CR 605 Heuristic
+
+Status: DONE_WITH_CONCERNS
+
+## Implemented
+
+- Added `resolution: ResolutionKind` to spell, activated, triggered, static, and replacement abilities.
+- Preserved compact JSON defaults: stack resolution is omitted for spell/activated/triggered abilities; static-continuous resolution is omitted for static/replacement abilities.
+- Added `compile/resolution.rs` with the CR 605 mana-ability heuristic.
+- Classified dedicated mana patterns as `ManaAbility` and generic activated abilities through the heuristic.
+- Updated all ability constructors and exhaustive patterns so the crate compiles.
+- Added serialization and parser classification tests.
+
+## Verification
+
+- `cargo check -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml`
+  - PASS
+- Targeted resolution tests:
+  - `activated_mana_ability_serializes_resolution` — PASS
+  - `static_default_resolution_is_omitted` — PASS
+  - `activated_draw_uses_the_stack` — PASS
+  - `parses_basic_mana` — PASS
+- `cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml -- --nocapture`
+  - 344 PASS, 1 FAIL
+  - The sole failure is `golden_harnesses_compile_equal_game_line`: expected goldens omit the newly emitted `"resolution": "mana_ability"` field.
+
+## Concerns
+
+- Golden fixtures remain stale until Task 3 promotes the new IR shape and bumps `irVersion`, as explicitly deferred by the task brief.
+- No golden fixtures or `irVersion` values were changed.
 # Task 2 Report: Emit SpendRestriction
 
 ## Status

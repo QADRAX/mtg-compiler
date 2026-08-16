@@ -29,6 +29,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
                 crate::ir::DiscourseRole::TargetedBySpell,
             )),
             modal: None,
+            resolution: crate::ir::ResolutionKind::UsesStack,
         }],
     ))
 }

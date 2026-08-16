@@ -23,6 +23,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
                 count: None,
                 anytime: true,
             }],
+            resolution: crate::ir::ResolutionKind::StaticContinuous,
         }],
     ))
 }

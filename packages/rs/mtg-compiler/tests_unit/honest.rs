@@ -51,6 +51,7 @@ fn unknown_effect_is_not_honest() {
             vec![Ability::SpellAbility {
                 effects: Some(vec![Effect::Unknown]),
                 modal: None,
+                resolution: crate::ir::ResolutionKind::UsesStack,
             }],
         ),
         None,

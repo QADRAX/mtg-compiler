@@ -23,6 +23,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             condition: Some(condition),
             restrictions: vec![],
             effects: parse_effect_text(payoff),
+            resolution: crate::ir::ResolutionKind::StaticContinuous,
         }],
     ))
 }

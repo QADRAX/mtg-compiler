@@ -51,6 +51,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
                 keyword: "hexproof".into(),
                 to: grant_to,
             }],
+            resolution: crate::ir::ResolutionKind::StaticContinuous,
         }],
     ))
 }

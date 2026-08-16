@@ -63,6 +63,7 @@ fn unknown_effect_is_skip() {
         vec![Ability::SpellAbility {
             effects: Some(vec![Effect::Unknown]),
             modal: None,
+            resolution: crate::ir::ResolutionKind::UsesStack,
         }],
         vec![],
     );
@@ -79,6 +80,7 @@ fn may_with_unknown_action_is_skip() {
                 action: ActionCombo(CostCombo::atom(CostAtom::Unknown)),
             }]),
             modal: None,
+            resolution: crate::ir::ResolutionKind::UsesStack,
         }],
         vec![],
     );
@@ -96,6 +98,7 @@ fn conditional_with_unknown_condition_is_skip() {
                 effects: vec![],
             }]),
             modal: None,
+            resolution: crate::ir::ResolutionKind::UsesStack,
         }],
         vec![],
     );
@@ -111,6 +114,7 @@ fn replacement_unknown_choice_is_skip() {
             when: ReplacementEvent::enters_source(),
             choices: vec![ReplacementChoice::Unknown],
             effects: vec![Effect::EntersTapped],
+            resolution: crate::ir::ResolutionKind::StaticContinuous,
         }],
         vec![],
     );

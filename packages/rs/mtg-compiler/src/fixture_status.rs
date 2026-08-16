@@ -135,6 +135,7 @@ fn walk_ability(ab: &Ability, out: &mut Vec<String>) {
             when,
             choices,
             effects,
+            ..
         } => {
             walk_replacement_event(when, out);
             walk_replacement_choices(choices, out);

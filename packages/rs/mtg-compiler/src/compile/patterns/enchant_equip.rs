@@ -29,6 +29,7 @@ pub fn try_parse_enchant(
             condition: None,
             restrictions: vec![],
             effects: vec![Effect::Enchant { filter: np::parse(&target) }],
+            resolution: crate::ir::ResolutionKind::StaticContinuous,
         }],
     ))
 }
@@ -65,6 +66,7 @@ pub fn try_parse_equip(
             tags: Some(vec!["equip".into()]),
             limits: None,
             activation: None,
+            resolution: crate::ir::ResolutionKind::UsesStack,
         }],
     ))
 }

@@ -45,6 +45,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
                 dealer: None,
             }]),
             modal: None,
+            resolution: crate::ir::ResolutionKind::UsesStack,
         }],
     ))
 }

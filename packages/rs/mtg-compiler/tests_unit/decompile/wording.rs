@@ -30,6 +30,7 @@ fn alien_effects() -> Vec<Effect> {
                 condition: None,
                 restrictions: vec![Restriction::MustAttack],
                 effects: vec![],
+                resolution: crate::ir::ResolutionKind::StaticContinuous,
             },
         ],
     );
@@ -120,6 +121,7 @@ fn emits_tap_add_white() {
         tags: None,
         limits: None,
         activation: None,
+        resolution: crate::ir::ResolutionKind::ManaAbility,
     };
     let ctx = EmitCtx::default();
     assert_eq!(emit_ability(&a, &ctx).as_deref(), Some("{T}: Add {W}."));
@@ -335,6 +337,7 @@ fn emits_named_etb_draw() {
         effects: vec![Effect::draw_cards(1)],
         modal: None,
         limits: None,
+        resolution: crate::ir::ResolutionKind::UsesStack,
     };
     let types = vec!["creature".into()];
     let ctx = EmitCtx {
@@ -355,6 +358,7 @@ fn emits_draw_spell() {
     let a = Ability::SpellAbility {
         effects: Some(vec![Effect::draw_cards(2)]),
         modal: None,
+        resolution: crate::ir::ResolutionKind::UsesStack,
     };
     let ctx = EmitCtx::default();
     assert_eq!(emit_ability(&a, &ctx).as_deref(), Some("Draw two cards."));
@@ -441,6 +445,7 @@ fn emits_pacifism_static() {
         effects: vec![Effect::CantAttackOrBlock {
             to: EffectTo::EnchantedCreature,
         }],
+        resolution: crate::ir::ResolutionKind::StaticContinuous,
     };
     let ctx = EmitCtx::default();
     assert_eq!(
@@ -503,6 +508,7 @@ fn emits_dies_create() {
         }],
         modal: None,
         limits: None,
+        resolution: crate::ir::ResolutionKind::UsesStack,
     };
     assert_eq!(
         emit_ability(&a, &ctx).as_deref(),
@@ -522,6 +528,7 @@ fn emits_equip_and_enters_tapped() {
         tags: Some(vec!["equip".into()]),
         limits: None,
         activation: None,
+        resolution: crate::ir::ResolutionKind::UsesStack,
     };
     assert_eq!(emit_ability(&equip, &ctx).as_deref(), Some("Equip {2}"));
 
@@ -546,6 +553,7 @@ fn does_not_emit_replacement_with_choices() {
         when: ReplacementEvent::enters_source(),
         choices: vec![crate::ir::ReplacementChoice::Color],
         effects: vec![Effect::EntersTapped],
+        resolution: crate::ir::ResolutionKind::StaticContinuous,
     };
 
     assert_eq!(emit_ability(&ability, &EmitCtx::default()), None);
@@ -557,6 +565,7 @@ fn does_not_emit_unknown_replacement_event() {
         when: ReplacementEvent::Unknown,
         choices: vec![],
         effects: vec![Effect::EntersTapped],
+        resolution: crate::ir::ResolutionKind::StaticContinuous,
     };
 
     assert_eq!(emit_ability(&ability, &EmitCtx::default()), None);
@@ -570,6 +579,7 @@ fn does_not_emit_replacement_for_non_source_subject() {
         },
         choices: vec![],
         effects: vec![Effect::EntersTapped],
+        resolution: crate::ir::ResolutionKind::StaticContinuous,
     };
 
     assert_eq!(emit_ability(&ability, &EmitCtx::default()), None);
@@ -624,6 +634,7 @@ fn emits_landfall_put_counters_and() {
         restrictions: vec![],
         modal: None,
         limits: None,
+        resolution: crate::ir::ResolutionKind::UsesStack,
     };
     assert_eq!(
         emit_ability(&a, &ctx).as_deref(),
@@ -676,6 +687,7 @@ fn emits_creatures_become_tapped_draw_discard_put() {
         restrictions: vec![],
         modal: None,
         limits: None,
+        resolution: crate::ir::ResolutionKind::UsesStack,
     };
     assert_eq!(
         emit_ability(&a, &ctx).as_deref(),

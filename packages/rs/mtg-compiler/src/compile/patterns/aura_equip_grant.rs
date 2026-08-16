@@ -28,6 +28,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             condition: None,
             restrictions: vec![],
             effects,
+            resolution: crate::ir::ResolutionKind::StaticContinuous,
         }],
     ))
 }

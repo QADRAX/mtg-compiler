@@ -168,6 +168,7 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             limits,
             tags,
             activation,
+            ..
         } if can_emit_activated(limits.as_ref(), tags.as_ref())
             && activation.as_ref().is_none_or(|a| !a.has_unknown()) =>
         {
@@ -240,6 +241,7 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             when: ReplacementEvent::EntersBattlefield { who },
             choices,
             effects,
+            ..
         } if choices.is_empty()
             && who == &EventSubject::source()
             && effects.as_slice() == [Effect::EntersTapped] =>
@@ -251,6 +253,7 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             when: ReplacementEvent::EntersBattlefield { who },
             choices,
             effects,
+            ..
         } if choices.is_empty() && who == &EventSubject::source() => {
             emit_enters_with_counters(effects, ctx)
         }

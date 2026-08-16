@@ -38,6 +38,7 @@ fn enters_with_counters_uses_typed_replacement_event() {
             when,
             choices,
             effects,
+            ..
         } => {
             assert!(matches!(
                 when,

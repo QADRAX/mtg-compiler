@@ -51,6 +51,7 @@ fn any_target_damage_not_opaque() {
             dealer: None,
         }]),
         modal: None,
+        resolution: crate::ir::ResolutionKind::UsesStack,
     }]);
     assert!(collect_opaque(&pl, "Shock").is_empty());
 }
@@ -86,6 +87,7 @@ fn unknown_effect_emits_diagnostic() {
         effects: vec![Effect::Unknown],
         modal: None,
         limits: None,
+        resolution: crate::ir::ResolutionKind::UsesStack,
     }]);
     let diags = collect_opaque(&pl, "Absorbing");
     assert_eq!(diags.len(), 1);

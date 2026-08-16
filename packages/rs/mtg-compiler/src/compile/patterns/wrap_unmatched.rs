@@ -19,6 +19,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
             vec![Ability::SpellAbility {
                 effects: Some(effects),
                 modal: None,
+                resolution: crate::ir::ResolutionKind::UsesStack,
         }],
         ));
     }
@@ -30,6 +31,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
             condition: None,
             restrictions: vec![],
             effects,
+            resolution: crate::ir::ResolutionKind::StaticContinuous,
         }],
     ))
 }

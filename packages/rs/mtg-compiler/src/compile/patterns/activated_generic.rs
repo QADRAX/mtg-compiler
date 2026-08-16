@@ -3,6 +3,7 @@
 use crate::compile::ability_word::split_ability_word;
 use crate::compile::activation::parse_activate_only;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
+use crate::compile::resolution::activated_resolution;
 use crate::ir::{Ability, CostAtom, CostCombo, Effect, ObjectKind, ObjectMatch};
 
 /// Parses a generic activated ability with typed costs and best-effort effects.
@@ -50,6 +51,7 @@ fn parse_activated_line_with_name(
         },
         None => None,
     };
+    let resolution = activated_resolution(Some(&costs), Some(&effects));
     Some(Ability::ActivatedAbility {
         name: ability_name,
         costs: Some(costs),
@@ -57,6 +59,7 @@ fn parse_activated_line_with_name(
         tags: None,
         limits: None,
         activation,
+        resolution,
     })
 }
 
