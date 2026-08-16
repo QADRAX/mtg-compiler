@@ -4,7 +4,7 @@ use crate::compile::keywords_702;
 use crate::ir::{
     Ability, ActionCombo, CompileResult, CostAtom, CostCombo, Count, Effect, EffectTo, Event,
     EventExpr, EventSubject, GameLine, ObjectFilter, ObjectRef, PlayLine, Quantity, Recipient,
-    ReplacementEvent, TriggerPred, XDef,
+    ReplacementChoice, ReplacementEvent, TriggerPred, XDef,
 };
 
 /// Machine class for a fixture. Golden is only `compileGolden: true` (human/model review).
@@ -131,8 +131,13 @@ fn walk_ability(ab: &Ability, out: &mut Vec<String>) {
         Ability::StaticAbility { effects, .. } | Ability::SagaChapter { effects, .. } => {
             walk_effects(effects, out);
         }
-        Ability::ReplacementEffect { when, effects, .. } => {
+        Ability::ReplacementEffect {
+            when,
+            choices,
+            effects,
+        } => {
             walk_replacement_event(when, out);
+            walk_replacement_choices(choices, out);
             walk_effects(effects, out);
         }
     }
@@ -144,6 +149,14 @@ fn walk_replacement_event(when: &ReplacementEvent, out: &mut Vec<String>) {
     }
     if let ReplacementEvent::EntersBattlefield { who } = when {
         walk_event_subject(who, out);
+    }
+}
+
+fn walk_replacement_choices(choices: &[ReplacementChoice], out: &mut Vec<String>) {
+    for choice in choices {
+        if matches!(choice, ReplacementChoice::Unknown) {
+            push_unique(out, "unknown");
+        }
     }
 }
 

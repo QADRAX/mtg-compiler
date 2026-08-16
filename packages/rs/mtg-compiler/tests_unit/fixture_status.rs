@@ -1,7 +1,8 @@
 use super::*;
 use crate::ir::{
     Ability, ActionCombo, AsPermanent, CompileResult, Condition, CostAtom, CostCombo, Costs,
-    Coverage, Diagnostic, Effect, GameLine, ObjectState, PlayLine, Speed, IR_VERSION,
+    Coverage, Diagnostic, Effect, GameLine, ObjectState, PlayLine, ReplacementChoice, Speed,
+    IR_VERSION,
 };
 use crate::oracle::CardOracle;
 
@@ -98,6 +99,22 @@ fn conditional_with_unknown_condition_is_skip() {
         }],
         vec![],
     );
+    let st = classify(&r, false);
+    assert_eq!(st.class, FixtureClass::Skip);
+    assert_eq!(st.leftovers, vec!["unknown"]);
+}
+
+#[test]
+fn replacement_unknown_choice_is_skip() {
+    let r = result_with_abilities(
+        vec![Ability::ReplacementEffect {
+            when: ReplacementEvent::enters_source(),
+            choices: vec![ReplacementChoice::Unknown],
+            effects: vec![Effect::EntersTapped],
+        }],
+        vec![],
+    );
+
     let st = classify(&r, false);
     assert_eq!(st.class, FixtureClass::Skip);
     assert_eq!(st.leftovers, vec!["unknown"]);

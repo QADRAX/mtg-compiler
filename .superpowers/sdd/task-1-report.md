@@ -39,3 +39,13 @@ The prescribed serde tests were added first. The focused RED run failed with the
 ## Concerns
 
 None.
+
+## Important review fixes
+
+- Restricted replacement English emission to empty `choices` and a source event subject; unsupported typed semantics now return `None`.
+- Added negative emit tests for non-empty choices and a non-source subject.
+- Updated fixture-status traversal so `ReplacementChoice::Unknown` records the `"unknown"` leftover, with a focused classification test.
+- RED: `cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml` — 305 passed, 3 expected failures.
+- Focused GREEN: `does_not_emit_replacement` — 2 passed; `replacement_unknown_choice_is_skip` — 1 passed.
+- Full GREEN: `cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml` — 308 passed, 0 failed.
+- IDE lint check reported no errors in the changed Rust files.

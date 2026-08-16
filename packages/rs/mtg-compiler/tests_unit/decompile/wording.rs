@@ -340,6 +340,30 @@ fn emits_equip_and_enters_tapped() {
 }
 
 #[test]
+fn does_not_emit_replacement_with_choices() {
+    let ability = Ability::ReplacementEffect {
+        when: ReplacementEvent::enters_source(),
+        choices: vec![crate::ir::ReplacementChoice::Color],
+        effects: vec![Effect::EntersTapped],
+    };
+
+    assert_eq!(emit_ability(&ability, &EmitCtx::default()), None);
+}
+
+#[test]
+fn does_not_emit_replacement_for_non_source_subject() {
+    let ability = Ability::ReplacementEffect {
+        when: ReplacementEvent::EntersBattlefield {
+            who: EventSubject::you(),
+        },
+        choices: vec![],
+        effects: vec![Effect::EntersTapped],
+    };
+
+    assert_eq!(emit_ability(&ability, &EmitCtx::default()), None);
+}
+
+#[test]
 fn emits_landfall_put_counters_and() {
     let types = vec!["enchantment".into()];
     let ctx = EmitCtx {
