@@ -817,6 +817,12 @@ fn fix_source_name_payoff_refs(effects: &mut [Effect], payoff: &str, card_name: 
             return;
         }
     }
+    if let Some(dealer) = damage_dealer_subject(payoff) {
+        if name_matches_subject(&dealer.to_ascii_lowercase(), card_name) {
+            apply_source_name_refs(effects);
+            return;
+        }
+    }
     let Some(subject) = pump_or_grant_subject(payoff) else {
         return;
     };
@@ -840,6 +846,12 @@ fn apply_source_name_refs(effects: &mut [Effect]) {
     };
     for effect in effects.iter_mut() {
         match effect {
+            Effect::Damage {
+                dealer: Some(dealer),
+                ..
+            } if is_empty_object_ref(dealer) => {
+                *dealer = source_ref.clone();
+            }
             Effect::PutCounters { on, .. } if is_empty_object_ref(on) => {
                 *on = source_ref.clone();
             }
@@ -849,9 +861,22 @@ fn apply_source_name_refs(effects: &mut [Effect]) {
             Effect::GrantKeyword { to, .. } if is_empty_effect_to_filter(to) => {
                 *to = source_to.clone();
             }
+            Effect::IfYouDo {
+                effects: nested, ..
+            }
+            | Effect::IfCast {
+                effects: nested, ..
+            } => apply_source_name_refs(nested),
             _ => {}
         }
     }
+}
+
+fn damage_dealer_subject(payoff: &str) -> Option<String> {
+    let lower = payoff.to_ascii_lowercase();
+    let idx = lower.find(" deals ")?;
+    let prefix = payoff.get(..idx)?.trim();
+    Some(prefix.rsplit([',', '.']).next()?.trim().to_string())
 }
 
 fn put_counter_recipient(payoff: &str) -> Option<String> {

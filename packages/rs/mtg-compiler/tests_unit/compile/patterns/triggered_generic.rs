@@ -457,10 +457,31 @@ fn trigger_mjolnir_enters_damage_up_to_one_creature_round_trips() {
 fn trigger_bullseye_named_damage_dealer_round_trips() {
     let mut card = ctx();
     card.name = "Bullseye, Death Dealer".into();
-    assert_round_trip(
-        &card,
-        "When Bullseye enters, you may sacrifice an artifact or discard a nonland card. When you do, Bullseye deals 2 damage to any target.",
-    );
+    let text = "When Bullseye enters, you may sacrifice an artifact or discard a nonland card. When you do, Bullseye deals 2 damage to any target.";
+    assert_round_trip(&card, text);
+
+    let pctx = PatternCtx { card: &card };
+    let parsed = try_parse(text, text, &pctx).expect("trigger should parse");
+    let Ability::TriggeredAbility { effects, .. } = &parsed.abilities[0] else {
+        panic!("expected triggered ability");
+    };
+    let Effect::IfYouDo {
+        effects: nested, ..
+    } = &effects[1]
+    else {
+        panic!("expected when-you-do effect");
+    };
+    let Effect::Damage {
+        dealer: Some(dealer),
+        ..
+    } = &nested[0]
+    else {
+        panic!("expected damage with a dealer");
+    };
+    assert!(matches!(
+        dealer,
+        ObjectRef::Filter { filter } if filter.kind == ObjectKind::Source
+    ));
 }
 
 #[test]

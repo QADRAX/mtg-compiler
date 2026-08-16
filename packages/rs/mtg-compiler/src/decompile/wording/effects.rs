@@ -671,7 +671,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             recipients,
             dealer,
         } if targets.is_empty() && !recipients.is_empty() => {
-            emit_damage_recipients(*amount, recipients, dealer.as_ref())
+            emit_damage_recipients(*amount, recipients, dealer.as_ref(), ctx)
         }
         Effect::Damage {
             amount: _,
@@ -682,10 +682,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         } if recipients.is_empty() => {
             if let [Target::Target { filter }] = targets.as_slice() {
                 if filter.any_target == Some(true) {
-                    let name = dealer
-                        .as_ref()
-                        .and_then(|d| d.emit_short())
-                        .or_else(|| ctx.source_name.map(|n| n.split(',').next().unwrap_or(n).trim().to_string()))?;
+                    let name = emit_damage_dealer(dealer.as_ref(), ctx)?;
                     let target_phrase = if filter.other {
                         "any other target"
                     } else {
@@ -746,11 +743,9 @@ fn emit_damage_dealer(dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>) -> Option<S
         if matches!(
             d,
             ObjectRef::Filter { filter }
-                if filter.kind == crate::ir::ObjectKind::Source || filter.is_empty_match()
+                if filter.kind == crate::ir::ObjectKind::Source
         ) {
-            return ctx
-                .source_name
-                .map(|name| name.split(',').next().unwrap_or(name).trim().to_string());
+            return short_source_name(ctx);
         }
         if let Some(short) = d.emit_short() {
             return Some(short);
@@ -774,6 +769,7 @@ pub(crate) fn emit_damage_recipients(
     amount: i64,
     recipients: &[crate::ir::Recipient],
     dealer: Option<&crate::ir::ObjectRef>,
+    ctx: &EmitCtx<'_>,
 ) -> Option<String> {
     use crate::ir::Recipient;
     let mut parts = Vec::new();
@@ -784,9 +780,7 @@ pub(crate) fn emit_damage_recipients(
         parts.push(emit_each_filter(filter)?);
     }
     let who = join_with_list(&parts);
-    let d = dealer
-        .and_then(|r| r.emit_short())
-        .unwrap_or_else(|| "it".into());
+    let d = emit_damage_dealer(dealer, ctx)?;
     Some(format!("{d} deals {amount} damage to {who}"))
 }
 
@@ -824,14 +818,7 @@ pub(crate) fn emit_spell_effects(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<Str
         if recipients.is_empty() {
             if let [Target::Target { filter }] = targets.as_slice() {
                 if filter.any_target == Some(true) {
-                    let name = dealer
-                        .as_ref()
-                        .and_then(|d| d.emit_short())
-                        .or_else(|| {
-                            ctx.source_name.map(|n| {
-                                n.split(',').next().unwrap_or(n).trim().to_string()
-                            })
-                        })?;
+                    let name = emit_damage_dealer(dealer.as_ref(), ctx)?;
                     let target_phrase = if filter.other {
                         "any other target"
                     } else {
