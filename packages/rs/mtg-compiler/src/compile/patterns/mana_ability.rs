@@ -1,8 +1,8 @@
 //! `{T}: Add {W}.` / paid tap / any-color / multi any-one mana.
 
 use crate::compile::activation::parse_activate_only;
-use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, ActivationCosts, Effect};
+use crate::compile::patterns::{parse_costs, PatternCtx, PatternMatch};
+use crate::ir::{Ability, CostCombo, Effect};
 
 /// Parses a tap-for-mana activated ability (optional mana cost before tap).
 pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -33,26 +33,35 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
     ))
 }
 
-fn parse_activation_costs(before: &str) -> Option<ActivationCosts> {
-    let mut mana_cost = None;
-    let mut tap = None;
-    for part in before.split(',').map(str::trim) {
-        if part.eq_ignore_ascii_case("{T}") {
-            tap = Some(true);
-        } else if part.starts_with('{') && part.ends_with('}') {
-            mana_cost = Some(part.to_string());
-        } else {
-            return None;
-        }
-    }
-    if tap != Some(true) {
+fn parse_activation_costs(before: &str) -> Option<CostCombo> {
+    let costs = parse_costs(before)?;
+    if !cost_combo_is_mana_and_or_tap(&costs) {
         return None;
     }
-    Some(ActivationCosts {
-        mana_cost,
-        tap,
-        extra: None,
-    })
+    if !cost_combo_has_tap(&costs) {
+        return None;
+    }
+    Some(costs)
+}
+
+fn cost_combo_has_tap(c: &CostCombo) -> bool {
+    match c {
+        CostCombo::Atom {
+            atom: crate::ir::CostAtom::Tap,
+        } => true,
+        CostCombo::All { parts } | CostCombo::Or { parts } => parts.iter().any(cost_combo_has_tap),
+        _ => false,
+    }
+}
+
+fn cost_combo_is_mana_and_or_tap(c: &CostCombo) -> bool {
+    match c {
+        CostCombo::Atom {
+            atom: crate::ir::CostAtom::Mana { .. } | crate::ir::CostAtom::Tap,
+        } => true,
+        CostCombo::All { parts } => parts.iter().all(cost_combo_is_mana_and_or_tap),
+        CostCombo::Or { .. } | CostCombo::Atom { .. } => false,
+    }
 }
 
 /// Extracts costs + mana after `Add `, including spend / activate-only clauses.
@@ -60,7 +69,7 @@ fn parse_add_mana(
     raw: &str,
     stripped: &str,
 ) -> Option<(
-    ActivationCosts,
+    CostCombo,
     String,
     Option<String>,
     Option<String>,

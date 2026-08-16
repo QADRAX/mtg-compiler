@@ -41,7 +41,10 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "tap": true
+              "kind": "atom",
+              "atom": {
+                "kind": "tap"
+              }
             },
             "effects": [
               {

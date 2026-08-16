@@ -126,48 +126,6 @@ impl Costs {
     }
 }
 
-/// Costs on an activated ability (only the fields fixtures emit).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ActivationCosts {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub mana_cost: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub tap: Option<bool>,
-    /// Non-mana/non-tap cost fragments (`Discard a card`, `Sacrifice an artifact`, …).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub extra: Option<Vec<String>>,
-}
-
-impl ActivationCosts {
-    /// `{T}` activation.
-    pub fn tap_only() -> Self {
-        Self {
-            mana_cost: None,
-            tap: Some(true),
-            extra: None,
-        }
-    }
-
-    /// Mana-only activation (equip / power-up).
-    pub fn mana(mana_cost: impl Into<String>) -> Self {
-        Self {
-            mana_cost: Some(mana_cost.into()),
-            tap: None,
-            extra: None,
-        }
-    }
-
-    /// `{N}, {T}` activation.
-    pub fn mana_and_tap(mana_cost: impl Into<String>) -> Self {
-        Self {
-            mana_cost: Some(mana_cost.into()),
-            tap: Some(true),
-            extra: None,
-        }
-    }
-}
-
 /// Payment mode wrapper (`land_play`, …).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

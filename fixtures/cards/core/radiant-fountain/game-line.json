@@ -34,7 +34,19 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb"
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  }
+                }
+              }
             },
             "effects": [
               {
@@ -46,7 +58,10 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "tap": true
+              "kind": "atom",
+              "atom": {
+                "kind": "tap"
+              }
             },
             "effects": [
               {

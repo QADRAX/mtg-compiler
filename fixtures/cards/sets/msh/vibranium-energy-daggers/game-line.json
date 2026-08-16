@@ -60,7 +60,11 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "manaCost": "{3}"
+              "kind": "atom",
+              "atom": {
+                "kind": "mana",
+                "cost": "{3}"
+              }
             },
             "effects": [
               {

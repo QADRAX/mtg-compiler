@@ -92,10 +92,53 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "manaCost": "{3}",
-              "tap": true,
-              "extra": [
-                "Sacrifice an artifact or discard a nonland card"
+              "kind": "all",
+              "parts": [
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "mana",
+                    "cost": "{3}"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "tap"
+                  }
+                },
+                {
+                  "kind": "or",
+                  "parts": [
+                    {
+                      "kind": "atom",
+                      "atom": {
+                        "kind": "sacrifice",
+                        "filter": {
+                          "characteristics": {
+                            "types": [
+                              "artifact"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "atom",
+                      "atom": {
+                        "kind": "discard",
+                        "filter": {
+                          "kind": "card",
+                          "characteristics": {
+                            "notTypes": [
+                              "land"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
               ]
             },
             "effects": [

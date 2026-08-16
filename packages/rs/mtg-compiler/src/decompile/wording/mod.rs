@@ -6,8 +6,10 @@
 //! - [`joins`] — then/and/sentence / may-you-do glue
 //! - [`static_grant`] — aura/equip continuous + conditions
 //! - [`keywords`] — CR keyword titles
+//! - [`costs`] — activation CostCombo prefixes
 //! - [`util`] — articles, capitalize, shared NP helpers
 
+mod costs;
 mod effects;
 mod joins;
 mod keywords;
@@ -20,9 +22,8 @@ pub use keywords::{emit_keyword_line, emit_keyword_slug};
 #[cfg(test)]
 pub(crate) use trigger::emit_trigger_event;
 
-use crate::ir::{
-    Ability, ActivationCosts, Effect, Restriction,
-};
+use crate::ir::{Ability, Effect, Restriction};
+use costs::{activation_prefix, emit_equip};
 use effects::{emit_effects_sentence, emit_spell_effects};
 use static_grant::{emit_condition, emit_enters_with_counters, emit_static_grants};
 use trigger::{emit_spell_modal, emit_triggered, emit_triggered_modal};
@@ -175,7 +176,7 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
                 return emit_equip(costs);
             }
             let body = emit_effects_sentence(fx, ctx)?;
-            let prefix = activation_prefix(costs);
+            let prefix = activation_prefix(costs, ctx);
             let power_up = is_power_up(limits.as_ref(), tags.as_ref());
             let display_name = if power_up && name.is_none() {
                 Some("Power-up".into())
@@ -310,15 +311,6 @@ fn _timing_ok(timing: Option<&str>) -> bool {
     }
 }
 
-fn emit_equip(costs: &ActivationCosts) -> Option<String> {
-    let cost = costs.mana_cost.as_deref()?;
-    if costs.tap == Some(true) || costs.extra.as_ref().is_some_and(|e| !e.is_empty()) {
-        return None;
-    }
-    // Oracle Equip lines omit the trailing period.
-    Some(format!("Equip {cost}"))
-}
-
 fn saga_roman(chapter: i64) -> Option<&'static str> {
     Some(match chapter {
         1 => "I",
@@ -348,25 +340,6 @@ fn with_ability_name(name: &Option<String>, body: String) -> String {
         _ => body,
     }
 }
-
-fn activation_prefix(costs: &ActivationCosts) -> String {
-    let mut parts = Vec::new();
-    if let Some(m) = &costs.mana_cost {
-        parts.push(m.clone());
-    }
-    if costs.tap == Some(true) {
-        parts.push("{T}".into());
-    }
-    if let Some(extra) = &costs.extra {
-        parts.extend(extra.iter().cloned());
-    }
-    if parts.is_empty() {
-        String::new()
-    } else {
-        format!("{}: ", parts.join(", "))
-    }
-}
-
 
 pub fn emit_payment_method(method: &str) -> Option<String> {
     crate::lexicon::display_payment_method(method).map(str::to_string)

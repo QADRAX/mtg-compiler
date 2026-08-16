@@ -1,4 +1,5 @@
 use super::*;
+use crate::ir::{CostAtom, CostCombo};
 use crate::oracle::CardOracle;
 
 fn ctx() -> CardOracle {
@@ -33,11 +34,28 @@ fn parses_draw_with_extra_cost() {
             effects: Some(fx),
             ..
         } => {
-            assert_eq!(c.mana_cost.as_deref(), Some("{2}{B}"));
-            assert_eq!(
-                c.extra.as_ref().unwrap()[0],
-                "Sacrifice an artifact or creature"
-            );
+            match c {
+                CostCombo::All { parts } => {
+                    assert!(matches!(
+                        &parts[0],
+                        CostCombo::Atom {
+                            atom: CostAtom::Mana { cost }
+                        } if cost == "{2}{B}"
+                    ));
+                    match &parts[1] {
+                        CostCombo::Atom {
+                            atom: CostAtom::Sacrifice { filter },
+                        } => {
+                            assert_eq!(
+                                filter.characteristics.types,
+                                ["artifact".to_string(), "creature".into()]
+                            );
+                        }
+                        other => panic!("expected sacrifice NP, got {other:?}"),
+                    }
+                }
+                other => panic!("expected All combo, got {other:?}"),
+            }
             assert!(matches!(fx[0], Effect::DrawCards { amount: 1, .. }));
         }
         _ => panic!("expected activated"),

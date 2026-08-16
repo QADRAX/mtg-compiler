@@ -1,8 +1,8 @@
 use super::*;
 use crate::ir::{
-    AsPermanent, CharacteristicKey, Count, DiscourseRole, EffectTo, Event, EventSubject,
-    GrammaticalGender, ObjectFilter, ObjectKind, ObjectMatch, ObjectRef, ObjectState, PumpAxis,
-    Quantity, Span, TriggerPred, Zone, XDef,
+    AsPermanent, CharacteristicKey, CostAtom, CostCombo, Count, DiscourseRole, EffectTo, Event,
+    EventSubject, GrammaticalGender, ObjectFilter, ObjectKind, ObjectMatch, ObjectRef, ObjectState,
+    PumpAxis, Quantity, Span, TriggerPred, Zone, XDef,
 };
 use super::effects::{emit_effect, emit_object_ref};
 
@@ -110,11 +110,7 @@ fn coalesce_flying_vigilance_line() {
 fn emits_tap_add_white() {
     let a = Ability::ActivatedAbility {
         name: None,
-        costs: Some(ActivationCosts {
-            mana_cost: None,
-            tap: Some(true),
-            extra: None,
-        }),
+        costs: Some(CostCombo::tap()),
         effects: Some(vec![Effect::AddMana {
             mana: "{W}".into(),
             spend_only: None,
@@ -318,7 +314,7 @@ fn emits_equip_and_enters_tapped() {
     let ctx = EmitCtx::default();
     let equip = Ability::ActivatedAbility {
         name: None,
-        costs: Some(ActivationCosts::mana("{2}")),
+        costs: Some(CostCombo::mana("{2}")),
         effects: Some(vec![Effect::Attach {
             to: "target_creature_you_control".into(),
         }]),
@@ -728,6 +724,28 @@ fn emit_ctx() -> EmitCtx<'static> {
         source_name: None,
         grammatical_gender: None,
     }
+}
+
+fn minimal_emit_ctx() -> EmitCtx<'static> {
+    emit_ctx()
+}
+
+#[test]
+fn emit_mana_tap_discard_prefix() {
+    let c = CostCombo::all(vec![
+        CostCombo::mana("{2}"),
+        CostCombo::tap(),
+        CostCombo::atom(CostAtom::Discard {
+            filter: ObjectMatch {
+                kind: ObjectKind::Card,
+                ..Default::default()
+            },
+        }),
+    ]);
+    assert_eq!(
+        activation_prefix(&c, &minimal_emit_ctx()),
+        "{2}, {T}, Discard a card: "
+    );
 }
 
 #[test]

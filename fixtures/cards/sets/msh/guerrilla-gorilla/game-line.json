@@ -52,9 +52,13 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "extra": [
-                "Sacrifice this creature"
-              ]
+              "kind": "atom",
+              "atom": {
+                "kind": "sacrifice",
+                "filter": {
+                  "kind": "source"
+                }
+              }
             },
             "effects": [
               {

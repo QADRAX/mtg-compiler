@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ir::activation::ActivationInstructions;
 use crate::ir::condition::Condition;
-use crate::ir::costs::ActivationCosts;
+use crate::ir::costs::CostCombo;
 use crate::ir::effect::Effect;
 use crate::ir::trigger_pred::TriggerPred;
 
@@ -106,7 +106,7 @@ pub enum Ability {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         name: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        costs: Option<ActivationCosts>,
+        costs: Option<CostCombo>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         effects: Option<Vec<Effect>>,
         #[serde(default, skip_serializing_if = "Option::is_none")]

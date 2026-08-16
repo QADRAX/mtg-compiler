@@ -49,10 +49,6 @@
                 "amount": 1
               }
             ]
-          },
-          {
-            "kind": "keyword_line",
-            "text": "Flashback {2}{U}"
           }
         ]
       }
@@ -67,7 +63,7 @@
     }
   ],
   "coverage": {
-    "typedChars": 16,
+    "typedChars": 8,
     "rawChars": 0,
     "typedRatio": 1.0
   }

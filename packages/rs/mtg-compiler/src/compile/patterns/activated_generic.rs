@@ -3,7 +3,7 @@
 use crate::compile::ability_word::split_ability_word;
 use crate::compile::activation::parse_activate_only;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, ActivationCosts, Effect};
+use crate::ir::{Ability, CostAtom, CostCombo, Effect, ObjectKind, ObjectMatch};
 
 /// Parses a generic activated ability with typed costs and best-effort effects.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -86,30 +86,126 @@ fn is_mana_chunk(s: &str) -> bool {
     true
 }
 
-fn parse_costs(before: &str) -> Option<ActivationCosts> {
-    let mut mana_cost = None;
-    let mut tap = None;
-    let mut extra = Vec::new();
-    for part in before.split(',').map(str::trim).filter(|p| !p.is_empty()) {
-        if part.eq_ignore_ascii_case("{T}") {
-            tap = Some(true);
-        } else if is_mana_chunk(part) {
-            mana_cost = Some(match mana_cost {
-                Some(m) => format!("{m}{part}"),
-                None => part.to_string(),
-            });
-        } else {
-            extra.push(part.to_string());
+pub(crate) fn parse_costs(before: &str) -> Option<CostCombo> {
+    let parts: Vec<CostCombo> = before
+        .split(',')
+        .map(str::trim)
+        .filter(|p| !p.is_empty())
+        .map(parse_cost_part)
+        .collect();
+    if parts.is_empty() {
+        None
+    } else {
+        Some(CostCombo::all(parts))
+    }
+}
+
+fn parse_cost_part(part: &str) -> CostCombo {
+    let part = part.trim();
+    if part.eq_ignore_ascii_case("{T}") {
+        return CostCombo::tap();
+    }
+    if is_mana_chunk(part) {
+        return CostCombo::mana(part);
+    }
+    if let Some(or_combo) = parse_cost_or(part) {
+        return or_combo;
+    }
+    CostCombo::atom(parse_cost_atom(part))
+}
+
+fn parse_cost_or(part: &str) -> Option<CostCombo> {
+    let lower = part.to_ascii_lowercase();
+    let idx = lower.find(" or ")?;
+    let left = part[..idx].trim();
+    let right = part[idx + 4..].trim();
+    if looks_like_cost_action(left) && looks_like_cost_action(right) {
+        Some(CostCombo::or(vec![
+            parse_cost_part(left),
+            parse_cost_part(right),
+        ]))
+    } else {
+        None
+    }
+}
+
+fn looks_like_cost_action(s: &str) -> bool {
+    let l = s.trim().to_ascii_lowercase();
+    l.eq_ignore_ascii_case("{t}")
+        || is_mana_chunk(s.trim())
+        || l.starts_with("sacrifice ")
+        || l.starts_with("discard ")
+        || l.starts_with("pay ")
+        || l.starts_with("exile ")
+}
+
+fn parse_cost_atom(part: &str) -> CostAtom {
+    let l = part.trim().to_ascii_lowercase();
+    if let Some(rest) = l.strip_prefix("pay ") {
+        if let Some(n) = rest.strip_suffix(" life") {
+            if let Ok(amount) = n.trim().parse::<i64>() {
+                return CostAtom::PayLife { amount };
+            }
         }
     }
-    if mana_cost.is_none() && tap.is_none() && extra.is_empty() {
+    if let Some(rest) = strip_prefix_ci(part, "discard ") {
+        return match parse_cost_filter(rest) {
+            Some(filter) => CostAtom::Discard { filter },
+            None => CostAtom::Unknown,
+        };
+    }
+    if let Some(rest) = strip_prefix_ci(part, "sacrifice ") {
+        if let Some(filter) = parse_sacrifice_this(rest) {
+            return CostAtom::Sacrifice { filter };
+        }
+        return match parse_cost_filter(rest) {
+            Some(filter) => CostAtom::Sacrifice { filter },
+            None => CostAtom::Unknown,
+        };
+    }
+    if let Some(rest) = strip_prefix_ci(part, "exile ") {
+        return match parse_cost_filter(rest) {
+            Some(filter) => CostAtom::Exile { filter },
+            None => CostAtom::Unknown,
+        };
+    }
+    CostAtom::Unknown
+}
+
+fn parse_sacrifice_this(rest: &str) -> Option<ObjectMatch> {
+    let lower = rest.trim().to_ascii_lowercase();
+    let noun = lower.strip_prefix("this ")?.trim();
+    match noun {
+        "land" | "creature" | "artifact" | "enchantment" | "permanent" | "equipment" => {
+            Some(ObjectMatch {
+                kind: ObjectKind::Source,
+                ..ObjectMatch::default()
+            })
+        }
+        _ => None,
+    }
+}
+
+fn parse_cost_filter(np: &str) -> Option<crate::ir::ObjectFilter> {
+    let f = crate::np::parse(np);
+    if f.is_empty_match() {
+        None
+    } else {
+        Some(f)
+    }
+}
+
+fn strip_prefix_ci<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
+    if s.len() < prefix.len() {
         return None;
     }
-    Some(ActivationCosts {
-        mana_cost,
-        tap,
-        extra: if extra.is_empty() { None } else { Some(extra) },
-    })
+    if s.get(..prefix.len())
+        .is_some_and(|h| h.eq_ignore_ascii_case(prefix))
+    {
+        Some(s[prefix.len()..].trim())
+    } else {
+        None
+    }
 }
 
 fn split_timing(after: &str) -> (String, Option<String>) {

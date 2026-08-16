@@ -51,9 +51,29 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "manaCost": "{2}{B}",
-              "extra": [
-                "Sacrifice an artifact or creature"
+              "kind": "all",
+              "parts": [
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "mana",
+                    "cost": "{2}{B}"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "sacrifice",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "artifact",
+                          "creature"
+                        ]
+                      }
+                    }
+                  }
+                }
               ]
             },
             "effects": [

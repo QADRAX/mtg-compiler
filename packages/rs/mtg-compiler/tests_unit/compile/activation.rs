@@ -1,6 +1,7 @@
 use super::*;
+use crate::compile::patterns::parse_costs;
 use crate::decompile::{can_emit_ability, emit_ability, EmitCtx};
-use crate::ir::{Ability, ActivationCosts, Effect};
+use crate::ir::{Ability, CostAtom, CostCombo, Effect, ObjectKind};
 
 #[test]
 fn parse_emit_as_sorcery() {
@@ -64,11 +65,7 @@ fn emit_restricted_or_mana() {
     .unwrap();
     let a = Ability::ActivatedAbility {
         name: None,
-        costs: Some(ActivationCosts {
-            mana_cost: None,
-            tap: Some(true),
-            extra: None,
-        }),
+        costs: Some(CostCombo::tap()),
         effects: Some(vec![Effect::AddMana {
             mana: "{B} or {R}".into(),
             spend_only: None,
@@ -121,4 +118,50 @@ fn compile_dark_fortress_restricted_mana_typed() {
         }
         other => panic!("expected typed restricted mana: {other:?}"),
     }
+}
+
+#[test]
+fn parse_bullseye_activation_cost_is_combo() {
+    let c = parse_costs("{3}, {T}, Sacrifice an artifact or discard a nonland card").unwrap();
+    match c {
+        CostCombo::All { parts } => {
+            assert_eq!(parts.len(), 3);
+            assert!(matches!(parts[2], CostCombo::Or { .. }));
+        }
+        other => panic!("expected All combo, got {other:?}"),
+    }
+}
+
+#[test]
+fn parse_sacrifice_this_land_is_source() {
+    let c = parse_costs("{T}, Sacrifice this land").unwrap();
+    match c {
+        CostCombo::All { parts } => match &parts[1] {
+            CostCombo::Atom {
+                atom: CostAtom::Sacrifice { filter },
+            } => assert!(matches!(filter.kind, ObjectKind::Source)),
+            other => panic!("expected sacrifice this, got {other:?}"),
+        },
+        other => panic!("expected All combo, got {other:?}"),
+    }
+}
+
+#[test]
+fn parse_pay_life_atom() {
+    let c = parse_costs("Pay 2 life").unwrap();
+    assert!(matches!(
+        c,
+        CostCombo::Atom {
+            atom: CostAtom::PayLife { amount: 2 }
+        }
+    ));
+}
+
+#[test]
+fn parse_unparsed_cost_is_unknown_without_text() {
+    let c = parse_costs("Do a backflip").unwrap();
+    let v = serde_json::to_value(&c).unwrap();
+    assert_eq!(v["kind"], "atom");
+    assert_eq!(v["atom"]["kind"], "unknown");
+    assert!(v["atom"].get("text").is_none());
 }

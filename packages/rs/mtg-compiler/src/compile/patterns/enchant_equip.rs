@@ -2,7 +2,7 @@
 
 use crate::np;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, ActivationCosts, Effect};
+use crate::ir::{Ability, CostCombo, Effect};
 
 /// Parses `Enchant creature` (etc.) as a static enchant effect.
 pub fn try_parse_enchant(
@@ -58,7 +58,7 @@ pub fn try_parse_equip(
         "",
         vec![Ability::ActivatedAbility {
             name: None,
-            costs: Some(ActivationCosts::mana(cost)),
+            costs: Some(CostCombo::mana(cost)),
             effects: Some(vec![Effect::Attach {
                 to: "target_creature_you_control".into(),
             }]),

@@ -1427,14 +1427,8 @@ fn emit_granted_ability_quote(abilities: &[crate::ir::Ability], ctx: &EmitCtx<'_
         return None;
     };
     let mut cost_parts = Vec::new();
-    if let Some(m) = &costs.mana_cost {
-        cost_parts.push(m.clone());
-    }
-    if costs.tap == Some(true) {
-        cost_parts.push("{T}".into());
-    }
-    if let Some(extra) = &costs.extra {
-        cost_parts.extend(extra.iter().cloned());
+    if let Some(s) = super::costs::emit_cost_combo(costs, ctx) {
+        cost_parts.push(s);
     }
     if cost_parts.is_empty() {
         return None;

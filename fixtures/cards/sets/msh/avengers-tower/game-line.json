@@ -34,7 +34,10 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "tap": true
+              "kind": "atom",
+              "atom": {
+                "kind": "tap"
+              }
             },
             "effects": [
               {
@@ -46,7 +49,10 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "tap": true
+              "kind": "atom",
+              "atom": {
+                "kind": "tap"
+              }
             },
             "effects": [
               {
@@ -59,8 +65,22 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "manaCost": "{4}",
-              "tap": true
+              "kind": "all",
+              "parts": [
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "mana",
+                    "cost": "{4}"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "tap"
+                  }
+                }
+              ]
             },
             "effects": [
               {

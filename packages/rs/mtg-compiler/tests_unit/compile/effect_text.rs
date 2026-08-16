@@ -893,7 +893,7 @@ fn grant_quoted_tap_damage_equal_power() {
                     effects: Some(eff),
                     ..
                 } => {
-                    assert_eq!(c.tap, Some(true));
+                    assert_eq!(c, &crate::ir::CostCombo::tap());
                     assert!(matches!(
                         &eff[0],
                         Effect::Damage {

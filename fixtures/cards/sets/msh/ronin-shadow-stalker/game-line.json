@@ -44,9 +44,11 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "extra": [
-                "Pay 2 life"
-              ]
+              "kind": "atom",
+              "atom": {
+                "kind": "pay_life",
+                "amount": 2
+              }
             },
             "effects": [
               {
@@ -70,9 +72,20 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "tap": true,
-              "extra": [
-                "Sacrifice an Equipment attached to Ronin"
+              "kind": "all",
+              "parts": [
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "tap"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "unknown"
+                  }
+                }
               ]
             },
             "effects": [

@@ -65,7 +65,10 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "tap": true
+              "kind": "atom",
+              "atom": {
+                "kind": "tap"
+              }
             },
             "effects": [
               {
@@ -77,8 +80,22 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "manaCost": "{1}",
-              "tap": true
+              "kind": "all",
+              "parts": [
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "mana",
+                    "cost": "{1}"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "tap"
+                  }
+                }
+              ]
             },
             "effects": [
               {

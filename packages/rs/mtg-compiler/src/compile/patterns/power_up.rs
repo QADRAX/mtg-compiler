@@ -1,7 +1,7 @@
 //! Power-up activated abilities.
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{Ability, AbilityLimits, ActivationCosts, Effect, ObjectRef};
+use crate::ir::{Ability, AbilityLimits, CostCombo, Effect, ObjectRef};
 
 /// Parses `Power-up — {cost}: Put … counters …`.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -24,7 +24,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
         "",
         vec![Ability::ActivatedAbility {
             name: None,
-            costs: Some(ActivationCosts::mana(cost)),
+            costs: Some(CostCombo::mana(cost)),
             effects: Some(effects),
             tags: Some(vec!["power_up".into()]),
             limits: Some(AbilityLimits {

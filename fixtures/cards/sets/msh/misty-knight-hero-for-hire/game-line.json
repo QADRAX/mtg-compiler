@@ -44,10 +44,30 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "manaCost": "{2}",
-              "tap": true,
-              "extra": [
-                "Discard a card"
+              "kind": "all",
+              "parts": [
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "mana",
+                    "cost": "{2}"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "tap"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "discard",
+                    "filter": {
+                      "kind": "card"
+                    }
+                  }
+                }
               ]
             },
             "effects": [
