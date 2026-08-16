@@ -41,7 +41,7 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
         vec![Ability::triggered(
             TriggerPred::when(Event::PutCounter {
                 counter: "plan".into(),
-                on: EventSubject::this(),
+                on: EventSubject::source(),
                 who: None,
                 ordinal: Some(n as u32),
             }),

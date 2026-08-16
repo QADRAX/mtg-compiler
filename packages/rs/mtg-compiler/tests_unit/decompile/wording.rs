@@ -281,7 +281,7 @@ fn emits_dies_create() {
     let a = Ability::TriggeredAbility {
         name: None,
         when: Some(TriggerPred::when(Event::Dies {
-            who: EventSubject::this(),
+            who: EventSubject::source(),
         })),
         condition: None,
         restrictions: vec![],
@@ -371,7 +371,7 @@ fn emits_landfall_put_counters_and() {
         })),
         effects: vec![
             Effect::put_n_counters("+1/+1", ObjectRef::target_creature_you_control(), 1),
-            Effect::put_n_counters("plan", ObjectRef::this(), 1),
+            Effect::put_n_counters("plan", ObjectRef::source(), 1),
         ],
         condition: None,
         restrictions: vec![],
@@ -423,7 +423,7 @@ fn emits_creatures_become_tapped_draw_discard_put() {
                 your_hand: false,
                 who: None,
             },
-            Effect::put_n_counters("plan", ObjectRef::this(), 1),
+            Effect::put_n_counters("plan", ObjectRef::source(), 1),
         ],
         condition: None,
         restrictions: vec![],

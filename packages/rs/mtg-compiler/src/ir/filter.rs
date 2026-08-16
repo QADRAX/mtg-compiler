@@ -222,11 +222,6 @@ impl ObjectRef {
         Self::Source
     }
 
-    /// Ability source. Alias of [`Self::source`].
-    pub fn this() -> Self {
-        Self::Source
-    }
-
     /// CR 115 `target creature`.
     pub fn target_creature() -> Self {
         Self::Target {

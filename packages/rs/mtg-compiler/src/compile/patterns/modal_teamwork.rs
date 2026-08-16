@@ -140,7 +140,7 @@ fn trigger_when(lower: &str, raw: &str, card_name: &str) -> Option<TriggerPred> 
     }
     if header.contains("becomes tapped") {
         return Some(TriggerPred::whenever(Event::BecomesTapped {
-            who: EventSubject::this(),
+            who: EventSubject::source(),
             reason: None,
         }));
     }
@@ -188,7 +188,7 @@ fn named_etb_modal(header_lower: &str, header_orig: &str, card_name: &str) -> Op
         return None;
     }
     Some(TriggerPred::when(Event::Enters {
-        who: EventSubject::source_name(),
+        who: EventSubject::source(),
     }))
 }
 

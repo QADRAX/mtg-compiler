@@ -224,6 +224,54 @@
         "select": { "type": "string" },
         "upgrade": { "type": "object", "additionalProperties": true }
       }
+    },
+    "ObjectRef": {
+      "description": "CR 109/115 object reference. Allowed kinds: source, you, target, filter, same_as. Rejected: this, it, that, those, the, source_name.",
+      "type": "object",
+      "required": ["kind"],
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "source" } }
+        },
+        {
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "you" } }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["kind", "filter"],
+          "properties": {
+            "kind": { "const": "target" },
+            "filter": { "type": "object", "additionalProperties": true }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["kind", "filter"],
+          "properties": {
+            "kind": { "const": "filter" },
+            "filter": { "type": "object", "additionalProperties": true }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["kind", "role", "filter"],
+          "properties": {
+            "kind": { "const": "same_as" },
+            "role": {
+              "type": "string",
+              "enum": [
+                "event_subject",
+                "targeted_by_spell",
+                "exiled_by_effect",
+                "created_by_effect"
+              ]
+            },
+            "filter": { "type": "object", "additionalProperties": true }
+          }
+        }
+      ]
     }
   }
 }

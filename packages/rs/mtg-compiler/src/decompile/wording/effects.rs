@@ -238,7 +238,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         } => {
             let what_s = what
                 .emit_short()
-                .or_else(|| emit_object_ref_np(what))?;
+                .or_else(|| emit_object_ref(what, ctx))?;
             let mut s = format!("return {what_s} to the battlefield");
             if *tapped {
                 s.push_str(" tapped");
@@ -304,7 +304,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 ) = (when, effects.as_slice())
                 {
                     if id == "teamwork" {
-                        let w = emit_object_ref_np(what)?;
+                        let w = emit_object_ref(what, ctx)?;
                         return Some(format!(
                             "counter {w} unless its controller pays {mana} instead if this spell was cast using teamwork"
                         ));
@@ -466,7 +466,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 (ObjectRef::Source, crate::ir::Zone::Graveyard) => {
                     "this card".to_string()
                 }
-                _ => emit_object_ref_np(what)?,
+                _ => emit_object_ref(what, ctx)?,
             };
             match from {
                 crate::ir::Zone::Graveyard => {
@@ -479,7 +479,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             }
         }
         Effect::Copy { what } => {
-            let w = emit_copy_what(what)?;
+            let w = emit_copy_what(what, ctx)?;
             Some(format!("copy {w}"))
         }
         Effect::ChooseNewTargets { optional, for_what } => {
@@ -512,7 +512,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 Some(format!("tap {}", np_filter(filter)?))
             }
         }
-        Effect::Untap { what } => Some(format!("untap {}", emit_object_ref_np(what)?)),
+        Effect::Untap { what } => Some(format!("untap {}", emit_object_ref(what, ctx)?)),
         Effect::Fight { subject, filter } => {
             let filter = np_filter(filter)?;
             if filter.is_empty() {
@@ -566,18 +566,18 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             what,
             duration: Some(d),
         } if d.is_until_your_next_turn() => {
-            let w = emit_object_ref_np(what)?;
+            let w = emit_object_ref(what, ctx)?;
             Some(format!("until the end of your next turn, you may play {w}"))
         }
         Effect::MayPlay {
             what,
             duration: Some(d),
         } if d.is_until_end_of_turn() => {
-            let w = emit_object_ref_np(what)?;
+            let w = emit_object_ref(what, ctx)?;
             Some(format!("you may play {w} this turn"))
         }
         Effect::MayPlay { what, duration: None } => {
-            let w = emit_object_ref_np(what)?;
+            let w = emit_object_ref(what, ctx)?;
             Some(format!("you may play {w}"))
         }
         Effect::Look {
@@ -639,7 +639,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             what,
             unless_pays,
         } => {
-            let mut s = format!("counter {}", emit_object_ref_np(what)?);
+            let mut s = format!("counter {}", emit_object_ref(what, ctx)?);
             if let Some(m) = unless_pays {
                 s.push_str(&format!(" unless its controller pays {m}"));
             }
@@ -848,29 +848,12 @@ pub(crate) fn emit_effect_to(to: &EffectTo, ctx: &EmitCtx<'_>) -> Option<String>
         EffectTo::Ref {
             what: ObjectRef::Source,
         } => emit_object_ref(&ObjectRef::Source, ctx),
-        EffectTo::Ref { what } => emit_object_ref_np(what),
+        EffectTo::Ref { what } => emit_object_ref(what, ctx),
     }
 }
 
 fn np_filter(filter: &crate::ir::ObjectFilter) -> Option<String> {
     crate::np::emit(filter, crate::np::VerbNumber::Singular)
-}
-
-/// Emit an [`ObjectRef`] without source-context (for effect wording).
-fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
-    match r {
-        ObjectRef::Source => None, // Task 2: emit via WordingCtx
-        ObjectRef::You => Some("you".into()),
-        ObjectRef::Target { filter } => {
-            let mut f = filter.clone();
-            f.selection.targeted = true;
-            // Prefer structured NP; fall back to residual text.
-            np_filter(&f)
-        }
-        ObjectRef::Filter { filter } if filter.kind == crate::ir::ObjectKind::Source => None,
-        ObjectRef::Filter { filter } => np_filter(filter),
-        ObjectRef::SameAs { role, filter } => emit_same_as(*role, filter),
-    }
 }
 
 fn emit_same_as(role: crate::ir::DiscourseRole, filter: &crate::ir::ObjectFilter) -> Option<String> {
@@ -1128,7 +1111,7 @@ fn emit_becomes(
     ctx: &EmitCtx<'_>,
 ) -> Option<String> {
     let subj = match subject {
-        Some(s) => emit_copy_subject(s)?,
+        Some(s) => emit_copy_subject(s, ctx)?,
         None => "it".into(),
     };
     let leading_ueot = duration.is_some_and(|d| d.is_until_end_of_turn())
@@ -1251,9 +1234,9 @@ fn emit_becomes_copy(
     spec: &CopySpec,
     ctx: &EmitCtx<'_>,
 ) -> Option<String> {
-    let source = emit_copy_what(&spec.source)?;
+    let source = emit_copy_what(&spec.source, ctx)?;
     let subj = match subject {
-        Some(s) => emit_copy_subject(s)?,
+        Some(s) => emit_copy_subject(s, ctx)?,
         None => "it".into(),
     };
     let mut parts: Vec<String> = Vec::new();
@@ -1282,12 +1265,12 @@ fn emit_becomes_copy(
     Some(s)
 }
 
-fn emit_copy_subject(s: &ObjectRef) -> Option<String> {
-    emit_object_ref_np(s)
+fn emit_copy_subject(s: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String> {
+    emit_object_ref(s, ctx)
 }
 
-fn emit_copy_what(what: &ObjectRef) -> Option<String> {
-    emit_object_ref_np(what)
+fn emit_copy_what(what: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String> {
+    emit_object_ref(what, ctx)
 }
 
 fn emit_copy_except(ex: &CopyExcept) -> Option<String> {

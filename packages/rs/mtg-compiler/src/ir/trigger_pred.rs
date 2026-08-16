@@ -35,13 +35,8 @@ pub enum EventSubject {
 }
 
 impl EventSubject {
-    pub fn this() -> Self {
-        Self::Ref {
-            object: ObjectRef::Source,
-        }
-    }
-
-    pub fn source_name() -> Self {
+    /// Ability / effect source as event subject.
+    pub fn source() -> Self {
         Self::Ref {
             object: ObjectRef::Source,
         }
@@ -248,7 +243,7 @@ impl TriggerPred {
     /// Self ETB (`When this … enters`).
     pub fn etb_this() -> Self {
         Self::when(Event::Enters {
-            who: EventSubject::this(),
+            who: EventSubject::source(),
         })
     }
 

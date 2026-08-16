@@ -34,10 +34,10 @@ fn enters_or_attacks_composition() {
         event: EventExpr::Or {
             events: vec![
                 EventExpr::atom(Event::Enters {
-                    who: EventSubject::this(),
+                    who: EventSubject::source(),
                 }),
                 EventExpr::atom(Event::Attacks {
-                    who: EventSubject::this(),
+                    who: EventSubject::source(),
                     alone: false,
                     defending: None,
                 }),

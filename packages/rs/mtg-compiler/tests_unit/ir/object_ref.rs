@@ -89,7 +89,7 @@ fn event_subject_source_name_kind_is_rejected() {
 
 #[test]
 fn event_subject_source_ref_roundtrips() {
-    let s = EventSubject::this();
+    let s = EventSubject::source();
     let v = serde_json::to_value(&s).unwrap();
     assert_eq!(v["kind"], "ref");
     assert_eq!(v["object"]["kind"], "source");

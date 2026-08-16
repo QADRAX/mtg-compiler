@@ -535,7 +535,7 @@ fn named_trigger(chunk: &str) -> Option<TriggerPred> {
     }
     if chunk == "this creature dies" {
         return Some(TriggerPred::when(Event::Dies {
-            who: EventSubject::this(),
+            who: EventSubject::source(),
         }));
     }
 
@@ -711,7 +711,7 @@ fn self_named_trigger(chunk_lower: &str, chunk_orig: &str, card_name: &str) -> O
 }
 
 fn named_source_event(ev: &str) -> TriggerPred {
-    let who = EventSubject::source_name();
+    let who = EventSubject::source();
     match ev {
         "etb_named" => TriggerPred::when(Event::Enters { who }),
         "dies_named" => TriggerPred::when(Event::Dies { who }),
@@ -738,10 +738,10 @@ fn named_source_event(ev: &str) -> TriggerPred {
             event: EventExpr::Or {
                 events: vec![
                     EventExpr::atom(Event::Enters {
-                        who: EventSubject::source_name(),
+                        who: EventSubject::source(),
                     }),
                     EventExpr::atom(Event::Attacks {
-                        who: EventSubject::source_name(),
+                        who: EventSubject::source(),
                         alone: false,
                         defending: None,
                     }),
