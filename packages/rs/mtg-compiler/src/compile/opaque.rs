@@ -142,7 +142,9 @@ fn check_effect(e: &Effect, oracle_key: &str, path: &str, out: &mut Vec<Diagnost
                 out.push(Diagnostic::opaque_effect(oracle_key, path, "damage"));
             }
         }
-        Effect::IfYouDo { effects, .. } | Effect::IfCast { effects, .. } => {
+        Effect::Conditional { effects, .. }
+        | Effect::DelayedTrigger { effects, .. }
+        | Effect::IfCast { effects, .. } => {
             for (ei, child) in effects.iter().enumerate() {
                 check_effect(child, oracle_key, &format!("{path}.effects[{ei}]"), out);
             }

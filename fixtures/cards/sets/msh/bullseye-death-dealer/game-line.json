@@ -62,13 +62,51 @@
             },
             "effects": [
               {
-                "kind": "may_sacrifice_or_discard",
-                "sacrifice": "an artifact",
-                "discard": "a nonland card"
+                "kind": "may",
+                "action": {
+                  "kind": "or",
+                  "parts": [
+                    {
+                      "kind": "atom",
+                      "atom": {
+                        "kind": "sacrifice",
+                        "filter": {
+                          "characteristics": {
+                            "types": [
+                              "artifact"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "atom",
+                      "atom": {
+                        "kind": "discard",
+                        "filter": {
+                          "kind": "card",
+                          "characteristics": {
+                            "notTypes": [
+                              "land"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
               },
               {
-                "kind": "if_you_do",
-                "when": true,
+                "kind": "delayed_trigger",
+                "when": {
+                  "timing": "when",
+                  "event": {
+                    "kind": "atom",
+                    "event": {
+                      "kind": "you_did_preceding_may"
+                    }
+                  }
+                },
                 "effects": [
                   {
                     "kind": "damage",

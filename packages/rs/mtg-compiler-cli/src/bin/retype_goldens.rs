@@ -179,7 +179,9 @@ fn effects_have_unknown(effects: &[Effect]) -> bool {
     for e in effects {
         match e {
             Effect::Unknown => return true,
-            Effect::IfYouDo { effects, .. } | Effect::IfCast { effects, .. } => {
+            Effect::Conditional { effects, .. }
+            | Effect::DelayedTrigger { effects, .. }
+            | Effect::IfCast { effects, .. } => {
                 if effects_have_unknown(effects) {
                     return true;
                 }

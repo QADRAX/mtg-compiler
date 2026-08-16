@@ -309,21 +309,6 @@ pub enum Effect {
         when: TriggerPred,
         effects: Vec<Effect>,
     },
-    /// `you may sacrifice an artifact or discard a card`.
-    MaySacrificeOrDiscard {
-        sacrifice: String,
-        discard: String,
-    },
-    /// `you may pay {1}`.
-    MayPay {
-        cost: String,
-    },
-    /// `If you do, …` / `When you do, …` followed by typed payoffs.
-    IfYouDo {
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        when: bool,
-        effects: Vec<Effect>,
-    },
     /// `If this spell was cast …, [instead] …`
     IfCast {
         when: CastCondition,

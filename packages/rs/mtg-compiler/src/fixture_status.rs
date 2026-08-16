@@ -233,8 +233,6 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             Effect::ChooseNewTargets { .. }
             | Effect::SpellsCostLess { .. }
             | Effect::PutRestOnBottom { .. }
-            | Effect::MaySacrificeOrDiscard { .. }
-            | Effect::MayPay { .. }
             | Effect::OpponentsCantCast { .. }
             | Effect::EntersTapped
             | Effect::GainLife { .. }
@@ -256,7 +254,7 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                 }
                 walk_effects(effects, out);
             }
-            Effect::IfYouDo { effects, .. } | Effect::IfCast { effects, .. } => {
+            Effect::IfCast { effects, .. } => {
                 walk_effects(effects, out);
             }
             Effect::DelayedTrigger { when, effects } => {

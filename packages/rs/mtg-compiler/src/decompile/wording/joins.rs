@@ -45,8 +45,6 @@ pub(crate) fn join_triggered_effects(effects: &[Effect], ctx: &EmitCtx<'_>) -> O
 
 pub(crate) fn looks_like_may_then_you_do(fx: &[Effect]) -> bool {
     match fx {
-        [Effect::MaySacrificeOrDiscard { .. }, Effect::IfYouDo { .. }]
-        | [Effect::MayPay { .. }, Effect::IfYouDo { .. }] => true,
         [
             Effect::May { .. },
             Effect::Conditional {
@@ -66,10 +64,6 @@ pub(crate) fn looks_like_may_then_you_do(fx: &[Effect]) -> bool {
 
 pub(crate) fn join_may_then_you_do(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
     let (may, link, effects) = match fx {
-        [may @ (Effect::MaySacrificeOrDiscard { .. } | Effect::MayPay { .. }), Effect::IfYouDo {
-            when,
-            effects,
-        }] => (may, if *when { "When you do" } else { "If you do" }, effects),
         [
             may @ Effect::May { .. },
             Effect::Conditional {

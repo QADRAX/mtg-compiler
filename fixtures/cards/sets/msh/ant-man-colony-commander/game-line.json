@@ -62,12 +62,26 @@
             },
             "effects": [
               {
-                "kind": "may_pay",
-                "cost": "{1}"
+                "kind": "may",
+                "action": {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "mana",
+                    "cost": "{1}"
+                  }
+                }
               },
               {
-                "kind": "if_you_do",
-                "when": true,
+                "kind": "delayed_trigger",
+                "when": {
+                  "timing": "when",
+                  "event": {
+                    "kind": "atom",
+                    "event": {
+                      "kind": "you_did_preceding_may"
+                    }
+                  }
+                },
                 "effects": [
                   {
                     "kind": "put_counters",

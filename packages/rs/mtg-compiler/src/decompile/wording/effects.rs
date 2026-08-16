@@ -300,14 +300,6 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::DelayedTrigger { when, effects } => {
             super::trigger::emit_triggered(when, effects, ctx)
         }
-        Effect::MaySacrificeOrDiscard {
-            sacrifice,
-            discard,
-        } => Some(format!(
-            "you may sacrifice {sacrifice} or discard {discard}"
-        )),
-        Effect::MayPay { cost } => Some(format!("you may pay {cost}")),
-        Effect::IfYouDo { .. } => None, // joined with preceding may-* via join helpers
         Effect::GainControl { filter, duration } => Some(format!(
             "gain control of {} {}",
             np_filter(filter)?,

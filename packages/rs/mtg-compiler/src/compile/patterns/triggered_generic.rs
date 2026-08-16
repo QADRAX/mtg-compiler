@@ -922,7 +922,10 @@ fn apply_source_refs(effects: &mut [Effect]) {
             } if is_source_remap_ref(subj) => {
                 *subj = ObjectRef::Source;
             }
-            Effect::IfYouDo {
+            Effect::Conditional {
+                effects: nested, ..
+            }
+            | Effect::DelayedTrigger {
                 effects: nested, ..
             }
             | Effect::IfCast {

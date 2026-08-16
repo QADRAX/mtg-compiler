@@ -39,12 +39,43 @@
             "kind": "static_ability",
             "effects": [
               {
-                "kind": "may_sacrifice_or_discard",
-                "sacrifice": "an artifact",
-                "discard": "a card"
+                "kind": "may",
+                "action": {
+                  "kind": "or",
+                  "parts": [
+                    {
+                      "kind": "atom",
+                      "atom": {
+                        "kind": "sacrifice",
+                        "filter": {
+                          "characteristics": {
+                            "types": [
+                              "artifact"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "atom",
+                      "atom": {
+                        "kind": "discard",
+                        "filter": {
+                          "kind": "card"
+                        }
+                      }
+                    }
+                  ]
+                }
               },
               {
-                "kind": "if_you_do",
+                "kind": "conditional",
+                "condition": {
+                  "kind": "atom",
+                  "pred": {
+                    "kind": "did_preceding_may"
+                  }
+                },
                 "effects": [
                   {
                     "kind": "draw_cards",

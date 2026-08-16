@@ -548,7 +548,7 @@ fn trigger_bullseye_named_damage_dealer_round_trips() {
     let Ability::TriggeredAbility { effects, .. } = &parsed.abilities[0] else {
         panic!("expected triggered ability");
     };
-    let Effect::IfYouDo {
+    let Effect::DelayedTrigger {
         effects: nested, ..
     } = &effects[1]
     else {
