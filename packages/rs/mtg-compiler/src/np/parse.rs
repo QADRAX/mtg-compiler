@@ -550,10 +550,10 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
     // Proper names (Killmonger, Hercules) — not known types/subtypes.
     if !targeted
         && o.chars().next().is_some_and(|c| c.is_uppercase())
+        && singular_card_type_head(s).is_none()
         && !matches!(
             s,
-            "creatures"
-                | "hero"
+            "hero"
                 | "heroes"
                 | "villain"
                 | "villains"
@@ -566,25 +566,15 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
                 | "robots"
                 | "gamma"
         )
-        && !is_card_type(s)
     {
         return None;
     }
 
-    let was_plural = matches!(
-        s,
-        "creatures"
-            | "artifacts"
-            | "enchantments"
-            | "lands"
-            | "permanents"
-            | "vehicles"
-            | "heroes"
-            | "villains"
-            | "soldiers"
-            | "aliens"
-            | "robots"
-    );
+    let was_plural = !targeted
+        && (matches!(
+            s,
+            "heroes" | "villains" | "soldiers" | "aliens" | "robots"
+        ) || (s.ends_with('s') && singular_card_type_head(s).is_some()));
 
     let (canon, printed) = normalize_head(s, o)?;
     if is_card_type(&canon) {
@@ -752,6 +742,22 @@ fn is_card_type(s: &str) -> bool {
             | "instant"
             | "sorcery"
     )
+}
+
+fn singular_card_type_head(lower: &str) -> Option<&'static str> {
+    match lower {
+        "creature" | "creatures" => Some("creature"),
+        "artifact" | "artifacts" => Some("artifact"),
+        "enchantment" | "enchantments" => Some("enchantment"),
+        "land" | "lands" => Some("land"),
+        "permanent" | "permanents" => Some("permanent"),
+        "vehicle" | "vehicles" => Some("vehicle"),
+        "planeswalker" | "planeswalkers" => Some("planeswalker"),
+        "battle" | "battles" => Some("battle"),
+        "instant" | "instants" => Some("instant"),
+        "sorcery" | "sorceries" => Some("sorcery"),
+        _ => None,
+    }
 }
 
 fn parse_counter_with_tail(withs: &str) -> Option<crate::ir::CounterMatch> {
@@ -1084,5 +1090,32 @@ mod tests {
     #[test]
     fn parse_rejects_double_and_keyword_conjunct() {
         assert!(try_parse("creatures with flying and and trample").is_none());
+    }
+
+    #[test]
+    fn parse_artifacts_you_control_sentence_initial() {
+        let f = try_parse("Artifacts you control").expect("parse");
+        assert_eq!(f.characteristics.types, vec!["artifact"]);
+        assert_eq!(f.context.controller, Some(ControllerRef::You));
+        assert!(f.context.bare_plural);
+    }
+
+    #[test]
+    fn parse_enchantments_you_control_sentence_initial() {
+        let f = try_parse("Enchantments you control").expect("parse");
+        assert_eq!(f.characteristics.types, vec!["enchantment"]);
+        assert!(f.context.bare_plural);
+    }
+
+    #[test]
+    fn parse_creatures_you_control_still_works() {
+        let f = try_parse("Creatures you control").expect("parse");
+        assert_eq!(f.characteristics.types, vec!["creature"]);
+        assert!(f.context.bare_plural);
+    }
+
+    #[test]
+    fn parse_proper_name_still_rejected() {
+        assert!(try_parse("Killmonger").is_none());
     }
 }
