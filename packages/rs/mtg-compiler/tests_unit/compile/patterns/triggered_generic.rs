@@ -478,6 +478,11 @@ fn trigger_bullseye_named_damage_dealer_round_trips() {
     card.name = "Bullseye, Death Dealer".into();
     let text = "When Bullseye enters, you may sacrifice an artifact or discard a nonland card. When you do, Bullseye deals 2 damage to any target.";
     assert_round_trip(&card, text);
+    // Activated sibling must keep named dealer (not emit "It deals…").
+    assert_full_round_trip(
+        &card,
+        "When Bullseye enters, you may sacrifice an artifact or discard a nonland card. When you do, Bullseye deals 2 damage to any target.\n{3}, {T}, Sacrifice an artifact or discard a nonland card: Bullseye deals 2 damage to any target.",
+    );
 
     let pctx = PatternCtx { card: &card };
     let parsed = try_parse(text, text, &pctx).expect("trigger should parse");

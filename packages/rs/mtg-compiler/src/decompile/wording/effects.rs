@@ -727,10 +727,19 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
 
 fn emit_damage_dealer(dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>) -> Option<String> {
     if let Some(d) = dealer {
+        // Explicit anaphora must stay "it" / "this …".
+        if matches!(d, ObjectRef::It) {
+            return Some("it".into());
+        }
+        if matches!(d, ObjectRef::This) {
+            return emit_object_ref(d, ctx);
+        }
+        // Named dealers often parse as empty filter or ObjectKind::Source
+        // (e.g. activated "Bullseye deals…"). Prefer printed short name.
         if matches!(
             d,
             ObjectRef::Filter { filter }
-                if filter.kind == crate::ir::ObjectKind::Source
+                if filter.kind == crate::ir::ObjectKind::Source || filter.is_empty_match()
         ) {
             return short_source_name(ctx);
         }
@@ -741,6 +750,7 @@ fn emit_damage_dealer(dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>) -> Option<S
             return Some(name);
         }
     }
+    // Parse maps oracle "it deals…" to dealer=None — keep anaphoric emit.
     if ctx
         .source_types
         .iter()
@@ -748,8 +758,7 @@ fn emit_damage_dealer(dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>) -> Option<S
     {
         return Some("it".into());
     }
-    ctx.source_name
-        .map(|n| n.split(',').next().unwrap_or(n).trim().to_string())
+    short_source_name(ctx)
 }
 
 pub(crate) fn emit_damage_recipients(
