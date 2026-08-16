@@ -1,10 +1,11 @@
+use super::effects::{emit_add_mana, emit_effect, emit_object_ref};
 use super::*;
 use crate::ir::{
     ActionCombo, AsPermanent, CharacteristicKey, CondPred, Condition, CostAtom, CostCombo, Count,
     DiscourseRole, EffectTo, Event, EventSubject, GrammaticalGender, ObjectFilter, ObjectKind,
-    ObjectMatch, ObjectRef, ObjectState, PumpAxis, Quantity, Span, TriggerPred, Zone, XDef,
+    ObjectMatch, ObjectRef, ObjectState, PumpAxis, Quantity, Span, SpendRestriction, TriggerPred,
+    XDef, Zone,
 };
-use super::effects::{emit_effect, emit_object_ref};
 
 fn alien_effects() -> Vec<Effect> {
     let bp = AsPermanent::token(
@@ -122,6 +123,94 @@ fn emits_tap_add_white() {
     };
     let ctx = EmitCtx::default();
     assert_eq!(emit_ability(&a, &ctx).as_deref(), Some("{T}: Add {W}."));
+}
+
+#[test]
+fn emit_avengers_tower_spend() {
+    let hero_spell = ObjectFilter {
+        kind: ObjectKind::Spell,
+        characteristics: crate::ir::Characteristics {
+            subtypes: vec!["Hero".into()],
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let hero_source = ObjectFilter {
+        kind: ObjectKind::Source,
+        characteristics: crate::ir::Characteristics {
+            subtypes: vec!["Hero".into()],
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let restriction = SpendRestriction::Or(vec![
+        SpendRestriction::CastSpell { filter: hero_spell },
+        SpendRestriction::ActivateAbility {
+            source_filter: hero_source,
+            keyword: None,
+        },
+    ]);
+
+    assert_eq!(
+        emit_add_mana("any", Some(&restriction), None).as_deref(),
+        Some(
+            "Add one mana of any color. Spend this mana only to cast a Hero spell or to activate an ability of a Hero source"
+        )
+    );
+}
+
+#[test]
+fn emit_ronin_spend() {
+    let equipment_spell = ObjectFilter {
+        kind: ObjectKind::Spell,
+        characteristics: crate::ir::Characteristics {
+            subtypes: vec!["Equipment".into()],
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let restriction = SpendRestriction::Or(vec![
+        SpendRestriction::CastSpell {
+            filter: equipment_spell,
+        },
+        SpendRestriction::ActivateAbility {
+            source_filter: ObjectFilter::default(),
+            keyword: Some("equip".into()),
+        },
+    ]);
+
+    assert_eq!(
+        emit_add_mana("2 any_one", Some(&restriction), None).as_deref(),
+        Some(
+            "Add two mana of any one color. Spend this mana only to cast Equipment spells or activate equip abilities"
+        )
+    );
+}
+
+#[test]
+fn emit_hydraulic_cant() {
+    let restriction = SpendRestriction::CastSpell {
+        filter: ObjectFilter {
+            kind: ObjectKind::Spell,
+            characteristics: crate::ir::Characteristics {
+                not_types: vec!["artifact".into()],
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    };
+
+    assert_eq!(
+        emit_add_mana("{U}", None, Some(&restriction)).as_deref(),
+        Some("Add {U}. This mana can't be spent to cast a nonartifact spell")
+    );
+}
+
+#[test]
+fn emit_unknown_spend_is_none() {
+    let restriction = SpendRestriction::Unknown("cast a weird thing".into());
+
+    assert!(emit_add_mana("any", Some(&restriction), None).is_none());
 }
 
 #[test]

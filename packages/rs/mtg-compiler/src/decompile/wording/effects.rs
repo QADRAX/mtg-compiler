@@ -2,7 +2,8 @@
 
 use crate::ir::{
     Ability, AsPermanent, CharacteristicKey, CopyExcept, CopySpec, Count, Duration, Effect,
-    EffectTo, ObjectFilter, ObjectRef, PumpAxis, Quantity, Restriction, Target, TypeChange, XDef,
+    EffectTo, ObjectFilter, ObjectRef, PumpAxis, Quantity, Restriction, SpendRestriction, Target,
+    TypeChange, XDef,
 };
 
 use super::costs::emit_action_combo;
@@ -963,12 +964,9 @@ fn emit_anaphor_tip_plural(filter: &crate::ir::ObjectFilter) -> Option<String> {
 
 pub(crate) fn emit_add_mana(
     mana: &str,
-    spend_only: Option<&crate::ir::SpendRestriction>,
-    cant_spend_to: Option<&crate::ir::SpendRestriction>,
+    spend_only: Option<&SpendRestriction>,
+    cant_spend_to: Option<&SpendRestriction>,
 ) -> Option<String> {
-    if spend_only.is_some() || cant_spend_to.is_some() {
-        return None;
-    }
     // Reject mana blobs that still embed activation timing / leftover sentence text.
     if mana.contains("Activate") || mana.contains(". ") || mana.contains('\n') {
         return None;
@@ -1009,9 +1007,82 @@ pub(crate) fn emit_add_mana(
     } else {
         return None;
     };
-    Some(core)
+    match (spend_only, cant_spend_to) {
+        (Some(restriction), None) => Some(format!(
+            "{core}. Spend this mana only to {}",
+            emit_spend_restriction(restriction)?
+        )),
+        (None, Some(restriction)) => Some(format!(
+            "{core}. This mana can't be spent to {}",
+            emit_spend_restriction(restriction)?
+        )),
+        (None, None) => Some(core),
+        (Some(_), Some(_)) => None,
+    }
 }
 
+pub(crate) fn emit_spend_restriction(restriction: &SpendRestriction) -> Option<String> {
+    match restriction {
+        SpendRestriction::Unknown(_) => None,
+        SpendRestriction::Or(parts) => {
+            let mut emitted = Vec::with_capacity(parts.len());
+            for (index, part) in parts.iter().enumerate() {
+                let arm = emit_spend_arm(part)?;
+                if index > 0
+                    && matches!(
+                        part,
+                        SpendRestriction::ActivateAbility { keyword: None, .. }
+                    )
+                    && arm.starts_with("activate an ability")
+                {
+                    emitted.push(format!("to {arm}"));
+                } else {
+                    emitted.push(arm);
+                }
+            }
+            (!emitted.is_empty()).then(|| emitted.join(" or "))
+        }
+        other => emit_spend_arm(other),
+    }
+}
+
+fn emit_spend_arm(restriction: &SpendRestriction) -> Option<String> {
+    match restriction {
+        SpendRestriction::CastSpell { filter }
+            if filter.characteristics.not_types.as_slice() == ["artifact"] =>
+        {
+            Some("cast a nonartifact spell".into())
+        }
+        SpendRestriction::CastSpell { filter }
+            if filter.characteristics.subtypes.as_slice() == ["Equipment"] =>
+        {
+            Some("cast Equipment spells".into())
+        }
+        SpendRestriction::CastSpell { filter } => Some(format!("cast {}", np_filter(filter)?)),
+        SpendRestriction::ActivateAbility {
+            keyword: Some(keyword),
+            ..
+        } if keyword == "equip" => Some("activate equip abilities".into()),
+        SpendRestriction::ActivateAbility {
+            source_filter,
+            keyword: None,
+        } if source_filter.characteristics.types.as_slice() == ["creature"] => {
+            Some("activate abilities of creature sources".into())
+        }
+        SpendRestriction::ActivateAbility {
+            source_filter,
+            keyword: None,
+        } => Some(format!(
+            "activate an ability of {} source",
+            np_filter(source_filter)?
+        )),
+        SpendRestriction::ActivateAbility {
+            keyword: Some(_), ..
+        }
+        | SpendRestriction::Or(_)
+        | SpendRestriction::Unknown(_) => None,
+    }
+}
 
 pub(crate) fn emit_for_each_objects(f: &ObjectFilter) -> Option<String> {
     let ch = &f.characteristics;
