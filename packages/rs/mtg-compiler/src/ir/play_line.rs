@@ -6,7 +6,20 @@ use crate::ir::ability::Ability;
 use crate::ir::costs::Costs;
 use crate::ir::kinds::Speed;
 use crate::ir::object::{AsPermanent, AsSpell, ObjectState};
+use crate::ir::resolution::ResolutionKind;
 use crate::ir::serde_util::option_null;
+
+fn resolution_uses_stack(resolution: &ResolutionKind) -> bool {
+    matches!(resolution, ResolutionKind::UsesStack)
+}
+
+fn special_action() -> ResolutionKind {
+    ResolutionKind::SpecialAction
+}
+
+fn resolution_special_action(resolution: &ResolutionKind) -> bool {
+    matches!(resolution, ResolutionKind::SpecialAction)
+}
 
 /// One legal way to put this card into the game (CR 601 / 305).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -18,6 +31,8 @@ pub enum PlayLine {
         costs: Costs,
         speed: Speed,
         from: String,
+        #[serde(default, skip_serializing_if = "resolution_uses_stack")]
+        resolution: ResolutionKind,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         face_index: Option<usize>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -28,6 +43,11 @@ pub enum PlayLine {
     PlayLand {
         from: String,
         costs: Costs,
+        #[serde(
+            default = "special_action",
+            skip_serializing_if = "resolution_special_action"
+        )]
+        resolution: ResolutionKind,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         face_index: Option<usize>,
         as_permanent: AsPermanent,
@@ -48,6 +68,7 @@ impl PlayLine {
             costs,
             speed,
             from: "hand".into(),
+            resolution: ResolutionKind::UsesStack,
             face_index,
             as_permanent: Some(as_permanent),
             as_spell: None,
@@ -67,6 +88,7 @@ impl PlayLine {
             costs,
             speed,
             from: "hand".into(),
+            resolution: ResolutionKind::UsesStack,
             face_index,
             as_permanent: None,
             as_spell: Some(as_spell),
@@ -78,6 +100,7 @@ impl PlayLine {
         Self::PlayLand {
             from: "hand".into(),
             costs,
+            resolution: ResolutionKind::SpecialAction,
             face_index,
             as_permanent,
         }
@@ -130,3 +153,7 @@ impl PlayLine {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests_unit/ir/resolution.rs"]
+mod tests;
