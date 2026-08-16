@@ -61,6 +61,22 @@ Previously missing from the smell list; required before claiming 1.0 is rules-co
 | X3 | 603.7 | Delayed triggers | `triggered` + delayed/next-instant framing | **D** |
 | X4 | 615 | Prevention effects | Typed prevention nodes (no English `when`) | **E** |
 | X5 | 614.12 | “As … enters” replacements | Replacement with choice slots; ≠ ETB trigger | **D** (with C6) |
+| X6 | 116 / 305 / 602 / 605 | Stack participation | First-class `ResolutionKind` (not only a `mana` flag) | **D** or **E** |
+
+### X6 — ResolutionKind (uses stack?)
+
+CR distinguishes *how* something resolves, independent of English and often independent of “is this an activated ability?”:
+
+| ResolutionKind | Uses stack? | Examples (CR) |
+|----------------|-------------|-----------------|
+| `UsesStack` | Yes | Cast spell (601); most activated (602); most triggered (603) |
+| `ManaAbility` | No | Activated/triggered mana abilities (605 / 113.4) |
+| `SpecialAction` | No | Play a land (116 / 305); other special actions |
+| `StaticContinuous` | N/A | Static abilities (113.3d); continuous/replacement live as rules objects, not stack items |
+
+**IR direction:** tag abilities and play lines with `ResolutionKind` (or equivalent). An activated ability that is a mana ability is still `ActivatedAbility` + `ManaAbility` resolution — do not collapse it into a different ability kind. `PlayLine::play_land` → `SpecialAction`.
+
+Derive/validate from CR criteria where possible (605 tests for mana abilities); do not infer solely from “adds mana” wording without the full 605 checks.
 
 ## Smell inventory (complete)
 
@@ -97,6 +113,7 @@ Previously missing from the smell list; required before claiming 1.0 is rules-co
 | X3 | No delayed-trigger frame | Delayed `TriggerPred` / next-instant (603.7) |
 | X4 | Prevention under-modeled | Typed prevention (615) |
 | X5 | “As enters” vs ETB trigger conflation risk | Replacement choice slots (614.12) |
+| X6 | Stack vs no-stack only via ad-hoc `mana` flags | `ResolutionKind`: UsesStack / ManaAbility / SpecialAction / StaticContinuous |
 
 ### Medium — free-string domain vocabulary (close for 1.0)
 
@@ -127,8 +144,8 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 | **A** | 0.4 → **0.5.0** | Source-only ability source; delete `This` / `SourceName`; emit style cascade | C1, H5 (as touched) |
 | **B** | 0.5 → **0.6.0** | Cost IR: atoms + `All` / `Or`; kill `extra`; keep 118.8 / 118.9 / payment-methods distinct; Cost vs Action shared atoms | C2, parts of C4/C7/M5/M6 |
 | **C** | 0.6 → **0.7.0** | `May` + reflexive **When you do** / conditional **If you do**; delete `MaySacrificeOrDiscard`, string `MayPay` | C3, C4, H1 |
-| **D** | 0.7 → **0.8.0** | Typed replacements (incl. 614.12); delayed triggers (603.7); typed `UseLine`; typed modal choose; migrate legacy `"when":"enters"`; `functionsIn` if not deferred to E | C6, C7, C8, H2, X3, X5, (X1) |
-| **E** | 0.8 → **0.9.0** | Mana spend restrictions; CopySpec nested abilities; KeywordAction reduction; Continuous cleanup; empty-filter sources; prevention (615); link groups (607); remaining X1 | C5, H3, H4, H5, H6, X2, X4, (X1) |
+| **D** | 0.7 → **0.8.0** | Typed replacements (incl. 614.12); delayed triggers (603.7); typed `UseLine`; typed modal choose; migrate legacy `"when":"enters"`; `functionsIn` if not deferred to E; start `ResolutionKind` on play lines (land = SpecialAction) | C6, C7, C8, H2, X3, X5, (X1), (X6) |
+| **E** | 0.8 → **0.9.0** | Mana spend restrictions; CopySpec nested abilities; KeywordAction reduction; Continuous cleanup; empty-filter sources; prevention (615); link groups (607); remaining X1; finish `ResolutionKind` on abilities (605 mana vs UsesStack) | C5, H3, H4, H5, H6, X2, X4, (X1), X6 |
 | **F** | 0.9 → **0.9.x / 1.0.0-rc** | Domain taxonomy: mana AST, counter/keyword/type enums or registry IDs; payment/additional/reduction fully typed; ability-word policy | M1–M7 |
 | **G** | **1.0.0** | Hard gate: no English-bearing fields; `Unknown` has no text; schema + corpus audit; CR checklist (C/H/X/M/L = closed or Explicit Unknown gap) | L1–L3 + residual |
 
@@ -192,7 +209,7 @@ After A–C (minimum) and fully by 1.0:
 3. Authoring test: construct Bullseye-class cards from typed nodes only
 4. MSH closedOk baseline maintained or explicitly ratcheted with emit fixes (never by reintroducing English into IR)
 5. `Unknown` nodes carry no oracle text payload
-6. CR checklist: every C/H/X item closed or documented as Explicit Unknown gap; M items registry-backed; match-engine chapters remain out of IR by policy
+6. CR checklist: every C/H/X item (including **X6 ResolutionKind**) closed or documented as Explicit Unknown gap; M items registry-backed; match-engine chapters remain out of IR by policy
 
 ## Implementation order
 
