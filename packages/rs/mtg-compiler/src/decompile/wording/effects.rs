@@ -2,8 +2,8 @@
 
 use crate::ir::{
     Ability, AsPermanent, CharacteristicKey, CopyExcept, CopySpec, Count, Duration, Effect,
-    EffectTo, ObjectFilter, ObjectRef, PumpAxis, Quantity, Restriction, SpendRestriction, Target,
-    TypeChange, XDef,
+    EffectTo, ObjectFilter, ObjectKind, ObjectRef, PumpAxis, Quantity, Restriction,
+    SpendRestriction, Target, TypeChange, XDef,
 };
 
 use super::costs::emit_action_combo;
@@ -1049,39 +1049,109 @@ pub(crate) fn emit_spend_restriction(restriction: &SpendRestriction) -> Option<S
 fn emit_spend_arm(restriction: &SpendRestriction) -> Option<String> {
     match restriction {
         SpendRestriction::CastSpell { filter }
-            if filter.characteristics.not_types.as_slice() == ["artifact"] =>
+            if is_canonical_spend_filter(filter, ObjectKind::Spell, &[], &["artifact"], &[]) =>
         {
             Some("cast a nonartifact spell".into())
         }
         SpendRestriction::CastSpell { filter }
-            if filter.characteristics.subtypes.as_slice() == ["Equipment"] =>
+            if is_canonical_spend_filter(filter, ObjectKind::Spell, &["artifact"], &[], &[]) =>
+        {
+            Some("cast an artifact spell".into())
+        }
+        SpendRestriction::CastSpell { filter }
+            if is_canonical_spend_filter(filter, ObjectKind::Spell, &[], &[], &["Equipment"]) =>
         {
             Some("cast Equipment spells".into())
         }
-        SpendRestriction::CastSpell { filter } => Some(format!("cast {}", np_filter(filter)?)),
+        SpendRestriction::CastSpell { filter }
+            if is_canonical_spend_filter(filter, ObjectKind::Spell, &[], &[], &["Hero"]) =>
+        {
+            Some("cast a Hero spell".into())
+        }
+        SpendRestriction::CastSpell { filter }
+            if is_canonical_spend_filter(filter, ObjectKind::Spell, &[], &[], &["Villain"]) =>
+        {
+            Some("cast a Villain spell".into())
+        }
         SpendRestriction::ActivateAbility {
+            source_filter,
             keyword: Some(keyword),
-            ..
-        } if keyword == "equip" => Some("activate equip abilities".into()),
+        } if keyword == "equip" && source_filter.is_empty_match() => {
+            Some("activate equip abilities".into())
+        }
         SpendRestriction::ActivateAbility {
             source_filter,
             keyword: None,
-        } if source_filter.characteristics.types.as_slice() == ["creature"] => {
+        } if is_canonical_spend_filter(
+            source_filter,
+            ObjectKind::Source,
+            &["creature"],
+            &[],
+            &[],
+        ) =>
+        {
             Some("activate abilities of creature sources".into())
         }
         SpendRestriction::ActivateAbility {
             source_filter,
             keyword: None,
-        } => Some(format!(
-            "activate an ability of {} source",
-            np_filter(source_filter)?
-        )),
-        SpendRestriction::ActivateAbility {
-            keyword: Some(_), ..
+        } if is_canonical_spend_filter(source_filter, ObjectKind::Source, &[], &[], &["Hero"]) => {
+            Some("activate an ability of a Hero source".into())
         }
+        SpendRestriction::ActivateAbility {
+            source_filter,
+            keyword: None,
+        } if is_canonical_spend_filter(
+            source_filter,
+            ObjectKind::Source,
+            &[],
+            &[],
+            &["Villain"],
+        ) =>
+        {
+            Some("activate an ability of a Villain source".into())
+        }
+        SpendRestriction::CastSpell { .. }
+        | SpendRestriction::ActivateAbility { .. }
         | SpendRestriction::Or(_)
         | SpendRestriction::Unknown(_) => None,
     }
+}
+
+fn is_canonical_spend_filter(
+    filter: &ObjectFilter,
+    kind: ObjectKind,
+    types: &[&str],
+    not_types: &[&str],
+    subtypes: &[&str],
+) -> bool {
+    let characteristics = &filter.characteristics;
+    filter.kind == kind
+        && filter.zone.is_none()
+        && characteristics
+            .types
+            .iter()
+            .map(String::as_str)
+            .eq(types.iter().copied())
+        && characteristics
+            .not_types
+            .iter()
+            .map(String::as_str)
+            .eq(not_types.iter().copied())
+        && characteristics
+            .subtypes
+            .iter()
+            .map(String::as_str)
+            .eq(subtypes.iter().copied())
+        && characteristics.not_subtypes.is_empty()
+        && characteristics.supertypes.is_empty()
+        && characteristics.keywords.is_empty()
+        && characteristics.mana_value.is_none()
+        && characteristics.power.is_none()
+        && characteristics.toughness.is_none()
+        && filter.context.is_empty()
+        && filter.selection.is_empty()
+        && filter.any_of.is_none()
 }
 
 pub(crate) fn emit_for_each_objects(f: &ObjectFilter) -> Option<String> {

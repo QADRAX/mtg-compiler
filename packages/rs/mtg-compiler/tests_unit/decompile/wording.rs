@@ -214,6 +214,118 @@ fn emit_unknown_spend_is_none() {
 }
 
 #[test]
+fn emit_spend_cast_spell_with_extra_constraints_is_none() {
+    let mut filters = vec![
+        ObjectFilter {
+            kind: ObjectKind::Spell,
+            characteristics: crate::ir::Characteristics {
+                subtypes: vec!["Hero".into()],
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+        ObjectFilter {
+            kind: ObjectKind::Spell,
+            characteristics: crate::ir::Characteristics {
+                not_types: vec!["artifact".into()],
+                subtypes: vec!["Hero".into()],
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+        ObjectFilter {
+            kind: ObjectKind::Spell,
+            characteristics: crate::ir::Characteristics {
+                subtypes: vec!["Equipment".into()],
+                ..Default::default()
+            },
+            context: crate::ir::MatchContext {
+                controller: Some(crate::ir::ControllerRef::You),
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    ];
+    filters.push(ObjectFilter {
+        kind: ObjectKind::Spell,
+        characteristics: crate::ir::Characteristics {
+            types: vec!["artifact".into()],
+            ..Default::default()
+        },
+        selection: crate::ir::Selection {
+            targeted: true,
+            ..Default::default()
+        },
+        ..Default::default()
+    });
+
+    for filter in filters {
+        let restriction = SpendRestriction::CastSpell { filter };
+        assert!(emit_add_mana("any", Some(&restriction), None).is_none());
+    }
+}
+
+#[test]
+fn emit_spend_activate_with_extra_constraints_is_none() {
+    let restrictions = [
+        SpendRestriction::ActivateAbility {
+            source_filter: ObjectFilter {
+                kind: ObjectKind::Source,
+                characteristics: crate::ir::Characteristics {
+                    types: vec!["creature".into()],
+                    subtypes: vec!["Hero".into()],
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+            keyword: None,
+        },
+        SpendRestriction::ActivateAbility {
+            source_filter: ObjectFilter {
+                kind: ObjectKind::Source,
+                characteristics: crate::ir::Characteristics {
+                    subtypes: vec!["Hero".into()],
+                    not_types: vec!["artifact".into()],
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+            keyword: None,
+        },
+        SpendRestriction::ActivateAbility {
+            source_filter: ObjectFilter {
+                kind: ObjectKind::Source,
+                characteristics: crate::ir::Characteristics {
+                    subtypes: vec!["Villain".into()],
+                    ..Default::default()
+                },
+                any_of: Some(vec![ObjectFilter::default()]),
+                ..Default::default()
+            },
+            keyword: None,
+        },
+    ];
+
+    for restriction in restrictions {
+        assert!(emit_add_mana("any", Some(&restriction), None).is_none());
+    }
+}
+
+#[test]
+fn emit_spend_equip_with_source_filter_is_none() {
+    let restriction = SpendRestriction::ActivateAbility {
+        source_filter: ObjectFilter {
+            kind: ObjectKind::Source,
+            ..Default::default()
+        },
+        keyword: Some("equip".into()),
+    };
+
+    assert!(emit_add_mana("any", Some(&restriction), None).is_none());
+}
+
+#[test]
 fn emits_named_etb_draw() {
     let a = Ability::TriggeredAbility {
         name: Some("Avian Telepathy".into()),

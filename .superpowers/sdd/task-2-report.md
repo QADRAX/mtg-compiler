@@ -1,3 +1,42 @@
+# Task 2 Report: Emit SpendRestriction
+
+## Status
+
+IMPLEMENTED — focused tests pass; full library suite is blocked by the pending Wave E fixture migration.
+
+## Commit
+
+- `bd1f788 feat(emit): reconstruct SpendRestriction English`
+
+## Results
+
+- Added honest English emission for `SpendRestriction::CastSpell`, `ActivateAbility`, and `Or`.
+- Preserved corpus wording for Avengers Tower, Ronin, Hydraulic Helper, and creature-source activation restrictions.
+- `Unknown`, unsupported activation keywords, empty `Or`, and simultaneous `spendOnly`/`cantSpendTo` return `None`.
+- Integrated emitted restrictions into `emit_add_mana` for both “Spend this mana only to …” and “This mana can't be spent to …”.
+
+## TDD
+
+### RED
+
+- Added the four brief-required tests before production changes.
+- `emit_avengers_tower_spend` failed as expected: actual `None`, expected reconstructed restriction English.
+
+### GREEN
+
+- Implemented `emit_spend_restriction`, the arm emitter, and `emit_add_mana` integration.
+- Fresh focused run: Avengers Tower, Ronin, Hydraulic Helper, and unknown-restriction tests all passed.
+
+## Tests
+
+- Focused emit tests: 4 passed, 0 failed.
+- Full library suite: 332 passed, 1 failed.
+- IDE diagnostics on both edited files: no errors.
+
+## Concerns
+
+- `golden_harnesses_compile_equal_game_line` still expects Avengers Tower's old string `spendOnly`, while Task 1 now compiles the typed object. Updating/promoting Wave E fixture goldens is outside Task 2.
+- Workspace-wide `cargo fmt --check` is not clean because the branch contains broad pre-existing formatting drift; Task 2's newly added sections were aligned with rustfmt output.
 # Task 2 Report — IR + peels/emit: typed `UseLine`
 
 ## Status
@@ -45,3 +84,23 @@ DONE_WITH_CONCERNS
 - Full library suite — 317 passed, 1 failed. The sole failure remains the pre-existing stale `decoy-ploy` ModalChoose golden assigned to Task 5.
 - IDE lint check on changed Rust files — no errors.
 - No IR version bump, fixture/schema promotion, `at_next_end_step`, or `ResolutionKind` changes.
+
+## Important review fix: honest SpendRestriction emission
+
+- Tightened `emit_spend_arm` to emit only the six canonical corpus filter shapes: artifact, nonartifact, Hero, Villain, Equipment, and creature-source restrictions.
+- All canonical shapes now require the exact object kind and characteristic fields, with no zone, context, selection, `anyOf`, or other characteristic constraints.
+- Equip emission now additionally requires the default empty `source_filter`; constrained equip sources return `None`.
+- Removed generic `np_filter` fallback emission for typed spend restrictions so unsupported or enriched filters cannot silently lose constraints.
+- Added negative coverage for extra types, subtypes, `notTypes`, context, selection, `anyOf`, and non-empty equip source filters.
+
+### Review-fix TDD evidence
+
+- RED: `cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml emit_spend_ -- --nocapture` — 3 failed as expected before the fix.
+- GREEN: the same command — 3 passed after canonical-shape matching was added.
+
+### Review-fix verification
+
+- Focused Task 2 emit tests (the four original tests plus three new negative tests, run individually in a PowerShell loop) — 7 passed, 0 failed.
+- `cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml spend -- --nocapture` — 14 passed, 0 failed.
+- IDE diagnostics on both edited Rust files — no errors.
+- `rustfmt --check` remains blocked by broad pre-existing formatting drift in both files; the review-fix sections themselves follow rustfmt layout.
