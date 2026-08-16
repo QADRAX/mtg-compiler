@@ -3,7 +3,8 @@
 use crate::compile::ability_word::split_mode_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{
-    Ability, AdditionalCost, CostPatch, Event, EventSubject, Instant, Mode, Modal, TriggerPred,
+    Ability, AdditionalCost, ChooseCount, ChooseGate, CostPatch, Event, EventSubject, Instant,
+    Modal, ModalChoose, Mode, TriggerPred,
 };
 
 /// Parses `Teamwork N` into a cost patch (not an ability).
@@ -89,21 +90,36 @@ fn has_choose(lower: &str) -> bool {
         || lower.contains("choose that many")
 }
 
-fn choose_kind(lower: &str) -> String {
-    if lower.contains("using teamwork") {
-        "one_or_both_if_teamwork".into()
-    } else if lower.contains("that hasn't been chosen") {
-        "one_not_chosen_this_turn".into()
+fn choose_kind(lower: &str) -> ModalChoose {
+    if lower.contains("teamwork") && lower.contains("choose both") {
+        ModalChoose::one_or_both_if_teamwork()
     } else if lower.contains("choose one or both") {
-        "one_or_both".into()
+        ModalChoose {
+            count: ChooseCount::OneOrBoth,
+            gate: None,
+        }
     } else if lower.contains("choose up to that many") {
-        "up_to_that_many".into()
+        ModalChoose {
+            count: ChooseCount::UpToThatMany,
+            gate: None,
+        }
     } else if lower.contains("choose up to x") {
-        "up_to_x".into()
+        ModalChoose {
+            count: ChooseCount::UpToX,
+            gate: None,
+        }
+    } else if lower.contains("hasn't been chosen") || lower.contains("not been chosen") {
+        ModalChoose {
+            count: ChooseCount::One,
+            gate: Some(ChooseGate::NotChosenThisTurn),
+        }
     } else if lower.contains("choose two") {
-        "two".into()
+        ModalChoose {
+            count: ChooseCount::Two,
+            gate: None,
+        }
     } else {
-        "one".into()
+        ModalChoose::one()
     }
 }
 

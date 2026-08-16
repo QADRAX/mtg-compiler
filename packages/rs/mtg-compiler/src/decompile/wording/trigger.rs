@@ -1,9 +1,9 @@
 //! Trigger when-clause emit from [`TriggerPred`] / [`Event`].
 
 use crate::ir::{
-    AbilityOrSpellFilter, Effect, Event, EventExpr, EventSubject, Instant, Modal, Mode,
-    ObjectFilter, ObjectKind, PlayerSubject, QuantitySpec, StepOrPhase, TapReason, TriggerPred,
-    TriggerTiming, TurnWhich, TurnWhose,
+    AbilityOrSpellFilter, ChooseCount, ChooseGate, Effect, Event, EventExpr, EventSubject, Instant,
+    Modal, ModalChoose, Mode, ObjectFilter, ObjectKind, PlayerSubject, QuantitySpec, StepOrPhase,
+    TapReason, TriggerPred, TriggerTiming, TurnWhich, TurnWhose,
 };
 use crate::np::{self, VerbNumber};
 
@@ -40,17 +40,20 @@ pub(crate) fn emit_spell_modal(modal: &Modal, ctx: &EmitCtx<'_>) -> Option<Strin
     Some(format!("{choose}\n{bullets}"))
 }
 
-pub(crate) fn emit_choose(choose: &str) -> Option<String> {
-    match choose {
-        "one" => Some("Choose one \u{2014}".into()),
-        "one_or_both" => Some("Choose one or both \u{2014}".into()),
-        "one_or_both_if_teamwork" => {
+pub(crate) fn emit_choose(choose: &ModalChoose) -> Option<String> {
+    match (&choose.count, &choose.gate) {
+        (ChooseCount::One, None) => Some("Choose one \u{2014}".into()),
+        (ChooseCount::OneOrBoth, None) => Some("Choose one or both \u{2014}".into()),
+        (ChooseCount::OneOrBoth, Some(ChooseGate::IfTeamwork)) => {
             Some("Choose one. If this spell was cast using teamwork, choose both instead.".into())
         }
-        "one_not_chosen_this_turn" => {
+        (ChooseCount::One, Some(ChooseGate::NotChosenThisTurn)) => {
             Some("Choose one that hasn't been chosen this turn \u{2014}".into())
         }
-        "two" => Some("Choose two \u{2014}".into()),
+        (ChooseCount::Two, None) => Some("Choose two \u{2014}".into()),
+        (ChooseCount::UpToThatMany, None) => Some("Choose up to that many \u{2014}".into()),
+        (ChooseCount::UpToX, None) => Some("Choose up to X \u{2014}".into()),
+        (ChooseCount::Unknown, _) | (_, Some(ChooseGate::Unknown)) => None,
         _ => None,
     }
 }

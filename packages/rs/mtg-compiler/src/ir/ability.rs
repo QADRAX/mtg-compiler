@@ -7,6 +7,7 @@ use crate::ir::condition::Condition;
 use crate::ir::costs::CostCombo;
 use crate::ir::effect::Effect;
 use crate::ir::filter::ObjectRef;
+use crate::ir::modal_choose::ModalChoose;
 use crate::ir::replacement::{ReplacementChoice, ReplacementEvent};
 use crate::ir::trigger_pred::TriggerPred;
 
@@ -14,7 +15,7 @@ use crate::ir::trigger_pred::TriggerPred;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Modal {
-    pub choose: String,
+    pub choose: ModalChoose,
     pub modes: Vec<Mode>,
 }
 
