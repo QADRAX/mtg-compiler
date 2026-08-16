@@ -332,10 +332,7 @@ fn emits_equip_and_enters_tapped() {
         source_name: None,
         grammatical_gender: None,
     };
-    let tapped = Ability::ReplacementEffect {
-        when: "enters".into(),
-        effects: vec![Effect::EntersTapped],
-    };
+    let tapped = Ability::enters_tapped_replacement();
     assert_eq!(
         emit_ability(&tapped, &land_ctx).as_deref(),
         Some("This land enters tapped.")

@@ -54,7 +54,15 @@
           },
           {
             "kind": "replacement_effect",
-            "when": "enters",
+            "when": {
+              "kind": "enters_battlefield",
+              "who": {
+                "kind": "ref",
+                "object": {
+                  "kind": "source"
+                }
+              }
+            },
             "effects": [
               {
                 "kind": "put_counters",

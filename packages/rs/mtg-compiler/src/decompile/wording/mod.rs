@@ -22,7 +22,7 @@ pub use keywords::{emit_keyword_line, emit_keyword_slug};
 #[cfg(test)]
 pub(crate) use trigger::emit_trigger_event;
 
-use crate::ir::{Ability, Effect, Restriction};
+use crate::ir::{Ability, Effect, ReplacementEvent, Restriction};
 use costs::{activation_prefix, emit_equip};
 use effects::{emit_effects_sentence, emit_spell_effects};
 use static_grant::{emit_condition, emit_enters_with_counters, emit_static_grants};
@@ -238,7 +238,9 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             when,
             effects,
             ..
-        } if when == "enters" && effects.as_slice() == [Effect::EntersTapped] => {
+        } if matches!(when, ReplacementEvent::EntersBattlefield { .. })
+            && effects.as_slice() == [Effect::EntersTapped] =>
+        {
             let noun = source_noun(ctx);
             Some(format!("This {noun} enters tapped."))
         }
@@ -246,7 +248,9 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             when,
             effects,
             ..
-        } if when == "enters" => emit_enters_with_counters(effects, ctx),
+        } if matches!(when, ReplacementEvent::EntersBattlefield { .. }) => {
+            emit_enters_with_counters(effects, ctx)
+        }
         Ability::StaticAbility {
             name,
             restrictions,

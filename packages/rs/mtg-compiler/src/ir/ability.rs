@@ -6,6 +6,8 @@ use crate::ir::activation::ActivationInstructions;
 use crate::ir::condition::Condition;
 use crate::ir::costs::CostCombo;
 use crate::ir::effect::Effect;
+use crate::ir::filter::ObjectRef;
+use crate::ir::replacement::{ReplacementChoice, ReplacementEvent};
 use crate::ir::trigger_pred::TriggerPred;
 
 /// Modal choose block on a spell ability.
@@ -148,7 +150,9 @@ pub enum Ability {
         effects: Vec<Effect>,
     },
     ReplacementEffect {
-        when: String,
+        when: ReplacementEvent,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        choices: Vec<ReplacementChoice>,
         effects: Vec<Effect>,
     },
     SagaChapter {
@@ -175,6 +179,26 @@ impl Ability {
             effects,
             modal: None,
             limits: None,
+        }
+    }
+
+    pub fn enters_tapped_replacement() -> Self {
+        Self::ReplacementEffect {
+            when: ReplacementEvent::enters_source(),
+            choices: vec![],
+            effects: vec![Effect::EntersTapped],
+        }
+    }
+
+    pub fn enters_with_counters_replacement(
+        counter: impl Into<String>,
+        on: ObjectRef,
+        n: i64,
+    ) -> Self {
+        Self::ReplacementEffect {
+            when: ReplacementEvent::enters_source(),
+            choices: vec![],
+            effects: vec![Effect::put_n_counters(counter, on, n)],
         }
     }
 
