@@ -2,8 +2,9 @@
 
 use crate::compile::keywords_702;
 use crate::ir::{
-    Ability, CompileResult, Count, Effect, EffectTo, Event, EventExpr, EventSubject, GameLine,
-    ObjectFilter, ObjectRef, PlayLine, Quantity, Recipient, TriggerPred, XDef,
+    Ability, ActionCombo, CompileResult, CostAtom, CostCombo, Count, Effect, EffectTo, Event,
+    EventExpr, EventSubject, GameLine, ObjectFilter, ObjectRef, PlayLine, Quantity, Recipient,
+    TriggerPred, XDef,
 };
 
 /// Machine class for a fixture. Golden is only `compileGolden: true` (human/model review).
@@ -241,17 +242,21 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             | Effect::DrainOpponents { .. }
             | Effect::Attach { .. }
             | Effect::SacrificeSelf
-            | Effect::May { .. }
             | Effect::AddMana { .. } => {}
+            Effect::May { action } => walk_action_combo(action, out),
             Effect::MayPlay { what, .. } => walk_object_ref(what, out),
             Effect::GainControl { filter, .. } => walk_filter(filter, out),
             Effect::CantBeBlocked { subject } => walk_object_ref(subject, out),
             Effect::GrantKeyword { to, .. }
             | Effect::ModifyPt { to, .. }
             | Effect::CantAttackOrBlock { to } => walk_effect_to(to, out),
-            Effect::Conditional { effects, .. }
-            | Effect::IfYouDo { effects, .. }
-            | Effect::IfCast { effects, .. } => {
+            Effect::Conditional { condition, effects } => {
+                if condition.has_unknown() {
+                    push_unique(out, "unknown");
+                }
+                walk_effects(effects, out);
+            }
+            Effect::IfYouDo { effects, .. } | Effect::IfCast { effects, .. } => {
                 walk_effects(effects, out);
             }
             Effect::DelayedTrigger { when, effects } => {
@@ -342,6 +347,27 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                 if let Some(w) = who {
                     walk_recipient(w, out);
                 }
+            }
+        }
+    }
+}
+
+fn walk_action_combo(action: &ActionCombo, out: &mut Vec<String>) {
+    walk_cost_combo(&action.0, out);
+}
+
+fn walk_cost_combo(cost: &CostCombo, out: &mut Vec<String>) {
+    match cost {
+        CostCombo::Atom { atom } => match atom {
+            CostAtom::Unknown => push_unique(out, "unknown"),
+            CostAtom::Sacrifice { filter }
+            | CostAtom::Discard { filter }
+            | CostAtom::Exile { filter } => walk_filter(filter, out),
+            CostAtom::Mana { .. } | CostAtom::Tap | CostAtom::PayLife { .. } => {}
+        },
+        CostCombo::All { parts } | CostCombo::Or { parts } => {
+            for part in parts {
+                walk_cost_combo(part, out);
             }
         }
     }

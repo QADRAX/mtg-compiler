@@ -1,7 +1,7 @@
 use super::*;
 use crate::ir::{
-    Ability, AsPermanent, CompileResult, Costs, Coverage, Diagnostic, Effect, GameLine,
-    ObjectState, PlayLine, Speed, IR_VERSION,
+    Ability, ActionCombo, AsPermanent, CompileResult, Condition, CostAtom, CostCombo, Costs,
+    Coverage, Diagnostic, Effect, GameLine, ObjectState, PlayLine, Speed, IR_VERSION,
 };
 use crate::oracle::CardOracle;
 
@@ -68,6 +68,39 @@ fn unknown_effect_is_skip() {
     let st = classify(&r, false);
     assert_eq!(st.class, FixtureClass::Skip);
     assert!(st.leftovers.iter().any(|s| s == "unknown"), "{:?}", st.leftovers);
+}
+
+#[test]
+fn may_with_unknown_action_is_skip() {
+    let r = result_with_abilities(
+        vec![Ability::SpellAbility {
+            effects: Some(vec![Effect::May {
+                action: ActionCombo(CostCombo::atom(CostAtom::Unknown)),
+            }]),
+            modal: None,
+        }],
+        vec![],
+    );
+    let st = classify(&r, false);
+    assert_eq!(st.class, FixtureClass::Skip);
+    assert_eq!(st.leftovers, vec!["unknown"]);
+}
+
+#[test]
+fn conditional_with_unknown_condition_is_skip() {
+    let r = result_with_abilities(
+        vec![Ability::SpellAbility {
+            effects: Some(vec![Effect::Conditional {
+                condition: Condition::Unknown,
+                effects: vec![],
+            }]),
+            modal: None,
+        }],
+        vec![],
+    );
+    let st = classify(&r, false);
+    assert_eq!(st.class, FixtureClass::Skip);
+    assert_eq!(st.leftovers, vec!["unknown"]);
 }
 
 #[test]
