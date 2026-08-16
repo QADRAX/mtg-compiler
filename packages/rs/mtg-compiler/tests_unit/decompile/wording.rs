@@ -52,13 +52,13 @@ fn alien_effects() -> Vec<Effect> {
             quantity: Quantity::ForEach {
                 count: Count::Counters {
                     counter: "invasion".into(),
-                    on: ObjectRef::This,
+                    on: ObjectRef::Source,
                 },
             },
         },
         Effect::PutCounters {
             counter: "invasion".into(),
-            on: ObjectRef::This,
+            on: ObjectRef::Source,
             quantity: Quantity::Fixed { amount: 1 },
         },
     ]
@@ -529,6 +529,18 @@ fn emits_instant_sorcery_targeting_artifact_or_land() {
         Some(
             "Whenever you cast an instant or sorcery spell that targets an artifact or land, "
         )
+    );
+}
+
+#[test]
+fn emits_source_from_graveyard_as_this_card() {
+    let e = Effect::ReturnToHand {
+        what: ObjectRef::Source,
+        from: Zone::Graveyard,
+    };
+    assert_eq!(
+        emit_effect(&e, &EmitCtx::default()).as_deref(),
+        Some("return this card from your graveyard to your hand")
     );
 }
 

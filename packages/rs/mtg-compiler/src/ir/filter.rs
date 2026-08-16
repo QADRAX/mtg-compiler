@@ -206,7 +206,6 @@ pub enum DiscourseRole {
 pub enum ObjectRef {
     /// Ability / effect source (CR “source of the ability”).
     Source,
-    This,
     You,
     Target { filter: ObjectFilter },
     Filter { filter: ObjectFilter },
@@ -223,7 +222,7 @@ impl ObjectRef {
         Self::Source
     }
 
-    /// Ability source. Alias of [`Self::source`] while `This` is retired.
+    /// Ability source. Alias of [`Self::source`].
     pub fn this() -> Self {
         Self::Source
     }
@@ -334,7 +333,7 @@ impl ObjectRef {
     pub fn is_anaphor_ref(&self) -> bool {
         matches!(
             self,
-            Self::This | Self::Source | Self::SameAs { .. }
+            Self::Source | Self::SameAs { .. }
         )
     }
 }
@@ -505,7 +504,6 @@ impl ObjectRef {
     /// Short English for dealer / fight subject / cant-be-blocked (anaphora only).
     pub fn emit_short(&self) -> Option<String> {
         match self {
-            Self::This => Some("this".into()),
             Self::You => Some("you".into()),
             Self::Source
             | Self::Filter { .. }

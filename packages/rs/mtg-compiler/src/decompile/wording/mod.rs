@@ -102,7 +102,7 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
                 crate::ir::EventExpr::Atom {
                     event: crate::ir::Event::Enters {
                         who: crate::ir::EventSubject::Ref {
-                            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source
+                            object: crate::ir::ObjectRef::Source
                         }
                     }
                 }

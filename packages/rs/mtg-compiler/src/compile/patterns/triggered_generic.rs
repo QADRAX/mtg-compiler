@@ -937,7 +937,6 @@ fn is_empty_object_ref(on: &ObjectRef) -> bool {
 
 fn is_source_remap_ref(on: &ObjectRef) -> bool {
     is_empty_object_ref(on)
-        || matches!(on, ObjectRef::This)
         || matches!(
             on,
             ObjectRef::SameAs {
@@ -956,11 +955,10 @@ fn is_source_remap_to(to: &EffectTo) -> bool {
         || matches!(
             to,
             EffectTo::Ref {
-                what: ObjectRef::This
-                    | ObjectRef::SameAs {
-                        role: crate::ir::DiscourseRole::CreatedByEffect,
-                        ..
-                    }
+                what: ObjectRef::SameAs {
+                    role: crate::ir::DiscourseRole::CreatedByEffect,
+                    ..
+                },
             }
         )
 }

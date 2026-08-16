@@ -29,7 +29,7 @@ fn emit_span(d: &Span, ctx: &EmitCtx<'_>) -> Option<String> {
             condition:
                 Condition::Atom {
                     pred: CondPred::LeavesBattlefield {
-                        who: ObjectRef::This | ObjectRef::Source,
+                        who: ObjectRef::Source,
                     },
                 },
         } => Some(format!(
@@ -463,7 +463,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         } => Some(format!("sacrifice {}", np_filter(filter)?)),
         Effect::ReturnToHand { what, from } => {
             let f = match (what, from) {
-                (ObjectRef::This | ObjectRef::Source, crate::ir::Zone::Graveyard) => {
+                (ObjectRef::Source, crate::ir::Zone::Graveyard) => {
                     "this card".to_string()
                 }
                 _ => emit_object_ref_np(what)?,
@@ -730,10 +730,6 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
 
 fn emit_damage_dealer(dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>) -> Option<String> {
     if let Some(d) = dealer {
-        // Explicit anaphora must stay "it" / "this …".
-        if matches!(d, ObjectRef::This) {
-            return emit_object_ref(d, ctx);
-        }
         if matches!(d, ObjectRef::Source) {
             return emit_object_ref(d, ctx);
         }
@@ -864,7 +860,6 @@ fn np_filter(filter: &crate::ir::ObjectFilter) -> Option<String> {
 fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
     match r {
         ObjectRef::Source => None, // Task 2: emit via WordingCtx
-        ObjectRef::This => Some("this".into()),
         ObjectRef::You => Some("you".into()),
         ObjectRef::Target { filter } => {
             let mut f = filter.clone();
@@ -1428,7 +1423,7 @@ fn emit_damage_x_amount(
             };
             // Named dealers in grants often use "his" (Iron Fist); source anaphora follow face gender.
             let poss = match dealer {
-                Some(ObjectRef::This) | Some(ObjectRef::Source) | None => source_possessive(ctx),
+                Some(ObjectRef::Source) | None => source_possessive(ctx),
                 Some(ObjectRef::Filter { .. }) => "his",
                 _ => source_possessive(ctx),
             };
@@ -1542,7 +1537,6 @@ pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String
             }
             None => Some("it".into()),
         },
-        ObjectRef::This => Some(format!("this {}", source_noun(ctx))),
         ObjectRef::You => Some("you".into()),
         ObjectRef::Target { filter } => {
             let mut f = filter.clone();

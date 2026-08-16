@@ -86,7 +86,6 @@ fn subject_english(subject: Option<&ObjectRef>) -> Option<String> {
             ..
         }) => Some("it".into()),
         Some(ObjectRef::SameAs { filter, .. }) if filter.is_empty_match() => Some("it".into()),
-        Some(ObjectRef::This) => Some("this".into()),
         Some(ObjectRef::You) => Some("you".into()),
         Some(ObjectRef::Filter { filter: _ })
         | Some(ObjectRef::Target { filter: _ })

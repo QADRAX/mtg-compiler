@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.4.0",
+  "irVersion": "0.5.0",
   "oracleKey": "Political Triumph",
   "name": "Political Triumph",
   "layout": "normal",
@@ -68,7 +68,7 @@
                 "kind": "put_counters",
                 "counter": "plan",
                 "on": {
-                  "kind": "this"
+                  "kind": "source"
                 },
                 "quantity": {
                   "kind": "fixed",

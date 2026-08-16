@@ -217,9 +217,8 @@ fn emit_instant_trigger(at: &Instant) -> Option<String> {
 fn emit_enters(timing: TriggerTiming, who: &EventSubject, ctx: &EmitCtx<'_>) -> Option<String> {
     match who {
         EventSubject::Ref {
-            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
-        }
-        | EventSubject::SourceName => {
+            object: crate::ir::ObjectRef::Source,
+        } => {
             if let Some(n) = emit_legendary_source_name(ctx) {
                 let word = match timing {
                     TriggerTiming::Whenever => "Whenever",
@@ -241,9 +240,8 @@ fn emit_enters(timing: TriggerTiming, who: &EventSubject, ctx: &EmitCtx<'_>) -> 
 fn emit_dies(timing: TriggerTiming, who: &EventSubject, ctx: &EmitCtx<'_>) -> Option<String> {
     match who {
         EventSubject::Ref {
-            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
-        }
-        | EventSubject::SourceName => {
+            object: crate::ir::ObjectRef::Source,
+        } => {
             if let Some(n) = emit_legendary_source_name(ctx) {
                 let word = match timing {
                     TriggerTiming::Whenever => "Whenever",
@@ -269,9 +267,8 @@ fn emit_attacks(
 ) -> Option<String> {
     let alone_sfx = if alone { " alone" } else { "" };
     match who {
-        EventSubject::SourceName
-        | EventSubject::Ref {
-            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+        EventSubject::Ref {
+            object: crate::ir::ObjectRef::Source,
         } => {
             let n = emit_source_trigger_np(ctx)?;
             Some(format!("Whenever {n} attacks{alone_sfx}, "))
@@ -392,9 +389,8 @@ fn emit_deals_damage(
         })
     );
     match who {
-        EventSubject::SourceName
-        | EventSubject::Ref {
-            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+        EventSubject::Ref {
+            object: crate::ir::ObjectRef::Source,
         } if combat && to_player => {
             let n = emit_source_trigger_np(ctx)?;
             Some(format!("Whenever {n} deals combat damage to a player, "))
@@ -423,9 +419,8 @@ fn emit_becomes_tapped(
 ) -> Option<String> {
     match (who, reason) {
         (
-            EventSubject::SourceName
-            | EventSubject::Ref {
-                object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+            EventSubject::Ref {
+                object: crate::ir::ObjectRef::Source,
             },
             Some(TapReason::TeamworkCost),
         ) => {
@@ -436,7 +431,7 @@ fn emit_becomes_tapped(
         }
         (
             EventSubject::Ref {
-                object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+                object: crate::ir::ObjectRef::Source,
             },
             None,
         ) => Some("Whenever this becomes tapped, ".into()),
@@ -475,9 +470,8 @@ fn emit_becomes_target(
             )
         }
         (
-            EventSubject::SourceName
-            | EventSubject::Ref {
-                object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+            EventSubject::Ref {
+                object: crate::ir::ObjectRef::Source,
             },
             Some(AbilityOrSpellFilter::Spell),
         ) => {
@@ -502,7 +496,7 @@ fn emit_put_counter(
             && matches!(
                 on,
                 EventSubject::Ref {
-                    object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source
+                    object: crate::ir::ObjectRef::Source
                 }
             )
         {
@@ -563,9 +557,8 @@ fn short_source_name<'a>(ctx: &'a EmitCtx<'_>) -> Option<&'a str> {
 
 fn emit_subject_name(who: &EventSubject, ctx: &EmitCtx<'_>) -> Option<String> {
     match who {
-        EventSubject::SourceName
-        | EventSubject::Ref {
-            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+        EventSubject::Ref {
+            object: crate::ir::ObjectRef::Source,
         } => emit_source_trigger_np(ctx),
         _ => None,
     }
@@ -574,9 +567,8 @@ fn emit_subject_name(who: &EventSubject, ctx: &EmitCtx<'_>) -> Option<String> {
 fn emit_subject_np(who: &EventSubject, ctx: &EmitCtx<'_>, number: VerbNumber) -> Option<String> {
     match who {
         EventSubject::Filter { filter } => np::emit(filter, number),
-        EventSubject::SourceName
-        | EventSubject::Ref {
-            object: crate::ir::ObjectRef::This | crate::ir::ObjectRef::Source,
+        EventSubject::Ref {
+            object: crate::ir::ObjectRef::Source,
         } => emit_source_trigger_np(ctx),
         _ => None,
     }

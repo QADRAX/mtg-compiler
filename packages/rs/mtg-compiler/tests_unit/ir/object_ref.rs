@@ -1,4 +1,5 @@
 use super::*;
+use crate::ir::EventSubject;
 
 #[test]
 fn object_ref_source_roundtrips() {
@@ -66,6 +67,34 @@ fn old_printed_object_ref_kinds_are_rejected() {
             "{kind} must not deserialize"
         );
     }
+}
+
+#[test]
+fn object_ref_this_kind_is_rejected() {
+    let v = serde_json::json!({ "kind": "this" });
+    assert!(
+        serde_json::from_value::<ObjectRef>(v).is_err(),
+        "kind this must not deserialize as ObjectRef"
+    );
+}
+
+#[test]
+fn event_subject_source_name_kind_is_rejected() {
+    let v = serde_json::json!({ "kind": "source_name" });
+    assert!(
+        serde_json::from_value::<EventSubject>(v).is_err(),
+        "kind source_name must not deserialize as EventSubject"
+    );
+}
+
+#[test]
+fn event_subject_source_ref_roundtrips() {
+    let s = EventSubject::this();
+    let v = serde_json::to_value(&s).unwrap();
+    assert_eq!(v["kind"], "ref");
+    assert_eq!(v["object"]["kind"], "source");
+    let back: EventSubject = serde_json::from_value(v).unwrap();
+    assert_eq!(back, s);
 }
 
 #[test]

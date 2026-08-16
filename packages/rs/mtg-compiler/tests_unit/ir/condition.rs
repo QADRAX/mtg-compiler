@@ -6,7 +6,7 @@ use crate::ir::ObjectRef;
 fn or_entered_or_controls_basic_land() {
     let c = Condition::or(vec![
         Condition::atom(CondPred::EnteredThisTurn {
-            who: ObjectRef::This,
+            who: ObjectRef::Source,
         }),
         Condition::atom(CondPred::Controls {
             filter: ObjectMatch {

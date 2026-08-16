@@ -30,8 +30,6 @@ pub enum PlayerSubject {
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
 pub enum EventSubject {
     Ref { object: ObjectRef },
-    /// Source permanent printed as the card name (`When NAME enters`).
-    SourceName,
     Filter { filter: ObjectFilter },
     Player { player: PlayerSubject },
 }

@@ -200,7 +200,7 @@ fn walk_event_subject(who: &EventSubject, out: &mut Vec<String>) {
     match who {
         EventSubject::Filter { filter } => walk_filter(filter, out),
         EventSubject::Ref { object } => walk_object_ref(object, out),
-        EventSubject::SourceName | EventSubject::Player { .. } => {}
+        EventSubject::Player { .. } => {}
     }
 }
 
@@ -352,7 +352,7 @@ fn walk_filter(f: &ObjectFilter, out: &mut Vec<String>) {
 
 fn walk_object_ref(r: &ObjectRef, out: &mut Vec<String>) {
     match r {
-        ObjectRef::Source | ObjectRef::This | ObjectRef::You => {}
+        ObjectRef::Source | ObjectRef::You => {}
         ObjectRef::Target { filter }
         | ObjectRef::Filter { filter }
         | ObjectRef::SameAs { filter, .. } => walk_filter(filter, out),
