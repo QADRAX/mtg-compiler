@@ -367,9 +367,75 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 | **D** | 0.7 → **0.8.1** ✅ | **D1 shipped:** typed replacements → **0.8.0**. **D2 shipped:** typed modal choose, UseLine, delayed next-end-step (killed `at_next_end_step`), `ResolutionKind` on play lines → **0.8.1** (C7, H2, X3 partial, X6 play) | C6, C7, C8, H2, X3, X5, (X1), (X6) |
 | **E1** | 0.8 → **0.9.0** ✅ | Typed mana spend restrictions; empty damage dealers → `Source` | **C5, H5** |
 | **E2** | **0.9.1** ✅ | `ControllerRef::Opponents`; M.O.D.O.K. typed static; `ResolutionKind` on abilities with CR 605 mana heuristic | **H6 opponents-control slice, X6 abilities** |
-| **E3+** | **0.9.2+** | CopySpec nested abilities; KeywordAction reduction; broader Continuous cleanup; prevention (615); link groups (607); remaining X1 | H3, H4, residual H6, X2, X4, (X1) |
-| **F** | 0.9 → **0.9.x / 1.0.0-rc** | Domain taxonomy: mana AST, counter/keyword/type enums or registry IDs; payment/additional/reduction fully typed; ability-word policy | M1–M7 |
+| **E3a** | **0.9.2** | Typed counter-on-filter (P1) + plural NP heads (P2); clean Training Regimen dirty keyword | P1, P2 |
+| **E3 growth** | **0.9.3+** (bump when peels need it) | Corpus checkpoints: `gap.other` / activated / power_up / saga / trigger payoffs on **existing** IR | Catalog growth (no new C/H/X unless forced) |
+| **E3b+** | **0.9.x** | CopySpec nested abilities; KeywordAction reduction; broader Continuous; prevention; link groups; remaining X1; P3 empty-filter hosts | H3, H4, residual H6, X2, X4, (X1), P3 |
+| **F** | **0.9.x / 1.0.0-rc** | Domain taxonomy: mana AST, counter/keyword/type enums or registry IDs; payment/additional/reduction fully typed; ability-word policy | M1–M7 |
 | **G** | **1.0.0** | Hard gate: no English-bearing fields; `Unknown` has no text; schema + corpus audit; CR checklist (C/H/X/M/L = closed or Explicit Unknown gap) | L1–L3 + residual |
+
+## MSH closedOk ladder — version → % of set
+
+**Set size:** 281 oracle-unique MSH cards (`fixtures/corpora/baselines/msh.json`).  
+**Primary KPI:** `closedOk` = compile + honest emit round-trip (oracle-normalized).  
+**Latest report:** [`msh-post-e2-2026-08-16`](../reports/msh-post-e2-2026-08-16.md) → `reports/msh-closed-2026-08-16-wave-e2/`.
+
+### Two different “100%”
+
+| Goal | Meaning | When |
+|------|---------|------|
+| **100% gameplay IR** | No English in the graph; authoring from typed nodes; Unknown only as empty gap marker | **Wave G → IR 1.0.0** (north star of this roadmap) |
+| **100% MSH closedOk** | All **281** cards closedOk | **Corpus KPI** — climbs mainly via **E3 growth checkpoints**; finishes with catalog after IR shape is ready. **Not** identical to 1.0: at G, residual mechanics may stay Explicit Unknown (honest open) until peels exist |
+
+Do **not** chase 281/281 by smuggling English into IR (Training Regimen lesson). Prefer open + diagnostic over dirty close.
+
+### History (shipped)
+
+| IR | Wave | closedOk | % of 281 | Note |
+|----|------|--------:|--------:|------|
+| **0.5.0** | A | ~104→113 band* | ~37–40% | Source identity; post-A / activation / trigger work raised pin |
+| **0.6.0** | B | **113** | 40.2% | Cost IR |
+| **0.7.0** | C | **113** | 40.2% | May / You do (structure; little closedOk delta) |
+| **0.8.0** | D1 | **113** | 40.2% | Replacements |
+| **0.8.1** | D2 | **113** | 40.2% | Modal / UseLine / delayed / play ResolutionKind |
+| **0.9.0** | E1 | **113** | 40.2% | SpendRestriction + Source dealers |
+| **0.9.1** | E2 | **115** | **40.9%** | Opponents + ability ResolutionKind; **open 166** |
+
+\*Exact A-era pins varied by checkpoint; treat **113** as the stable B–E1 floor and **115** as the E2 pin.
+
+### Forward path (planning bands — revise at each wave exit)
+
+Remaining after E2: **166** open. Bands are **targets for planning**, not promises; update the “Actual” column when a wave ships.
+
+| IR (planned) | Wave / work | closedOk band | % of 281 | Open left (approx) | What moves the needle |
+|--------------|-------------|-------------:|--------:|-------------------:|------------------------|
+| **0.9.2** | **E3a** P1+P2 | **115–120** | 41–43% | 161–166 | Honesty first: may **hold or slightly rise**; can demote dirty Training Regimen then re-close clean |
+| **0.9.3+** | **E3 growth** CP1…CPn | **160–220** | 57–78% | 61–121 | **Main climb:** peels for `gap.other` (~121), `power_up` (16), `activated` (13), saga (10), triggers (~23) |
+| **0.9.x** | **E3b+** IR slices | **+10–40** on top of growth | → ~70–85% | — | Only when templates need H3/H4/H6/X1/X2/X4/P3 — unlocks more peels, not a substitute for checkpoints |
+| **0.9.x / rc** | **F** domain registries | **220–260** | 78–93% | 21–61 | Rejects pseudo-keywords; ability-word policy; counter/keyword IDs — cleans dirty closes |
+| **1.0.0** | **G** hard gate | **honest closedOk** (may dip then recover) | — | Explicit Unknown OK | **100% gameplay**; not required to be 281/281 the same day |
+| **post-1.0** | Catalog / set finish | **281** | **100%** | **0** | Remaining peels + Explicit Unknown → typed or accepted rare gaps **outside** 1.0 IR contract |
+
+```text
+MSH closedOk (281 = 100%)
+
+  281 |                                        * post-1.0 finish
+      |                              ........./
+  220 |                    .... F band ..../
+      |            .... E3 growth ..../
+  160 |         ./
+      |    E3a
+  115 | * E2 (now)
+  113 | *==== B–E1 floor ====
+      +----------------------------------------→ IR
+        0.6  0.8  0.9.1  0.9.2  0.9.3+  F   1.0  later
+```
+
+### How to use this table
+
+1. Each wave exit: fill **Actual closedOk / %** next to the band; ratchet `fixtures/corpora/baselines/msh.json`.  
+2. Prefer **E3 growth checkpoints** for volume; spend **E3b IR** only when top templates demand new nodes (see **Corpus gaps → wave home**).  
+3. At **G**, measure success by **prose-free IR + audit green**, not by forcing the last saga/boast cards closed with English smuggling.  
+4. **100% of set** = last mile after 1.0 shape is frozen.
 
 ### Wave A (detail) — merged
 
@@ -569,7 +635,7 @@ After A–C (minimum) and fully by 1.0:
 1. Schema + rust IR: no gameplay field typed as free English for costs, triggers, replacements, may-frames, or modal choose
 2. Corpus audit script fails CI if prose-shaped strings appear under abilities/effects/costs/triggers
 3. Authoring test: construct Bullseye-class cards from typed nodes only
-4. MSH closedOk baseline maintained or explicitly ratcheted with emit fixes (never by reintroducing English into IR)
+4. MSH closedOk baseline maintained or explicitly ratcheted with emit fixes (never by reintroducing English into IR). Track **% of 281** in **MSH closedOk ladder** (above); **281/281** is the post-1.0 corpus finish line, not a G-day requirement  
 5. `Unknown` nodes carry no oracle text payload
 6. CR checklist: every C/H/X item (including **X6 ResolutionKind**) closed or documented as Explicit Unknown gap; M items registry-backed; match-engine chapters remain out of IR by policy
 
