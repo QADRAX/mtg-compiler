@@ -20,6 +20,7 @@ mod play_line;
 mod replacement;
 mod resolution;
 mod serde_util;
+mod spend_restriction;
 mod target;
 mod trigger_pred;
 mod type_change;
@@ -59,5 +60,6 @@ pub use object::{AsPermanent, AsPermanentKind, AsSpell, GrammaticalGender, Objec
 pub use play_line::PlayLine;
 pub use replacement::{ReplacementChoice, ReplacementEvent};
 pub use resolution::ResolutionKind;
+pub use spend_restriction::SpendRestriction;
 pub use target::{EffectTo, Target, TargetFilter};
 pub use use_line::{UseLine, UseMechanism};

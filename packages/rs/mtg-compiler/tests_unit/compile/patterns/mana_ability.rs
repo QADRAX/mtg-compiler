@@ -1,4 +1,5 @@
 use super::*;
+use crate::ir::ObjectKind;
 use crate::oracle::CardOracle;
 
 fn ctx() -> CardOracle {
@@ -73,7 +74,12 @@ fn parses_any_color_restricted() {
                 cant_spend_to,
             } => {
                 assert_eq!(mana, "any");
-                assert_eq!(spend_only.as_deref(), Some("cast a Hero spell"));
+                assert!(matches!(
+                    spend_only,
+                    Some(SpendRestriction::CastSpell { filter })
+                        if filter.kind == ObjectKind::Spell
+                            && filter.characteristics.subtypes == ["Hero"]
+                ));
                 assert!(cant_spend_to.is_none());
             }
             _ => panic!("expected AddMana"),
@@ -121,10 +127,11 @@ fn parses_cant_spend_to() {
             } => {
                 assert_eq!(mana, "{U}");
                 assert!(spend_only.is_none());
-                assert_eq!(
-                    cant_spend_to.as_deref(),
-                    Some("cast a nonartifact spell")
-                );
+                assert!(matches!(
+                    cant_spend_to,
+                    Some(SpendRestriction::CastSpell { filter })
+                        if filter.characteristics.not_types == ["artifact"]
+                ));
             }
             _ => panic!("expected AddMana"),
         },

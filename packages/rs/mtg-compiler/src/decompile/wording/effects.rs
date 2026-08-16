@@ -147,7 +147,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             mana,
             spend_only,
             cant_spend_to,
-        } => emit_add_mana(mana, spend_only.as_deref(), cant_spend_to.as_deref()),
+        } => emit_add_mana(mana, spend_only.as_ref(), cant_spend_to.as_ref()),
         Effect::Mill { amount } => Some(if *amount == 1 {
             "mill a card".into()
         } else {
@@ -963,9 +963,12 @@ fn emit_anaphor_tip_plural(filter: &crate::ir::ObjectFilter) -> Option<String> {
 
 pub(crate) fn emit_add_mana(
     mana: &str,
-    spend_only: Option<&str>,
-    cant_spend_to: Option<&str>,
+    spend_only: Option<&crate::ir::SpendRestriction>,
+    cant_spend_to: Option<&crate::ir::SpendRestriction>,
 ) -> Option<String> {
+    if spend_only.is_some() || cant_spend_to.is_some() {
+        return None;
+    }
     // Reject mana blobs that still embed activation timing / leftover sentence text.
     if mana.contains("Activate") || mana.contains(". ") || mana.contains('\n') {
         return None;
@@ -1006,12 +1009,7 @@ pub(crate) fn emit_add_mana(
     } else {
         return None;
     };
-    match (spend_only, cant_spend_to) {
-        (Some(s), None) => Some(format!("{core}. Spend this mana only to {s}")),
-        (None, Some(s)) => Some(format!("{core}. This mana can't be spent to {s}")),
-        (None, None) => Some(core),
-        (Some(_), Some(_)) => None,
-    }
+    Some(core)
 }
 
 

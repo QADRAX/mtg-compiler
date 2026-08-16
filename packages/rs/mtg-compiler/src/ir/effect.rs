@@ -10,6 +10,7 @@ use crate::ir::costs::ActionCombo;
 use crate::ir::duration::{Duration, Span};
 use crate::ir::filter::{ObjectFilter, ObjectRef, Quantity, QuantitySpec, Recipient, Zone};
 use crate::ir::object::AsPermanent;
+use crate::ir::spend_restriction::SpendRestriction;
 use crate::ir::target::{EffectTo, Target};
 use crate::ir::trigger_pred::TriggerPred;
 use crate::ir::type_change::TypeChange;
@@ -67,12 +68,12 @@ pub enum Effect {
     },
     AddMana {
         mana: String,
-        /// Optional “Spend this mana only to …” remainder (after “to ”).
+        /// Optional typed “Spend this mana only to …” restriction.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        spend_only: Option<String>,
-        /// Optional “This mana can't be spent to …” remainder (after “to ”).
+        spend_only: Option<SpendRestriction>,
+        /// Optional typed “This mana can't be spent to …” restriction.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        cant_spend_to: Option<String>,
+        cant_spend_to: Option<SpendRestriction>,
     },
     PutCounters {
         counter: String,

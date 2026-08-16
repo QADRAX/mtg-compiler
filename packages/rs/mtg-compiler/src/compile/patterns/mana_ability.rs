@@ -2,7 +2,7 @@
 
 use crate::compile::activation::parse_activate_only;
 use crate::compile::patterns::{parse_costs, PatternCtx, PatternMatch};
-use crate::ir::{Ability, CostCombo, Effect};
+use crate::ir::{Ability, CostCombo, Effect, SpendRestriction};
 
 /// Parses a tap-for-mana activated ability (optional mana cost before tap).
 pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -71,8 +71,8 @@ fn parse_add_mana(
 ) -> Option<(
     CostCombo,
     String,
-    Option<String>,
-    Option<String>,
+    Option<SpendRestriction>,
+    Option<SpendRestriction>,
     Option<String>,
 )> {
     let lower = stripped.to_ascii_lowercase();
@@ -110,6 +110,11 @@ fn parse_add_mana(
     } else {
         return None;
     };
+
+    let spend_only = spend_only
+        .map(|s| crate::compile::spend_restriction::parse_spend_restriction(&s));
+    let cant_spend_to = cant_spend_to
+        .map(|s| crate::compile::spend_restriction::parse_spend_restriction(&s));
 
     Some((costs, mana, spend_only, cant_spend_to, timing))
 }

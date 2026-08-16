@@ -12,6 +12,7 @@ mod opaque;
 mod paragraph;
 mod patterns;
 mod predefined_tokens;
+mod spend_restriction;
 pub mod spine;
 
 pub use effect_text::{parse_effect_text, parse_effect_text_with_deixis, split_instructions};

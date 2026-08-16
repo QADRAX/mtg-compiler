@@ -1867,21 +1867,35 @@ fn try_add_mana_effect(lower: &str, text: &str) -> Option<Effect> {
     if lower.contains(" where ") {
         return None;
     }
-    // Split optional spend-only clause (same or next sentence).
+    // Split optional spend restriction clause (same or next sentence).
     let spend_markers = [". spend this mana only to ", " spend this mana only to "];
+    let cant_markers = [
+        ". this mana can't be spent to ",
+        " this mana can't be spent to ",
+    ];
     let mut mana_lower = lower;
     let mut spend = None;
+    let mut cant = None;
     for marker in spend_markers {
         if let Some(idx) = lower.find(marker) {
             mana_lower = lower[..idx].trim();
             let l = text.to_ascii_lowercase();
             if let Some(i) = l.find(marker) {
-                spend = Some(
-                    text[i + marker.len()..]
-                        .trim()
-                        .trim_end_matches('.')
-                        .to_string(),
-                );
+                spend = Some(crate::compile::spend_restriction::parse_spend_restriction(
+                    text[i + marker.len()..].trim().trim_end_matches('.'),
+                ));
+            }
+            break;
+        }
+    }
+    for marker in cant_markers {
+        if let Some(idx) = lower.find(marker) {
+            mana_lower = lower[..idx].trim();
+            let l = text.to_ascii_lowercase();
+            if let Some(i) = l.find(marker) {
+                cant = Some(crate::compile::spend_restriction::parse_spend_restriction(
+                    text[i + marker.len()..].trim().trim_end_matches('.'),
+                ));
             }
             break;
         }
@@ -1896,7 +1910,7 @@ fn try_add_mana_effect(lower: &str, text: &str) -> Option<Effect> {
     Some(Effect::AddMana {
         mana,
         spend_only: spend,
-        cant_spend_to: None,
+        cant_spend_to: cant,
     })
 }
 

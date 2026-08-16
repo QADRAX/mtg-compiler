@@ -263,8 +263,18 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             | Effect::Mill { .. }
             | Effect::DrainOpponents { .. }
             | Effect::Attach { .. }
-            | Effect::SacrificeSelf
-            | Effect::AddMana { .. } => {}
+            | Effect::SacrificeSelf => {}
+            Effect::AddMana {
+                spend_only,
+                cant_spend_to,
+                ..
+            } => {
+                if spend_only.as_ref().is_some_and(|r| r.has_unknown())
+                    || cant_spend_to.as_ref().is_some_and(|r| r.has_unknown())
+                {
+                    push_unique(out, "unknown");
+                }
+            }
             Effect::May { action } => walk_action_combo(action, out),
             Effect::MayPlay { what, .. } => walk_object_ref(what, out),
             Effect::GainControl { filter, .. } => walk_filter(filter, out),
