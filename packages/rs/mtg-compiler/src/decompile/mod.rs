@@ -28,15 +28,16 @@ pub fn decompile(graph: &GameLine) -> Result<CardOracle> {
         .play_lines
         .first()
         .ok_or_else(|| crate::Error::InvalidGraph("empty playLines".into()))?;
-    Ok(decompile_play_line(graph, pl, graph.keywords.clone()))
+    Ok(decompile_play_line(graph, pl, graph.keywords.clone(), None))
 }
 
 fn decompile_multiface(graph: &GameLine) -> CardOracle {
     let mut faces = Vec::new();
     let mut ordered: Vec<&PlayLine> = graph.play_lines.iter().collect();
     ordered.sort_by_key(|pl| pl.face_index().unwrap_or(0));
-    for pl in ordered {
-        let face_card = decompile_play_line(graph, pl, vec![]);
+    for (position, pl) in ordered.into_iter().enumerate() {
+        let face_index = pl.face_index().unwrap_or(position);
+        let face_card = decompile_play_line(graph, pl, vec![], Some(face_index));
         let state_keywords = pl
             .object_state()
             .map(|s| s.keywords.clone())
@@ -80,7 +81,12 @@ fn decompile_multiface(graph: &GameLine) -> CardOracle {
     }
 }
 
-fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -> CardOracle {
+fn decompile_play_line(
+    graph: &GameLine,
+    pl: &PlayLine,
+    keywords: Vec<String>,
+    face_index: Option<usize>,
+) -> CardOracle {
     let state = pl.object_state();
     let name = state
         .map(|s| s.name.clone())
@@ -132,7 +138,10 @@ fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -
         }
     }
     if let Some(use_lines) = &graph.use_lines {
-        for use_line in use_lines {
+        for use_line in use_lines
+            .iter()
+            .filter(|use_line| face_index.is_none() || use_line.face_index() == face_index)
+        {
             if let Some(line) = wording::emit_use_line(use_line, &ctx) {
                 paras.push(line);
             }

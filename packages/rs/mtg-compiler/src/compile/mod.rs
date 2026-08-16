@@ -210,7 +210,10 @@ fn compile_multiface(
         let face_card = CardOracle::from_face(card, face);
         let mut r = compile_face(&face_card, Some(i))?;
         all_diag.append(&mut r.diagnostics);
-        if let Some(u) = r.graph.use_lines.take() {
+        if let Some(mut u) = r.graph.use_lines.take() {
+            for use_line in &mut u {
+                use_line.set_face_index(i);
+            }
             use_acc.extend(u);
         }
         all_play.extend(r.graph.play_lines);

@@ -35,3 +35,13 @@ DONE_WITH_CONCERNS
 
 - Golden fixtures and the `UseLine` schema still describe the legacy representation; Task 5 is expected to migrate them.
 - Repository-wide formatting has pre-existing drift, so only scoped source lines were changed.
+
+## Review fixes
+
+- **P1 fixed:** `compile_multiface` already aggregated face use lines before Task 2, but parent commit `51c0073` did not emit use lines during decompile. Task 2 commit `cd66ff0` added the graph-wide emit loop, introducing the duplication. `UseLine` now carries an optional `faceIndex`; multiface compile assigns it and multiface decompile emits only the matching face's use lines. A two-face regression verifies flashback appears only on its source face.
+- **P2 fixed:** added basic-landcycling constructor JSON round-trip coverage and a typed decompile assertion for `Basic landcycling {2}`.
+- `cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml use_line -- --nocapture` — 5 passed.
+- `cargo check -p mtg-compiler --manifest-path packages/rs/Cargo.toml` — passed.
+- Full library suite — 317 passed, 1 failed. The sole failure remains the pre-existing stale `decoy-ploy` ModalChoose golden assigned to Task 5.
+- IDE lint check on changed Rust files — no errors.
+- No IR version bump, fixture/schema promotion, `at_next_end_step`, or `ResolutionKind` changes.

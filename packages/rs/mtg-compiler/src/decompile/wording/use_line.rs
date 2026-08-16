@@ -11,11 +11,13 @@ pub(crate) fn emit_use_line(use_line: &UseLine, ctx: &EmitCtx<'_>) -> Option<Str
             mechanism: UseMechanism::Flashback,
             cost,
             from: Zone::Graveyard,
+            ..
         } => Some(format!("Flashback {}", emit_cost_combo(cost, ctx)?)),
         UseLine::ActivateInHand {
             mechanism: UseMechanism::BasicLandcycling,
             cost,
             from: Zone::Hand,
+            ..
         } => Some(format!("Basic landcycling {}", emit_cost_combo(cost, ctx)?)),
         _ => None,
     }
