@@ -2,7 +2,63 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::ir::filter::ObjectFilter;
 use crate::ir::serde_util::option_null;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+pub enum CostAtom {
+    Mana { cost: String },
+    Tap,
+    Sacrifice { filter: ObjectFilter },
+    Discard { filter: ObjectFilter },
+    PayLife { amount: i64 },
+    Exile { filter: ObjectFilter },
+    Unknown,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+pub enum CostCombo {
+    Atom { atom: CostAtom },
+    All { parts: Vec<CostCombo> },
+    Or { parts: Vec<CostCombo> },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ActionAtom(pub CostAtom);
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ActionCombo(pub CostCombo);
+
+impl CostCombo {
+    pub fn atom(atom: CostAtom) -> Self {
+        Self::Atom { atom }
+    }
+    pub fn mana(cost: impl Into<String>) -> Self {
+        Self::atom(CostAtom::Mana { cost: cost.into() })
+    }
+    pub fn tap() -> Self {
+        Self::atom(CostAtom::Tap)
+    }
+    pub fn mana_and_tap(cost: impl Into<String>) -> Self {
+        Self::all(vec![Self::mana(cost), Self::tap()])
+    }
+    pub fn all(parts: Vec<CostCombo>) -> Self {
+        match parts.len() {
+            0 => Self::atom(CostAtom::Unknown),
+            1 => parts.into_iter().next().unwrap(),
+            _ => Self::All { parts },
+        }
+    }
+    pub fn or(parts: Vec<CostCombo>) -> Self {
+        match parts.len() {
+            0 => Self::atom(CostAtom::Unknown),
+            1 => parts.into_iter().next().unwrap(),
+            _ => Self::Or { parts },
+        }
+    }
+}
 
 /// Formal costs on a play line.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -186,3 +242,7 @@ impl CostPatch {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests_unit/ir/costs.rs"]
+mod tests;
