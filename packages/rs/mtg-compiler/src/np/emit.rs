@@ -26,10 +26,7 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
     let each_other = filter.context.another && filter.context.bare_plural;
     let plural = matches!(number, VerbNumber::Plural)
         || (filter.context.bare_plural && !each_other)
-        || matches!(
-            filter.selection.quantity,
-            Some(QuantitySpec::OneOrMore)
-        );
+        || matches!(filter.selection.quantity, Some(QuantitySpec::OneOrMore));
     if plural
         && filter.characteristics.types.len() < 2
         && filter.characteristics.subtypes.len() <= 1
@@ -79,8 +76,9 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         if filter.context.nontoken && !land_nontoken_perm {
             parts.push("nontoken".into());
         }
-        for st in &filter.context.status {
-            parts.push(st.clone());
+        let (prefix_status, relative_status) = split_status(&filter.context.status);
+        for st in prefix_status {
+            parts.push(st.to_string());
         }
         parts.push(head);
         if let Some(c) = filter.context.controller {
@@ -99,6 +97,7 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
                 .unwrap_or(&tip);
             parts.push(format!("other than {tip}"));
         }
+        push_relative_status(&mut parts, &relative_status);
         if let Some(cm) = &filter.context.has_counter {
             let plural = filter.context.bare_plural || matches!(number, VerbNumber::Plural);
             parts.push(emit_counter_clause(cm, plural));
@@ -119,10 +118,7 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
     let land_nontoken_perm = filter.context.nontoken
         && filter.characteristics.not_types.iter().any(|t| t == "land")
         && filter.characteristics.types.is_empty();
-    if matches!(
-        filter.selection.quantity,
-        Some(QuantitySpec::OneOrMore)
-    ) {
+    if matches!(filter.selection.quantity, Some(QuantitySpec::OneOrMore)) {
         parts.push("one or more".to_string());
     } else if each_other {
         parts.push("each other".to_string());
@@ -134,7 +130,8 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         let article_word = filter
             .context
             .status
-            .first()
+            .iter()
+            .find(|s| !status_is_relative(s))
             .map(|s| s.as_str())
             .unwrap_or(head.as_str());
         parts.push(indefinite_article(article_word).to_string());
@@ -142,13 +139,15 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
     if filter.context.nontoken && !land_nontoken_perm {
         parts.push("nontoken".into());
     }
-    for st in &filter.context.status {
-        parts.push(st.clone());
+    let (prefix_status, relative_status) = split_status(&filter.context.status);
+    for st in prefix_status {
+        parts.push(st.to_string());
     }
     parts.push(head);
     if let Some(c) = filter.context.controller {
         parts.push(controller_phrase(c).into());
     }
+    push_relative_status(&mut parts, &relative_status);
     if let Some(cm) = &filter.context.has_counter {
         let plural = filter.context.bare_plural || matches!(number, VerbNumber::Plural);
         parts.push(emit_counter_clause(cm, plural));
@@ -163,6 +162,29 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         parts.push(format!("with {}", join_with_list(&kws)));
     }
     Some(parts.join(" "))
+}
+
+fn status_is_relative(st: &str) -> bool {
+    st.contains(' ')
+}
+
+fn split_status(status: &[String]) -> (Vec<&str>, Vec<&str>) {
+    let mut prefix = Vec::new();
+    let mut relative = Vec::new();
+    for st in status {
+        if status_is_relative(st) {
+            relative.push(st.as_str());
+        } else {
+            prefix.push(st.as_str());
+        }
+    }
+    (prefix, relative)
+}
+
+fn push_relative_status(parts: &mut Vec<String>, relative: &[&str]) {
+    for st in relative {
+        parts.push(format!("that's {st}"));
+    }
 }
 
 fn emit_counter_clause(cm: &crate::ir::CounterMatch, plural: bool) -> String {
@@ -199,11 +221,7 @@ fn count_word_i64(n: i64) -> Option<&'static str> {
     })
 }
 
-fn emit_any_of(
-    parent: &ObjectFilter,
-    arms: &[ObjectFilter],
-    number: VerbNumber,
-) -> Option<String> {
+fn emit_any_of(parent: &ObjectFilter, arms: &[ObjectFilter], number: VerbNumber) -> Option<String> {
     let mut arm_strs = Vec::new();
     for a in arms {
         let mut leaf = emit_structured(a, number)?;
@@ -227,6 +245,22 @@ fn emit_any_of(
             }
         }
         arm_strs.push(leaf);
+    }
+    if matches!(parent.kind, ObjectKind::Card) && !parent.selection.targeted {
+        let mut heads = Vec::new();
+        for a in arms {
+            heads.push(filter_head_singular(a)?);
+        }
+        let body = match heads.as_slice() {
+            [] => return None,
+            [one] => format!("{one} card"),
+            [a, b] => format!("{a} or {b} card"),
+            _ => {
+                let (last, rest) = heads.split_last()?;
+                format!("{}, or {last} card", rest.join(", "))
+            }
+        };
+        return Some(body);
     }
     let body = match arm_strs.as_slice() {
         [] => return None,

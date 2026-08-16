@@ -6,13 +6,12 @@ mod copy_effect;
 mod dig_payoff;
 mod zone_effect;
 
-use crate::np;
 use crate::ir::{
     Ability, ActionCombo, AsPermanent, CastCondition, CondPred, Condition, CostAtom, CostCombo,
-    Count, DiscourseRole, Duration, Effect, EffectTo, ObjectFilter, ObjectKind, ObjectRef,
-    ObjectState, Instant, Quantity, Recipient, Restriction, Target, TargetFilter, TriggerPred,
-    Zone,
+    Count, DiscourseRole, Duration, Effect, EffectTo, Instant, ObjectFilter, ObjectKind, ObjectRef,
+    ObjectState, Quantity, Recipient, Restriction, Target, TargetFilter, TriggerPred, Zone,
 };
+use crate::np;
 use std::cell::{Cell, RefCell};
 
 thread_local! {
@@ -123,7 +122,10 @@ pub fn parse_effect_text(text: &str) -> Vec<Effect> {
     }
     let parts = split_instructions(text);
     if parts.len() > 1 {
-        return parts.into_iter().flat_map(|p| parse_effect_text(&p)).collect();
+        return parts
+            .into_iter()
+            .flat_map(|p| parse_effect_text(&p))
+            .collect();
     }
     try_one(text).unwrap_or_else(|| vec![clause(text)])
 }
@@ -296,9 +298,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         return Some(vec![fx]);
     }
     if lower.starts_with("create ") {
-        return Some(vec![try_create(text).unwrap_or_else(|| {
-            Effect::create_token_opaque(text)
-        })]);
+        return Some(vec![
+            try_create(text).unwrap_or_else(|| Effect::create_token_opaque(text))
+        ]);
     }
     if lower.starts_with("exile ") {
         // Defer to try_and_compound for "exile … and you gain …".
@@ -374,7 +376,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
         // Untyped dig / cast-from-among residue
         return Some(vec![zone_effect::look_reveal_keep_text(text)]);
     }
-    if lower.contains(" fight") || lower.starts_with("fight ") || lower.ends_with(" fights")
+    if lower.contains(" fight")
+        || lower.starts_with("fight ")
+        || lower.ends_with(" fights")
         || lower.contains(" fights ")
     {
         if let Some(fx) = try_fight(&lower, text) {
@@ -550,17 +554,14 @@ fn try_may_pay(lower: &str, text: &str) -> Option<Effect> {
             Some(orig[i + "pay ".len()..].trim().to_string())
         })
         .unwrap_or_else(|| rest.to_string());
-    let action = super::patterns::parse_costs(&cost)
-        .unwrap_or_else(|| CostCombo::atom(CostAtom::Unknown));
+    let action =
+        super::patterns::parse_costs(&cost).unwrap_or_else(|| CostCombo::atom(CostAtom::Unknown));
     Some(Effect::May {
         action: ActionCombo(action),
     })
 }
 
-fn cost_atom_with_filter(
-    text: &str,
-    build: impl FnOnce(ObjectFilter) -> CostAtom,
-) -> CostAtom {
+fn cost_atom_with_filter(text: &str, build: impl FnOnce(ObjectFilter) -> CostAtom) -> CostAtom {
     let filter = np::parse(text);
     if filter.is_empty_match() {
         CostAtom::Unknown
@@ -686,9 +687,7 @@ fn try_variable_pump(lower: &str, text: &str) -> Option<Effect> {
     if !has_x || !lower.contains(" where x is ") {
         return None;
     }
-    let idx = lower
-        .find(" gets ")
-        .or_else(|| lower.find(" get "))?;
+    let idx = lower.find(" gets ").or_else(|| lower.find(" get "))?;
     let verb_len = if lower[idx..].starts_with(" gets ") {
         " gets ".len()
     } else {
@@ -754,10 +753,7 @@ fn parse_pump_axis_token(tok: &str) -> Option<crate::ir::PumpAxis> {
 }
 
 /// `NAME's power|toughness` — uses original `text` casing for the name when possible.
-fn parse_x_characteristic(
-    where_lower: &str,
-    full_text: &str,
-) -> Option<(crate::ir::XDef, bool)> {
+fn parse_x_characteristic(where_lower: &str, full_text: &str) -> Option<(crate::ir::XDef, bool)> {
     use crate::ir::{CharacteristicKey, XDef};
     let where_lower = where_lower.trim();
     let (which, name_end) = if where_lower.ends_with(" power") {
@@ -1040,12 +1036,8 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
         if let Some(ab) = super::patterns::parse_activated_line(&inner, None) {
             let closed = match &ab {
                 Ability::ActivatedAbility {
-                    effects: Some(eff),
-                    ..
-                } if !eff.is_empty() && !eff.iter().any(|e| matches!(e, Effect::Unknown)) =>
-                {
-                    true
-                }
+                    effects: Some(eff), ..
+                } if !eff.is_empty() && !eff.iter().any(|e| matches!(e, Effect::Unknown)) => true,
                 _ => false,
             };
             return Some(if closed {
@@ -1076,10 +1068,7 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
 
 fn split_keyword_list(kw_part: &str) -> Option<Vec<String>> {
     let kw_part = kw_part.trim();
-    if kw_part.is_empty()
-        || kw_part.contains('"')
-        || kw_part.contains(':')
-        || kw_part.contains('{')
+    if kw_part.is_empty() || kw_part.contains('"') || kw_part.contains(':') || kw_part.contains('{')
     {
         return None;
     }
@@ -1501,7 +1490,14 @@ fn try_connive(lower: &str, text: &str) -> Option<Effect> {
             .unwrap_or(subj)
             .trim()
             .to_string();
-        return Some(Effect::connive(Some(ObjectRef::filter_text(orig)), false));
+        let subject = subject_object_ref(&orig);
+        if matches!(&subject, ObjectRef::Filter { filter } if filter.is_empty_match()) {
+            // Named hosts stay empty until `fix_connive_source_name_refs`.
+            if !orig.chars().next().is_some_and(|c| c.is_uppercase()) {
+                return None;
+            }
+        }
+        return Some(Effect::connive(Some(subject), false));
     }
     None
 }
@@ -1580,7 +1576,11 @@ fn try_if_you_control(lower: &str, text: &str) -> Option<Effect> {
         return None;
     }
     let effects = parse_effect_text(payoff_text);
-    if effects.is_empty() || effects.iter().any(|effect| matches!(effect, Effect::Unknown)) {
+    if effects.is_empty()
+        || effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::Unknown))
+    {
         return None;
     }
     Some(Effect::Conditional {
@@ -1592,11 +1592,7 @@ fn try_if_you_control(lower: &str, text: &str) -> Option<Effect> {
 fn try_scry_surveil(lower: &str) -> Option<Effect> {
     if let Some(rest) = lower.strip_prefix("scry ") {
         let mut parts = rest.split_whitespace();
-        let n = parts
-            .next()?
-            .trim_end_matches('.')
-            .parse()
-            .ok()?;
+        let n = parts.next()?.trim_end_matches('.').parse().ok()?;
         // Reject compound payloads ("scry 1 and put …").
         if parts.next().is_some() {
             return None;
@@ -1605,11 +1601,7 @@ fn try_scry_surveil(lower: &str) -> Option<Effect> {
     }
     if let Some(rest) = lower.strip_prefix("surveil ") {
         let mut parts = rest.split_whitespace();
-        let n = parts
-            .next()?
-            .trim_end_matches('.')
-            .parse()
-            .ok()?;
+        let n = parts.next()?.trim_end_matches('.').parse().ok()?;
         if parts.next().is_some() {
             return None;
         }
@@ -1708,7 +1700,9 @@ fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef>
         }
         "this" | "this creature" | "this permanent" | "this artifact" | "this enchantment"
         | "this land" => Some(ObjectRef::source()),
-        "them" => Some(ObjectRef::filter_text(chunk_orig.trim().trim_end_matches('.'))),
+        "them" => Some(ObjectRef::filter_text(
+            chunk_orig.trim().trim_end_matches('.'),
+        )),
         "target creature" => Some(ObjectRef::target_creature()),
         "target creature you control" => Some(ObjectRef::target_creature_you_control()),
         _ if c.starts_with("up to ") && c.contains(" target ") => {
@@ -1724,15 +1718,21 @@ fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef>
             if orig.is_empty() || orig.len() > 64 || orig.contains(" and ") {
                 return None;
             }
-            let ok = orig
+            let lower = orig.to_ascii_lowercase();
+            if source_name_matches(orig) {
+                Some(named_source_ref())
+            } else if lower.starts_with("each ") || lower.starts_with("all ") {
+                let filter = np::parse(orig);
+                if filter.is_empty_match() {
+                    None
+                } else {
+                    Some(ObjectRef::Filter { filter })
+                }
+            } else if orig
                 .chars()
                 .next()
                 .is_some_and(|ch| ch.is_uppercase() || ch == '"')
-                || orig.to_ascii_lowercase().starts_with("each ")
-                || orig.to_ascii_lowercase().starts_with("all ");
-            if source_name_matches(orig) {
-                Some(named_source_ref())
-            } else if ok {
+            {
                 Some(ObjectRef::filter_text(orig))
             } else {
                 None
@@ -2053,10 +2053,7 @@ fn try_choose_new_targets(lower: &str, text: &str) -> Option<Effect> {
 fn try_spells_cost_less(lower: &str, text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
     let this_turn = lower.ends_with(" this turn");
-    let core = lower
-        .strip_suffix(" this turn")
-        .unwrap_or(lower)
-        .trim();
+    let core = lower.strip_suffix(" this turn").unwrap_or(lower).trim();
     let (spells_l, amount) = core.split_once(" cost ")?;
     let amount = amount.strip_suffix(" less to cast")?.trim();
     if !amount.starts_with('{') {
@@ -2177,7 +2174,9 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
             dealer,
         });
     }
-    if let Some((targets, recipients)) = parse_damage_to_target(after, text.get(idx + " deals ".len()..).unwrap_or(after)) {
+    if let Some((targets, recipients)) =
+        parse_damage_to_target(after, text.get(idx + " deals ".len()..).unwrap_or(after))
+    {
         return Some(Effect::Damage {
             amount,
             x: None,
@@ -2420,4 +2419,3 @@ fn number_after(s: &str) -> Option<i64> {
 #[cfg(test)]
 #[path = "../../../tests_unit/compile/effect_text.rs"]
 mod tests;
-

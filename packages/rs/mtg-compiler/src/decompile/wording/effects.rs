@@ -7,23 +7,22 @@ use crate::ir::{
 };
 
 use super::costs::emit_action_combo;
-use super::keywords::emit_keyword_slug;
 use super::joins::{
-    is_next_end_step_delayed, is_you_did_preceding_may,
-    join_effect_and, join_effect_parts, join_effect_sentences, join_draw_then_discard_and_put,
-    join_may_then_you_do, join_pump_and_gains, join_put_counters_abbreviated_and,
-    join_trigger_sentences, join_you_draw_and_lose, looks_like_and_chain,
-    looks_like_draw_then_discard_and_put, looks_like_may_then_you_do, looks_like_pump_and_gains,
-    looks_like_put_counters_and, looks_like_sentence_chain, looks_like_then_chain,
-    looks_like_you_draw_and_lose,
+    is_next_end_step_delayed, is_you_did_preceding_may, join_draw_then_discard_and_put,
+    join_effect_and, join_effect_parts, join_effect_sentences, join_may_then_you_do,
+    join_pump_and_gains, join_put_counters_abbreviated_and, join_trigger_sentences,
+    join_you_draw_and_lose, looks_like_and_chain, looks_like_draw_then_discard_and_put,
+    looks_like_may_then_you_do, looks_like_pump_and_gains, looks_like_put_counters_and,
+    looks_like_sentence_chain, looks_like_then_chain, looks_like_you_draw_and_lose,
 };
+use super::keywords::emit_keyword_slug;
 use super::util::{
     capitalize_first, color_phrase, counter_phrase, format_pt, format_pt_half, get_verb, have_verb,
     join_with_list, lowercase_first, mid_sentence_clause, must_attack_quote, short_source_name,
     source_is_legendary, source_nominative, source_noun, source_possessive,
 };
 use super::EmitCtx;
-use crate::ir::{Condition, CondPred, Span};
+use crate::ir::{CondPred, Condition, Span};
 
 /// Emit a duration, using source characteristics for “until this Aura/enchantment leaves…”.
 fn emit_span(d: &Span, ctx: &EmitCtx<'_>) -> Option<String> {
@@ -31,9 +30,10 @@ fn emit_span(d: &Span, ctx: &EmitCtx<'_>) -> Option<String> {
         Span::AsLongAs {
             condition:
                 Condition::Atom {
-                    pred: CondPred::LeavesBattlefield {
-                        who: ObjectRef::Source,
-                    },
+                    pred:
+                        CondPred::LeavesBattlefield {
+                            who: ObjectRef::Source,
+                        },
                 },
         } => Some(format!(
             "until this {} leaves the battlefield",
@@ -135,13 +135,13 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         }),
         Effect::DrawCards {
             amount: 1,
-            quantity: Some(Quantity::ForEach {
-                count: Count::DiscardedThisTurn,
-            }),
+            quantity:
+                Some(Quantity::ForEach {
+                    count: Count::DiscardedThisTurn,
+                }),
         } => Some("draw a card for each card you've discarded this turn".into()),
         Effect::DrawCards {
-            quantity: Some(_),
-            ..
+            quantity: Some(_), ..
         } => None,
         Effect::GainLife { amount } => Some(format!("you gain {amount} life")),
         Effect::AddMana {
@@ -149,14 +149,16 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             spend_only,
             cant_spend_to,
         } => emit_add_mana(mana, spend_only.as_ref(), cant_spend_to.as_ref()),
-        Effect::Mill { amount } => Some(if *amount == 1 {
-            "mill a card".into()
-        } else {
-            format!("mill {amount} cards")
+        Effect::Mill { amount } => Some(match *amount {
+            1 => "mill a card".into(),
+            2 => "mill two cards".into(),
+            3 => "mill three cards".into(),
+            4 => "mill four cards".into(),
+            5 => "mill five cards".into(),
+            n if n > 1 => format!("mill {n} cards"),
+            _ => return None,
         }),
-        Effect::Destroy { filter } => {
-            Some(format!("destroy {}", np_filter(filter)?))
-        }
+        Effect::Destroy { filter } => Some(format!("destroy {}", np_filter(filter)?)),
         Effect::Exile { filter, duration } => {
             let mut s = format!("exile {}", np_filter(filter)?);
             if let Some(d) = duration {
@@ -234,13 +236,8 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 Some(format!("sacrifice this {noun}"))
             }
         }
-        Effect::ReturnToBattlefield {
-            what,
-            tapped,
-        } => {
-            let what_s = what
-                .emit_short()
-                .or_else(|| emit_object_ref(what, ctx))?;
+        Effect::ReturnToBattlefield { what, tapped } => {
+            let what_s = what.emit_short().or_else(|| emit_object_ref(what, ctx))?;
             let mut s = format!("return {what_s} to the battlefield");
             if *tapped {
                 s.push_str(" tapped");
@@ -249,8 +246,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             Some(s)
         }
         Effect::Discard {
-            your_hand: true,
-            ..
+            your_hand: true, ..
         } => Some("discard your hand".into()),
         Effect::Discard {
             amount: 1,
@@ -271,9 +267,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             3 => "discard three cards".into(),
             n => format!("discard {n} cards"),
         }),
-        Effect::May { action } => {
-            Some(format!("you may {}", emit_action_combo(action, ctx)?))
-        }
+        Effect::May { action } => Some(format!("you may {}", emit_action_combo(action, ctx)?)),
         Effect::Conditional { condition, effects } => {
             let condition = match condition {
                 Condition::Atom {
@@ -315,7 +309,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         )),
         Effect::CantBeBlocked { subject } => {
             Some(format!("{} can't be blocked", subject.emit_short()?))
-        },
+        }
         Effect::IfCast {
             when,
             effects,
@@ -340,9 +334,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 }
             }
             let paid = match when {
-                crate::ir::CastCondition::AdditionalPaid { id } => {
-                    crate::lexicon::emit_paid(id)?
-                }
+                crate::ir::CastCondition::AdditionalPaid { id } => crate::lexicon::emit_paid(id)?,
                 _ => return None,
             };
             let body = match effects.as_slice() {
@@ -370,19 +362,14 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             };
             Some(format!("If this spell was cast {paid}, {body}"))
         }
-        Effect::BecomesCopy {
-            subject,
-            spec,
-        } => emit_becomes_copy(subject.as_ref(), spec, ctx),
+        Effect::BecomesCopy { subject, spec } => emit_becomes_copy(subject.as_ref(), spec, ctx),
         Effect::Becomes {
             subject,
             change,
             duration,
         } => emit_becomes(subject.as_ref(), change, duration.as_ref(), ctx),
         Effect::Continuous {
-            mods,
-            condition,
-            ..
+            mods, condition, ..
         } => emit_continuous_mods(mods, condition.as_ref()),
         Effect::MayCastFromAmong {
             optional,
@@ -447,9 +434,31 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             };
             let qty = f;
             if *optional {
-                Some(format!("you may put {qty} from among them onto the battlefield"))
+                Some(format!(
+                    "you may put {qty} from among them onto the battlefield"
+                ))
             } else {
                 Some(format!("put {qty} from among them onto the battlefield"))
+            }
+        }
+        Effect::PutFromAmong {
+            filter,
+            zone: crate::ir::Zone::Hand,
+            optional,
+            quantity: None,
+        } => {
+            let f = np_filter(filter)?;
+            let qty = if f.starts_with("a ") || f.starts_with("an ") {
+                f
+            } else {
+                format!("a {f}")
+            };
+            if *optional {
+                Some(format!(
+                    "you may put {qty} from among those cards into your hand"
+                ))
+            } else {
+                Some(format!("put {qty} from among those cards into your hand"))
             }
         }
         Effect::PutRest {
@@ -485,24 +494,19 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             who.emit_who()?,
             np_filter(filter)?
         )),
-        Effect::Sacrifice {
-            filter,
-            who: None,
-        } => Some(format!("sacrifice {}", np_filter(filter)?)),
+        Effect::Sacrifice { filter, who: None } => {
+            Some(format!("sacrifice {}", np_filter(filter)?))
+        }
         Effect::ReturnToHand { what, from } => {
             let f = match (what, from) {
-                (ObjectRef::Source, crate::ir::Zone::Graveyard) => {
-                    "this card".to_string()
-                }
+                (ObjectRef::Source, crate::ir::Zone::Graveyard) => "this card".to_string(),
                 _ => emit_object_ref(what, ctx)?,
             };
             match from {
                 crate::ir::Zone::Graveyard => {
                     Some(format!("return {f} from your graveyard to your hand"))
                 }
-                crate::ir::Zone::Battlefield => {
-                    Some(format!("return {f} to its owner's hand"))
-                }
+                crate::ir::Zone::Battlefield => Some(format!("return {f} to its owner's hand")),
                 _ => None,
             }
         }
@@ -534,7 +538,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 && filter.context.status.as_slice() == ["enchanted"]
                 && filter.context.controller.is_none()
                 && filter.selection.is_empty()
-                            {
+            {
                 Some("tap enchanted creature".into())
             } else {
                 Some(format!("tap {}", np_filter(filter)?))
@@ -633,7 +637,10 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             let w = emit_object_ref(what, ctx)?;
             Some(format!("you may play {w} this turn"))
         }
-        Effect::MayPlay { what, duration: None } => {
+        Effect::MayPlay {
+            what,
+            duration: None,
+        } => {
             let w = emit_object_ref(what, ctx)?;
             Some(format!("you may play {w}"))
         }
@@ -692,10 +699,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             }
             Some(s)
         }
-        Effect::CounterSpell {
-            what,
-            unless_pays,
-        } => {
+        Effect::CounterSpell { what, unless_pays } => {
             let what = match what {
                 ObjectRef::Target { filter }
                     if filter.kind == crate::ir::ObjectKind::Spell
@@ -817,11 +821,12 @@ fn emit_damage_dealer(dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>) -> Option<S
         }
     }
     // Parse maps oracle "it deals…" to dealer=None — keep anaphoric emit.
-    if ctx
-        .source_types
-        .iter()
-        .any(|t| matches!(t.as_str(), "creature" | "artifact" | "enchantment" | "vehicle"))
-    {
+    if ctx.source_types.iter().any(|t| {
+        matches!(
+            t.as_str(),
+            "creature" | "artifact" | "enchantment" | "vehicle"
+        )
+    }) {
         return Some("it".into());
     }
     short_source_name(ctx)
@@ -860,8 +865,7 @@ fn emit_each_filter(f: &crate::ir::ObjectFilter) -> Option<String> {
     }
     let ch = &f.characteristics;
     // `each non-Villain creature`
-    if ch.types.as_slice() == ["creature"] && ch.not_subtypes.len() == 1 && ch.subtypes.is_empty()
-    {
+    if ch.types.as_slice() == ["creature"] && ch.not_subtypes.len() == 1 && ch.subtypes.is_empty() {
         return Some(format!("each non-{} creature", ch.not_subtypes[0]));
     }
     if ch.types.as_slice() == ["creature"]
@@ -923,14 +927,18 @@ fn np_filter(filter: &crate::ir::ObjectFilter) -> Option<String> {
     crate::np::emit(filter, crate::np::VerbNumber::Singular)
 }
 
-fn emit_same_as(role: crate::ir::DiscourseRole, filter: &crate::ir::ObjectFilter) -> Option<String> {
+fn emit_same_as(
+    role: crate::ir::DiscourseRole,
+    filter: &crate::ir::ObjectFilter,
+) -> Option<String> {
     if matches!(role, crate::ir::DiscourseRole::CreatedByEffect) {
         return Some("it".into());
     }
     if filter.is_empty_match() {
         return Some("it".into());
     }
-    if filter.zone == Some(crate::ir::Zone::Exile) && matches!(filter.kind, crate::ir::ObjectKind::Card)
+    if filter.zone == Some(crate::ir::Zone::Exile)
+        && matches!(filter.kind, crate::ir::ObjectKind::Card)
     {
         return Some("the exiled card".into());
     }
@@ -1280,7 +1288,6 @@ pub(crate) fn emit_create_token(quantity: Option<&Quantity>, bp: &AsPermanent) -
     Some(s)
 }
 
-
 fn format_pump_axes(power: &PumpAxis, toughness: &PumpAxis) -> Option<String> {
     match (power, toughness) {
         (PumpAxis::Fixed { n: p }, PumpAxis::Fixed { n: t }) => Some(format_pt(*p, *t)),
@@ -1296,8 +1303,7 @@ fn format_pump_axes(power: &PumpAxis, toughness: &PumpAxis) -> Option<String> {
 }
 
 fn axis_negative(axis: &PumpAxis) -> bool {
-    matches!(axis, PumpAxis::Fixed { n } if *n < 0)
-        || matches!(axis, PumpAxis::X { sign: -1 })
+    matches!(axis, PumpAxis::Fixed { n } if *n < 0) || matches!(axis, PumpAxis::X { sign: -1 })
 }
 
 fn format_pump_axis(axis: &PumpAxis, neg_context: bool) -> Option<String> {
@@ -1319,8 +1325,8 @@ fn emit_becomes(
         Some(s) => emit_copy_subject(s, ctx)?,
         None => "it".into(),
     };
-    let leading_ueot = duration.is_some_and(|d| d.is_until_end_of_turn())
-        && !matches!(subject, None);
+    let leading_ueot =
+        duration.is_some_and(|d| d.is_until_end_of_turn()) && !matches!(subject, None);
 
     let mut core = if leading_ueot {
         format!("until end of turn, {subj} becomes a")
@@ -1329,8 +1335,7 @@ fn emit_becomes(
     };
     let reptil_style = change.abilities.is_empty()
         && !change.subtypes.is_empty()
-        && (change.types.is_empty()
-            || (change.types.len() == 1 && change.types[0] == "creature"));
+        && (change.types.is_empty() || (change.types.len() == 1 && change.types[0] == "creature"));
     if let (Some(p), Some(t)) = (&change.power, &change.toughness) {
         if reptil_style {
             let subs = change.subtypes.join(" ");
@@ -1565,9 +1570,7 @@ fn emit_continuous_mods(
         && matches!(mods[0], ContinuousMod::LoseAllAbilities { .. })
         && matches!(mods[1], ContinuousMod::CantBecomeUntapped { .. })
     {
-        return Some(
-            "Enchanted creature loses all abilities and can't become untapped".into(),
-        );
+        return Some("Enchanted creature loses all abilities and can't become untapped".into());
     }
     if mods.len() == 2
         && matches!(mods[0], ContinuousMod::CantAttackYou { .. })
@@ -1579,15 +1582,19 @@ fn emit_continuous_mods(
     }
     if matches!(mods, [ContinuousMod::CastAsThoughFlash]) {
         let cond = match condition {
-            Some(c) if matches!(
-                c,
-                crate::ir::Condition::Atom {
-                    pred: crate::ir::CondPred::HasCastThisTurn {
-                        who: crate::ir::PlayerSubject::Opponent,
-                        ..
-                    },
-                }
-            ) => "an opponent has cast a spell this turn",
+            Some(c)
+                if matches!(
+                    c,
+                    crate::ir::Condition::Atom {
+                        pred: crate::ir::CondPred::HasCastThisTurn {
+                            who: crate::ir::PlayerSubject::Opponent,
+                            ..
+                        },
+                    }
+                ) =>
+            {
+                "an opponent has cast a spell this turn"
+            }
             _ => return None,
         };
         return Some(format!(
@@ -1597,11 +1604,7 @@ fn emit_continuous_mods(
     None
 }
 
-fn emit_damage_x_amount(
-    x: &XDef,
-    dealer: Option<&ObjectRef>,
-    ctx: &EmitCtx<'_>,
-) -> Option<String> {
+fn emit_damage_x_amount(x: &XDef, dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>) -> Option<String> {
     match x {
         XDef::Characteristic { which, .. } => {
             let char_word = match which {
@@ -1621,7 +1624,10 @@ fn emit_damage_x_amount(
     }
 }
 
-fn emit_granted_ability_quote(abilities: &[crate::ir::Ability], ctx: &EmitCtx<'_>) -> Option<String> {
+fn emit_granted_ability_quote(
+    abilities: &[crate::ir::Ability],
+    ctx: &EmitCtx<'_>,
+) -> Option<String> {
     use crate::ir::Ability;
     let [Ability::ActivatedAbility {
         costs: Some(costs),
@@ -1677,12 +1683,8 @@ pub(crate) fn emit_put_counters(
     let article_counter = counter_phrase(counter);
     let on_phrase = emit_object_ref(on, ctx)?;
     match quantity {
-        Quantity::Fixed { amount: 1 } => {
-            Some(format!("put {article_counter} on {on_phrase}"))
-        }
-        Quantity::Fixed { amount: 2 } => {
-            Some(format!("put two {counter} counters on {on_phrase}"))
-        }
+        Quantity::Fixed { amount: 1 } => Some(format!("put {article_counter} on {on_phrase}")),
+        Quantity::Fixed { amount: 2 } => Some(format!("put two {counter} counters on {on_phrase}")),
         Quantity::Fixed { amount: 3 } => {
             Some(format!("put three {counter} counters on {on_phrase}"))
         }
@@ -1732,4 +1734,3 @@ pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String
         ObjectRef::SameAs { role, filter } => emit_same_as(*role, filter),
     }
 }
-

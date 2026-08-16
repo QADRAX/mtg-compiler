@@ -346,6 +346,20 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
         }
     }
 
+    // Postposed relative status (`that's attacking alone`) before controller
+    // suffixes so `creature you control that's attacking alone` peels cleanly.
+    if let Some((head, status)) = s.rsplit_once(" that's ") {
+        let status = status.trim();
+        if !status.is_empty() && !status.contains(" and ") && !status.contains(',') {
+            f.context.status.push(status.to_string());
+            s = head.trim();
+            if let Some((oh, _)) = o.to_ascii_lowercase().rsplit_once(" that's ") {
+                let end = oh.len().min(o.len());
+                o = o[..end].trim();
+            }
+        }
+    }
+
     // Controller suffixes — longer phrases first.
     if let Some(r) = s.strip_suffix(" defending player controls") {
         f.context.controller = Some(ControllerRef::DefendingPlayer);
@@ -525,8 +539,7 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
 
     // Bare permanent (possibly after nonland/nontoken peels).
     if s == "permanent" || s == "permanents" {
-        f.context.bare_plural =
-            is_plural_card_type_head(s) && !targeted;
+        f.context.bare_plural = is_plural_card_type_head(s) && !targeted;
         f.selection.targeted = targeted;
         return Some(f);
     }
@@ -572,10 +585,8 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
     }
 
     let was_plural = !targeted
-        && (matches!(
-            s,
-            "heroes" | "villains" | "soldiers" | "aliens" | "robots"
-        ) || is_plural_card_type_head(s));
+        && (matches!(s, "heroes" | "villains" | "soldiers" | "aliens" | "robots")
+            || is_plural_card_type_head(s));
 
     let (canon, printed) = normalize_head(s, o)?;
     if is_card_type(&canon) {
@@ -631,11 +642,28 @@ fn needs_any_of(arms: &[ObjectMatch]) -> bool {
     if arms.len() > 2 {
         return true;
     }
-    arms.iter().any(|a| {
+    if arms.iter().any(|a| {
         a.zone.is_some()
             || !a.characteristics.not_subtypes.is_empty()
             || !matches!(a.kind, ObjectKind::Permanent)
-    })
+    }) {
+        return true;
+    }
+    uneven_type_subtype_heads(arms)
+}
+
+/// `Hero or enchantment card` — subtype head vs type head cannot flatten.
+fn uneven_type_subtype_heads(arms: &[ObjectMatch]) -> bool {
+    let [a, b] = arms else {
+        return false;
+    };
+    let a_ch = &a.characteristics;
+    let b_ch = &b.characteristics;
+    let a_sub_only = !a_ch.subtypes.is_empty() && a_ch.types.is_empty();
+    let b_type_only = !b_ch.types.is_empty() && b_ch.subtypes.is_empty();
+    let b_sub_only = !b_ch.subtypes.is_empty() && b_ch.types.is_empty();
+    let a_type_only = !a_ch.types.is_empty() && a_ch.subtypes.is_empty();
+    (a_sub_only && b_type_only) || (a_type_only && b_sub_only)
 }
 
 fn try_any_of_arms(
@@ -656,7 +684,13 @@ fn try_any_of_arms(
     if !needs_any_of(&arms) {
         return None;
     }
+    if !matches!(parent_proto.kind, ObjectKind::Permanent) {
+        for arm in &mut arms {
+            arm.kind = parent_proto.kind;
+        }
+    }
     Some(ObjectMatch {
+        kind: parent_proto.kind,
         any_of: Some(arms),
         selection: Selection {
             targeted,
@@ -919,7 +953,10 @@ mod tests {
         let f = parse("each of up to two target creatures");
         assert_eq!(f.characteristics.types, vec!["creature"]);
         assert!(f.selection.targeted);
-        assert_eq!(f.selection.quantity, Some(QuantitySpec::EachOfUpTo { n: 2 }));
+        assert_eq!(
+            f.selection.quantity,
+            Some(QuantitySpec::EachOfUpTo { n: 2 })
+        );
     }
 
     #[test]
@@ -967,14 +1004,23 @@ mod tests {
 
     #[test]
     fn parse_taskmaster_zone_or() {
-        let f = parse(
-            "up to one target creature on the battlefield or creature card in a graveyard",
-        );
+        let f =
+            parse("up to one target creature on the battlefield or creature card in a graveyard");
         let arms = f.any_of.as_ref().expect("any_of");
         assert_eq!(arms.len(), 2, "{f:?}");
-        assert_eq!(arms[0].zone, Some(crate::ir::Zone::Battlefield), "{:?}", arms[0]);
+        assert_eq!(
+            arms[0].zone,
+            Some(crate::ir::Zone::Battlefield),
+            "{:?}",
+            arms[0]
+        );
         assert_eq!(arms[0].characteristics.types, vec!["creature"]);
-        assert_eq!(arms[1].zone, Some(crate::ir::Zone::Graveyard), "{:?}", arms[1]);
+        assert_eq!(
+            arms[1].zone,
+            Some(crate::ir::Zone::Graveyard),
+            "{:?}",
+            arms[1]
+        );
         assert!(
             matches!(arms[1].kind, ObjectKind::Card),
             "arm1={:?}",

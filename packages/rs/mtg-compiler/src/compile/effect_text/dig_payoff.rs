@@ -79,10 +79,28 @@ fn try_put_from_among(lower: &str, text: &str) -> Option<Effect> {
     } else {
         return None;
     };
-    if !rest.contains("from among them") || !rest.contains("onto the battlefield") {
+    if !rest.contains("from among them") && !rest.contains("from among those cards") {
         return None;
     }
-    let before = rest.split(" from among them").next()?.trim();
+    let (among, zone) = if rest.contains("from among those cards") {
+        (
+            " from among those cards",
+            if rest.contains("into your hand") {
+                Zone::Hand
+            } else if rest.contains("onto the battlefield") {
+                Zone::Battlefield
+            } else {
+                return None;
+            },
+        )
+    } else if rest.contains("onto the battlefield") {
+        (" from among them", Zone::Battlefield)
+    } else if rest.contains("into your hand") {
+        (" from among them", Zone::Hand)
+    } else {
+        return None;
+    };
+    let before = rest.split(among).next()?.trim();
     let quantity = if before.starts_with("any number of ") {
         Some(QuantitySpec::OneOrMore)
     } else {
@@ -94,10 +112,13 @@ fn try_put_from_among(lower: &str, text: &str) -> Option<Effect> {
         .trim();
     np_s = np_s.strip_prefix("a ").unwrap_or(np_s).trim();
     let filter = np::parse(np_s);
+    if filter.is_empty_match() {
+        return None;
+    }
     let _ = text;
     Some(Effect::PutFromAmong {
         filter,
-        zone: Zone::Battlefield,
+        zone,
         optional,
         quantity,
     })

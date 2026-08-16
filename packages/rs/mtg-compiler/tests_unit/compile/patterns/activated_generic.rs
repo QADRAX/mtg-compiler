@@ -1,6 +1,8 @@
 use super::*;
-use crate::ir::{CostAtom, CostCombo, ObjectRef, ResolutionKind};
+use crate::ir::{ControllerRef, CostAtom, CostCombo, Effect, ObjectRef, Quantity, ResolutionKind};
 use crate::oracle::CardOracle;
+use std::fs;
+use std::path::PathBuf;
 
 fn ctx() -> CardOracle {
     CardOracle {
@@ -210,8 +212,7 @@ fn modal_mode_damage_empty_dealer_becomes_source() {
         .expect("modal ability should parse");
 
     let Ability::SpellAbility {
-        modal: Some(modal),
-        ..
+        modal: Some(modal), ..
     } = &parsed.abilities[0]
     else {
         panic!("expected modal spell ability");
@@ -224,4 +225,216 @@ fn modal_mode_damage_empty_dealer_becomes_source() {
         panic!("expected damage effect");
     };
     assert_eq!(dealer, &ObjectRef::Source);
+}
+
+#[test]
+fn activated_put_plus_one_on_each_other_hero() {
+    let mut card = ctx();
+    card.name = "Agent Phil Coulson".into();
+    let pctx = PatternCtx { card: &card };
+    let text = "{T}: Put a +1/+1 counter on each other Hero you control.";
+    let parsed = try_parse(text, text, &pctx).expect("activated ability should parse");
+    match &parsed.abilities[0] {
+        Ability::ActivatedAbility {
+            costs: Some(c),
+            effects: Some(fx),
+            ..
+        } => {
+            assert!(matches!(
+                c,
+                CostCombo::Atom {
+                    atom: CostAtom::Tap
+                }
+            ));
+            assert_eq!(fx.len(), 1, "{fx:?}");
+            match &fx[0] {
+                Effect::PutCounters {
+                    counter,
+                    on: ObjectRef::Filter { filter },
+                    quantity: Quantity::Fixed { amount: 1 },
+                } => {
+                    assert_eq!(counter, "+1/+1");
+                    assert_eq!(filter.characteristics.subtypes, ["Hero"]);
+                    assert!(filter.context.another);
+                    assert_eq!(filter.context.controller, Some(ControllerRef::You));
+                    assert!(!filter.is_empty_match());
+                }
+                other => panic!("expected put counters on each other Hero, got {other:?}"),
+            }
+        }
+        other => panic!("expected activated ability, got {other:?}"),
+    }
+}
+
+#[test]
+fn activated_target_villain_connives() {
+    let mut card = ctx();
+    card.name = "Villainous Hideout".into();
+    card.type_line = Some("Land".into());
+    let pctx = PatternCtx { card: &card };
+    let text = "{3}, {T}: Target Villain you control connives. Activate only as a sorcery.";
+    let parsed = try_parse(text, text, &pctx).expect("activated ability should parse");
+    match &parsed.abilities[0] {
+        Ability::ActivatedAbility {
+            effects: Some(fx),
+            activation: Some(_),
+            ..
+        } => {
+            assert!(!fx.iter().any(|e| matches!(e, Effect::Unknown)));
+            match &fx[0] {
+                Effect::KeywordAction {
+                    id,
+                    subject: Some(ObjectRef::Target { filter }),
+                    optional: false,
+                    ..
+                } if id == "connive" => {
+                    assert_eq!(filter.characteristics.subtypes, ["Villain"]);
+                    assert_eq!(filter.context.controller, Some(ControllerRef::You));
+                    assert!(filter.selection.targeted);
+                    assert!(!filter.is_empty_match());
+                }
+                other => panic!("expected target Villain connives, got {other:?}"),
+            }
+        }
+        other => panic!("expected activated ability, got {other:?}"),
+    }
+}
+
+#[test]
+fn activated_attacking_alone_pump_and_gain_life() {
+    let mut card = ctx();
+    card.name = "Crowd of True Believers".into();
+    let pctx = PatternCtx { card: &card };
+    let text = "{T}: Target creature you control that's attacking alone gets +1/+0 until end of turn. You gain 1 life.";
+    let parsed = try_parse(text, text, &pctx).expect("activated ability should parse");
+    match &parsed.abilities[0] {
+        Ability::ActivatedAbility {
+            effects: Some(fx), ..
+        } => {
+            assert!(!fx.iter().any(|e| matches!(e, Effect::Unknown)), "{fx:?}");
+            assert_eq!(fx.len(), 2, "{fx:?}");
+            match &fx[0] {
+                Effect::Pump {
+                    power: crate::ir::PumpAxis::Fixed { n: 1 },
+                    toughness: crate::ir::PumpAxis::Fixed { n: 0 },
+                    on: ObjectRef::Target { filter },
+                    duration: Some(_),
+                    ..
+                } => {
+                    assert_eq!(filter.characteristics.types, ["creature"]);
+                    assert_eq!(filter.context.controller, Some(ControllerRef::You));
+                    assert_eq!(filter.context.status, ["attacking alone"]);
+                    assert!(filter.selection.targeted);
+                }
+                other => panic!("expected attacking-alone pump, got {other:?}"),
+            }
+            assert!(matches!(fx[1], Effect::GainLife { amount: 1 }));
+        }
+        other => panic!("expected activated ability, got {other:?}"),
+    }
+}
+
+#[test]
+fn activated_mill_put_hero_or_enchantment_into_hand() {
+    let mut card = ctx();
+    card.name = "Rick Jones, Destined Sidekick".into();
+    let pctx = PatternCtx { card: &card };
+    let text = "{3}, {T}: Mill four cards. You may put a Hero or enchantment card from among those cards into your hand.";
+    let parsed = try_parse(text, text, &pctx).expect("activated ability should parse");
+    match &parsed.abilities[0] {
+        Ability::ActivatedAbility {
+            effects: Some(fx), ..
+        } => {
+            assert!(!fx.iter().any(|e| matches!(e, Effect::Unknown)), "{fx:?}");
+            assert_eq!(fx.len(), 2, "{fx:?}");
+            assert!(matches!(fx[0], Effect::Mill { amount: 4 }));
+            match &fx[1] {
+                Effect::PutFromAmong {
+                    filter,
+                    zone: crate::ir::Zone::Hand,
+                    optional: true,
+                    ..
+                } => {
+                    assert_eq!(filter.kind, crate::ir::ObjectKind::Card);
+                    let types = &filter.characteristics.types;
+                    let subs = &filter.characteristics.subtypes;
+                    let any = filter.any_of.as_ref();
+                    let has_hero = subs.iter().any(|s| s == "Hero")
+                        || any.is_some_and(|arms| {
+                            arms.iter()
+                                .any(|a| a.characteristics.subtypes.iter().any(|s| s == "Hero"))
+                        });
+                    let has_enchantment = types.iter().any(|t| t == "enchantment")
+                        || any.is_some_and(|arms| {
+                            arms.iter()
+                                .any(|a| a.characteristics.types.iter().any(|t| t == "enchantment"))
+                        });
+                    assert!(has_hero, "expected Hero in {filter:?}");
+                    assert!(has_enchantment, "expected enchantment in {filter:?}");
+                }
+                other => panic!("expected put-from-among to hand, got {other:?}"),
+            }
+        }
+        other => panic!("expected activated ability, got {other:?}"),
+    }
+}
+
+fn load_msh(slug: &str) -> CardOracle {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../fixtures/cards/sets/msh")
+        .join(slug)
+        .join("oracle.json");
+    serde_json::from_str(
+        &fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display())),
+    )
+    .unwrap()
+}
+
+fn assert_closes(slug: &str) {
+    let card = load_msh(slug);
+    let report = crate::honest::closed_ok(&card).unwrap();
+    assert!(
+        report.ok,
+        "{slug} reasons={:?} diags={:?}",
+        report.reasons, report.diagnostics
+    );
+}
+
+#[test]
+fn agent_phil_coulson_activated_closes() {
+    assert_closes("agent-phil-coulson");
+}
+
+#[test]
+fn villainous_hideout_connive_closes() {
+    assert_closes("villainous-hideout");
+}
+
+#[test]
+fn crowd_of_true_believers_activated_closes() {
+    assert_closes("crowd-of-true-believers");
+}
+
+#[test]
+fn rick_jones_mill_activated_closes() {
+    let mut card = ctx();
+    card.oracle_key = "Rick Jones, Destined Sidekick".into();
+    card.name = "Rick Jones, Destined Sidekick".into();
+    card.mana_cost = Some("{G}".into());
+    card.cmc = Some(1.0);
+    card.type_line = Some("Legendary Creature — Human Advisor".into());
+    card.oracle_text = Some(
+        "{3}, {T}: Mill four cards. You may put a Hero or enchantment card from among those cards into your hand. (To mill four cards, put the top four cards of your library into your graveyard.)".into(),
+    );
+    card.colors = Some(vec!["G".into()]);
+    card.color_identity = vec!["G".into()];
+    card.keywords = vec!["Mill".into()];
+    card.power = Some("0".into());
+    card.toughness = Some("3".into());
+    let report = crate::honest::closed_ok(&card).unwrap();
+    assert!(
+        report.ok,
+        "reasons={:?} diags={:?}",
+        report.reasons, report.diagnostics
+    );
 }
