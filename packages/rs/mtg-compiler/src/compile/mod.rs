@@ -6,6 +6,7 @@ pub(crate) mod ability_word;
 pub(crate) mod activation;
 mod effect_text;
 mod fallback;
+mod gender;
 pub(crate) mod keywords_702;
 mod opaque;
 mod paragraph;
@@ -150,6 +151,16 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
 
     if let Some(idx) = face_index {
         play_line.set_face_index(idx);
+    }
+
+    let oracle_text = card.oracle_text.as_deref().unwrap_or("");
+    let (_, gender_conflict) = gender::infer_grammatical_gender(oracle_text);
+    if gender_conflict {
+        diagnostics.push(crate::ir::Diagnostic::gender_conflict(
+            &card.oracle_key,
+            "playLines[0].asPermanent.state",
+            oracle_text,
+        ));
     }
 
     diagnostics.extend(opaque::collect_opaque(&play_line, &card.oracle_key));

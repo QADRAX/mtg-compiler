@@ -76,4 +76,16 @@ impl Diagnostic {
             snippet: Some(keyword.chars().take(80).collect()),
         }
     }
+
+    /// Masculine and feminine source pronouns on the same face.
+    pub fn gender_conflict(oracle_key: &str, path: &str, snippet: &str) -> Self {
+        Self {
+            code: "parse.gender_conflict".into(),
+            severity: "warning".into(),
+            oracle_key: oracle_key.into(),
+            message: "Conflicting source gender pronouns".into(),
+            path: Some(path.into()),
+            snippet: Some(snippet.chars().take(80).collect()),
+        }
+    }
 }

@@ -56,6 +56,9 @@ pub fn is_instant_or_sorcery(parts: &TypeParts) -> bool {
 
 /// Builds `ObjectState` from oracle + parsed type line.
 pub fn build_state(card: &CardOracle, parts: &TypeParts) -> ObjectState {
+    let (gender, _conflict) = crate::compile::gender::infer_grammatical_gender(
+        card.oracle_text.as_deref().unwrap_or(""),
+    );
     ObjectState {
         name: card.name.clone(),
         supertypes: parts.supertypes.clone(),
@@ -67,7 +70,7 @@ pub fn build_state(card: &CardOracle, parts: &TypeParts) -> ObjectState {
         defense: card.defense.clone(),
         colors: card.colors.clone(),
         keywords: card.keywords.clone(),
-        grammatical_gender: None,
+        grammatical_gender: gender,
     }
 }
 
