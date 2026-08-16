@@ -1576,12 +1576,19 @@ fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef>
 fn subject_object_ref(printed: &str) -> ObjectRef {
     let printed = printed.trim().trim_end_matches('.');
     let lower = printed.to_ascii_lowercase();
-    if lower.starts_with("target ") || lower.starts_with("up to ") {
+    if lower.starts_with("target ")
+        || lower.starts_with("up to ")
+        || lower.contains(" target ")
+    {
         ObjectRef::Target {
             filter: np::parse(printed),
         }
     } else if lower == "self" {
         ObjectRef::This
+    } else if lower.starts_with("each other ") {
+        ObjectRef::Filter {
+            filter: np::parse(printed),
+        }
     } else {
         ObjectRef::from_printed(printed)
     }

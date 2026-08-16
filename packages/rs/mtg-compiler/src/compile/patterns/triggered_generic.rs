@@ -810,7 +810,16 @@ fn payoff_effects(body: &str, card_name: &str) -> Vec<Effect> {
     effects
 }
 
-fn fix_source_name_payoff_refs(effects: &mut [Effect], payoff: &str, card_name: &str) {
+pub(super) fn fix_source_name_payoff_refs(
+    effects: &mut [Effect],
+    payoff: &str,
+    card_name: &str,
+) {
+    if let Some(subject) = x_characteristic_subject(payoff) {
+        if name_matches_subject(&subject.to_ascii_lowercase(), card_name) {
+            apply_source_x_refs(effects);
+        }
+    }
     if let Some(recipient) = put_counter_recipient(payoff) {
         if name_matches_subject(&recipient.to_ascii_lowercase(), card_name) {
             apply_source_name_refs(effects);
@@ -829,6 +838,44 @@ fn fix_source_name_payoff_refs(effects: &mut [Effect], payoff: &str, card_name: 
     if name_matches_subject(&subject.to_ascii_lowercase(), card_name) {
         apply_source_name_refs(effects);
     }
+}
+
+fn apply_source_x_refs(effects: &mut [Effect]) {
+    for effect in effects {
+        let Effect::Pump {
+            x: Some(crate::ir::XDef::Characteristic { of, .. }),
+            ..
+        } = effect
+        else {
+            continue;
+        };
+        if is_empty_object_ref(of) {
+            *of = ObjectRef::Filter {
+                filter: ObjectFilter {
+                    kind: ObjectKind::Source,
+                    ..Default::default()
+                },
+            };
+        }
+    }
+}
+
+fn x_characteristic_subject(payoff: &str) -> Option<String> {
+    let lower = payoff.to_ascii_lowercase();
+    let idx = lower.find("where x is ")? + "where x is ".len();
+    let tail = payoff.get(idx..)?.trim().trim_end_matches('.');
+    let tail_lower = tail.to_ascii_lowercase();
+    let suffix = [" power", " toughness", " mana value"]
+        .into_iter()
+        .find(|suffix| tail_lower.ends_with(suffix))?;
+    Some(
+        tail[..tail.len() - suffix.len()]
+            .trim()
+            .trim_end_matches("'s")
+            .trim_end_matches("’s")
+            .trim()
+            .to_string(),
+    )
 }
 
 fn apply_source_name_refs(effects: &mut [Effect]) {

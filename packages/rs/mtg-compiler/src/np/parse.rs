@@ -33,6 +33,9 @@ fn try_parse(np: &str) -> Option<ObjectFilter> {
     if let Some(f) = try_you_and_other(&lower, np) {
         return Some(f);
     }
+    if let Some(f) = try_each_other(&lower, np) {
+        return Some(f);
+    }
 
     // `each of up to N` / `up to N` [target] …
     let (mut lower, mut orig, quantity) =
@@ -61,6 +64,15 @@ fn try_parse(np: &str) -> Option<ObjectFilter> {
     if let Some(q) = quantity {
         f.selection.quantity = Some(q);
     }
+    Some(f)
+}
+
+fn try_each_other(lower: &str, orig: &str) -> Option<ObjectFilter> {
+    let rest = lower.strip_prefix("each other ")?.trim();
+    let orig_rest = orig.get("each other ".len()..)?.trim();
+    let mut f = parse_core_targeted(rest, orig_rest, false)?;
+    f.context.another = true;
+    f.context.bare_plural = true;
     Some(f)
 }
 

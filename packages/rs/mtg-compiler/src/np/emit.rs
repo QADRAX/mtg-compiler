@@ -23,8 +23,9 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
     }
 
     let mut head = filter_head_singular(filter)?;
+    let each_other = filter.context.another && filter.context.bare_plural;
     let plural = matches!(number, VerbNumber::Plural)
-        || filter.context.bare_plural
+        || (filter.context.bare_plural && !each_other)
         || matches!(
             filter.selection.quantity,
             Some(QuantitySpec::OneOrMore)
@@ -119,6 +120,8 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         Some(QuantitySpec::OneOrMore)
     ) {
         parts.push("one or more".to_string());
+    } else if each_other {
+        parts.push("each other".to_string());
     } else if filter.context.another {
         parts.push("another".to_string());
     } else if filter.context.bare_plural {

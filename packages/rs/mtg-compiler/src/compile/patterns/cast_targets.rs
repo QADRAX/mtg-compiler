@@ -17,9 +17,14 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     let after_targets = &after[targets_idx + " that targets ".len()..];
     let (target_raw, payoff) = after_targets.split_once(", ")?;
 
-    let effects = parse_payoff(payoff, ctx.card.name.as_str()).unwrap_or_else(|| {
+    let mut effects = parse_payoff(payoff, ctx.card.name.as_str()).unwrap_or_else(|| {
         crate::compile::parse_effect_text(payoff.trim().trim_end_matches('.'))
     });
+    super::triggered_generic::fix_source_name_payoff_refs(
+        &mut effects,
+        payoff,
+        ctx.card.name.as_str(),
+    );
 
     let target = parse_trigger_np(&target_raw.to_ascii_lowercase(), target_raw.trim())?;
     let spell = parse_spell_np(spell_raw)?;

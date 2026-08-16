@@ -176,7 +176,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 s.push_str(" until end of turn");
             }
             if let Some(xdef) = x {
-                let where_s = emit_xdef_where(xdef)?;
+                let where_s = emit_xdef_where(xdef, ctx)?;
                 s.push_str(", where X is ");
                 s.push_str(&where_s);
             }
@@ -1441,10 +1441,10 @@ fn emit_granted_ability_quote(abilities: &[crate::ir::Ability], ctx: &EmitCtx<'_
     Some(format!("{cost}: {body}"))
 }
 
-fn emit_xdef_where(x: &XDef) -> Option<String> {
+fn emit_xdef_where(x: &XDef, ctx: &EmitCtx<'_>) -> Option<String> {
     match x {
         XDef::Characteristic { of, which } => {
-            let name = of.emit_short()?;
+            let name = emit_object_ref(of, ctx)?;
             let char_word = match which {
                 CharacteristicKey::Power => "power",
                 CharacteristicKey::Toughness => "toughness",

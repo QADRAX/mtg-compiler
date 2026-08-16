@@ -396,6 +396,15 @@ fn assert_round_trip(card: &CardOracle, text: &str) {
     );
 }
 
+fn assert_full_round_trip(card: &CardOracle, text: &str) {
+    let mut card = card.clone();
+    card.oracle_text = Some(text.into());
+    assert!(
+        crate::round_trip_ok(&card).expect("full card should compile and decompile"),
+        "full-card round trip failed for {text}"
+    );
+}
+
 #[test]
 fn trigger_draw_a_card_round_trips() {
     let card = ctx();
@@ -501,4 +510,31 @@ fn trigger_create_named_colorless_token_round_trips() {
         &card,
         "When Doctor Doom enters, create two 3/3 colorless Robot Villain artifact creature tokens named Doombot.",
     );
+}
+
+#[test]
+fn trigger_colleen_wing_counter_and_scry_round_trips() {
+    let mut card = ctx();
+    card.name = "Colleen Wing, Street Samurai".into();
+    let text = "Whenever you cast a spell that targets a creature you control, put a +1/+1 counter on Colleen Wing. Scry 1.";
+    assert_round_trip(&card, text);
+    assert_full_round_trip(&card, text);
+}
+
+#[test]
+fn trigger_war_machine_characteristic_pump_round_trips() {
+    let mut card = ctx();
+    card.name = "War Machine, Legacy of Iron".into();
+    let text = "At the beginning of combat on your turn, another target creature you control gets +X/+0 until end of turn, where X is War Machine's power.";
+    assert_round_trip(&card, text);
+    assert_full_round_trip(&card, text);
+}
+
+#[test]
+fn trigger_captain_america_characteristic_pump_round_trips() {
+    let mut card = ctx();
+    card.name = "Captain America, Wings of Freedom".into();
+    let text = "Whenever Captain America attacks, each other Hero you control gets +X/+X until end of turn, where X is Captain America's toughness.";
+    assert_round_trip(&card, text);
+    assert_full_round_trip(&card, text);
 }
