@@ -186,6 +186,18 @@ impl Selection {
     }
 }
 
+/// Discourse antecedent for [`ObjectRef::SameAs`] (gameplay deixis, not printed English).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DiscourseRole {
+    /// Permanent/spell that fired the trigger.
+    EventSubject,
+    /// Antecedent of “that targets …”.
+    TargetedBySpell,
+    /// “the exiled card” / may-play that card.
+    ExiledByEffect,
+}
+
 /// Who an effect applies to (CR 109 source / `it` / `this` / 115 target / demonstratives).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
@@ -203,6 +215,11 @@ pub enum ObjectRef {
     Those { filter: ObjectFilter },
     /// Printed `the …` (`the exiled card`, …).
     The { filter: ObjectFilter },
+    /// Discourse deixis to a prior typed antecedent.
+    SameAs {
+        role: DiscourseRole,
+        filter: ObjectMatch,
+    },
 }
 
 impl ObjectRef {
@@ -433,7 +450,8 @@ impl ObjectRef {
             | Self::Target { .. }
             | Self::That { .. }
             | Self::Those { .. }
-            | Self::The { .. } => None,
+            | Self::The { .. }
+            | Self::SameAs { .. } => None,
         }
     }
 }

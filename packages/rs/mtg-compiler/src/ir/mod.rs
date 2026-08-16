@@ -38,8 +38,8 @@ pub use diagnostic::Diagnostic;
 pub use duration::Duration;
 pub use effect::{ContinuousMod, Effect, PumpAxis, SearchPut};
 pub use filter::{
-    Characteristics, ControllerRef, Count, MatchContext, NumPred, ObjectFilter, ObjectKind,
-    ObjectMatch, ObjectRef, Quantity, QuantitySpec, Recipient, Selection, Zone,
+    Characteristics, ControllerRef, Count, DiscourseRole, MatchContext, NumPred, ObjectFilter,
+    ObjectKind, ObjectMatch, ObjectRef, Quantity, QuantitySpec, Recipient, Selection, Zone,
 };
 pub use game_time::{Instant, Span, StepOrPhase, TurnWhich, TurnWhose};
 pub use trigger_pred::{

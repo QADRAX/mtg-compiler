@@ -879,6 +879,7 @@ fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
         ObjectRef::That { filter } => Some(format!("that {}", emit_anaphor_tip(filter)?)),
         ObjectRef::Those { filter } => Some(format!("those {}", emit_anaphor_tip_plural(filter)?)),
         ObjectRef::The { filter } => Some(format!("the {}", emit_anaphor_tip(filter)?)),
+        ObjectRef::SameAs { .. } => None, // Task 7: emit SameAs via WordingCtx
     }
 }
 
@@ -1542,6 +1543,7 @@ pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String
         ObjectRef::That { filter } => Some(format!("that {}", emit_anaphor_tip(filter)?)),
         ObjectRef::Those { filter } => Some(format!("those {}", emit_anaphor_tip_plural(filter)?)),
         ObjectRef::The { filter } => Some(format!("the {}", emit_anaphor_tip(filter)?)),
+        ObjectRef::SameAs { .. } => None, // Task 7: emit SameAs via WordingCtx
     }
 }
 

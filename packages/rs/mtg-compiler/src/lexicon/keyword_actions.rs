@@ -88,7 +88,8 @@ fn subject_english(subject: Option<&ObjectRef>) -> Option<String> {
         | Some(ObjectRef::Target { filter: _ })
         | Some(ObjectRef::That { filter: _ })
         | Some(ObjectRef::Those { filter: _ })
-        | Some(ObjectRef::The { filter: _ }) => None::<String>,
+        | Some(ObjectRef::The { filter: _ })
+        | Some(ObjectRef::SameAs { .. }) => None::<String>,
     }
 }
 

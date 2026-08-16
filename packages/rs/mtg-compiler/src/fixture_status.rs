@@ -357,7 +357,8 @@ fn walk_object_ref(r: &ObjectRef, out: &mut Vec<String>) {
         | ObjectRef::Filter { filter }
         | ObjectRef::That { filter }
         | ObjectRef::Those { filter }
-        | ObjectRef::The { filter } => walk_filter(filter, out),
+        | ObjectRef::The { filter }
+        | ObjectRef::SameAs { filter, .. } => walk_filter(filter, out),
     }
 }
 
