@@ -1,0 +1,105 @@
+{
+  "irVersion": "0.3.0",
+  "oracleKey": "Ultron Drone",
+  "name": "Ultron Drone",
+  "layout": "normal",
+  "typeLine": "Artifact Creature — Robot Villain",
+  "keywords": [
+    "Power-up"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{3}",
+      "costs": {
+        "manaCost": "{3}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Ultron Drone",
+          "supertypes": [],
+          "types": [
+            "artifact",
+            "creature"
+          ],
+          "subtypes": [
+            "Robot",
+            "Villain"
+          ],
+          "power": "2",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [],
+          "keywords": [
+            "Power-up"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{6}"
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "this"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 2
+                }
+              },
+              {
+                "kind": "create_token",
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                },
+                "tokenBlueprint": {
+                  "kind": "token_blueprint",
+                  "state": {
+                    "name": "Robot",
+                    "supertypes": [],
+                    "types": [
+                      "artifact",
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Robot",
+                      "Villain"
+                    ],
+                    "power": "2",
+                    "toughness": "2",
+                    "loyalty": null,
+                    "defense": null,
+                    "colors": []
+                  }
+                }
+              }
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

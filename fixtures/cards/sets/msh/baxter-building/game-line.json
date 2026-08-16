@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Baxter Building",
   "name": "Baxter Building",
   "layout": "normal",
@@ -57,33 +57,47 @@
             ]
           },
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{4}",
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "draw_cards",
+                "amount": 1
+              }
+            ],
+            "activation": {
+              "onlyIf": {
+                "kind": "atom",
+                "pred": {
+                  "kind": "controls",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ],
+                      "toughness": {
+                        "kind": "gte",
+                        "n": 4
+                      }
+                    },
+                    "context": {
+                      "controller": "you"
+                    }
+                  }
+                }
+              }
+            }
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Baxter Building",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "{4}, {T}: Draw a card. Activate only if you control a creature with toughness 4 "
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Baxter Building",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[2]",
-      "snippet": "unknown"
-    }
-  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 8,
-    "typedRatio": 0.6666666666666666
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

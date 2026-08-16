@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "ultron-drone",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

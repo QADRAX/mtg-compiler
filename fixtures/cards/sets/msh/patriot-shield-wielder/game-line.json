@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Patriot, Shield Wielder",
   "name": "Patriot, Shield Wielder",
   "layout": "normal",
@@ -41,33 +41,72 @@
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "manaCost": "{2}",
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "pump",
+                "power": {
+                  "kind": "fixed",
+                  "n": 2
+                },
+                "toughness": {
+                  "kind": "fixed",
+                  "n": 0
+                },
+                "on": {
+                  "kind": "target",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you",
+                      "another": true
+                    }
+                  }
+                },
+                "duration": {
+                  "kind": "until_end_of",
+                  "step": "turn",
+                  "whose": "active",
+                  "which": {
+                    "kind": "this"
+                  }
+                }
+              },
+              {
+                "kind": "grant_keyword",
+                "keyword": "hexproof",
+                "to": {
+                  "kind": "filter",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you",
+                      "another": true
+                    }
+                  }
+                }
+              }
+            ]
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Patriot, Shield Wielder",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "{2}, {T}: Another target creature you control gets +2/+0 and gains hexproof unti"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Patriot, Shield Wielder",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "unknown"
-    }
-  ],
   "coverage": {
-    "typedChars": 0,
-    "rawChars": 8,
-    "typedRatio": 0.0
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

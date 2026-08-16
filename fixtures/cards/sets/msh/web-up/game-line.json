@@ -74,7 +74,9 @@
                     "kind": "atom",
                     "pred": {
                       "kind": "leaves_battlefield",
-                      "who": { "kind": "this" }
+                      "who": {
+                        "kind": "this"
+                      }
                     }
                   }
                 }

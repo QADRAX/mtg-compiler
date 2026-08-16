@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Mockingbird, Ace Agent",
   "name": "Mockingbird, Ace Agent",
   "layout": "normal",
@@ -52,33 +52,52 @@
             "keyword": "double_strike"
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "casts",
+                  "who": "you",
+                  "spell": {},
+                  "targets": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you"
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "kind": "source"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Mockingbird, Ace Agent",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Whenever you cast a spell that targets a creature you control, put a +1/+1 count"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Mockingbird, Ace Agent",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
-    }
-  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

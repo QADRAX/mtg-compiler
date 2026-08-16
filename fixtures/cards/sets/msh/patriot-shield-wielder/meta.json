@@ -1,5 +1,5 @@
 {
-  "compileGolden": false,
+  "compileGolden": true,
   "harnessFor": [],
   "id": "patriot-shield-wielder",
   "patterns": [],

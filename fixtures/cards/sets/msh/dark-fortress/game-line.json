@@ -1,22 +1,42 @@
 {
+  "irVersion": "0.3.0",
+  "oracleKey": "Dark Fortress",
+  "name": "Dark Fortress",
+  "layout": "normal",
+  "typeLine": "Land",
   "colorIdentity": [
     "B",
     "R"
   ],
-  "coverage": {
-    "rawChars": 0,
-    "typedChars": 16,
-    "typedRatio": 1
-  },
-  "irVersion": "0.3.0",
-  "layout": "normal",
-  "name": "Dark Fortress",
-  "oracleKey": "Dark Fortress",
   "playLines": [
     {
+      "kind": "play_land",
+      "from": "hand",
+      "costs": {
+        "manaCost": null,
+        "manaValue": 0.0,
+        "payment": {
+          "mode": "land_play"
+        }
+      },
       "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Dark Fortress",
+          "supertypes": [],
+          "types": [
+            "land"
+          ],
+          "subtypes": [],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": []
+        },
         "abilities": [
           {
+            "kind": "activated_ability",
             "costs": {
               "tap": true
             },
@@ -25,10 +45,19 @@
                 "kind": "add_mana",
                 "mana": "{C}"
               }
-            ],
-            "kind": "activated_ability"
+            ]
           },
           {
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "{B} or {R}"
+              }
+            ],
             "activation": {
               "onlyIf": {
                 "kind": "or",
@@ -45,62 +74,33 @@
                   {
                     "kind": "atom",
                     "pred": {
+                      "kind": "controls",
                       "filter": {
                         "characteristics": {
-                          "supertypes": [
-                            "Basic"
-                          ],
                           "types": [
                             "land"
+                          ],
+                          "supertypes": [
+                            "Basic"
                           ]
                         },
                         "context": {
                           "controller": "you"
                         }
-                      },
-                      "kind": "controls"
+                      }
                     }
                   }
                 ]
               }
-            },
-            "costs": {
-              "tap": true
-            },
-            "effects": [
-              {
-                "kind": "add_mana",
-                "mana": "{B} or {R}"
-              }
-            ],
-            "kind": "activated_ability"
+            }
           }
-        ],
-        "kind": "as_permanent",
-        "state": {
-          "colors": [],
-          "defense": null,
-          "loyalty": null,
-          "name": "Dark Fortress",
-          "power": null,
-          "subtypes": [],
-          "supertypes": [],
-          "toughness": null,
-          "types": [
-            "land"
-          ]
-        }
-      },
-      "costs": {
-        "manaCost": null,
-        "manaValue": 0,
-        "payment": {
-          "mode": "land_play"
-        }
-      },
-      "from": "hand",
-      "kind": "play_land"
+        ]
+      }
     }
   ],
-  "typeLine": "Land"
+  "coverage": {
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
 }

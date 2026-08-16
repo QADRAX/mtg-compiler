@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "War Machine, Legacy of Iron",
   "name": "War Machine, Legacy of Iron",
   "layout": "normal",
@@ -54,33 +54,77 @@
             "keyword": "flying"
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "at",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "beginning_of",
+                  "at": {
+                    "kind": "beginning_of",
+                    "step": "begin_combat",
+                    "whose": "you",
+                    "which": {
+                      "kind": "this"
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "pump",
+                "power": {
+                  "kind": "x",
+                  "sign": 1
+                },
+                "toughness": {
+                  "kind": "fixed",
+                  "n": 0
+                },
+                "on": {
+                  "kind": "target",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you",
+                      "another": true
+                    }
+                  }
+                },
+                "x": {
+                  "kind": "characteristic",
+                  "of": {
+                    "kind": "filter",
+                    "filter": {
+                      "kind": "source"
+                    }
+                  },
+                  "which": "power"
+                },
+                "duration": {
+                  "kind": "until_end_of",
+                  "step": "turn",
+                  "whose": "active",
+                  "which": {
+                    "kind": "this"
+                  }
+                }
+              }
+            ]
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "War Machine, Legacy of Iron",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "At the beginning of combat on your turn, another target creature you control get"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "War Machine, Legacy of Iron",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
-    }
-  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

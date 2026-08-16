@@ -1,0 +1,19 @@
+{
+  "oracleKey": "Ultron Drone",
+  "name": "Ultron Drone",
+  "manaCost": "{3}",
+  "cmc": 3.0,
+  "typeLine": "Artifact Creature — Robot Villain",
+  "oracleText": "Power-up — {6}: Put two +1/+1 counters on this creature and create a 2/2 colorless Robot Villain artifact creature token. (Activate each power-up ability only once. Reduce the cost by its mana cost if it entered this turn.)",
+  "colors": [],
+  "colorIdentity": [],
+  "keywords": [
+    "Power-up"
+  ],
+  "power": "2",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

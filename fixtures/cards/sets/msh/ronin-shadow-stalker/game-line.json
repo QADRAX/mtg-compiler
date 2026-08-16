@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Ronin, Shadow Stalker",
   "name": "Ronin, Shadow Stalker",
   "layout": "normal",
@@ -42,52 +42,87 @@
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "extra": [
+                "Pay 2 life"
+              ]
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "2 any_one",
+                "spendOnly": "cast Equipment spells or activate equip abilities"
+              }
+            ],
+            "activation": {
+              "frequency": {
+                "kind": "at_most",
+                "n": 1,
+                "per": {
+                  "kind": "each",
+                  "step": "turn",
+                  "whose": "active"
+                }
+              }
+            }
           },
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "tap": true,
+              "extra": [
+                "Sacrifice an Equipment attached to Ronin"
+              ]
+            },
+            "effects": [
+              {
+                "kind": "pump",
+                "power": {
+                  "kind": "fixed",
+                  "n": -4
+                },
+                "toughness": {
+                  "kind": "fixed",
+                  "n": -4
+                },
+                "on": {
+                  "kind": "target",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "selection": {
+                      "targeted": true
+                    }
+                  }
+                },
+                "duration": {
+                  "kind": "until_end_of",
+                  "step": "turn",
+                  "whose": "active",
+                  "which": {
+                    "kind": "this"
+                  }
+                }
+              }
+            ],
+            "activation": {
+              "timing": {
+                "kind": "as_speed",
+                "speed": "sorcery"
+              }
+            }
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Ronin, Shadow Stalker",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Pay 2 life: Add two mana of any one color. Spend this mana only to cast Equipmen"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Ronin, Shadow Stalker",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "{T}, Sacrifice an Equipment attached to Ronin: Target creature gets -4/-4 until "
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Ronin, Shadow Stalker",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "unknown"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Ronin, Shadow Stalker",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
-    }
-  ],
   "coverage": {
-    "typedChars": 0,
-    "rawChars": 16,
-    "typedRatio": 0.0
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

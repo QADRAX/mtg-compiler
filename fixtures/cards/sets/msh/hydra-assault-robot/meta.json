@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "hydra-assault-robot",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

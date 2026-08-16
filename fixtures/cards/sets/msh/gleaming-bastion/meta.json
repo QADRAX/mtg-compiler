@@ -1,5 +1,5 @@
 {
-  "compileGolden": false,
+  "compileGolden": true,
   "harnessFor": [],
   "id": "gleaming-bastion",
   "patterns": [],

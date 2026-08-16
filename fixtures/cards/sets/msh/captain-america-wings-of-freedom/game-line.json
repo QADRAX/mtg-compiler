@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Captain America, Wings of Freedom",
   "name": "Captain America, Wings of Freedom",
   "layout": "normal",
@@ -60,33 +60,73 @@
             ]
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "attacks",
+                  "who": {
+                    "kind": "source_name"
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "pump",
+                "power": {
+                  "kind": "x",
+                  "sign": 1
+                },
+                "toughness": {
+                  "kind": "x",
+                  "sign": 1
+                },
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "characteristics": {
+                      "subtypes": [
+                        "Hero"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you",
+                      "another": true,
+                      "barePlural": true
+                    }
+                  }
+                },
+                "x": {
+                  "kind": "characteristic",
+                  "of": {
+                    "kind": "filter",
+                    "filter": {
+                      "kind": "source"
+                    }
+                  },
+                  "which": "toughness"
+                },
+                "duration": {
+                  "kind": "until_end_of",
+                  "step": "turn",
+                  "whose": "active",
+                  "which": {
+                    "kind": "this"
+                  }
+                }
+              }
+            ]
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Captain America, Wings of Freedom",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Whenever Captain America attacks, each other Hero you control gets +X/+X until e"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Captain America, Wings of Freedom",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
-    }
-  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

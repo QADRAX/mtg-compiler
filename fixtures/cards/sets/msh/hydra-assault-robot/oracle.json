@@ -1,0 +1,21 @@
+{
+  "oracleKey": "HYDRA Assault Robot",
+  "name": "HYDRA Assault Robot",
+  "manaCost": "{1}{R}",
+  "cmc": 2.0,
+  "typeLine": "Artifact Creature — Robot Villain",
+  "oracleText": "Whenever another Villain and/or artifact you control enters, this creature deals 1 damage to target opponent.",
+  "colors": [
+    "R"
+  ],
+  "colorIdentity": [
+    "R"
+  ],
+  "keywords": [],
+  "power": "1",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

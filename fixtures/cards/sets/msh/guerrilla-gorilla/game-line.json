@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Guerrilla Gorilla",
   "name": "Guerrilla Gorilla",
   "layout": "normal",
@@ -50,33 +50,45 @@
             "keyword": "reach"
           },
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "extra": [
+                "Sacrifice this creature"
+              ]
+            },
+            "effects": [
+              {
+                "kind": "destroy",
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "artifact",
+                      "enchantment"
+                    ],
+                    "notTypes": [
+                      "creature"
+                    ]
+                  },
+                  "selection": {
+                    "targeted": true
+                  }
+                }
+              }
+            ],
+            "activation": {
+              "timing": {
+                "kind": "as_speed",
+                "speed": "sorcery"
+              }
+            }
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Guerrilla Gorilla",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Sacrifice this creature: Destroy target noncreature artifact or noncreature ench"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Guerrilla Gorilla",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
-    }
-  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }
