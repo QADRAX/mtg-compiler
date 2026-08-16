@@ -100,8 +100,16 @@ pub(crate) fn emit_enters_with_counters(effects: &[Effect], ctx: &EmitCtx<'_>) -
 }
 
 pub(crate) fn emit_condition(cond: &crate::ir::Condition, ctx: &EmitCtx<'_>) -> Option<String> {
-    use crate::ir::{CondPred, Condition, ObjectRef, PlayerSubject};
+    use crate::ir::{CondPred, Condition, ControllerRef, ObjectRef, PlayerSubject};
     match cond {
+        Condition::Atom {
+            pred: CondPred::Controls { filter },
+        } if filter.context.controller == Some(ControllerRef::You) => {
+            let mut controlled = filter.clone();
+            controlled.context.controller = None;
+            let noun = crate::np::emit(&controlled, crate::np::VerbNumber::Singular)?;
+            Some(format!("you control {noun}"))
+        }
         Condition::Atom {
             pred: CondPred::HasCounter {
                 counter,

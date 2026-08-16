@@ -1220,4 +1220,16 @@ fn join_may_conditional_if_you_do() {
         .contains("If you do"));
 }
 
+#[test]
+fn emit_if_you_control_preserves_control_filter() {
+    let effects =
+        crate::compile::parse_effect_text("If you control another Hero, you gain 2 life");
+
+    let text = emit_effects_sentence(&effects, &emit_ctx()).expect("conditional should emit");
+    assert!(
+        text.to_ascii_lowercase().contains("control another hero"),
+        "{text}"
+    );
+}
+
 

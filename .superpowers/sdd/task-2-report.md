@@ -39,6 +39,23 @@ DONE
 
 - No promote-set, baseline ratchet, schema change, or IR version bump.
 - Preserved the unrelated modification to `.superpowers/sdd/task-1-report.md`.
+
+## Review fix (2026-08-16) — Controls emit
+
+| Finding | Fix |
+|---------|-----|
+| `CondPred::Controls` had no `emit_condition` arm; `try_if_you_control` IR could not decompile | Added You-control arm in `decompile/wording/static_grant.rs` via `np::emit` (`you control {noun}`) |
+| Parse-only test | Added `emit_if_you_control_preserves_control_filter` (RED: emit `None`; GREEN: text contains `control another hero`) |
+| CP1 report blamed Hero in Training on trigger classification | Trigger was already typed. After emit, remaining gap is `emit_mismatch` (`draw a card, then if you control…` vs oracle period) |
+
+**Post-fix verification**
+
+- Focused emit test: RED then GREEN.
+- `cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml`: **372 passed**, 0 failed.
+- `check-baseline msh`: pin 113/114, live **114/114** (closedOk unchanged).
+- Hero in Training still open; closedOk did not climb.
+
+**Fix commit:** `fix(decompile): emit CondPred::Controls for CP1 if-you-control`
 # Task 2 Report — P2 plural card-type heads (proper-name guard)
 
 **Status:** DONE  
