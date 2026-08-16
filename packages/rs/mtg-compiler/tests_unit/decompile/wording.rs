@@ -1,9 +1,9 @@
-﻿use super::*;
+use super::*;
 use crate::ir::{
-    AsPermanent, Count, EffectTo, Event, EventSubject, ObjectFilter, ObjectRef, ObjectState,
-    Quantity, TriggerPred,
+    AsPermanent, CharacteristicKey, Count, EffectTo, Event, EventSubject, GrammaticalGender,
+    ObjectFilter, ObjectRef, ObjectState, PumpAxis, Quantity, Span, TriggerPred, XDef,
 };
-use super::effects::emit_effect;
+use super::effects::{emit_effect, emit_object_ref};
 
 fn alien_effects() -> Vec<Effect> {
     let bp = AsPermanent::token(
@@ -62,6 +62,7 @@ fn emits_alien_invasion_paragraph() {
         source_supertypes: &[],
         source_subtypes: &[],
         source_name: None,
+        grammatical_gender: None,
     };
     let when = TriggerPred::begin_combat_you();
     let text = emit_triggered(&when, &alien_effects(), &ctx).unwrap();
@@ -89,6 +90,7 @@ fn coalesce_flying_vigilance_line() {
         source_supertypes: &[],
         source_subtypes: &[],
         source_name: None,
+        grammatical_gender: None,
     };
     let text = emit_ability_list(&abs, &ctx).unwrap();
     assert_eq!(text, "Flying, vigilance");
@@ -133,6 +135,7 @@ fn emits_named_etb_draw() {
         source_supertypes: &[],
         source_subtypes: &[],
         source_name: None,
+        grammatical_gender: None,
     };
     assert_eq!(
         emit_ability(&a, &ctx).as_deref(),
@@ -247,6 +250,7 @@ fn emits_sacrifice_self_creature() {
         source_supertypes: &[],
         source_subtypes: &[],
         source_name: None,
+        grammatical_gender: None,
     };
     assert_eq!(
         emit_effect(&Effect::SacrificeSelf, &ctx).as_deref(),
@@ -262,6 +266,7 @@ fn emits_dies_create() {
         source_supertypes: &[],
         source_subtypes: &[],
         source_name: None,
+        grammatical_gender: None,
     };
     let a = Ability::TriggeredAbility {
         name: None,
@@ -319,6 +324,7 @@ fn emits_equip_and_enters_tapped() {
         source_supertypes: &[],
         source_subtypes: &[],
         source_name: None,
+        grammatical_gender: None,
     };
     let tapped = Ability::ReplacementEffect {
         when: "enters".into(),
@@ -338,6 +344,7 @@ fn emits_landfall_put_counters_and() {
         source_supertypes: &[],
         source_subtypes: &["Plan".into()],
         source_name: None,
+        grammatical_gender: None,
     };
     let a = Ability::TriggeredAbility {
         name: Some("Landfall".into()),
@@ -377,6 +384,7 @@ fn emits_creatures_become_tapped_draw_discard_put() {
         source_supertypes: &[],
         source_subtypes: &["Plan".into()],
         source_name: None,
+        grammatical_gender: None,
     };
     let a = Ability::TriggeredAbility {
         name: None,
@@ -525,6 +533,114 @@ fn emit_draw_for_each_discarded() {
     assert_eq!(
         emit_effect(&e, &EmitCtx::default()).as_deref(),
         Some("draw a card for each card you've discarded this turn")
+    );
+}
+
+#[test]
+fn emits_her_for_it_when_feminine() {
+    let ctx = EmitCtx {
+        source_types: &["creature".into()],
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("Agent Maria Hill"),
+        grammatical_gender: Some(GrammaticalGender::Feminine),
+    };
+    assert_eq!(
+        emit_object_ref(&ObjectRef::It, &ctx).as_deref(),
+        Some("her")
+    );
+}
+
+#[test]
+fn emits_him_for_it_when_masculine() {
+    let ctx = EmitCtx {
+        source_types: &["creature".into()],
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("Iron Fist"),
+        grammatical_gender: Some(GrammaticalGender::Masculine),
+    };
+    assert_eq!(
+        emit_object_ref(&ObjectRef::It, &ctx).as_deref(),
+        Some("him")
+    );
+}
+
+#[test]
+fn emits_it_for_it_when_neuter_or_none() {
+    let types = vec!["creature".into()];
+    let neuter = EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("HYDRA Assault Robot"),
+        grammatical_gender: Some(GrammaticalGender::Neuter),
+    };
+    let none = EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: None,
+        grammatical_gender: None,
+    };
+    assert_eq!(emit_object_ref(&ObjectRef::It, &neuter).as_deref(), Some("it"));
+    assert_eq!(emit_object_ref(&ObjectRef::It, &none).as_deref(), Some("it"));
+}
+
+#[test]
+fn source_possessive_follows_gender() {
+    let types = vec!["creature".into()];
+    let feminine = EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("Agent Maria Hill"),
+        grammatical_gender: Some(GrammaticalGender::Feminine),
+    };
+    let masculine = EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("Iron Fist"),
+        grammatical_gender: Some(GrammaticalGender::Masculine),
+    };
+    let none = EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: None,
+        grammatical_gender: None,
+    };
+    assert_eq!(super::util::source_possessive(&feminine), "her");
+    assert_eq!(super::util::source_possessive(&masculine), "his");
+    assert_eq!(super::util::source_possessive(&none), "its");
+}
+
+#[test]
+fn emits_where_x_is_her_power() {
+    let types = vec!["creature".into()];
+    let ctx = EmitCtx {
+        source_types: &types,
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("Agent Maria Hill"),
+        grammatical_gender: Some(GrammaticalGender::Feminine),
+    };
+    let e = Effect::Pump {
+        power: PumpAxis::X { sign: 1 },
+        toughness: PumpAxis::Fixed { n: 0 },
+        on: ObjectRef::Target {
+            filter: crate::np::parse("target creature"),
+        },
+        x: Some(XDef::Characteristic {
+            of: ObjectRef::It,
+            which: CharacteristicKey::Power,
+        }),
+        duration: Some(Span::until_end_of_turn()),
+    };
+    assert_eq!(
+        emit_effect(&e, &ctx).as_deref(),
+        Some("target creature gets +X/+0 until end of turn, where X is her power")
     );
 }
 

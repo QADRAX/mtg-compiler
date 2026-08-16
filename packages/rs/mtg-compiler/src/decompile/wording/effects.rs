@@ -17,6 +17,7 @@ use super::joins::{
 use super::util::{
     capitalize_first, color_phrase, counter_phrase, format_pt, format_pt_half, get_verb, have_verb,
     join_with_list, lowercase_first, must_attack_quote, short_source_name, source_noun,
+    source_possessive,
 };
 use super::EmitCtx;
 use crate::ir::{Condition, CondPred, Span};
@@ -688,7 +689,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                     } else {
                         "any target"
                     };
-                    let amt = emit_damage_x_amount(xdef, dealer.as_ref())?;
+                    let amt = emit_damage_x_amount(xdef, dealer.as_ref(), ctx)?;
                     return Some(format!("{name} deals {amt} to {target_phrase}"));
                 }
             }
@@ -827,7 +828,7 @@ pub(crate) fn emit_spell_effects(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<Str
                         "any target"
                     };
                     if let Some(xdef) = x {
-                        let amt = emit_damage_x_amount(xdef, dealer.as_ref())?;
+                        let amt = emit_damage_x_amount(xdef, dealer.as_ref(), ctx)?;
                         return Some(format!("{name} deals {amt} to {target_phrase}"));
                     }
                     return Some(format!("{name} deals {amount} damage to {target_phrase}."));
@@ -1388,7 +1389,11 @@ fn emit_continuous_mods(
     None
 }
 
-fn emit_damage_x_amount(x: &XDef, dealer: Option<&ObjectRef>) -> Option<String> {
+fn emit_damage_x_amount(
+    x: &XDef,
+    dealer: Option<&ObjectRef>,
+    ctx: &EmitCtx<'_>,
+) -> Option<String> {
     match x {
         XDef::Characteristic { which, .. } => {
             let char_word = match which {
@@ -1396,11 +1401,11 @@ fn emit_damage_x_amount(x: &XDef, dealer: Option<&ObjectRef>) -> Option<String> 
                 CharacteristicKey::Toughness => "toughness",
                 CharacteristicKey::ManaValue => "mana value",
             };
-            // Named dealers in grants often use "his" (Iron Fist); anaphora use "its".
+            // Named dealers in grants often use "his" (Iron Fist); source anaphora follow face gender.
             let poss = match dealer {
-                Some(ObjectRef::It | ObjectRef::This) | None => "its",
+                Some(ObjectRef::It | ObjectRef::This) | None => source_possessive(ctx),
                 Some(ObjectRef::Filter { .. }) => "his",
-                _ => "its",
+                _ => source_possessive(ctx),
             };
             Some(format!("damage equal to {poss} {char_word}"))
         }
@@ -1446,12 +1451,15 @@ fn emit_granted_ability_quote(abilities: &[crate::ir::Ability], ctx: &EmitCtx<'_
 fn emit_xdef_where(x: &XDef, ctx: &EmitCtx<'_>) -> Option<String> {
     match x {
         XDef::Characteristic { of, which } => {
-            let name = emit_object_ref(of, ctx)?;
             let char_word = match which {
                 CharacteristicKey::Power => "power",
                 CharacteristicKey::Toughness => "toughness",
                 CharacteristicKey::ManaValue => "mana value",
             };
+            if matches!(of, ObjectRef::It) {
+                return Some(format!("{} {char_word}", source_possessive(ctx)));
+            }
+            let name = emit_object_ref(of, ctx)?;
             Some(format!("{name}'s {char_word}"))
         }
         XDef::Count { .. } => None,
@@ -1497,7 +1505,14 @@ pub(crate) fn emit_put_counters(
 
 pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String> {
     match r {
-        ObjectRef::It => Some("it".into()),
+        ObjectRef::It => Some(
+            match ctx.grammatical_gender {
+                Some(crate::ir::GrammaticalGender::Feminine) => "her",
+                Some(crate::ir::GrammaticalGender::Masculine) => "him",
+                Some(crate::ir::GrammaticalGender::Neuter) | None => "it",
+            }
+            .into(),
+        ),
         ObjectRef::This => Some(format!("this {}", source_noun(ctx))),
         ObjectRef::You => Some("you".into()),
         ObjectRef::Target { filter } => {

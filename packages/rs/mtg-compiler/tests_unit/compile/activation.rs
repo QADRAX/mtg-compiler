@@ -84,6 +84,7 @@ fn emit_restricted_or_mana() {
         source_supertypes: &[],
         source_subtypes: &[],
         source_name: Some("Dark Fortress"),
+        grammatical_gender: None,
     };
     assert!(
         can_emit_ability(&a, &ctx),

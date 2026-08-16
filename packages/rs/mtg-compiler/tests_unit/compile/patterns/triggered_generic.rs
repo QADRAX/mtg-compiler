@@ -384,6 +384,7 @@ fn assert_round_trip(card: &CardOracle, text: &str) {
         source_supertypes: &[],
         source_subtypes: &[],
         source_name: Some(&card.name),
+        grammatical_gender: None,
     };
     let ability = &m.abilities[0];
     assert!(

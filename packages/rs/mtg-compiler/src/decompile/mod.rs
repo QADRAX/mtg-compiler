@@ -104,6 +104,7 @@ fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -
         source_supertypes,
         source_subtypes,
         source_name,
+        grammatical_gender: state.and_then(|s| s.grammatical_gender),
     };
     let mut paras: Vec<String> = Vec::new();
     if let Some(c) = costs {

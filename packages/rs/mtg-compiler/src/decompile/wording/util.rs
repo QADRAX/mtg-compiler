@@ -10,6 +10,14 @@ pub(crate) fn indefinite_article(head: &str) -> &'static str {
     }
 }
 
+pub(crate) fn source_possessive(ctx: &EmitCtx<'_>) -> &'static str {
+    match ctx.grammatical_gender {
+        Some(crate::ir::GrammaticalGender::Feminine) => "her",
+        Some(crate::ir::GrammaticalGender::Masculine) => "his",
+        Some(crate::ir::GrammaticalGender::Neuter) | None => "its",
+    }
+}
+
 pub(crate) fn source_noun(ctx: &EmitCtx<'_>) -> &'static str {
     let sub = |name: &str| {
         ctx.source_subtypes

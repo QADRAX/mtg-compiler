@@ -35,6 +35,7 @@ pub struct EmitCtx<'a> {
     pub source_supertypes: &'a [String],
     pub source_subtypes: &'a [String],
     pub source_name: Option<&'a str>,
+    pub grammatical_gender: Option<crate::ir::GrammaticalGender>,
 }
 
 /// True when this ability can be reconstructed without `oracleParagraph` / effect `text`.

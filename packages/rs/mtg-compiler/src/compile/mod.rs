@@ -66,11 +66,14 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
 
     let ctx = PatternCtx { card };
     let source_types = parts.types.clone();
+    let oracle_text = card.oracle_text.as_deref().unwrap_or("");
+    let (grammatical_gender, gender_conflict) = gender::infer_grammatical_gender(oracle_text);
     let emit_ctx = EmitCtx {
         source_types: &source_types,
         source_supertypes: &parts.supertypes,
         source_subtypes: &parts.subtypes,
         source_name: Some(card.name.as_str()),
+        grammatical_gender,
     };
     for para in &paragraphs {
         match try_match_paragraph(para, &ctx) {
@@ -153,8 +156,6 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
         play_line.set_face_index(idx);
     }
 
-    let oracle_text = card.oracle_text.as_deref().unwrap_or("");
-    let (_, gender_conflict) = gender::infer_grammatical_gender(oracle_text);
     if gender_conflict {
         diagnostics.push(crate::ir::Diagnostic::gender_conflict(
             &card.oracle_key,
