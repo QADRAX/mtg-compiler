@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Hawkeye, Master Marksman",
   "name": "Hawkeye, Master Marksman",
   "layout": "normal",
@@ -67,7 +67,19 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "becomes_tapped"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "becomes_tapped",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  }
+                }
+              }
             },
             "effects": [],
             "modal": {
@@ -78,9 +90,7 @@
                   "name": "Net",
                   "effects": [
                     {
-                      "kind": "clause",
-                      "verb": "pump",
-                      "text": "Target creature can't block this turn"
+                      "kind": "unknown"
                     }
                   ]
                 },
@@ -91,19 +101,14 @@
                     {
                       "kind": "damage",
                       "amount": 2,
-                      "targets": [
+                      "recipients": [
                         {
-                          "kind": "target",
-                          "filter": {
-                            "text": "Hawkeye deals 2 damage to target player"
-                          }
+                          "kind": "target_player"
                         }
                       ],
                       "dealer": {
                         "kind": "filter",
-                        "filter": {
-                          "text": "Hawkeye"
-                        }
+                        "filter": {}
                       }
                     }
                   ]
@@ -123,8 +128,7 @@
                   ]
                 }
               ]
-            },
-            "oracleParagraph": "Trick Arrows — Whenever Hawkeye becomes tapped, you may pay {1} up to three times. When you do, choose up to that many —\n• Net — Target creature can't block this turn.\n• Explosive — Hawkeye deals 2 damage to target player.\n• Boomerang — Discard a card, then draw a card."
+            }
           }
         ]
       }
@@ -132,12 +136,20 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.opaque_effect",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "Hawkeye, Master Marksman",
-      "message": "Effect kind tagged but payload not typed",
-      "path": "playLines[0].asPermanent.abilities[1].modal.modes[1].effects[0]",
-      "snippet": "Hawkeye deals 2 damage to target player"
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1].effects",
+      "snippet": "Trick Arrows — Whenever Hawkeye becomes tapped, you may pay {1} up to three time"
+    },
+    {
+      "code": "parse.unknown_effect",
+      "severity": "warning",
+      "oracleKey": "Hawkeye, Master Marksman",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1].modal.modes[0].effects[0]",
+      "snippet": "untyped effect"
     }
   ],
   "coverage": {

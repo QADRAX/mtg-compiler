@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Super Villain Lockup",
   "name": "Super Villain Lockup",
   "layout": "normal",
@@ -46,7 +46,40 @@
             "keyword": "flash"
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "exile",
+                "filter": {},
+                "duration": {
+                  "kind": "as_long_as",
+                  "condition": {
+                    "kind": "atom",
+                    "pred": {
+                      "kind": "leaves_battlefield",
+                      "who": {
+                        "kind": "source"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         ]
       }
@@ -54,25 +87,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "Super Villain Lockup",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1].effects",
       "snippet": "When this enchantment enters, exile target tapped creature an opponent controls "
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Super Villain Lockup",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

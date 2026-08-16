@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Shang-Chi, Master of Kung Fu",
   "name": "Shang-Chi, Master of Kung Fu",
   "layout": "normal",
@@ -42,20 +42,15 @@
         },
         "abilities": [
           {
-            "kind": "static_ability",
-            "effects": [
-              {
-                "kind": "clause",
-                "verb": "complex",
-                "text": "You may activate abilities of creatures you control as though those creatures had haste"
-              }
-            ],
-            "oracleParagraph": "You may activate abilities of creatures you control as though those creatures had haste."
+            "kind": "unknown"
           },
           {
             "kind": "activated_ability",
             "costs": {
-              "tap": true
+              "kind": "atom",
+              "atom": {
+                "kind": "tap"
+              }
             },
             "effects": [
               {
@@ -69,9 +64,19 @@
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Shang-Chi, Master of Kung Fu",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "You may activate abilities of creatures you control as though those creatures ha"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

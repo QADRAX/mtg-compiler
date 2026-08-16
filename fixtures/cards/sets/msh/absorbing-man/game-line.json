@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Absorbing Man",
   "name": "Absorbing Man",
   "layout": "normal",
@@ -45,7 +45,8 @@
           ],
           "keywords": [
             "Vigilance"
-          ]
+          ],
+          "grammaticalGender": "masculine"
         },
         "abilities": [
           {
@@ -53,7 +54,98 @@
             "keyword": "vigilance"
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "at",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "beginning_of",
+                  "at": {
+                    "kind": "beginning_of",
+                    "step": "pre_combat_main",
+                    "whose": "you",
+                    "which": {
+                      "kind": "this"
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "becomes_copy",
+                "subject": {
+                  "kind": "filter",
+                  "filter": {}
+                },
+                "spec": {
+                  "source": {
+                    "kind": "target",
+                    "filter": {
+                      "selection": {
+                        "targeted": true,
+                        "quantity": {
+                          "kind": "up_to",
+                          "n": 1
+                        }
+                      },
+                      "anyOf": [
+                        {
+                          "characteristics": {
+                            "types": [
+                              "artifact"
+                            ]
+                          }
+                        },
+                        {
+                          "characteristics": {
+                            "types": [
+                              "enchantment"
+                            ],
+                            "notSubtypes": [
+                              "Aura"
+                            ]
+                          }
+                        },
+                        {
+                          "characteristics": {
+                            "types": [
+                              "land"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "except": {
+                    "name": "Absorbing Man",
+                    "setLegendary": true,
+                    "power": "4",
+                    "toughness": "4",
+                    "types": [
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Human",
+                      "Villain"
+                    ],
+                    "inAdditionToOtherTypes": true,
+                    "keywords": [
+                      "vigilance"
+                    ]
+                  },
+                  "duration": {
+                    "kind": "until_end_of",
+                    "step": "turn",
+                    "whose": "you",
+                    "which": {
+                      "kind": "next"
+                    }
+                  }
+                }
+              }
+            ]
           }
         ]
       }
@@ -61,25 +153,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "Absorbing Man",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1].effects",
       "snippet": "At the beginning of your first main phase, until your next turn, Absorbing Man b"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Absorbing Man",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

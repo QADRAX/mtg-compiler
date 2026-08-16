@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "White Widow, Free Agent",
   "name": "White Widow, Free Agent",
   "layout": "normal",
@@ -42,7 +42,69 @@
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [],
+            "modal": {
+              "choose": "one",
+              "modes": [
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "put_counters",
+                      "counter": "+1/+1",
+                      "on": {
+                        "kind": "filter",
+                        "filter": {}
+                      },
+                      "quantity": {
+                        "kind": "fixed",
+                        "amount": 1
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "return_to_hand",
+                      "what": {
+                        "kind": "target",
+                        "filter": {
+                          "kind": "card",
+                          "characteristics": {
+                            "types": [
+                              "artifact",
+                              "enchantment"
+                            ]
+                          },
+                          "selection": {
+                            "targeted": true
+                          }
+                        }
+                      },
+                      "from": "graveyard"
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       }
@@ -50,25 +112,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "White Widow, Free Agent",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0].effects",
       "snippet": "When White Widow enters, choose one —\n• Put a +1/+1 counter on each of up to two"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "White Widow, Free Agent",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 0,
-    "rawChars": 8,
-    "typedRatio": 0.0
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

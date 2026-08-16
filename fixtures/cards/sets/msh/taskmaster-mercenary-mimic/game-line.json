@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Taskmaster, Mercenary Mimic",
   "name": "Taskmaster, Mercenary Mimic",
   "layout": "normal",
@@ -50,7 +50,87 @@
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "name": "Photographic Reflexes",
+            "when": {
+              "timing": "at",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "beginning_of",
+                  "at": {
+                    "kind": "beginning_of",
+                    "step": "pre_combat_main",
+                    "whose": "you",
+                    "which": {
+                      "kind": "this"
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "becomes_copy",
+                "subject": {
+                  "kind": "filter",
+                  "filter": {}
+                },
+                "spec": {
+                  "source": {
+                    "kind": "target",
+                    "filter": {
+                      "selection": {
+                        "targeted": true,
+                        "quantity": {
+                          "kind": "up_to",
+                          "n": 1
+                        }
+                      },
+                      "anyOf": [
+                        {
+                          "zone": "battlefield",
+                          "characteristics": {
+                            "types": [
+                              "creature"
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "card",
+                          "zone": "graveyard",
+                          "characteristics": {
+                            "types": [
+                              "creature"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "except": {
+                    "name": "Taskmaster, Mercenary Mimic",
+                    "setLegendary": true,
+                    "types": [
+                      "creature"
+                    ],
+                    "subtypes": [
+                      "Human",
+                      "Mercenary",
+                      "Villain"
+                    ]
+                  },
+                  "duration": {
+                    "kind": "until_end_of",
+                    "step": "turn",
+                    "whose": "you",
+                    "which": {
+                      "kind": "next"
+                    }
+                  }
+                }
+              }
+            ]
           }
         ]
       }
@@ -58,25 +138,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "Taskmaster, Mercenary Mimic",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0].effects",
       "snippet": "Photographic Reflexes — At the beginning of your first main phase, until your ne"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Taskmaster, Mercenary Mimic",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 0,
-    "rawChars": 8,
-    "typedRatio": 0.0
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

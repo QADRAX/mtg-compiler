@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Crimson Operative",
   "name": "Crimson Operative",
   "layout": "normal",
@@ -50,7 +50,46 @@
             "keyword": "prowess"
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "exile",
+                "filter": {}
+              },
+              {
+                "kind": "may_play",
+                "what": {
+                  "kind": "same_as",
+                  "role": "exiled_by_effect",
+                  "filter": {
+                    "kind": "card"
+                  }
+                },
+                "duration": {
+                  "kind": "until_end_of",
+                  "step": "turn",
+                  "whose": "you",
+                  "which": {
+                    "kind": "next"
+                  }
+                }
+              }
+            ]
           }
         ]
       }
@@ -58,25 +97,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "Crimson Operative",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1].effects",
       "snippet": "When this creature enters, exile the top card of your library. Until the end of "
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Crimson Operative",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

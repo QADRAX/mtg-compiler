@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Trickster's Stratagem",
   "name": "Trickster's Stratagem",
   "layout": "normal",
@@ -54,16 +54,8 @@
       "severity": "warning",
       "oracleKey": "Trickster's Stratagem",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asSpell.abilities",
-      "snippet": "The owner of target creature an opponent controls puts it into their library sec"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Trickster's Stratagem",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asSpell.abilities[0]",
-      "snippet": "unknown"
+      "snippet": "The owner of target creature an opponent controls puts it into their library sec"
     }
   ],
   "coverage": {

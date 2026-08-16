@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Captain Marvel, Earth's Protector",
   "name": "Captain Marvel, Earth's Protector",
   "layout": "normal",
@@ -77,16 +77,8 @@
       "severity": "warning",
       "oracleKey": "Captain Marvel, Earth's Protector",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Power-up — {5}{W}{W}: Put a +1/+1 counter and an indestructible counter on Capta"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Captain Marvel, Earth's Protector",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[2]",
-      "snippet": "unknown"
+      "snippet": "Power-up — {5}{W}{W}: Put a +1/+1 counter and an indestructible counter on Capta"
     }
   ],
   "coverage": {

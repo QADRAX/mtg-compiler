@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "The Thing, Ben Grimm",
   "name": "The Thing, Ben Grimm",
   "layout": "normal",
@@ -51,7 +51,52 @@
             "keyword": "trample"
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "deals_damage",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "subtypes": [
+                          "Hero"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you"
+                      },
+                      "selection": {
+                        "quantity": {
+                          "kind": "one_or_more"
+                        }
+                      }
+                    }
+                  },
+                  "to": {
+                    "kind": "player",
+                    "player": "any_player"
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {}
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 2
+                }
+              }
+            ]
           }
         ]
       }
@@ -59,25 +104,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "The Thing, Ben Grimm",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1].effects",
       "snippet": "Whenever one or more Heroes you control deal damage to a player, put two +1/+1 c"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "The Thing, Ben Grimm",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

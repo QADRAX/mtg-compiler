@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Justice, Vance Astrovik",
   "name": "Justice, Vance Astrovik",
   "layout": "normal",
@@ -53,7 +53,19 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb_named"
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  }
+                }
+              }
             },
             "effects": [
               {
@@ -83,33 +95,54 @@
             ]
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "returns_to_hand",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "permanent"
+                        ],
+                        "notTypes": [
+                          "land"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you",
+                        "another": true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "source"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Justice, Vance Astrovik",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Whenever another nonland permanent you control is returned to its owner's hand, "
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Justice, Vance Astrovik",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[2]",
-      "snippet": "unknown"
-    }
-  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 8,
-    "typedRatio": 0.6666666666666666
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

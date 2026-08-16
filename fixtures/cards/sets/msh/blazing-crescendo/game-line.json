@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Blazing Crescendo",
   "name": "Blazing Crescendo",
   "layout": "normal",
@@ -61,7 +61,14 @@
                     }
                   }
                 },
-                "untilEndOfTurn": true
+                "duration": {
+                  "kind": "until_end_of",
+                  "step": "turn",
+                  "whose": "active",
+                  "which": {
+                    "kind": "this"
+                  }
+                }
               }
             ]
           },
@@ -78,16 +85,8 @@
       "severity": "warning",
       "oracleKey": "Blazing Crescendo",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asSpell.abilities",
-      "snippet": "Exile the top card of your library. Until the end of your next turn, you may pla"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Blazing Crescendo",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asSpell.abilities[1]",
-      "snippet": "unknown"
+      "snippet": "Exile the top card of your library. Until the end of your next turn, you may pla"
     }
   ],
   "coverage": {

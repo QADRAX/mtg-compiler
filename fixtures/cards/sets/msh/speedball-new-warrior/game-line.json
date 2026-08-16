@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Speedball, New Warrior",
   "name": "Speedball, New Warrior",
   "layout": "normal",
@@ -39,11 +39,56 @@
           "colors": [
             "R",
             "U"
-          ]
+          ],
+          "grammaticalGender": "masculine"
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "casts",
+                  "who": "any_player",
+                  "spell": {},
+                  "targets": {
+                    "kind": "source"
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "pump",
+                "power": {
+                  "kind": "fixed",
+                  "n": 2
+                },
+                "toughness": {
+                  "kind": "fixed",
+                  "n": 2
+                },
+                "on": {
+                  "kind": "filter",
+                  "filter": {}
+                },
+                "duration": {
+                  "kind": "until_end_of",
+                  "step": "turn",
+                  "whose": "active",
+                  "which": {
+                    "kind": "this"
+                  }
+                }
+              },
+              {
+                "kind": "choose_new_targets",
+                "optional": true,
+                "forWhat": "that spell"
+              }
+            ]
           }
         ]
       }
@@ -51,25 +96,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "Speedball, New Warrior",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0].effects",
       "snippet": "Whenever a player casts a spell that targets Speedball, he gets +2/+2 until end "
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Speedball, New Warrior",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 0,
-    "rawChars": 8,
-    "typedRatio": 0.0
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

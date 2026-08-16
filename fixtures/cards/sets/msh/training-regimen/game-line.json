@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Training Regimen",
   "name": "Training Regimen",
   "layout": "normal",
@@ -41,8 +41,21 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "begin_combat",
-              "player": "you"
+              "timing": "at",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "beginning_of",
+                  "at": {
+                    "kind": "beginning_of",
+                    "step": "begin_combat",
+                    "whose": "you",
+                    "which": {
+                      "kind": "this"
+                    }
+                  }
+                }
+              }
             },
             "effects": [
               {
@@ -78,16 +91,8 @@
       "severity": "warning",
       "oracleKey": "Training Regimen",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Creatures you control with +1/+1 counters on them have trample."
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Training Regimen",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "unknown"
+      "snippet": "Creatures you control with +1/+1 counters on them have trample."
     }
   ],
   "coverage": {

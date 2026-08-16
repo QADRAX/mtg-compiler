@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Abomination, Terrifying Titan",
   "name": "Abomination, Terrifying Titan",
   "layout": "normal",
@@ -49,7 +49,8 @@
             "Power-up",
             "Trample",
             "Fight"
-          ]
+          ],
+          "grammaticalGender": "masculine"
         },
         "abilities": [
           {
@@ -69,16 +70,8 @@
       "severity": "warning",
       "oracleKey": "Abomination, Terrifying Titan",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Power-up — {5}{R/G}{R/G}: Put a +1/+1 counter on Abomination. He fights up to on"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Abomination, Terrifying Titan",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
+      "snippet": "Power-up — {5}{R/G}{R/G}: Put a +1/+1 counter on Abomination. He fights up to on"
     }
   ],
   "coverage": {

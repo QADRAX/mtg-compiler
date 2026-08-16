@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "The Vision",
   "name": "The Vision",
   "layout": "normal",
@@ -58,7 +58,68 @@
             ]
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "casts",
+                  "who": "you",
+                  "spell": {
+                    "characteristics": {
+                      "notTypes": [
+                        "creature"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [],
+            "modal": {
+              "choose": "one_not_chosen_this_turn",
+              "modes": [
+                {
+                  "kind": "mode",
+                  "name": "Solar Beam",
+                  "effects": [
+                    {
+                      "kind": "grant_keyword",
+                      "keyword": "double_strike",
+                      "to": {
+                        "kind": "filter",
+                        "filter": {}
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "mode",
+                  "name": "Density Control",
+                  "effects": [
+                    {
+                      "kind": "grant_keyword",
+                      "keyword": "indestructible",
+                      "to": {
+                        "kind": "filter",
+                        "filter": {}
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "mode",
+                  "name": "Technopathy",
+                  "effects": [
+                    {
+                      "kind": "draw_cards",
+                      "amount": 1
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       }
@@ -66,25 +127,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "The Vision",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1].effects",
       "snippet": "Whenever you cast a noncreature spell, choose one that hasn't been chosen this t"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "The Vision",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Okoye, Dora Milaje Leader",
   "name": "Okoye, Dora Milaje Leader",
   "layout": "normal",
@@ -44,7 +44,19 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb_named"
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  }
+                }
+              }
             },
             "effects": [
               {
@@ -89,16 +101,8 @@
       "severity": "warning",
       "oracleKey": "Okoye, Dora Milaje Leader",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Attacking creature tokens you control have first strike."
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Okoye, Dora Milaje Leader",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
+      "snippet": "Attacking creature tokens you control have first strike."
     }
   ],
   "coverage": {

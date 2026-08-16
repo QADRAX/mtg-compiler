@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Shuri, Wakandan Inventor",
   "name": "Shuri, Wakandan Inventor",
   "layout": "normal",
@@ -64,16 +64,8 @@
       "severity": "warning",
       "oracleKey": "Shuri, Wakandan Inventor",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "{1}, {T}: Target artifact you control becomes a copy of a second target artifact"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Shuri, Wakandan Inventor",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
+      "snippet": "{1}, {T}: Target artifact you control becomes a copy of a second target artifact"
     }
   ],
   "coverage": {

@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Iron Fist, Living Weapon",
   "name": "Iron Fist, Living Weapon",
   "layout": "normal",
@@ -38,11 +38,88 @@
           "defense": null,
           "colors": [
             "R"
-          ]
+          ],
+          "grammaticalGender": "masculine"
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "casts",
+                  "who": "you",
+                  "spell": {},
+                  "targets": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you"
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "grant_ability",
+                "to": {
+                  "kind": "filter",
+                  "filter": {}
+                },
+                "abilities": [
+                  {
+                    "kind": "activated_ability",
+                    "costs": {
+                      "kind": "atom",
+                      "atom": {
+                        "kind": "tap"
+                      }
+                    },
+                    "effects": [
+                      {
+                        "kind": "damage",
+                        "amount": 0,
+                        "x": {
+                          "kind": "characteristic",
+                          "of": {
+                            "kind": "filter",
+                            "filter": {}
+                          },
+                          "which": "power"
+                        },
+                        "targets": [
+                          {
+                            "kind": "target",
+                            "filter": {
+                              "anyTarget": true,
+                              "other": true
+                            }
+                          }
+                        ],
+                        "dealer": {
+                          "kind": "filter",
+                          "filter": {}
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "duration": {
+                  "kind": "until_end_of",
+                  "step": "turn",
+                  "whose": "active",
+                  "which": {
+                    "kind": "this"
+                  }
+                }
+              }
+            ]
           }
         ]
       }
@@ -50,25 +127,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "Iron Fist, Living Weapon",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0].effects",
       "snippet": "Whenever you cast a spell that targets a creature you control, Iron Fist gains \""
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Iron Fist, Living Weapon",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 0,
-    "rawChars": 8,
-    "typedRatio": 0.0
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

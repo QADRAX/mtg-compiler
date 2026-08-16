@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Jennifer Walters // The Sensational She-Hulk",
   "name": "Jennifer Walters // The Sensational She-Hulk",
   "layout": "transform",
@@ -44,26 +44,28 @@
         },
         "abilities": [
           {
-            "kind": "static_ability",
-            "effects": [
-              {
-                "kind": "opponents_cant_cast",
-                "during": "your_turn"
-              }
-            ],
-            "oracleParagraph": "Your opponents can't cast spells during your turn."
+            "kind": "unknown"
           },
           {
             "kind": "activated_ability",
             "costs": {
-              "manaCost": "{3}{G}{W}{W}"
+              "kind": "atom",
+              "atom": {
+                "kind": "mana",
+                "cost": "{3}{G}{W}{W}"
+              }
             },
             "effects": [
               {
                 "kind": "transform_permanent"
               }
             ],
-            "timing": "Activate only as a sorcery"
+            "activation": {
+              "timing": {
+                "kind": "as_speed",
+                "speed": "sorcery"
+              }
+            }
           }
         ]
       }
@@ -110,20 +112,31 @@
             ]
           },
           {
-            "kind": "static_ability",
-            "effects": [
-              {
-                "kind": "opponents_cant_cast",
-                "during": "your_turn"
-              }
-            ],
-            "oracleParagraph": "Your opponents can't cast spells during your turn."
+            "kind": "unknown"
           },
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "raw",
-              "text": "a creature you control is dealt damage"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "is_dealt_damage",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you"
+                      }
+                    }
+                  }
+                }
+              }
             },
             "restrictions": [
               {
@@ -132,15 +145,38 @@
             ],
             "effects": [
               {
-                "kind": "clause",
-                "verb": "damage",
-                "text": "you may have The Sensational She-Hulk deal that much damage to any target"
+                "kind": "unknown"
               }
-            ],
-            "oracleParagraph": "Whenever a creature you control is dealt damage, you may have The Sensational She-Hulk deal that much damage to any target. Do this only once each turn."
+            ]
           }
         ]
       }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Jennifer Walters",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "Your opponents can't cast spells during your turn."
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "The Sensational She-Hulk",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "Your opponents can't cast spells during your turn."
+    },
+    {
+      "code": "parse.unknown_effect",
+      "severity": "warning",
+      "oracleKey": "The Sensational She-Hulk",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[2].effects[0]",
+      "snippet": "untyped effect"
     }
   ],
   "coverage": {

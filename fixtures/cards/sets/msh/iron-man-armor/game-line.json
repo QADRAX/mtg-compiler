@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Iron Man Armor",
   "name": "Iron Man Armor",
   "layout": "normal",
@@ -41,7 +41,19 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb"
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  }
+                }
+              }
             },
             "effects": [
               {
@@ -76,7 +88,11 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "manaCost": "{2}"
+              "kind": "atom",
+              "atom": {
+                "kind": "mana",
+                "cost": "{2}"
+              }
             },
             "effects": [
               {
@@ -98,16 +114,8 @@
       "severity": "warning",
       "oracleKey": "Iron Man Armor",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "{2}: If this Equipment isn't a creature, it becomes a 0/0 Construct Hero artifac"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Iron Man Armor",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[2]",
-      "snippet": "unknown"
+      "snippet": "{2}: If this Equipment isn't a creature, it becomes a 0/0 Construct Hero artifac"
     }
   ],
   "coverage": {

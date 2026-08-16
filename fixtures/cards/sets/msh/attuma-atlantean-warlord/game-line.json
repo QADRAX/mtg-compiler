@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Attuma, Atlantean Warlord",
   "name": "Attuma, Atlantean Warlord",
   "layout": "normal",
@@ -47,20 +47,32 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "attacks",
-              "player": "any",
-              "filter": {
-                "characteristics": {
-                  "subtypes": [
-                    "Merfolk"
-                  ]
-                },
-                "context": {
-                  "controller": "you"
-                },
-                "selection": {
-                  "quantity": {
-                    "kind": "one_or_more"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "attacks",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "subtypes": [
+                          "Merfolk"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you"
+                      },
+                      "selection": {
+                        "quantity": {
+                          "kind": "one_or_more"
+                        }
+                      }
+                    }
+                  },
+                  "defending": {
+                    "kind": "player",
+                    "player": "any_player"
                   }
                 }
               }
@@ -82,16 +94,8 @@
       "severity": "warning",
       "oracleKey": "Attuma, Atlantean Warlord",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Other Merfolk you control get +1/+1."
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Attuma, Atlantean Warlord",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "unknown"
+      "snippet": "Other Merfolk you control get +1/+1."
     }
   ],
   "coverage": {

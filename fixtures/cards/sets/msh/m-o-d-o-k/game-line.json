@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "M.O.D.O.K.",
   "name": "M.O.D.O.K.",
   "layout": "normal",
@@ -75,7 +75,7 @@
       "severity": "warning",
       "oracleKey": "M.O.D.O.K.",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "path": "playLines[0].asPermanent.abilities[1]",
       "snippet": "Mental Organism — Pay 3 life: M.O.D.O.K. connives. Activate only during your tur"
     },
     {
@@ -83,24 +83,8 @@
       "severity": "warning",
       "oracleKey": "M.O.D.O.K.",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Designed Only for Killing — Creatures your opponents control get -1/-1."
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "M.O.D.O.K.",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "M.O.D.O.K.",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[2]",
-      "snippet": "unknown"
+      "snippet": "Designed Only for Killing — Creatures your opponents control get -1/-1."
     }
   ],
   "coverage": {

@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Beast, Erudite Aerialist",
   "name": "Beast, Erudite Aerialist",
   "layout": "normal",
@@ -40,7 +40,8 @@
           "colors": [
             "G",
             "U"
-          ]
+          ],
+          "grammaticalGender": "masculine"
         },
         "abilities": [
           {
@@ -49,7 +50,24 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "combat_damage_to_player_named"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "deals_damage",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  },
+                  "combat": true,
+                  "to": {
+                    "kind": "player",
+                    "player": "any_player"
+                  }
+                }
+              }
             },
             "effects": [
               {
@@ -68,16 +86,8 @@
       "severity": "warning",
       "oracleKey": "Beast, Erudite Aerialist",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "As long as you've put one or more +1/+1 counters on Beast this turn, he has flyi"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Beast, Erudite Aerialist",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "unknown"
+      "snippet": "As long as you've put one or more +1/+1 counters on Beast this turn, he has flyi"
     }
   ],
   "coverage": {

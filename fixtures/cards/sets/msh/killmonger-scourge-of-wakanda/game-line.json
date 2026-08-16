@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Killmonger, Scourge of Wakanda",
   "name": "Killmonger, Scourge of Wakanda",
   "layout": "normal",
@@ -46,56 +46,65 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb_named",
-              "text": "Killmonger"
-            },
-            "effects": [
-              {
-                "kind": "clause",
-                "verb": "sacrifice",
-                "text": "you may sacrifice another creature"
-              },
-              {
-                "kind": "clause",
-                "verb": "destroy",
-                "text": "When you do, destroy target nonland permanent an opponent controls"
-              }
-            ],
-            "oracleParagraph": "When Killmonger enters, you may sacrifice another creature. When you do, destroy target nonland permanent an opponent controls."
-          },
-          {
-            "kind": "static_ability",
-            "condition": {
-              "kind": "raw_condition",
-              "text": "there are two or more creature cards in your graveyard"
-            },
-            "effects": [
-              {
-                "kind": "pump",
-                "power": {
-                  "kind": "fixed",
-                  "n": 2
-                },
-                "toughness": {
-                  "kind": "fixed",
-                  "n": 1
-                },
-                "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "text": "Killmonger"
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
                   }
                 }
               }
+            },
+            "effects": [
+              {
+                "kind": "unknown"
+              },
+              {
+                "kind": "unknown"
+              }
             ]
+          },
+          {
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Killmonger, Scourge of Wakanda",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "As long as there are two or more creature cards in your graveyard, Killmonger ge"
+    },
+    {
+      "code": "parse.unknown_effect",
+      "severity": "warning",
+      "oracleKey": "Killmonger, Scourge of Wakanda",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0].effects[0]",
+      "snippet": "untyped effect"
+    },
+    {
+      "code": "parse.unknown_effect",
+      "severity": "warning",
+      "oracleKey": "Killmonger, Scourge of Wakanda",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0].effects[1]",
+      "snippet": "untyped effect"
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 8,
+    "rawChars": 8,
+    "typedRatio": 0.5
   }
 }

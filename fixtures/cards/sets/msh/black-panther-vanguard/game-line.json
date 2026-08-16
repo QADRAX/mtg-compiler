@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Black Panther, Vanguard",
   "name": "Black Panther, Vanguard",
   "layout": "normal",
@@ -44,7 +44,97 @@
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "subtypes": [
+                          "Hero"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you",
+                        "another": true,
+                        "nontoken": true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [],
+            "modal": {
+              "choose": "one",
+              "modes": [
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "create_token",
+                      "quantity": {
+                        "kind": "fixed",
+                        "amount": 1
+                      },
+                      "tokenBlueprint": {
+                        "kind": "token_blueprint",
+                        "state": {
+                          "name": "Soldier",
+                          "supertypes": [],
+                          "types": [
+                            "creature"
+                          ],
+                          "subtypes": [
+                            "Soldier"
+                          ],
+                          "power": "1",
+                          "toughness": "1",
+                          "loyalty": null,
+                          "defense": null,
+                          "colors": [
+                            "W"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "mode",
+                  "effects": [
+                    {
+                      "kind": "pump",
+                      "power": {
+                        "kind": "fixed",
+                        "n": 1
+                      },
+                      "toughness": {
+                        "kind": "fixed",
+                        "n": 1
+                      },
+                      "on": {
+                        "kind": "filter",
+                        "filter": {}
+                      },
+                      "duration": {
+                        "kind": "until_end_of",
+                        "step": "turn",
+                        "whose": "active",
+                        "which": {
+                          "kind": "this"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       }
@@ -52,25 +142,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "Black Panther, Vanguard",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0].effects",
       "snippet": "Whenever another nontoken Hero you control enters, choose one —\n• Create a 1/1 w"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Black Panther, Vanguard",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 0,
-    "rawChars": 8,
-    "typedRatio": 0.0
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Political Triumph",
   "name": "Political Triumph",
   "layout": "normal",
@@ -46,15 +46,24 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "etb",
-              "filter": {
-                "characteristics": {
-                  "types": [
-                    "creature"
-                  ]
-                },
-                "context": {
-                  "controller": "you"
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "filter",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you"
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -78,7 +87,45 @@
             ]
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "put_counter",
+                  "counter": "plan",
+                  "on": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  },
+                  "ordinal": 4
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "sacrifice_self"
+              },
+              {
+                "kind": "draw_cards",
+                "amount": 1
+              },
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {}
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
           }
         ]
       }
@@ -86,25 +133,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "Political Triumph",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1].effects",
       "snippet": "When the fourth plan counter is put on this enchantment, sacrifice it, draw a ca"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Political Triumph",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

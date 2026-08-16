@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Monica Rambeau // Photon, Living Light",
   "name": "Monica Rambeau // Photon, Living Light",
   "layout": "modal_dfc",
@@ -56,7 +56,25 @@
             ]
           },
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "kind": "atom",
+              "atom": {
+                "kind": "mana",
+                "cost": "{2}{R}{W}{W}"
+              }
+            },
+            "effects": [
+              {
+                "kind": "transform_permanent"
+              }
+            ],
+            "activation": {
+              "timing": {
+                "kind": "as_speed",
+                "speed": "sorcery"
+              }
+            }
           }
         ]
       }
@@ -104,7 +122,38 @@
             ]
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "casts",
+                  "who": "you",
+                  "spell": {
+                    "characteristics": {
+                      "notTypes": [
+                        "creature"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {}
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ]
           }
         ]
       }
@@ -112,36 +161,12 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Monica Rambeau",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "{2}{R}{W}{W}: Transform Monica Rambeau. Activate only as a sorcery."
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Monica Rambeau",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
-    },
-    {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "Photon, Living Light",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1].effects",
       "snippet": "Whenever you cast a noncreature spell, put a +1/+1 counter on each other creatur"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Photon, Living Light",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {

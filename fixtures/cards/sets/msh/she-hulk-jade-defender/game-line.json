@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "She-Hulk, Jade Defender",
   "name": "She-Hulk, Jade Defender",
   "layout": "normal",
@@ -70,16 +70,8 @@
       "severity": "warning",
       "oracleKey": "She-Hulk, Jade Defender",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Power-up — {4}{G}{G}: Destroy up to one target artifact or enchantment. Put a +1"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "She-Hulk, Jade Defender",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
+      "snippet": "Power-up — {4}{G}{G}: Destroy up to one target artifact or enchantment. Put a +1"
     }
   ],
   "coverage": {

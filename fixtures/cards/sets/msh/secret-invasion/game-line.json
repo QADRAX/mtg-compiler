@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Secret Invasion",
   "name": "Secret Invasion",
   "layout": "normal",
@@ -62,7 +62,102 @@
             ]
           },
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "exile",
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  },
+                  "context": {
+                    "otherThan": {
+                      "kind": "filter",
+                      "filter": {
+                        "characteristics": {
+                          "types": [
+                            "creature"
+                          ]
+                        },
+                        "context": {
+                          "status": [
+                            "enchanted"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "selection": {
+                    "targeted": true,
+                    "quantity": {
+                      "kind": "up_to",
+                      "n": 1
+                    }
+                  }
+                },
+                "duration": {
+                  "kind": "as_long_as",
+                  "condition": {
+                    "kind": "atom",
+                    "pred": {
+                      "kind": "leaves_battlefield",
+                      "who": {
+                        "kind": "source"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "becomes_copy",
+                "subject": {
+                  "kind": "filter",
+                  "filter": {}
+                },
+                "spec": {
+                  "source": {
+                    "kind": "same_as",
+                    "role": "event_subject",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "creature"
+                        ]
+                      }
+                    }
+                  },
+                  "duration": {
+                    "kind": "as_long_as",
+                    "condition": {
+                      "kind": "atom",
+                      "pred": {
+                        "kind": "leaves_battlefield",
+                        "who": {
+                          "kind": "source"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           },
           {
             "kind": "static_ability",
@@ -82,25 +177,17 @@
   ],
   "diagnostics": [
     {
-      "code": "parse.unknown_ability",
+      "code": "parse.unknown_effect",
       "severity": "warning",
       "oracleKey": "Secret Invasion",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1].effects",
       "snippet": "When this Aura enters, exile up to one target creature other than enchanted crea"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Secret Invasion",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
     }
   ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 8,
-    "typedRatio": 0.6666666666666666
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

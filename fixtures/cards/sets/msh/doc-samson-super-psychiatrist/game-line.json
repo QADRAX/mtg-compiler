@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Doc Samson, Super Psychiatrist",
   "name": "Doc Samson, Super Psychiatrist",
   "layout": "normal",
@@ -42,37 +42,36 @@
         },
         "abilities": [
           {
-            "kind": "static_ability",
-            "effects": [
-              {
-                "kind": "clause",
-                "verb": "put",
-                "text": "If you would put one or more counters on a permanent you control, put that many plus one of each of those kinds of counters on that permanent instead"
-              }
-            ],
-            "oracleParagraph": "If you would put one or more counters on a permanent you control, put that many plus one of each of those kinds of counters on that permanent instead."
+            "kind": "unknown"
           },
           {
-            "kind": "activated_ability",
-            "costs": {
-              "tap": true
-            },
-            "effects": [
-              {
-                "kind": "clause",
-                "verb": "complex",
-                "text": "Add X mana of any one color, where X is Doc Samson's power"
-              }
-            ],
-            "oracleParagraph": "{T}: Add X mana of any one color, where X is Doc Samson's power."
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Doc Samson, Super Psychiatrist",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "If you would put one or more counters on a permanent you control, put that many "
+    },
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Doc Samson, Super Psychiatrist",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[1]",
+      "snippet": "{T}: Add X mana of any one color, where X is Doc Samson's power."
+    }
+  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 16,
+    "typedRatio": 0.0
   }
 }

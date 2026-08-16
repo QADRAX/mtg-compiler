@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.5.0",
+  "irVersion": "0.6.0",
   "oracleKey": "Mister Hyde, Monster Within",
   "name": "Mister Hyde, Monster Within",
   "layout": "normal",
@@ -43,7 +43,21 @@
           {
             "kind": "triggered_ability",
             "when": {
-              "event": "upkeep"
+              "timing": "at",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "beginning_of",
+                  "at": {
+                    "kind": "beginning_of",
+                    "step": "upkeep",
+                    "whose": "you",
+                    "which": {
+                      "kind": "this"
+                    }
+                  }
+                }
+              }
             },
             "effects": [],
             "modal": {
@@ -57,9 +71,7 @@
                       "counter": "+1/+1",
                       "on": {
                         "kind": "filter",
-                        "filter": {
-                          "text": "Mister Hyde"
-                        }
+                        "filter": {}
                       },
                       "quantity": {
                         "kind": "fixed",
@@ -72,23 +84,44 @@
                   "kind": "mode",
                   "effects": [
                     {
-                      "kind": "clause",
-                      "verb": "counter",
-                      "text": "Remove a counter from a creature you control"
+                      "kind": "unknown"
                     },
                     {
-                      "kind": "clause",
-                      "verb": "draw",
-                      "text": "If you do, draw a card"
+                      "kind": "unknown"
                     }
                   ]
                 }
               ]
-            },
-            "oracleParagraph": "At the beginning of your upkeep, choose one —\n• Put a +1/+1 counter on Mister Hyde.\n• Remove a counter from a creature you control. If you do, draw a card."
+            }
           }
         ]
       }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_effect",
+      "severity": "warning",
+      "oracleKey": "Mister Hyde, Monster Within",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0].effects",
+      "snippet": "At the beginning of your upkeep, choose one —\n• Put a +1/+1 counter on Mister Hy"
+    },
+    {
+      "code": "parse.unknown_effect",
+      "severity": "warning",
+      "oracleKey": "Mister Hyde, Monster Within",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0].modal.modes[1].effects[0]",
+      "snippet": "untyped effect"
+    },
+    {
+      "code": "parse.unknown_effect",
+      "severity": "warning",
+      "oracleKey": "Mister Hyde, Monster Within",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0].modal.modes[1].effects[1]",
+      "snippet": "untyped effect"
     }
   ],
   "coverage": {
