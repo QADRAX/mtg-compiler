@@ -281,10 +281,12 @@ function effectNode(e) {
       return leaf(`scry ${e.amount}`);
     case "surveil":
       return leaf(`surveil ${e.amount}`);
-    case "add_mana":
-      return leaf(
-        `add_mana ${e.mana}${e.spendOnly ? ` spendOnly ${q(e.spendOnly)}` : ""}`,
-      );
+    case "add_mana": {
+      let label = `add_mana ${e.mana}`;
+      if (e.spendOnly) label += ` spendOnly ${spendRestrictionLabel(e.spendOnly)}`;
+      if (e.cantSpendTo) label += ` cantSpendTo ${spendRestrictionLabel(e.cantSpendTo)}`;
+      return leaf(label);
+    }
     case "put_counters":
       return leaf(
         `put_counters ${e.counter} ${quantityLabel(e.quantity)} on=${objectRefLabel(e.on)}`
@@ -444,6 +446,45 @@ function signed(n) {
 function q(s) {
   const t = String(s).replace(/\s+/g, " ").trim();
   return t.length > 140 ? `"${t.slice(0, 137)}…"` : `"${t}"`;
+}
+
+function spendRestrictionLabel(r) {
+  if (r == null) return "?";
+  if (typeof r === "string") return q(r);
+  if (typeof r !== "object" || !r.kind) return q(String(r));
+
+  const kind = r.kind;
+  let extra = "";
+  switch (kind) {
+    case "cast_spell":
+      extra = objectFilterSummary(r.filter) ?? "";
+      break;
+    case "activate_ability": {
+      const bits = [objectFilterSummary(r.sourceFilter), r.keyword].filter(Boolean);
+      extra = bits.join(" ");
+      break;
+    }
+    case "or":
+      extra = `parts=${r.parts?.length ?? "?"}`;
+      break;
+    case "unknown":
+      extra = r.text ? q(r.text) : "";
+      break;
+  }
+  return extra ? `kind=${kind} ${extra}` : `kind=${kind}`;
+}
+
+function objectFilterSummary(f) {
+  if (!f) return null;
+  const c = f.characteristics ?? {};
+  const bits = [
+    f.kind && f.kind !== "permanent" ? f.kind : null,
+    ...(c.types ?? []),
+    ...(c.subtypes ?? []),
+    ...(c.notTypes ?? []).map((t) => `non-${t}`),
+    ...(c.notSubtypes ?? []).map((s) => `non-${s}`),
+  ].filter(Boolean);
+  return bits.length ? bits.join(" ") : null;
 }
 
 function summarize(v) {
