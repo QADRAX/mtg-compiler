@@ -1,6 +1,6 @@
 //! Effect-list joining (then / and / sentences / may-you-do).
 
-use crate::ir::{Effect, Quantity};
+use crate::ir::{CondPred, Condition, Effect, Event, EventExpr, Quantity, TriggerPred, TriggerTiming};
 
 use super::effects::{emit_effect, emit_effect_parts, emit_object_ref};
 use super::util::{capitalize_first, counter_phrase, ensure_sentence_period, lowercase_first, mid_sentence_clause};
@@ -44,16 +44,48 @@ pub(crate) fn join_triggered_effects(effects: &[Effect], ctx: &EmitCtx<'_>) -> O
 }
 
 pub(crate) fn looks_like_may_then_you_do(fx: &[Effect]) -> bool {
-    matches!(
-        fx,
+    match fx {
         [Effect::MaySacrificeOrDiscard { .. }, Effect::IfYouDo { .. }]
-            | [Effect::MayPay { .. }, Effect::IfYouDo { .. }]
-    )
+        | [Effect::MayPay { .. }, Effect::IfYouDo { .. }] => true,
+        [
+            Effect::May { .. },
+            Effect::Conditional {
+                condition:
+                    Condition::Atom {
+                        pred: CondPred::DidPrecedingMay,
+                    },
+                ..
+            },
+        ] => true,
+        [Effect::May { .. }, Effect::DelayedTrigger { when, .. }] => {
+            is_you_did_preceding_may(when)
+        }
+        _ => false,
+    }
 }
 
 pub(crate) fn join_may_then_you_do(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
-    let [may, Effect::IfYouDo { when, effects }] = fx else {
-        return None;
+    let (may, link, effects) = match fx {
+        [may @ (Effect::MaySacrificeOrDiscard { .. } | Effect::MayPay { .. }), Effect::IfYouDo {
+            when,
+            effects,
+        }] => (may, if *when { "When you do" } else { "If you do" }, effects),
+        [
+            may @ Effect::May { .. },
+            Effect::Conditional {
+                condition:
+                    Condition::Atom {
+                        pred: CondPred::DidPrecedingMay,
+                    },
+                effects,
+            },
+        ] => (may, "If you do", effects),
+        [may @ Effect::May { .. }, Effect::DelayedTrigger { when, effects }]
+            if is_you_did_preceding_may(when) =>
+        {
+            (may, "When you do", effects)
+        }
+        _ => return None,
     };
     let may_s = emit_effect(may, ctx)?;
     // Prefer uncapitalized fragments so "If you do, draw…" stays mid-sentence.
@@ -67,12 +99,23 @@ pub(crate) fn join_may_then_you_do(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<S
     } else {
         join_effect_sentences(&parts)?
     };
-    let link = if *when { "When you do" } else { "If you do" };
     Some(format!(
         "{}. {link}, {}.",
         may_s.trim_end_matches('.'),
         mid_sentence_clause(payoff.trim_end_matches('.'))
     ))
+}
+
+pub(crate) fn is_you_did_preceding_may(when: &TriggerPred) -> bool {
+    matches!(
+        when,
+        TriggerPred {
+            timing: TriggerTiming::When,
+            event: EventExpr::Atom {
+                event: Event::YouDidPrecedingMay,
+            },
+        }
+    )
 }
 
 pub(crate) fn looks_like_you_draw_and_lose(fx: &[Effect]) -> bool {

@@ -5,8 +5,10 @@ use crate::ir::{
     EffectTo, ObjectFilter, ObjectRef, PumpAxis, Quantity, Restriction, Target, TypeChange, XDef,
 };
 
+use super::costs::emit_action_combo;
 use super::keywords::emit_keyword_slug;
 use super::joins::{
+    is_you_did_preceding_may,
     join_effect_and, join_effect_parts, join_effect_sentences, join_draw_then_discard_and_put,
     join_may_then_you_do, join_pump_and_gains, join_put_counters_abbreviated_and,
     join_trigger_sentences, join_you_draw_and_lose, looks_like_and_chain,
@@ -16,8 +18,8 @@ use super::joins::{
 };
 use super::util::{
     capitalize_first, color_phrase, counter_phrase, format_pt, format_pt_half, get_verb, have_verb,
-    join_with_list, lowercase_first, must_attack_quote, short_source_name, source_is_legendary,
-    source_noun, source_possessive,
+    join_with_list, lowercase_first, mid_sentence_clause, must_attack_quote, short_source_name,
+    source_is_legendary, source_noun, source_possessive,
 };
 use super::EmitCtx;
 use crate::ir::{Condition, CondPred, Span};
@@ -272,6 +274,32 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             3 => "discard three cards".into(),
             n => format!("discard {n} cards"),
         }),
+        Effect::May { action } => {
+            Some(format!("you may {}", emit_action_combo(action, ctx)?))
+        }
+        Effect::Conditional { condition, effects } => {
+            let condition = match condition {
+                Condition::Atom {
+                    pred: CondPred::DidPrecedingMay,
+                } => "you do".to_string(),
+                _ => super::static_grant::emit_condition(condition, ctx)?,
+            };
+            let body = emit_effects_sentence(effects, ctx)?;
+            Some(format!(
+                "If {condition}, {}",
+                mid_sentence_clause(body.trim_end_matches('.'))
+            ))
+        }
+        Effect::DelayedTrigger { when, effects } if is_you_did_preceding_may(when) => {
+            let body = emit_effects_sentence(effects, ctx)?;
+            Some(format!(
+                "When you do, {}",
+                mid_sentence_clause(body.trim_end_matches('.'))
+            ))
+        }
+        Effect::DelayedTrigger { when, effects } => {
+            super::trigger::emit_triggered(when, effects, ctx)
+        }
         Effect::MaySacrificeOrDiscard {
             sacrifice,
             discard,

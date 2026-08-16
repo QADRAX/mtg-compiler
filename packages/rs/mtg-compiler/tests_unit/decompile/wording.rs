@@ -1,8 +1,8 @@
 use super::*;
 use crate::ir::{
-    AsPermanent, CharacteristicKey, CostAtom, CostCombo, Count, DiscourseRole, EffectTo, Event,
-    EventSubject, GrammaticalGender, ObjectFilter, ObjectKind, ObjectMatch, ObjectRef, ObjectState,
-    PumpAxis, Quantity, Span, TriggerPred, Zone, XDef,
+    ActionCombo, AsPermanent, CharacteristicKey, CondPred, Condition, CostAtom, CostCombo, Count,
+    DiscourseRole, EffectTo, Event, EventSubject, GrammaticalGender, ObjectFilter, ObjectKind,
+    ObjectMatch, ObjectRef, ObjectState, PumpAxis, Quantity, Span, TriggerPred, Zone, XDef,
 };
 use super::effects::{emit_effect, emit_object_ref};
 
@@ -838,6 +838,81 @@ fn emits_created_by_effect_creature_as_it() {
         },
     };
     assert_eq!(emit_object_ref(&r, &emit_ctx()).as_deref(), Some("it"));
+}
+
+#[test]
+fn emit_may_or_sacrifice_discard() {
+    let effect = Effect::May {
+        action: ActionCombo(CostCombo::or(vec![
+            CostCombo::atom(CostAtom::Sacrifice {
+                filter: ObjectMatch {
+                    characteristics: crate::ir::Characteristics {
+                        types: vec!["artifact".into()],
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+            }),
+            CostCombo::atom(CostAtom::Discard {
+                filter: ObjectMatch {
+                    kind: ObjectKind::Card,
+                    characteristics: crate::ir::Characteristics {
+                        not_types: vec!["land".into()],
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+            }),
+        ])),
+    };
+
+    let text = emit_effect(&effect, &emit_ctx()).unwrap();
+    assert!(text.contains("you may sacrifice"));
+    assert!(text.contains("or discard"));
+}
+
+#[test]
+fn join_may_delayed_trigger_when_you_do() {
+    let effects = vec![
+        Effect::May {
+            action: ActionCombo(CostCombo::mana("{2}")),
+        },
+        Effect::DelayedTrigger {
+            when: TriggerPred::when_you_did_preceding_may(),
+            effects: vec![Effect::Damage {
+                amount: 2,
+                x: None,
+                targets: vec![],
+                recipients: vec![crate::ir::Recipient::You],
+                dealer: Some(ObjectRef::Source),
+            }],
+        },
+    ];
+    let ctx = EmitCtx {
+        source_name: Some("Test Source"),
+        ..emit_ctx()
+    };
+
+    assert!(emit_effects_sentence(&effects, &ctx)
+        .unwrap()
+        .contains("When you do"));
+}
+
+#[test]
+fn join_may_conditional_if_you_do() {
+    let effects = vec![
+        Effect::May {
+            action: ActionCombo(CostCombo::mana("{2}")),
+        },
+        Effect::Conditional {
+            condition: Condition::atom(CondPred::DidPrecedingMay),
+            effects: vec![Effect::draw_cards(1)],
+        },
+    ];
+
+    assert!(emit_effects_sentence(&effects, &emit_ctx())
+        .unwrap()
+        .contains("If you do"));
 }
 
 

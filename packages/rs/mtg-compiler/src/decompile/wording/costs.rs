@@ -1,6 +1,6 @@
 //! Emit [`CostCombo`] / [`CostAtom`] for activation prefixes.
 
-use crate::ir::{CostAtom, CostCombo, ObjectKind};
+use crate::ir::{ActionCombo, CostAtom, CostCombo, ObjectKind};
 use crate::np;
 
 use super::util::source_noun;
@@ -32,6 +32,30 @@ pub(crate) fn emit_cost_combo(c: &CostCombo, ctx: &EmitCtx<'_>) -> Option<String
             Some(join_or(&out))
         }
     }
+}
+
+/// Action wording used after `you may` (lowercase verbs, explicit mana payment).
+pub(crate) fn emit_action_combo(action: &ActionCombo, ctx: &EmitCtx<'_>) -> Option<String> {
+    fn emit(combo: &CostCombo, ctx: &EmitCtx<'_>) -> Option<String> {
+        match combo {
+            CostCombo::Atom {
+                atom: CostAtom::Mana { cost },
+            } => Some(format!("pay {cost}")),
+            CostCombo::Atom { atom } => {
+                emit_cost_atom(atom, ctx).map(|text| lowercase_first(&text))
+            }
+            CostCombo::All { parts } => {
+                let emitted: Option<Vec<_>> = parts.iter().map(|part| emit(part, ctx)).collect();
+                Some(emitted?.join(", "))
+            }
+            CostCombo::Or { parts } => {
+                let emitted: Option<Vec<_>> = parts.iter().map(|part| emit(part, ctx)).collect();
+                Some(join_or(&emitted?))
+            }
+        }
+    }
+
+    emit(&action.0, ctx)
 }
 
 fn join_or(parts: &[String]) -> String {
