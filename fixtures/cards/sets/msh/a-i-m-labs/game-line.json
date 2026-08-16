@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.9.0",
+  "irVersion": "0.9.1",
   "oracleKey": "A.I.M. Labs",
   "name": "A.I.M. Labs",
   "layout": "normal",
@@ -89,7 +89,8 @@
                 "kind": "add_mana",
                 "mana": "{U} or {B}"
               }
-            ]
+            ],
+            "resolution": "mana_ability"
           }
         ]
       }

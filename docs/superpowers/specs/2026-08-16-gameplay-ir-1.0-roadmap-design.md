@@ -1,7 +1,7 @@
 # Gameplay IR 1.0.0 — language-decoupled roadmap
 
 **Date:** 2026-08-16  
-**Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR merged (`0.6.0`). **Wave C** May / You do shipped (`0.7.0`). **Wave D** shipped through D2 (`0.8.1`). **Wave E1** shipped C5 + H5 (`0.9.0`); E2+ remains open.
+**Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR merged (`0.6.0`). **Wave C** May / You do shipped (`0.7.0`). **Wave D** shipped through D2 (`0.8.1`). **Wave E1** shipped C5 + H5 (`0.9.0`). **Wave E2** shipped opponents-control + ability `ResolutionKind` (`0.9.1`); E3+ remains open.
 **Goal:** Reach `irVersion` **1.0.0** where GameLine is **100% gameplay**: validable as Magic rules structure and sufficient to author new cards without any English/oracle wording in the graph. Decompile alone owns style and surface English (oracle is the emit validator via closedOk).
 
 **Related:**
@@ -12,6 +12,7 @@
 - [wave-d1-typed-replacements-design](./2026-08-16-wave-d1-typed-replacements-design.md) (**Wave D1** — shipped, 0.8.0)
 - [wave-d2-modal-useline-delayed-design](./2026-08-16-wave-d2-modal-useline-delayed-design.md) (**Wave D2** — shipped, 0.8.1)
 - [wave-e1-spend-restriction-dealer-design](./2026-08-16-wave-e1-spend-restriction-dealer-design.md) (**Wave E1** — shipped, 0.9.0)
+- [wave-e2-opponents-resolution-design](./2026-08-16-wave-e2-opponents-resolution-design.md) (**Wave E2** — shipped, 0.9.1)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
@@ -191,7 +192,7 @@ These are **defaults for implementation and for agents**. Do not re-ask unless c
 | Ability kind unchanged | Mana ability stays `ActivatedAbility` or `TriggeredAbility` + `ResolutionKind::ManaAbility` — **not** a different Ability kind. |
 | Play land | `PlayLine::play_land` + `SpecialAction`. |
 | 605 | Derive/validate with CR mana-ability tests; not “adds mana” alone. |
-| Rollout | **D**: tag play/use lines. **E**: tag abilities. |
+| Rollout | **D**: tag play/use lines. **E2**: tag abilities (**shipped 0.9.1**). |
 
 ### Triggers, replacements, links, zones (Waves D–E)
 
@@ -220,7 +221,7 @@ These are **defaults for implementation and for agents**. Do not re-ask unless c
 
 | Card / snippet | Gap | Why E |
 |----------------|-----|-------|
-| **M.O.D.O.K.** — `Designed Only for Killing — Creatures your opponents control get -1/-1.` | `static.generic` template exists (`ModifyPt`), but NP lacks `your opponents control` (has `you control` / `an opponent controls` only) → empty filter → honesty → `Unknown` | Continuous/static NP + emit (**H6**); related controller phrasing |
+| **M.O.D.O.K.** — `Designed Only for Killing — Creatures your opponents control get -1/-1.` | **Closed in E2:** typed `ModifyPt` with `ControllerRef::Opponents`; no Unknown for this paragraph | Opponents-control slice of **H6** ✅; broader continuous cleanup remains E3+ |
 | Bullseye activated `dealer: Filter {}` | Empty filter standing in for source | **H5** (already listed) |
 
 ### Lexicon & taxonomy (Wave F)
@@ -365,7 +366,8 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 | **C** | 0.6 → **0.7.0** | `May` + reflexive **When you do** / conditional **If you do**; delete `MaySacrificeOrDiscard`, string `MayPay` | C3, C4, H1 |
 | **D** | 0.7 → **0.8.1** ✅ | **D1 shipped:** typed replacements → **0.8.0**. **D2 shipped:** typed modal choose, UseLine, delayed next-end-step (killed `at_next_end_step`), `ResolutionKind` on play lines → **0.8.1** (C7, H2, X3 partial, X6 play) | C6, C7, C8, H2, X3, X5, (X1), (X6) |
 | **E1** | 0.8 → **0.9.0** ✅ | Typed mana spend restrictions; empty damage dealers → `Source` | **C5, H5** |
-| **E2+** | **0.9.1+** | CopySpec nested abilities; KeywordAction reduction; Continuous cleanup; prevention (615); link groups (607); remaining X1; finish `ResolutionKind` on abilities (605 mana vs UsesStack) | H3, H4, H6, X2, X4, (X1), X6 |
+| **E2** | **0.9.1** ✅ | `ControllerRef::Opponents`; M.O.D.O.K. typed static; `ResolutionKind` on abilities with CR 605 mana heuristic | **H6 opponents-control slice, X6 abilities** |
+| **E3+** | **0.9.2+** | CopySpec nested abilities; KeywordAction reduction; broader Continuous cleanup; prevention (615); link groups (607); remaining X1 | H3, H4, residual H6, X2, X4, (X1) |
 | **F** | 0.9 → **0.9.x / 1.0.0-rc** | Domain taxonomy: mana AST, counter/keyword/type enums or registry IDs; payment/additional/reduction fully typed; ability-word policy | M1–M7 |
 | **G** | **1.0.0** | Hard gate: no English-bearing fields; `Unknown` has no text; schema + corpus audit; CR checklist (C/H/X/M/L = closed or Explicit Unknown gap) | L1–L3 + residual |
 
@@ -457,9 +459,16 @@ Typed `ModalChoose`; typed `UseLine` (`UseMechanism` + `CostCombo` + `Zone`); mi
 **Detail SSOT:** [wave-e1-spend-restriction-dealer-design](./2026-08-16-wave-e1-spend-restriction-dealer-design.md).
 **Branch:** `wave-e`.
 
-**Shipped:** typed `SpendRestriction` on `AddMana` (C5); empty damage dealers remapped to `ObjectRef::Source` on activated/modal paths (H5); IR **0.9.0**; all GameLine fixtures version-bumped; MSH goldens promoted; baseline held at **closedOk 113 / goldenCount 114**. **E2+** retains H3, H4, H6, X2, X4, remaining X1, and X6 on abilities.
+**Shipped:** typed `SpendRestriction` on `AddMana` (C5); empty damage dealers remapped to `ObjectRef::Source` on activated/modal paths (H5); IR **0.9.0**; all GameLine fixtures version-bumped; MSH goldens promoted; baseline held at **closedOk 113 / goldenCount 114**. **E2** owns the opponents-control H6 slice and X6 on abilities; E3+ retains H3, H4, broader H6, X2, X4, and remaining X1.
 
-### Waves E2+–G
+### Wave E2 (detail) — Opponents + ability ResolutionKind — shipped 0.9.1
+
+**Detail SSOT:** [wave-e2-opponents-resolution-design](./2026-08-16-wave-e2-opponents-resolution-design.md).  
+**Branch:** `wave-e2`.
+
+**Shipped:** `ControllerRef::Opponents` parses/emits “your opponents control”; M.O.D.O.K. “Designed Only for Killing” is a typed static `ModifyPt`; `ResolutionKind` now covers abilities with CR 605 mana detection and quiet defaults; IR **0.9.1**; every GameLine fixture version-bumped; MSH goldens promoted; baseline ratcheted to **closedOk 115 / goldenCount 116**. This closes the opponents-control slice of H6 and X6 on abilities. **E3+** retains H3, H4, broader continuous H6 work, X2, X4, and remaining X1.
+
+### Waves E3+–G
 
 Detailed specs at wave start **refine shapes only**; do not reopen **Locked decisions** without a changelog row. Contract: none of **C / H / X / M / L** dropped before 1.0.0.
 
@@ -498,5 +507,6 @@ After A–C (minimum) and fully by 1.0:
 5. **Wave D1** — shipped (IR **0.8.0**)  
 6. **Wave D2** — shipped (IR **0.8.1**)
 7. **Wave E1** — shipped C5 + H5 (IR **0.9.0**)
-8. **Wave E2+** — H3 / H4 / H6 / X2 / X4 / remaining X1 / X6 abilities → F → G
+8. **Wave E2** — shipped opponents-control H6 slice + X6 abilities (IR **0.9.1**)
+9. **Wave E3+** — H3 / H4 / broader H6 / X2 / X4 / remaining X1 → F → G
 

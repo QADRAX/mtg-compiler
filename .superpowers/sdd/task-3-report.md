@@ -1,90 +1,40 @@
-# Task 3 Report — H5 empty dealer → Source
+# Task 3 Report — IR 0.9.1 + MSH promotion
 
 ## Status
 
-DONE_WITH_CONCERNS
+COMPLETE
 
-## Commit
+## Release and baseline
 
-- `e32386e fix(compile): remap empty damage dealers to Source on activate/modal`
+- Bumped Rust `IR_VERSION` and the GameLine schema const/description to `0.9.1`.
+- Promoted MSH with the release CLI.
+- Baseline passed at `closedOk=115`, `goldenCount=116`.
+- This is a +2 ratchet from the Wave E1 baseline (`closedOk=113`, `goldenCount=114`).
+- Promotion refreshed 114 MSH goldens; the remaining 67 fixtures were mechanically version-bumped.
+- All 181 checked-in `fixtures/cards/**/game-line.json` files now declare `irVersion: 0.9.1`.
 
-## Implementation
+## Spot-checks
 
-- Exported `triggered_generic::apply_source_refs` as `pub(crate)`.
-- Applied source-reference remapping after activated effect parsing and connive fixup.
-- Applied source-reference remapping to each modal mode's parsed effects before constructing the mode.
-- Added activated Bullseye and modal Hawkeye regression tests.
-- Did not change `irVersion`, promotion state, or `SpendRestriction`.
+- **M.O.D.O.K.:** “Designed Only for Killing” is a typed `static_ability` containing `modify_pt`; its filter has `"controller": "opponents"`. The fixture has no Unknown node or diagnostic for that paragraph.
+- **Mana resolution:** A.I.M. Labs’ `{T}: Add {U} or {B}` ability emits `"resolution": "mana_ability"`.
+- **Default stack resolution:** M.O.D.O.K.’s non-mana activated “Mental Organism” ability omits `resolution`, preserving the `UsesStack` default.
+- **Opponents controller:** M.O.D.O.K.’s creature filter serializes `"controller": "opponents"`.
 
-## TDD Evidence
+## Verification
 
-### RED
+- Pre-promotion full library run: 343 passed, 2 failed as expected on stale 0.9.0/pre-promotion fixtures.
+- Release build: passed.
+- `promote-set msh`: passed (`honestOk=115`, `promoted=114`, `goldenCount=116`).
+- `check-baseline msh`: passed with live values matching the new pin (`closedOk=115`, `goldenCount=116`).
+- Final full library suite: 345 passed, 0 failed.
+- Final fixture audit: 181 total, 0 with a version other than `0.9.1`.
+- IDE diagnostics reported no errors in the edited source, schema, or documentation files.
 
-`cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml becomes_source -- --nocapture`
+## Documentation
 
-Result: exit 101; both new tests failed because the damage dealer was an empty `ObjectRef::Filter` instead of `ObjectRef::Source`.
-
-### GREEN
-
-`cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml becomes_source -- --nocapture`
-
-Result: 2 passed, 0 failed.
-
-## Full Library Suite
-
-`cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml`
-
-Result: 337 passed, 1 failed. The sole failure is the pre-existing Avengers Tower golden mismatch: current compilation emits the typed `SpendRestriction` object while its fixture still expects the old string-valued `spendOnly`. This task did not modify `SpendRestriction` or fixtures.
-
-## Checks
-
-- IDE lint check reported no errors in the four changed Rust files.
-- Unrelated working-tree reports and plan/spec files were not staged or committed.
+- Marked the Wave E2 design Shipped.
+- Updated the IR 1.0 roadmap with the E2 `0.9.1` release, closed opponents-control H6 slice, closed X6 ability rollout, and remaining E3+ scope.
 
 ## Concerns
 
-- The full library suite remains blocked by the unrelated Avengers Tower `SpendRestriction` golden mismatch.
-
-## Important Review Finding Follow-up
-
-- Added `apply_empty_damage_dealer_source_refs`, which remaps only empty-filter
-  `Damage.dealer` references and recurses through `Conditional`, `DelayedTrigger`,
-  and `IfCast` effect lists.
-- Activated and modal parsing now use the dealer-only helper; triggered parsing
-  continues to use the broader `apply_source_refs` behavior.
-- Added an activated PutCounters regression proving an empty named recipient
-  remains an `ObjectRef::Filter`.
-
-### RED
-
-`cargo test -p mtg-compiler --lib activated_named_counter_recipient_stays_filter -- --nocapture`
-
-Result: exit 101; the new regression failed because the activated counter
-recipient was incorrectly remapped to `ObjectRef::Source`.
-
-### GREEN
-
-`cargo test -p mtg-compiler --lib becomes_source -- --nocapture`
-
-Result: 2 passed, 0 failed.
-
-`cargo test -p mtg-compiler --lib activated_named_counter_recipient_stays_filter -- --nocapture`
-
-Result: 1 passed, 0 failed.
-
-`cargo test -p mtg-compiler --lib compile::patterns::activated_generic::tests -- --nocapture`
-
-Result: 6 passed, 0 failed.
-
-### Full Library Suite
-
-`cargo test -p mtg-compiler --lib`
-
-Result: 338 passed, 1 failed. The sole failure remains the pre-existing Avengers
-Tower golden mismatch described above.
-
-### Checks
-
-- IDE lint check reported no errors in the four changed Rust files.
-- Workspace formatting checks remain blocked by pre-existing formatting drift,
-  including in files already modified before this follow-up.
+- None at implementation time. Unrelated objectref, grammatical-gender, and trigger-shell plans/specs remain outside this task and must not be staged.

@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.9.0",
+  "irVersion": "0.9.1",
   "oracleKey": "Asgardian Citadel",
   "name": "Asgardian Citadel",
   "layout": "normal",
@@ -89,7 +89,8 @@
                 "kind": "add_mana",
                 "mana": "{R} or {W}"
               }
-            ]
+            ],
+            "resolution": "mana_ability"
           }
         ]
       }

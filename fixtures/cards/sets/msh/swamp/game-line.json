@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.9.0",
+  "irVersion": "0.9.1",
   "oracleKey": "Swamp",
   "name": "Swamp",
   "layout": "normal",
@@ -51,7 +51,8 @@
                 "kind": "add_mana",
                 "mana": "{B}"
               }
-            ]
+            ],
+            "resolution": "mana_ability"
           }
         ]
       }

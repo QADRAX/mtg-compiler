@@ -1,7 +1,7 @@
 # Wave E2 — Opponents control (H6) + ResolutionKind on abilities (X6)
 
 **Date:** 2026-08-16  
-**Status:** Draft  
+**Status:** Shipped  
 **Roadmap:** [2026-08-16-gameplay-ir-1.0-roadmap-design.md](./2026-08-16-gameplay-ir-1.0-roadmap-design.md) **Wave E** split — this slice is **E2** (`irVersion` **0.9.0 → 0.9.1**)  
 **Branch:** `wave-e2`  
 **Approach:** Parallel H6 + X6-on-abilities in one bump. New `ControllerRef::Opponents` for `"your opponents control"`. Reuse `ResolutionKind` on ability kinds with defaults + CR 605 mana heuristic. No English in those graph fields.

@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.9.0",
+  "irVersion": "0.9.1",
   "oracleKey": "Arc Reactor",
   "name": "Arc Reactor",
   "layout": "normal",
@@ -71,7 +71,8 @@
                 "kind": "add_mana",
                 "mana": "{C}{C}{C}"
               }
-            ]
+            ],
+            "resolution": "mana_ability"
           }
         ]
       }

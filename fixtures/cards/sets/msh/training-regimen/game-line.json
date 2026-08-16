@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.9.0",
+  "irVersion": "0.9.1",
   "oracleKey": "Training Regimen",
   "name": "Training Regimen",
   "layout": "normal",
@@ -36,7 +36,30 @@
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "static_ability",
+            "effects": [
+              {
+                "kind": "grant_keyword",
+                "keyword": "trample",
+                "to": {
+                  "kind": "filter",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ],
+                      "keywords": [
+                        "+1/+1_counters_on_them"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you",
+                      "barePlural": true
+                    }
+                  }
+                }
+              }
+            ]
           },
           {
             "kind": "triggered_ability",
@@ -85,19 +108,9 @@
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Training Regimen",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "Creatures you control with +1/+1 counters on them have trample."
-    }
-  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }
