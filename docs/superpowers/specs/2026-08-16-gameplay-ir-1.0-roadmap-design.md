@@ -513,6 +513,36 @@ Tracked after Wave E2 final review + corpus triage. Prefer a **named slice** (E3
 
 **Suggested order:** **E3a = P1 + P2** (typed “with counter” / plural heads) → **E3b = H3 or H4** (whichever has more MSH pressure) → remaining E3+ → **F** → **G**.
 
+#### Corpus gaps → wave home (MSH post-E2 report)
+
+Source: `reports/msh-closed-2026-08-16-wave-e2/gaps-topk.md` (closedOk **115** / open **166**).  
+These are **diagnostic buckets**, not new smells. Most closedOk gains come from **effect/trigger peels** (catalog growth), not from inventing new IR waves. Map before picking the next slice:
+
+| Gap shape (count) | What it usually means | Roadmap home | ClosedOk leverage |
+|-------------------|----------------------|--------------|-------------------|
+| `gap.other` (**121**) — esp. `untyped effect` (~55) | Missing effect peels / compound sentences; catch-all | **Catalog growth** under E3+ (effect_text + patterns); split templates only when a CR-shaped IR hole appears (then H3/H4/H6/X*) | Highest volume; pick top templates per checkpoint, not one mega-wave |
+| `gap.power_up` (**16**) | Marvel “Power-Up” / once-per-game frames | **E3+ catalog** (limits already exist); IR only if limits/emit insufficient | High, localized |
+| `gap.activated` (**13**) | Activated peels incomplete (cost reduction, copy ability, X-mana, become copy, …) | **E3+ catalog**; some touch **H3** (copy) / **H4** / cost **M6** later | Medium–high |
+| `gap.saga_chapter` (**10**) | Saga chapter peels / plan effects | **E3+ catalog** (SagaChapter exists); effects inside chapters = same as `gap.other` | Medium |
+| `gap.trigger_when` / `whenever` / `at` (**10+10+3**) | Shell OK, payoff or event incomplete | Continue **trigger-shell payoffs** style work under E3+; incomplete `EventExpr` = trigger catalog | Medium; already partially invested |
+| `gap.no_diagnostics` (**8**) | Emit mismatch / soft fail without opaque diag | **Tooling + honesty** (D / G); investigate case-by-case | Low count, high confusion |
+| `gap.ability_word` (**6**) | Ability word + body not peeled; face keyword pollution | Body → E3+ peels; pollution → **F / M7** (D1) | Low–medium |
+| `gap.modal_choose` (**5**) | Choose frame typed in D2; **mode effects** still Unknown | **E3+ catalog** (mode payoffs), not reopen H2 | Medium on those cards |
+| `gap.static_as_long_as` / `static_pump` (**4+2**) | Continuous / conditional static | **H6 residual** (+ **P2** if plural subject fails) | Medium; ties to E3a/E3b continuous |
+| `gap.spell_effect` (**2**) | Spell ability effects | **E3+ catalog** | Low |
+| `gap.boast` / `sneak` (**1+1**) | Keyword-action-like special frames | Prefer **H4** / keyword catalog; Explicit Unknown OK until corpus force | Low |
+| `gap.replacement` (**1**) | Replacement peel gap | **D1 leftovers** / replacement catalog growth | Low |
+
+**How to schedule (do not invent Wave “Gaps”):**
+
+1. **E3a** — honesty NP (**P1/P2**); may unlock some `static_pump` / “NAME you control get …” templates once plurals parse.  
+2. **E3-growth checkpoints** (like trigger CP0–CP4) — chew `gap.other` / `activated` / `power_up` / saga **templates** without IR bumps when peels fit existing nodes.  
+3. **E3b IR slices** — only when a top template needs new structure: e.g. copy ability → **H3**; prevention text → **X4**; link exile↔cast → **X2**.  
+4. **F** — when gaps are “stringly typed but wrong domain” (keywords, counters, ability words).  
+5. **G** — emit_mismatch / prose audit / schema; not for raising closedOk by peels.
+
+**Anti-pattern:** treating `gap.other` as one feature. It is a **queue of templates**; each checkpoint closes a handful under the current IR.
+
 ### Waves E3+–G
 
 Detailed specs at wave start **refine shapes only**; do not reopen **Locked decisions** without a changelog row. Contract: none of **C / H / X / M / L** dropped before 1.0.0.
@@ -554,7 +584,8 @@ After A–C (minimum) and fully by 1.0:
 7. **Wave E1** — shipped C5 + H5 (IR **0.9.0**)
 8. **Wave E2** — shipped opponents-control H6 slice + X6 abilities (IR **0.9.1**)
 9. **Wave E3a (recommended)** — P1 typed counter-on-filter + P2 plural NP heads (clean Training Regimen; stop `with`-as-keyword growth)  
-10. **Wave E3b+** — H3 / H4 / residual H6 / X2 / X4 / remaining X1 / P3 empty-filter hosts → F → G  
+10. **E3 growth checkpoints** — corpus-ordered peels for `gap.other` / `activated` / `power_up` / saga / trigger payoffs (no new wave letter; IR bump only if a peel needs new nodes)  
+11. **Wave E3b+** — H3 / H4 / residual H6 / X2 / X4 / remaining X1 / P3 empty-filter hosts when templates demand IR → F → G  
 
-See **Post-E2 backlog** above for the full parked issue list.
+See **Post-E2 backlog** + **Corpus gaps → wave home** above.
 
