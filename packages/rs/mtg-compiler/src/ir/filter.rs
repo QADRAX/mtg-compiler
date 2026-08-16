@@ -186,10 +186,12 @@ impl Selection {
     }
 }
 
-/// Who an effect applies to (CR 109 `it` / `this` / 115 target / demonstratives).
+/// Who an effect applies to (CR 109 source / `it` / `this` / 115 target / demonstratives).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
 pub enum ObjectRef {
+    /// Ability / effect source (CR “source of the ability”).
+    Source,
     It,
     This,
     You,
@@ -426,7 +428,8 @@ impl ObjectRef {
             Self::It => Some("it".into()),
             Self::This => Some("this".into()),
             Self::You => Some("you".into()),
-            Self::Filter { .. }
+            Self::Source
+            | Self::Filter { .. }
             | Self::Target { .. }
             | Self::That { .. }
             | Self::Those { .. }
@@ -508,3 +511,7 @@ mod tests {
         assert_eq!(back, m);
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests_unit/ir/object_ref.rs"]
+mod object_ref_tests;

@@ -858,6 +858,7 @@ fn np_filter(filter: &crate::ir::ObjectFilter) -> Option<String> {
 /// Emit an [`ObjectRef`] without source-context (for effect wording).
 fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
     match r {
+        ObjectRef::Source => None, // Task 2: emit via WordingCtx
         ObjectRef::It => Some("it".into()),
         ObjectRef::This => Some("this".into()),
         ObjectRef::You => Some("you".into()),
@@ -1505,6 +1506,7 @@ pub(crate) fn emit_put_counters(
 
 pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String> {
     match r {
+        ObjectRef::Source => None, // Task 2: emit via WordingCtx
         ObjectRef::It => Some(
             match ctx.grammatical_gender {
                 Some(crate::ir::GrammaticalGender::Feminine) => "her",
