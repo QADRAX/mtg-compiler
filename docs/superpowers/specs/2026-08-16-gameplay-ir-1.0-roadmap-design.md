@@ -361,7 +361,7 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 | **A** | 0.4 → **0.5.0** ✅ | Source-only ability source; delete `This` / `SourceName`; emit style cascade; A cleanup (helpers + unified emit + `$defs.ObjectRef`) | **C1** closed; **H5** only where touched (ETB who/dealer → Source); residual empty `Filter {}` → **E** |
 | **B** | 0.5 → **0.6.0** | Cost IR: atoms + `All` / `Or`; kill `extra`; keep 118.8 / 118.9 / payment-methods distinct; Cost vs Action shared atoms | C2, parts of C4/C7/M5/M6 |
 | **C** | 0.6 → **0.7.0** | `May` + reflexive **When you do** / conditional **If you do**; delete `MaySacrificeOrDiscard`, string `MayPay` | C3, C4, H1 |
-| **D** | 0.7 → **0.8.x** | **D1 shipped:** typed replacements + migrated string `when` → **0.8.0** (C6, X5 shape, C8-replacement). **D2 remainder:** typed `UseLine`, modal choose, delayed library, optional X1/X6 start → **0.8.1+** (C7, H2, X3 rest, …) | C6, C7, C8, H2, X3, X5, (X1), (X6) |
+| **D** | 0.7 → **0.8.x** | **D1 shipped:** typed replacements → **0.8.0**. **D2 (design):** typed modal choose, UseLine, delayed next-end-step (kill `at_next_end_step`), `ResolutionKind` on play lines → **0.8.1** (C7, H2, X3 partial, X6 play) | C6, C7, C8, H2, X3, X5, (X1), (X6) |
 | **E** | 0.8 → **0.9.0** | Mana spend restrictions; CopySpec nested abilities; KeywordAction reduction; Continuous cleanup; empty-filter sources; prevention (615); link groups (607); remaining X1; finish `ResolutionKind` on abilities (605 mana vs UsesStack) | C5, H3, H4, H5, H6, X2, X4, (X1), X6 |
 | **F** | 0.9 → **0.9.x / 1.0.0-rc** | Domain taxonomy: mana AST, counter/keyword/type enums or registry IDs; payment/additional/reduction fully typed; ability-word policy | M1–M7 |
 | **G** | **1.0.0** | Hard gate: no English-bearing fields; `Unknown` has no text; schema + corpus audit; CR checklist (C/H/X/M/L = closed or Explicit Unknown gap) | L1–L3 + residual |
@@ -438,9 +438,16 @@ Delete `MaySacrificeOrDiscard` / `MayPay` / `IfYouDo`.
 
 `ReplacementEffect.when: ReplacementEvent` (`EntersBattlefield` + `Unknown`); `choices: Vec<ReplacementChoice>` for 614.12 (empty in MSH); delete string `"enters"`; IR **0.8.0**. D2 owns UseLine / modal / delayed library.
 
-**Shipped:** typed replacement events and choice slots; MSH goldens promoted; baseline held at **closedOk 113 / goldenCount 114**; full library suite green (**312 passed**). D2 remains the rest of Wave D.
+**Shipped:** typed replacement events and choice slots; MSH goldens promoted; baseline held at **closedOk 113 / goldenCount 114**; full library suite green (**312 passed**). Full fixture `irVersion` bump to 0.8.0.
 
-### Waves D2–G
+### Wave D2 (detail) — Modal / UseLine / Delayed / ResolutionKind — design approved
+
+**Detail SSOT:** [wave-d2-modal-useline-delayed-design](./2026-08-16-wave-d2-modal-useline-delayed-design.md).  
+**Branch:** `wave-d-replacements` (same branch as D1; merge after D2).
+
+Typed `ModalChoose`; typed `UseLine` (`UseMechanism` + `CostCombo` + `Zone`); migrate `at_next_end_step` → `DelayedTrigger(at(next_end_step))`; `ResolutionKind` on play lines; IR **0.8.1**.
+
+### Waves E–G
 
 Detailed specs at wave start **refine shapes only**; do not reopen **Locked decisions** without a changelog row. Contract: none of **C / H / X / M / L** dropped before 1.0.0.
 
@@ -476,6 +483,7 @@ After A–C (minimum) and fully by 1.0:
 2. **Wave A** — done (merged to `main`, IR 0.5.0 + cleanup)  
 3. **Wave B** — done, merged to `main` (`0.6.0` Cost IR)  
 4. **Wave C** — shipped / merged (IR **0.7.0** May / You do)  
-5. **Wave D1** — shipped (IR **0.8.0**); proceed to **D2** → E → … → G
-6. Do **not** fold H5 empty-filter dealers, M.O.D.O.K. opponents-control static, AddMana strings, or G-level schema audit into D1  
+5. **Wave D1** — shipped (IR **0.8.0**)  
+6. **Wave D2** — modal / UseLine / delayed end-step / play-line ResolutionKind (IR **0.8.1**) → E → … → G  
+7. Do **not** fold H5 empty-filter dealers, M.O.D.O.K. opponents-control static, AddMana strings, ability ResolutionKind, or G-level schema audit into D2  
 
