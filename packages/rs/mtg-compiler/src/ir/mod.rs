@@ -31,8 +31,8 @@ pub use cast_condition::CastCondition;
 pub use condition::{CondPred, Condition};
 pub use copy_spec::{CopyExcept, CopySpec};
 pub use costs::{
-    ActionAtom, ActionCombo, AdditionalCost, AdditionalValue, CostAtom,
-    CostCombo, CostPatch, CostReduction, Costs, Payment,
+    ActionAtom, ActionCombo, AdditionalCost, AdditionalValue, CostAtom, CostCombo, CostPatch,
+    CostReduction, Costs, Payment, PaymentMethod,
 };
 pub use coverage::Coverage;
 pub use diagnostic::Diagnostic;

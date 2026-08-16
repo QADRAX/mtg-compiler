@@ -348,12 +348,45 @@ pub fn emit_payment_method(method: &str) -> Option<String> {
 /// `This spell costs {N} less to cast if …`
 pub fn emit_cost_reduction(red: &crate::ir::CostReduction) -> String {
     match &red.condition {
-        Some(cond) => format!(
-            "This spell costs {} less to cast if {}.",
-            red.amount,
-            cond.trim().trim_end_matches('.')
-        ),
+        Some(cond) => {
+            if let Some(phrase) = emit_reduction_condition(cond) {
+                format!(
+                    "This spell costs {} less to cast if {}.",
+                    red.amount, phrase
+                )
+            } else {
+                format!("This spell costs {} less to cast.", red.amount)
+            }
+        }
         None => format!("This spell costs {} less to cast.", red.amount),
+    }
+}
+
+fn emit_reduction_condition(cond: &crate::ir::Condition) -> Option<String> {
+    use crate::ir::{CondPred, Condition, ControllerRef};
+    match cond {
+        Condition::Atom {
+            pred: CondPred::Controls { filter },
+        } => {
+            let you = matches!(
+                filter.context.controller,
+                Some(ControllerRef::You)
+            );
+            let typ = filter.characteristics.types.first()?;
+            // Preserve title case for Vehicle / type words in oracle.
+            let printed = if typ.eq_ignore_ascii_case("vehicle") {
+                "Vehicle".to_string()
+            } else {
+                typ.clone()
+            };
+            if you {
+                Some(format!("you control a {printed}"))
+            } else {
+                Some(format!("a {printed}"))
+            }
+        }
+        Condition::Unknown => None,
+        _ => None,
     }
 }
 

@@ -17,14 +17,16 @@
       "costs": {
         "manaCost": "{1}{U}",
         "manaValue": 2.0,
-        "additional": {
-          "id": "teamwork",
-          "optional": true,
-          "value": {
-            "kind": "power",
-            "n": 2
+        "additional": [
+          {
+            "id": "teamwork",
+            "optional": true,
+            "value": {
+              "kind": "power",
+              "n": 2
+            }
           }
-        }
+        ]
       },
       "speed": "instant",
       "from": "hand",
@@ -64,16 +66,8 @@
       "severity": "warning",
       "oracleKey": "We Say Thee Nay!",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asSpell.abilities",
-      "snippet": "Counter target spell unless its controller pays {2}. Counter that spell unless i"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "We Say Thee Nay!",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asSpell.abilities[0]",
-      "snippet": "unknown"
+      "snippet": "Counter target spell unless its controller pays {2}. Counter that spell unless i"
     }
   ],
   "coverage": {

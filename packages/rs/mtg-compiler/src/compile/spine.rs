@@ -75,7 +75,7 @@ pub fn build_state(card: &CardOracle, parts: &TypeParts) -> ObjectState {
 }
 
 /// Extracts payment methods (not keyword abilities) from Scryfall keywords.
-pub fn payment_methods(card: &CardOracle) -> Vec<String> {
+pub fn payment_methods(card: &CardOracle) -> Vec<crate::ir::PaymentMethod> {
     card.keywords
         .iter()
         .filter_map(|k| {
@@ -84,7 +84,7 @@ pub fn payment_methods(card: &CardOracle) -> Vec<String> {
                 .replace(' ', "_")
                 .replace('-', "_");
             if crate::lexicon::is_payment_method(&slug) {
-                Some(slug)
+                Some(crate::ir::PaymentMethod::from_slug(&slug))
             } else {
                 None
             }

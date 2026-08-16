@@ -50,3 +50,35 @@ fn action_combo_wraps_cost_combo() {
     let a = ActionCombo(inner.clone());
     assert_eq!(a.0, inner);
 }
+
+#[test]
+fn land_play_payment_is_tagged_enum() {
+    let c = Costs::land_play(0.0);
+    let v = serde_json::to_value(&c).unwrap();
+    assert_eq!(v["payment"]["kind"], "land_play");
+    assert!(v["payment"].get("mode").is_none());
+}
+
+#[test]
+fn truck_toss_reduction_controls_vehicle() {
+    use crate::ir::{CondPred, Condition, ControllerRef, MatchContext};
+    let red = CostReduction {
+        amount: "{2}".into(),
+        condition: Some(Condition::atom(CondPred::Controls {
+            filter: ObjectMatch {
+                characteristics: Characteristics {
+                    types: vec!["vehicle".into()],
+                    ..Default::default()
+                },
+                context: MatchContext {
+                    controller: Some(ControllerRef::You),
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+        })),
+    };
+    let v = serde_json::to_value(&red).unwrap();
+    assert_eq!(v["condition"]["kind"], "atom");
+    assert_eq!(v["condition"]["pred"]["kind"], "controls");
+}

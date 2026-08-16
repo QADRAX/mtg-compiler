@@ -15,7 +15,9 @@
         "manaCost": "{5}",
         "manaValue": 5.0,
         "paymentMethods": [
-          "improvise"
+          {
+            "kind": "improvise"
+          }
         ]
       },
       "speed": "sorcery",

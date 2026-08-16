@@ -68,14 +68,18 @@ pub struct Costs {
     pub mana_cost: Option<String>,
     #[serde(default)]
     pub mana_value: f64,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub payment: Option<Payment>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub payment_methods: Option<Vec<String>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub additional: Option<AdditionalCost>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cost_reduction: Option<CostReduction>,
+    #[serde(default, skip_serializing_if = "payment_is_mana")]
+    pub payment: Payment,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub additional: Vec<AdditionalCost>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub payment_methods: Vec<PaymentMethod>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reductions: Vec<CostReduction>,
+}
+
+fn payment_is_mana(p: &Payment) -> bool {
+    matches!(p, Payment::Mana)
 }
 
 impl Costs {
@@ -83,54 +87,89 @@ impl Costs {
     pub fn from_card(
         mana_cost: Option<String>,
         mana_value: f64,
-        payment_methods: Vec<String>,
+        payment_methods: Vec<PaymentMethod>,
     ) -> Self {
         Self {
             mana_cost,
             mana_value,
-            payment: None,
-            payment_methods: if payment_methods.is_empty() {
-                None
-            } else {
-                Some(payment_methods)
-            },
-            additional: None,
-            cost_reduction: None,
+            payment: Payment::Mana,
+            payment_methods,
+            additional: vec![],
+            reductions: vec![],
         }
     }
 
-    /// Land-play payment (CR 305) — null mana cost + `land_play` mode.
+    /// Land-play payment (CR 305) — null mana cost + land play.
     pub fn land_play(mana_value: f64) -> Self {
         Self {
             mana_cost: None,
             mana_value,
-            payment: Some(Payment {
-                mode: "land_play".into(),
-            }),
-            payment_methods: None,
-            additional: None,
-            cost_reduction: None,
+            payment: Payment::LandPlay,
+            payment_methods: vec![],
+            additional: vec![],
+            reductions: vec![],
         }
     }
 
     /// Merges an additional-cost patch (e.g. teamwork) into this costs object.
     pub fn with_additional(mut self, additional: AdditionalCost) -> Self {
-        self.additional = Some(additional);
+        self.additional.push(additional);
         self
     }
 
     /// Merges a cost-reduction patch into this costs object.
     pub fn with_cost_reduction(mut self, cost_reduction: CostReduction) -> Self {
-        self.cost_reduction = Some(cost_reduction);
+        self.reductions.push(cost_reduction);
         self
     }
 }
 
-/// Payment mode wrapper (`land_play`, …).
+/// How this play line is paid (CR 118 / 305).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Payment {
+    #[default]
+    Mana,
+    LandPlay,
+    Free,
+}
+
+/// Keyword payment methods (118) — not alternative costs.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Payment {
-    pub mode: String,
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum PaymentMethod {
+    Convoke,
+    Delve,
+    Affinity,
+    Improvise,
+    Assist,
+    Unknown,
+}
+
+impl PaymentMethod {
+    /// Map a Scryfall / lexicon slug to a typed method.
+    pub fn from_slug(slug: &str) -> Self {
+        match slug.to_ascii_lowercase().as_str() {
+            "convoke" => Self::Convoke,
+            "delve" => Self::Delve,
+            "affinity" => Self::Affinity,
+            "improvise" => Self::Improvise,
+            "assist" => Self::Assist,
+            _ => Self::Unknown,
+        }
+    }
+
+    /// Lexicon slug for emit / display.
+    pub fn slug(&self) -> &'static str {
+        match self {
+            Self::Convoke => "convoke",
+            Self::Delve => "delve",
+            Self::Affinity => "affinity",
+            Self::Improvise => "improvise",
+            Self::Assist => "assist",
+            Self::Unknown => "unknown",
+        }
+    }
 }
 
 /// Catalog-backed additional cost (118.8) — id under `cast-modifiers` `additional_cost`.
@@ -173,7 +212,7 @@ impl AdditionalCost {
 pub struct CostReduction {
     pub amount: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub condition: Option<String>,
+    pub condition: Option<crate::ir::Condition>,
 }
 
 /// Patch applied by a pattern onto play-line costs (not an ability node).

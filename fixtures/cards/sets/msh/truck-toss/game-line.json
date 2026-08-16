@@ -14,10 +14,27 @@
       "costs": {
         "manaCost": "{2}{R}{R}",
         "manaValue": 4.0,
-        "costReduction": {
-          "amount": "{2}",
-          "condition": "you control a Vehicle"
-        }
+        "reductions": [
+          {
+            "amount": "{2}",
+            "condition": {
+              "kind": "atom",
+              "pred": {
+                "kind": "controls",
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "vehicle"
+                    ]
+                  },
+                  "context": {
+                    "controller": "you"
+                  }
+                }
+              }
+            }
+          }
+        ]
       },
       "speed": "instant",
       "from": "hand",

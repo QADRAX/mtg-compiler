@@ -19,7 +19,9 @@
         "manaCost": "{4}{U}",
         "manaValue": 5.0,
         "paymentMethods": [
-          "improvise"
+          {
+            "kind": "improvise"
+          }
         ]
       },
       "speed": "sorcery",
@@ -69,16 +71,8 @@
       "severity": "warning",
       "oracleKey": "Ironheart, Clever Champion",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Noncreature spells you cast have improvise."
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Ironheart, Clever Champion",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "unknown"
+      "snippet": "Noncreature spells you cast have improvise."
     }
   ],
   "coverage": {

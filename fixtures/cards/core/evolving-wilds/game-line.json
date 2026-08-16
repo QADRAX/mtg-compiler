@@ -12,7 +12,7 @@
         "manaCost": null,
         "manaValue": 0.0,
         "payment": {
-          "mode": "land_play"
+          "kind": "land_play"
         }
       },
       "asPermanent": {
@@ -32,35 +32,25 @@
         },
         "abilities": [
           {
-            "kind": "activated_ability",
-            "costs": {
-              "tap": true,
-              "extra": [
-                "Sacrifice this land"
-              ]
-            },
-            "effects": [
-              {
-                "kind": "search",
-                "zone": "library",
-                "filter": {
-                  "text": "a basic land card"
-                },
-                "put": {
-                  "kind": "battlefield",
-                  "tapped": true
-                },
-                "shuffle": true
-              }
-            ]
+            "kind": "unknown"
           }
         ]
       }
     }
   ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_ability",
+      "severity": "warning",
+      "oracleKey": "Evolving Wilds",
+      "message": "Ability stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0]",
+      "snippet": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto"
+    }
+  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 0,
-    "typedRatio": 1.0
+    "typedChars": 0,
+    "rawChars": 8,
+    "typedRatio": 0.0
   }
 }

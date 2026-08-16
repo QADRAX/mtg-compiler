@@ -14,10 +14,14 @@
       "costs": {
         "manaCost": "{2}{U}",
         "manaValue": 3.0,
-        "costReduction": {
-          "amount": "{2}",
-          "condition": "it targets an attacking creature"
-        }
+        "reductions": [
+          {
+            "amount": "{2}",
+            "condition": {
+              "kind": "unknown"
+            }
+          }
+        ]
       },
       "speed": "instant",
       "from": "hand",

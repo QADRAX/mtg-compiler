@@ -1,7 +1,10 @@
 //! `This spell costs {N} less to cast if …`
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::{CostPatch, CostReduction};
+use crate::ir::{
+    Characteristics, CondPred, Condition, ControllerRef, CostPatch, CostReduction, MatchContext,
+    ObjectMatch,
+};
 
 /// Parses conditional cast-cost reduction into a cost patch.
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -12,15 +15,10 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     if !amount.starts_with('{') {
         return None;
     }
-    // Preserve printed casing for the condition operand.
     let condition = if let Some(idx) = lower.find(" less to cast if ") {
         let start = idx + " less to cast if ".len();
-        Some(
-            stripped[start..]
-                .trim()
-                .trim_end_matches('.')
-                .to_string(),
-        )
+        let cond_text = stripped[start..].trim().trim_end_matches('.');
+        Some(parse_reduction_condition(cond_text))
     } else {
         None
     };
@@ -33,4 +31,27 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             condition,
         })),
     })
+}
+
+fn parse_reduction_condition(text: &str) -> Condition {
+    let lower = text.to_ascii_lowercase();
+    if let Some(rest) = lower.strip_prefix("you control a ") {
+        let typ = rest.trim();
+        if !typ.is_empty() {
+            return Condition::atom(CondPred::Controls {
+                filter: ObjectMatch {
+                    characteristics: Characteristics {
+                        types: vec![typ.to_string()],
+                        ..Default::default()
+                    },
+                    context: MatchContext {
+                        controller: Some(ControllerRef::You),
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+            });
+        }
+    }
+    Condition::Unknown
 }

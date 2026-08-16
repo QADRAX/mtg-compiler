@@ -18,7 +18,9 @@
         "manaCost": "{X}{G}{G}{G}",
         "manaValue": 3.0,
         "paymentMethods": [
-          "convoke"
+          {
+            "kind": "convoke"
+          }
         ]
       },
       "speed": "instant",

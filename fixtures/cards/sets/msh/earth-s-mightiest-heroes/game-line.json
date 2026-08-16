@@ -17,14 +17,16 @@
       "costs": {
         "manaCost": "{4}{G}{G}",
         "manaValue": 6.0,
-        "additional": {
-          "id": "teamwork",
-          "optional": true,
-          "value": {
-            "kind": "power",
-            "n": 5
+        "additional": [
+          {
+            "id": "teamwork",
+            "optional": true,
+            "value": {
+              "kind": "power",
+              "n": 5
+            }
           }
-        }
+        ]
       },
       "speed": "sorcery",
       "from": "hand",

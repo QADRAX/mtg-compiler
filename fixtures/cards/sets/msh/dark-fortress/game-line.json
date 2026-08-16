@@ -16,7 +16,7 @@
         "manaCost": null,
         "manaValue": 0.0,
         "payment": {
-          "mode": "land_play"
+          "kind": "land_play"
         }
       },
       "asPermanent": {

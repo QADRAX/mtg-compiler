@@ -17,14 +17,16 @@
       "costs": {
         "manaCost": "{1}{B}",
         "manaValue": 2.0,
-        "additional": {
-          "id": "teamwork",
-          "optional": true,
-          "value": {
-            "kind": "power",
-            "n": 3
+        "additional": [
+          {
+            "id": "teamwork",
+            "optional": true,
+            "value": {
+              "kind": "power",
+              "n": 3
+            }
           }
-        }
+        ]
       },
       "speed": "instant",
       "from": "hand",

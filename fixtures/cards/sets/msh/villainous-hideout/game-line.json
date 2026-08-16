@@ -15,7 +15,7 @@
         "manaCost": null,
         "manaValue": 0.0,
         "payment": {
-          "mode": "land_play"
+          "kind": "land_play"
         }
       },
       "asPermanent": {
@@ -40,7 +40,10 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "tap": true
+              "kind": "atom",
+              "atom": {
+                "kind": "tap"
+              }
             },
             "effects": [
               {
@@ -52,7 +55,10 @@
           {
             "kind": "activated_ability",
             "costs": {
-              "tap": true
+              "kind": "atom",
+              "atom": {
+                "kind": "tap"
+              }
             },
             "effects": [
               {
@@ -75,16 +81,8 @@
       "severity": "warning",
       "oracleKey": "Villainous Hideout",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "{3}, {T}: Target Villain you control connives. Activate only as a sorcery. (Draw"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Villainous Hideout",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[2]",
-      "snippet": "unknown"
+      "snippet": "{3}, {T}: Target Villain you control connives. Activate only as a sorcery. (Draw"
     }
   ],
   "coverage": {

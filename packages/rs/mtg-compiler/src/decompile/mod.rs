@@ -108,21 +108,19 @@ fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -
     };
     let mut paras: Vec<String> = Vec::new();
     if let Some(c) = costs {
-        if let Some(methods) = &c.payment_methods {
-            for m in methods {
-                if let Some(line) = wording::emit_payment_method(m) {
-                    paras.push(line);
-                }
+        for m in &c.payment_methods {
+            if let Some(line) = wording::emit_payment_method(m.slug()) {
+                paras.push(line);
             }
         }
-        if let Some(add) = &c.additional {
+        for add in &c.additional {
             if add.id == "teamwork" {
                 if let Some(crate::ir::AdditionalValue::Power { n }) = &add.value {
                     paras.push(format!("Teamwork {n}"));
                 }
             }
         }
-        if let Some(red) = &c.cost_reduction {
+        for red in &c.reductions {
             paras.push(wording::emit_cost_reduction(red));
         }
     }
