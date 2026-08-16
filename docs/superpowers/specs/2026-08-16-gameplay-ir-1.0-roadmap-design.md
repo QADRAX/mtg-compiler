@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-16  
 **Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR merged (`0.6.0`). **Wave C** May / You do shipped (`0.7.0`). **Wave D** shipped through D2 (`0.8.1`). **Wave E1** shipped C5 + H5 (`0.9.0`). **Wave E2** shipped opponents-control + ability `ResolutionKind` (`0.9.1`); E3+ remains open.
-**Goal:** Reach `irVersion` **1.0.0** where GameLine is **100% gameplay**: validable as Magic rules structure and sufficient to author new cards without any English/oracle wording in the graph. Decompile alone owns style and surface English (oracle is the emit validator via closedOk).
+**Goal:** Reach `irVersion` **1.0.0** where GameLine is **100% gameplay** (no English in the graph) **and** MSH **closedOk = 281/281 (100% of set)**. Decompile alone owns style; oracle validates emit via closedOk.
 
 **Related:**
 - [gameplay-objectref-design](./2026-08-16-gameplay-objectref-design.md) (Source / SameAs — shipped through 0.4.0)
@@ -150,7 +150,7 @@ These are **defaults for implementation and for agents**. Do not re-ask unless c
 | CR authority | Single-card IR maps to CR concepts. Match simulation (stack resolution engine, SBAs across objects, multiplayer) stays **out**. |
 | Migration style | **Big-bang per wave** at IR bump (no long dual-read of deleted arms). |
 | Wave order | Strict **A → B → C → D → E → F → G**. No B+ until A merged (unless explicit spike). |
-| IR bumps | **A 0.5.0 (done)** · **B 0.6.0** · **C 0.7.0** · D 0.8 · E 0.9 · F 0.9.x · G **1.0.0** |
+| IR bumps | **A 0.5** · **B 0.6** · **C 0.7** · **D 0.8.x** · **E 0.9.x** · **0.10 E3a** · **0.11 growth** · **0.12 E3b** · **0.13 F** · **1.0.0** (= prose gate + MSH 281/281) |
 | `Unknown` | Gap marker only — **no oracle text payload** by G. |
 | Face identity | `name` / `typeLine` / characteristics OK on face; not ability wording. |
 | Gender | Stays on `ObjectState` as **wording hint** only (not a CR 109.3 characteristic). |
