@@ -525,7 +525,8 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
 
     // Bare permanent (possibly after nonland/nontoken peels).
     if s == "permanent" || s == "permanents" {
-        f.context.bare_plural = s.ends_with('s') && !targeted;
+        f.context.bare_plural =
+            is_plural_card_type_head(s) && !targeted;
         f.selection.targeted = targeted;
         return Some(f);
     }
@@ -574,7 +575,7 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
         && (matches!(
             s,
             "heroes" | "villains" | "soldiers" | "aliens" | "robots"
-        ) || (s.ends_with('s') && singular_card_type_head(s).is_some()));
+        ) || is_plural_card_type_head(s));
 
     let (canon, printed) = normalize_head(s, o)?;
     if is_card_type(&canon) {
@@ -689,19 +690,17 @@ fn strip_prefix_ci<'a>(orig: &'a str, prefix: &str) -> Option<&'a str> {
 fn normalize_head(lower: &str, orig: &str) -> Option<(String, String)> {
     let lower = lower.trim();
     let orig = orig.trim();
-    let (canon, is_type) = match lower {
-        "creatures" | "creature" => ("creature".into(), true),
-        "artifacts" | "artifact" => ("artifact".into(), true),
-        "enchantments" | "enchantment" => ("enchantment".into(), true),
-        "lands" | "land" => ("land".into(), true),
-        "permanents" | "permanent" => ("permanent".into(), true),
-        "vehicles" | "vehicle" => ("vehicle".into(), true),
-        "heroes" | "hero" => ("Hero".into(), false),
-        "villains" | "villain" => ("Villain".into(), false),
-        "merfolk" => ("Merfolk".into(), false),
-        other if is_card_type(other) => (other.to_string(), true),
+    if let Some(singular) = singular_card_type_head(lower) {
+        let canon = singular.to_string();
+        return Some((canon.clone(), canon));
+    }
+    let canon = match lower {
+        "heroes" | "hero" => "Hero".into(),
+        "villains" | "villain" => "Villain".into(),
+        "merfolk" => "Merfolk".into(),
+        other if is_card_type(other) => other.to_string(),
         other => {
-            let printed = if !orig.is_empty() && orig.split_whitespace().count() == 1 {
+            if !orig.is_empty() && orig.split_whitespace().count() == 1 {
                 if orig.chars().next().is_some_and(|c| c.is_uppercase()) {
                     orig.to_string()
                 } else {
@@ -709,15 +708,10 @@ fn normalize_head(lower: &str, orig: &str) -> Option<(String, String)> {
                 }
             } else {
                 title_case_word(other)
-            };
-            (printed, false)
+            }
         }
     };
-    if is_type {
-        Some((canon.clone(), canon))
-    } else {
-        Some((canon.clone(), canon))
-    }
+    Some((canon.clone(), canon))
 }
 
 fn title_case_word(s: &str) -> String {
@@ -758,6 +752,10 @@ fn singular_card_type_head(lower: &str) -> Option<&'static str> {
         "sorcery" | "sorceries" => Some("sorcery"),
         _ => None,
     }
+}
+
+fn is_plural_card_type_head(lower: &str) -> bool {
+    singular_card_type_head(lower).is_some_and(|sing| sing != lower)
 }
 
 fn parse_counter_with_tail(withs: &str) -> Option<crate::ir::CounterMatch> {
@@ -1117,5 +1115,20 @@ mod tests {
     #[test]
     fn parse_proper_name_still_rejected() {
         assert!(try_parse("Killmonger").is_none());
+    }
+
+    #[test]
+    fn parse_planeswalkers_you_control_sentence_initial() {
+        let f = try_parse("Planeswalkers you control").expect("parse");
+        assert_eq!(f.characteristics.types, vec!["planeswalker"]);
+        assert!(f.characteristics.subtypes.is_empty());
+        assert!(f.context.bare_plural);
+    }
+
+    #[test]
+    fn parse_sorceries_bare_plural() {
+        let f = try_parse("sorceries").expect("parse");
+        assert_eq!(f.characteristics.types, vec!["sorcery"]);
+        assert!(f.context.bare_plural);
     }
 }
