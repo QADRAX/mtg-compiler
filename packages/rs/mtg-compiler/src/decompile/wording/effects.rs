@@ -686,7 +686,17 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             what,
             unless_pays,
         } => {
-            let mut s = format!("counter {}", emit_object_ref(what, ctx)?);
+            let what = match what {
+                ObjectRef::Target { filter }
+                    if filter.kind == crate::ir::ObjectKind::Spell
+                        && filter.characteristics.is_empty()
+                        && filter.context.is_empty() =>
+                {
+                    "target spell".into()
+                }
+                _ => emit_object_ref(what, ctx)?,
+            };
+            let mut s = format!("counter {what}");
             if let Some(m) = unless_pays {
                 s.push_str(&format!(" unless its controller pays {m}"));
             }

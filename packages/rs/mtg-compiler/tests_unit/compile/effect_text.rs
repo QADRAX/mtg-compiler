@@ -55,6 +55,35 @@ fn types_create_and_draw() {
 }
 
 #[test]
+fn you_draw_a_card_uses_default_draw_recipient() {
+    let fx = parse_effect_text("You draw a card");
+    assert!(matches!(
+        fx.as_slice(),
+        [Effect::DrawCards {
+            amount: 1,
+            quantity: None,
+        }]
+    ));
+}
+
+#[test]
+fn conditional_gain_life_if_you_control_another_hero() {
+    let fx = parse_effect_text("If you control another Hero, you gain 2 life");
+    assert!(matches!(
+        fx.as_slice(),
+        [Effect::Conditional {
+            condition: crate::ir::Condition::Atom {
+                pred: crate::ir::CondPred::Controls { filter },
+            },
+            effects,
+        }] if filter.characteristics.subtypes == ["Hero"]
+            && filter.context.controller == Some(crate::ir::ControllerRef::You)
+            && filter.context.another
+            && matches!(effects.as_slice(), [Effect::GainLife { amount: 2 }])
+    ));
+}
+
+#[test]
 fn create_custom_villain_with_menace() {
     use crate::ir::Quantity;
     let fx = parse_effect_text(
@@ -291,6 +320,34 @@ fn counter_that_spell_teamwork_instead() {
             }] if c == "{4}"
         )
     ));
+}
+
+#[test]
+fn dual_counter_unless_teamwork_effects_are_typed() {
+    let fx = parse_effect_text(
+        "Counter target spell unless its controller pays {2}. Counter that spell unless its controller pays {4} instead if this spell was cast using teamwork",
+    );
+    assert!(matches!(
+        fx.as_slice(),
+        [
+            Effect::CounterSpell {
+                unless_pays: Some(first),
+                ..
+            },
+            Effect::IfCast {
+                instead: true,
+                effects,
+                ..
+            },
+        ] if first == "{2}"
+            && matches!(
+                effects.as_slice(),
+                [Effect::CounterSpell {
+                    unless_pays: Some(second),
+                    ..
+                }] if second == "{4}"
+            )
+    ), "{fx:?}");
 }
 
 #[test]

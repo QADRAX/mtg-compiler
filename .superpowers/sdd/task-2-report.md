@@ -1,3 +1,44 @@
+# Task 2 Report — CP1 untyped-effect peels
+
+## Status
+
+DONE
+
+## Summary
+
+- Landed three existing-IR templates: subject-prefixed draw, conditional gain life after `if you control`, and the dual teamwork counter-unless spell.
+- Added honest target-spell emission so the already typed counter effect survives the compile soft gate.
+- Newly closed **We Say Thee Nay!**; Hero in Training and King T'Challa gained typed effects but remain open on unrelated residuals.
+- Parked four candidates that require missing recipient/filter/cost-choice expressivity; did not add new IR or bump `IR_VERSION`.
+
+## TDD evidence
+
+- `you_draw_a_card_uses_default_draw_recipient`: failed as `Unknown`, then passed with `DrawCards { amount: 1 }`.
+- `conditional_gain_life_if_you_control_another_hero`: failed as `Unknown`, then passed with `Conditional(Controls)` + `GainLife`.
+- `dual_counter_unless_teamwork_spell_closes`: failed with `Untyped` because `CounterSpell(target spell)` was not emit-complete, then passed after the target-spell emitter peel.
+
+## Measurement
+
+- CP0: `closedOk=113`, `goldenCount=114`.
+- CP1: `closedOk=114`, `goldenCount=114`.
+- Delta: **+1 closedOk**.
+- `gap.other`: 122 → 119; `untyped effect`: 55 → 53.
+- Artifacts: `reports/msh-closed-2026-08-16-e3-growth-cp1/`.
+- Pointer report: `docs/superpowers/reports/msh-e3-growth-cp1-2026-08-16.md`.
+
+## Verification
+
+- Focused tests passed.
+- Full Rust library suite: **371 passed, 0 failed**.
+- Release CLI build passed.
+- `check-baseline msh` passed: pin 113/114, live 114/114.
+- Corpus completed for all 281 cards with no raw/opaque smuggles.
+- IDE diagnostics reported no errors in touched Rust files.
+
+## Scope
+
+- No promote-set, baseline ratchet, schema change, or IR version bump.
+- Preserved the unrelated modification to `.superpowers/sdd/task-1-report.md`.
 # Task 2 Report — P2 plural card-type heads (proper-name guard)
 
 **Status:** DONE  

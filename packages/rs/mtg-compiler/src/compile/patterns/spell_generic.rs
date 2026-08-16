@@ -33,3 +33,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
         }],
     ))
 }
+
+#[cfg(test)]
+#[path = "../../../tests_unit/compile/patterns/spell_generic.rs"]
+mod tests;

@@ -198,6 +198,9 @@ fn _detect_verb(text: &str) -> String {
 fn try_one(text: &str) -> Option<Vec<Effect>> {
     let lower = text.to_ascii_lowercase();
 
+    if let Some(fx) = try_if_you_control(&lower, text) {
+        return Some(vec![fx]);
+    }
     if lower == "opponents_cant_cast_during_your_turn"
         || lower == "your opponents can't cast spells during your turn"
     {
@@ -1454,6 +1457,7 @@ fn parse_small_amount(s: &str) -> Option<i64> {
 }
 
 fn try_draw(lower: &str) -> Option<Effect> {
+    let lower = lower.strip_prefix("you ").unwrap_or(lower);
     if lower == "draw a card" || lower.starts_with("draw a card.") {
         return Some(Effect::DrawCards {
             amount: 1,
@@ -1499,6 +1503,30 @@ fn try_draw(lower: &str) -> Option<Effect> {
     Some(Effect::DrawCards {
         amount,
         quantity: None,
+    })
+}
+
+fn try_if_you_control(lower: &str, text: &str) -> Option<Effect> {
+    let lower = lower.trim().trim_end_matches('.');
+    let rest = lower.strip_prefix("if you control ")?;
+    let (filter_lower, payoff_lower) = rest.split_once(", ")?;
+    if filter_lower.is_empty() || payoff_lower.is_empty() {
+        return None;
+    }
+    let comma = text.find(',')?;
+    let filter_text = text.get("if you control ".len()..comma)?.trim();
+    let payoff_text = text.get(comma + 1..)?.trim();
+    let filter = np::parse(&format!("{filter_text} you control"));
+    if filter.is_empty_match() {
+        return None;
+    }
+    let effects = parse_effect_text(payoff_text);
+    if effects.is_empty() || effects.iter().any(|effect| matches!(effect, Effect::Unknown)) {
+        return None;
+    }
+    Some(Effect::Conditional {
+        condition: Condition::atom(CondPred::Controls { filter }),
+        effects,
     })
 }
 
