@@ -1,7 +1,7 @@
 # Wave C — May / You do (compositional)
 
 **Date:** 2026-08-16  
-**Status:** Draft — pending user review  
+**Status:** Approved for planning  
 **Roadmap:** [2026-08-16-gameplay-ir-1.0-roadmap-design.md](./2026-08-16-gameplay-ir-1.0-roadmap-design.md) **Wave C** (`irVersion` **0.6.0 → 0.7.0**)  
 **Branch:** `may-you-do-wave-c`  
 **Approach:** Delete template May* / `IfYouDo`. Compose `Effect::May { ActionCombo }` with existing **Condition** (If) and **TriggerPred** via `DelayedTrigger` (When). No English in the graph; no `YouDoFollowup` facade.

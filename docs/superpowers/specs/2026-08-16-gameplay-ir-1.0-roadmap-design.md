@@ -8,7 +8,7 @@
 - [gameplay-objectref-design](./2026-08-16-gameplay-objectref-design.md) (Source / SameAs — shipped through 0.4.0)
 - [source-this-retirement-design](./2026-08-16-source-this-retirement-design.md) (**Wave A** — merged, 0.5.0)
 - [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (**Wave B** — merged, 0.6.0)
-- [may-you-do-wave-c-design](./2026-08-16-may-you-do-wave-c-design.md) (**Wave C** detail — draft)
+- [may-you-do-wave-c-design](./2026-08-16-may-you-do-wave-c-design.md) (**Wave C** detail — approved for planning)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
@@ -412,7 +412,8 @@ These were the post-A review minors. Status after A cleanup; open items stay own
 
 ### Wave C (sketch) — May / You do (CR 603.12) — next
 
-**Detail SSOT:** [may-you-do-wave-c-design](./2026-08-16-may-you-do-wave-c-design.md) (draft — pending review).  
+**Detail SSOT:** [may-you-do-wave-c-design](./2026-08-16-may-you-do-wave-c-design.md) (approved for planning).  
+**Plan:** [may-you-do-wave-c](../plans/2026-08-16-may-you-do-wave-c.md).  
 **Branch:** `may-you-do-wave-c`.
 
 Compositional (not `YouDoFollowup` facade):
