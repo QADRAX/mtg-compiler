@@ -814,7 +814,12 @@ fn payoff_effects(body: &str, card_name: &str) -> Vec<Effect> {
                         on,
                         ObjectRef::Filter { filter } if filter.is_empty_match()
                     ) {
-                        *on = ObjectRef::SourceName;
+                        *on = ObjectRef::Filter {
+                            filter: ObjectFilter {
+                                kind: ObjectKind::Source,
+                                ..Default::default()
+                            },
+                        };
                         break;
                     }
                 }

@@ -823,7 +823,6 @@ fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
     match r {
         ObjectRef::It => Some("it".into()),
         ObjectRef::This => Some("this".into()),
-        ObjectRef::SourceName => None,
         ObjectRef::You => Some("you".into()),
         ObjectRef::Target { filter } => {
             let mut f = filter.clone();
@@ -831,6 +830,7 @@ fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
             // Prefer structured NP; fall back to residual text.
             np_filter(&f)
         }
+        ObjectRef::Filter { filter } if filter.kind == crate::ir::ObjectKind::Source => None,
         ObjectRef::Filter { filter } => np_filter(filter),
         ObjectRef::That { filter } => Some(format!("that {}", emit_anaphor_tip(filter)?)),
         ObjectRef::Those { filter } => Some(format!("those {}", emit_anaphor_tip_plural(filter)?)),
@@ -1463,15 +1463,15 @@ pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String
     match r {
         ObjectRef::It => Some("it".into()),
         ObjectRef::This => Some(format!("this {}", source_noun(ctx))),
-        ObjectRef::SourceName => ctx
-            .source_name
-            .map(|name| name.split(',').next().unwrap_or(name).trim().to_string()),
         ObjectRef::You => Some("you".into()),
         ObjectRef::Target { filter } => {
             let mut f = filter.clone();
             f.selection.targeted = true;
             np_filter(&f)
         }
+        ObjectRef::Filter { filter } if filter.kind == crate::ir::ObjectKind::Source => ctx
+            .source_name
+            .map(|name| name.split(',').next().unwrap_or(name).trim().to_string()),
         ObjectRef::Filter { filter } => np_filter(filter),
         ObjectRef::That { filter } => Some(format!("that {}", emit_anaphor_tip(filter)?)),
         ObjectRef::Those { filter } => Some(format!("those {}", emit_anaphor_tip_plural(filter)?)),

@@ -352,7 +352,7 @@ fn walk_filter(f: &ObjectFilter, out: &mut Vec<String>) {
 
 fn walk_object_ref(r: &ObjectRef, out: &mut Vec<String>) {
     match r {
-        ObjectRef::It | ObjectRef::This | ObjectRef::SourceName | ObjectRef::You => {}
+        ObjectRef::It | ObjectRef::This | ObjectRef::You => {}
         ObjectRef::Target { filter }
         | ObjectRef::Filter { filter }
         | ObjectRef::That { filter }

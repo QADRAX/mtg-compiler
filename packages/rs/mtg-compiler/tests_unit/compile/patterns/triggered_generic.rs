@@ -409,10 +409,28 @@ fn trigger_draw_a_card_round_trips() {
 fn trigger_put_counter_on_source_name_round_trips() {
     let mut card = ctx();
     card.name = "Tigra, Feline Fury".into();
-    assert_round_trip(
-        &card,
-        "Whenever you gain life, put a +1/+1 counter on Tigra.",
-    );
+    let text = "Whenever you gain life, put a +1/+1 counter on Tigra.";
+    assert_round_trip(&card, text);
+
+    let pctx = PatternCtx { card: &card };
+    let parsed = try_parse(text, text, &pctx).expect("trigger should parse");
+    let Ability::TriggeredAbility { effects, .. } = &parsed.abilities[0] else {
+        panic!("expected triggered ability");
+    };
+    let Effect::PutCounters { on, .. } = &effects[0] else {
+        panic!("expected put counters effect");
+    };
+    assert!(matches!(
+        on,
+        ObjectRef::Filter { filter } if filter.kind == ObjectKind::Source
+    ));
+
+    let json = serde_json::to_value(on).expect("source reference should serialize");
+    assert_eq!(json["kind"], "filter");
+    assert_eq!(json["filter"]["kind"], "source");
+    let decoded: ObjectRef =
+        serde_json::from_value(json).expect("source reference should deserialize");
+    assert_eq!(&decoded, on);
 }
 
 #[test]

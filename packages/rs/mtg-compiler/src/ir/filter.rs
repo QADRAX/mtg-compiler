@@ -192,8 +192,6 @@ impl Selection {
 pub enum ObjectRef {
     It,
     This,
-    /// Source permanent printed by its card name (`put a counter on Tigra`).
-    SourceName,
     You,
     Target { filter: ObjectFilter },
     Filter { filter: ObjectFilter },
@@ -428,8 +426,7 @@ impl ObjectRef {
             Self::It => Some("it".into()),
             Self::This => Some("this".into()),
             Self::You => Some("you".into()),
-            Self::SourceName
-            | Self::Filter { .. }
+            Self::Filter { .. }
             | Self::Target { .. }
             | Self::That { .. }
             | Self::Those { .. }
