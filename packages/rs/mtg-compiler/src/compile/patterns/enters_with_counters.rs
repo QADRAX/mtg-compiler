@@ -49,3 +49,7 @@ fn parse_counter_phrase(after: &str) -> Option<(i64, String)> {
     let kind = parts.next()?.to_string();
     Some((count, kind))
 }
+
+#[cfg(test)]
+#[path = "../../../tests_unit/compile/patterns/enters_with_counters.rs"]
+mod tests;
