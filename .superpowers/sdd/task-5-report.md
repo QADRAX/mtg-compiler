@@ -16,3 +16,8 @@ Report: `.superpowers/sdd/task-5-report.md`
 - Damage emission resolves Source-kind dealers through `EmitCtx` and prints the short source name; no new `ObjectRef` variant or IR bump was needed.
 - Bullseye now asserts the dealer's typed IR shape, and its golden game line records `"kind": "source"`.
 - Verification: `triggered_generic` 23/23 passed; damage-specific 10/10 passed; `--lib` 226/226 passed.
+
+## Target-opponent recipient emission fix
+- Damage recipient emission now handles a single printable recipient before the `Recipient::Each` list path, making `TargetOpponent` and `TargetPlayer` reachable while preserving `Each` behavior.
+- Human Torch's corpus wording supplies the focused target-opponent round-trip regression.
+- Verification: focused Human Torch 1/1 passed; `triggered_generic` 24/24 passed; damage-specific 11/11 passed; `--lib` 227/227 passed.

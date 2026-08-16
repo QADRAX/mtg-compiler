@@ -463,6 +463,16 @@ fn trigger_mjolnir_enters_damage_up_to_one_creature_round_trips() {
 }
 
 #[test]
+fn trigger_human_torch_damage_to_target_opponent_round_trips() {
+    let mut card = ctx();
+    card.name = "Human Torch, Johnny Storm".into();
+    assert_round_trip(
+        &card,
+        "Whenever you draw a card, Human Torch deals 1 damage to target opponent.",
+    );
+}
+
+#[test]
 fn trigger_bullseye_named_damage_dealer_round_trips() {
     let mut card = ctx();
     card.name = "Bullseye, Death Dealer".into();

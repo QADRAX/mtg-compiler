@@ -719,19 +719,6 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             }
             None
         }
-        Effect::Damage {
-            amount,
-            x: None,
-            targets,
-            recipients,
-            dealer,
-        } if targets.is_empty() && recipients.len() == 1 => {
-            let name = emit_damage_dealer(dealer.as_ref(), ctx)?;
-            if let Some(who) = recipients[0].emit_who() {
-                return Some(format!("{name} deals {amount} damage to {who}"));
-            }
-            None
-        }
         // Clause retains recoverable English — never treat as typed emit.
         Effect::Unknown => None,
         _ => None,
@@ -772,6 +759,13 @@ pub(crate) fn emit_damage_recipients(
     ctx: &EmitCtx<'_>,
 ) -> Option<String> {
     use crate::ir::Recipient;
+    let d = emit_damage_dealer(dealer, ctx)?;
+    if let [recipient] = recipients {
+        if let Some(who) = recipient.emit_who() {
+            return Some(format!("{d} deals {amount} damage to {who}"));
+        }
+    }
+
     let mut parts = Vec::new();
     for r in recipients {
         let Recipient::Each { filter } = r else {
@@ -780,7 +774,6 @@ pub(crate) fn emit_damage_recipients(
         parts.push(emit_each_filter(filter)?);
     }
     let who = join_with_list(&parts);
-    let d = emit_damage_dealer(dealer, ctx)?;
     Some(format!("{d} deals {amount} damage to {who}"))
 }
 
