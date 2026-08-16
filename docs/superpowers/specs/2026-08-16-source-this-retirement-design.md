@@ -3,6 +3,7 @@
 **Date:** 2026-08-16  
 **Status:** Approved for planning  
 **Parent:** [2026-08-16-gameplay-objectref-design.md](./2026-08-16-gameplay-objectref-design.md)  
+**Roadmap:** [2026-08-16-gameplay-ir-1.0-roadmap-design.md](./2026-08-16-gameplay-ir-1.0-roadmap-design.md) **Wave A**  
 **Approach:** Big-bang (migrate writers → rewrite emit → delete `This` / `EventSubject::SourceName` → IR `0.5.0`)
 
 ## Problem
