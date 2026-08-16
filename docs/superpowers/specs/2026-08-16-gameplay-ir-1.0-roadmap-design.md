@@ -385,7 +385,8 @@ These were the post-A review minors. Status after A cleanup; open items stay own
 
 ### Wave B (sketch) — Cost IR (CR 118) — next
 
-**Detail SSOT:** [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (approved for planning).
+**Detail SSOT:** [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (approved for planning).  
+**Plan:** [cost-ir-wave-b](../plans/2026-08-16-cost-ir-wave-b.md).
 
 Defaults locked above (Cost atoms, All/Or, 118.8≠118.9≠payment methods, Cost vs Action). May* unchanged until C.
 
