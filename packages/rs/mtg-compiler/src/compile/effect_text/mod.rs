@@ -10,7 +10,7 @@ use crate::np;
 use crate::ir::{
     Ability, ActionCombo, AsPermanent, CastCondition, CondPred, Condition, CostAtom, CostCombo,
     Count, DiscourseRole, Duration, Effect, EffectTo, ObjectFilter, ObjectRef, ObjectState,
-    Quantity, Recipient, Restriction, Target, TargetFilter, TriggerPred, Zone,
+    Instant, Quantity, Recipient, Restriction, Target, TargetFilter, TriggerPred, Zone,
 };
 use std::cell::Cell;
 
@@ -846,7 +846,7 @@ fn try_return_to_battlefield(lower: &str, text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
     let text = text.trim().trim_end_matches('.');
     let rest = lower.strip_prefix("return ")?;
-    let at_next_end_step = rest.contains("at the beginning of the next end step");
+    let has_end_step_clause = rest.contains("at the beginning of the next end step");
     let tapped = rest.contains(" tapped ");
     // `that card to the battlefield … under its/their owner's control`
     if !rest.contains("to the battlefield") || !rest.contains("owner's control") {
@@ -866,10 +866,17 @@ fn try_return_to_battlefield(lower: &str, text: &str) -> Option<Effect> {
             .map(|s| s.to_string())
             .unwrap_or_else(|| what.to_string())
     };
-    Some(Effect::ReturnToBattlefield {
+    let return_effect = Effect::ReturnToBattlefield {
         what: printed_ref(&what),
         tapped,
-        at_next_end_step,
+    };
+    Some(if has_end_step_clause {
+        Effect::DelayedTrigger {
+            when: TriggerPred::at(Instant::next_end_step()),
+            effects: vec![return_effect],
+        }
+    } else {
+        return_effect
     })
 }
 

@@ -8,7 +8,7 @@ use crate::ir::{
 use super::costs::emit_action_combo;
 use super::keywords::emit_keyword_slug;
 use super::joins::{
-    is_you_did_preceding_may,
+    is_next_end_step_delayed, is_you_did_preceding_may,
     join_effect_and, join_effect_parts, join_effect_sentences, join_draw_then_discard_and_put,
     join_may_then_you_do, join_pump_and_gains, join_put_counters_abbreviated_and,
     join_trigger_sentences, join_you_draw_and_lose, looks_like_and_chain,
@@ -236,7 +236,6 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::ReturnToBattlefield {
             what,
             tapped,
-            at_next_end_step,
         } => {
             let what_s = what
                 .emit_short()
@@ -246,9 +245,6 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 s.push_str(" tapped");
             }
             s.push_str(" under its owner's control");
-            if *at_next_end_step {
-                s.push_str(" at the beginning of the next end step");
-            }
             Some(s)
         }
         Effect::Discard {
@@ -289,6 +285,17 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 "If {condition}, {}",
                 mid_sentence_clause(body.trim_end_matches('.'))
             ))
+        }
+        Effect::DelayedTrigger { when, effects }
+            if is_next_end_step_delayed(when)
+                && matches!(effects.as_slice(), [Effect::ReturnToBattlefield { .. }]) =>
+        {
+            let [return_effect] = effects.as_slice() else {
+                unreachable!();
+            };
+            let mut body = emit_effect(return_effect, ctx)?;
+            body.push_str(" at the beginning of the next end step");
+            Some(body)
         }
         Effect::DelayedTrigger { when, effects } if is_you_did_preceding_may(when) => {
             let body = emit_effects_sentence(effects, ctx)?;

@@ -89,15 +89,36 @@
                 }
               },
               {
-                "kind": "return_to_battlefield",
-                "what": {
-                  "kind": "same_as",
-                  "role": "exiled_by_effect",
-                  "filter": {
-                    "kind": "card"
+                "kind": "delayed_trigger",
+                "when": {
+                  "timing": "at",
+                  "event": {
+                    "kind": "atom",
+                    "event": {
+                      "kind": "beginning_of",
+                      "at": {
+                        "kind": "beginning_of",
+                        "step": "end_step",
+                        "whose": "active",
+                        "which": {
+                          "kind": "next"
+                        }
+                      }
+                    }
                   }
                 },
-                "atNextEndStep": true
+                "effects": [
+                  {
+                    "kind": "return_to_battlefield",
+                    "what": {
+                      "kind": "same_as",
+                      "role": "exiled_by_effect",
+                      "filter": {
+                        "kind": "card"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }

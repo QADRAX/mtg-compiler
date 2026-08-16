@@ -124,13 +124,10 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         duration: Option<Duration>,
     },
-    /// `return that card to the battlefield [tapped] under its owner's control [at …]`.
     ReturnToBattlefield {
         what: ObjectRef,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         tapped: bool,
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        at_next_end_step: bool,
     },
     CounterSpell {
         what: ObjectRef,

@@ -1,6 +1,9 @@
 //! Effect-list joining (then / and / sentences / may-you-do).
 
-use crate::ir::{CondPred, Condition, Effect, Event, EventExpr, Quantity, TriggerPred, TriggerTiming};
+use crate::ir::{
+    CondPred, Condition, Effect, Event, EventExpr, Instant, Quantity, StepOrPhase, TriggerPred,
+    TriggerTiming, TurnWhich, TurnWhose,
+};
 
 use super::effects::{emit_effect, emit_effect_parts, emit_object_ref};
 use super::util::{capitalize_first, counter_phrase, ensure_sentence_period, lowercase_first, mid_sentence_clause};
@@ -107,6 +110,24 @@ pub(crate) fn is_you_did_preceding_may(when: &TriggerPred) -> bool {
             timing: TriggerTiming::When,
             event: EventExpr::Atom {
                 event: Event::YouDidPrecedingMay,
+            },
+        }
+    )
+}
+
+pub(crate) fn is_next_end_step_delayed(when: &TriggerPred) -> bool {
+    matches!(
+        when,
+        TriggerPred {
+            timing: TriggerTiming::At,
+            event: EventExpr::Atom {
+                event: Event::BeginningOf {
+                    at: Instant::BeginningOf {
+                        step: StepOrPhase::EndStep,
+                        whose: TurnWhose::Active,
+                        which: TurnWhich::Next,
+                    },
+                },
             },
         }
     )
@@ -339,10 +360,7 @@ pub(crate) fn looks_like_then_chain(fx: &[Effect]) -> bool {
                 | Effect::GrantKeyword { .. }
         ] | [
             Effect::Exile { .. },
-            Effect::ReturnToBattlefield {
-                at_next_end_step: false,
-                ..
-            }
+            Effect::ReturnToBattlefield { .. }
         ] | [Effect::DrawCards { .. }, Effect::PutOntoBattlefield { .. }]
     )
 }
@@ -367,6 +385,17 @@ pub(crate) fn looks_like_and_chain(fx: &[Effect]) -> bool {
 }
 
 pub(crate) fn looks_like_sentence_chain(fx: &[Effect]) -> bool {
+    if let [
+        Effect::Exile { .. },
+        Effect::DelayedTrigger { when, effects },
+    ] = fx
+    {
+        if is_next_end_step_delayed(when)
+            && matches!(effects.as_slice(), [Effect::ReturnToBattlefield { .. }])
+        {
+            return true;
+        }
+    }
     matches!(
         fx,
         [Effect::PutCounters { .. }, Effect::Damage { .. }]
@@ -378,13 +407,6 @@ pub(crate) fn looks_like_sentence_chain(fx: &[Effect]) -> bool {
             | [Effect::Attach { .. }, Effect::Untap { .. }]
             | [Effect::CounterSpell { .. }, Effect::CounterSpell { .. }]
             | [Effect::CounterSpell { .. }, Effect::IfCast { .. }]
-            | [
-                Effect::Exile { .. },
-                Effect::ReturnToBattlefield {
-                    at_next_end_step: true,
-                    ..
-                }
-            ]
             | [Effect::CreateToken { .. }, Effect::Attach { .. }]
             | [Effect::Copy { .. }, Effect::ChooseNewTargets { .. }]
             | [

@@ -220,20 +220,28 @@ fn counter_target_spell() {
 }
 
 #[test]
-fn return_that_card_is_same_as_exiled_by_effect() {
+fn return_with_end_step_clause_becomes_delayed_trigger() {
     let fx = parse_effect_text(
         "return that card to the battlefield under its owner's control at the beginning of the next end step",
     );
     assert!(matches!(
         &fx[0],
-        Effect::ReturnToBattlefield {
-            what: crate::ir::ObjectRef::SameAs {
-                role: crate::ir::DiscourseRole::ExiledByEffect,
-                filter,
+        Effect::DelayedTrigger {
+            when: crate::ir::TriggerPred {
+                timing: crate::ir::TriggerTiming::At,
+                ..
             },
-            at_next_end_step: true,
-            ..
-        } if matches!(filter.kind, crate::ir::ObjectKind::Card)
+            effects,
+        } if matches!(
+            effects.as_slice(),
+            [Effect::ReturnToBattlefield {
+                what: crate::ir::ObjectRef::SameAs {
+                    role: crate::ir::DiscourseRole::ExiledByEffect,
+                    filter,
+                },
+                ..
+            }] if matches!(filter.kind, crate::ir::ObjectKind::Card)
+        )
     ));
 }
 

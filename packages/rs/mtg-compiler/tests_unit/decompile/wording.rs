@@ -949,6 +949,48 @@ fn join_may_delayed_trigger_when_you_do() {
 }
 
 #[test]
+fn emit_delayed_return_includes_end_step_clause() {
+    let effect = Effect::DelayedTrigger {
+        when: TriggerPred::at(crate::ir::Instant::next_end_step()),
+        effects: vec![Effect::ReturnToBattlefield {
+            what: ObjectRef::that_card(),
+            tapped: false,
+        }],
+    };
+
+    assert_eq!(
+        emit_effect(&effect, &emit_ctx()).as_deref(),
+        Some(
+            "return that card to the battlefield under its owner's control at the beginning of the next end step"
+        )
+    );
+}
+
+#[test]
+fn join_exile_and_delayed_return_reconstructs_oracle_sentences() {
+    let effects = vec![
+        Effect::Exile {
+            filter: crate::np::parse("target creature"),
+            duration: None,
+        },
+        Effect::DelayedTrigger {
+            when: TriggerPred::at(crate::ir::Instant::next_end_step()),
+            effects: vec![Effect::ReturnToBattlefield {
+                what: ObjectRef::that_card(),
+                tapped: false,
+            }],
+        },
+    ];
+
+    assert_eq!(
+        emit_effects_sentence(&effects, &emit_ctx()).as_deref(),
+        Some(
+            "Exile target creature. Return that card to the battlefield under its owner's control at the beginning of the next end step."
+        )
+    );
+}
+
+#[test]
 fn join_may_conditional_if_you_do() {
     let effects = vec![
         Effect::May {
