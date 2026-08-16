@@ -537,6 +537,81 @@ fn emit_draw_for_each_discarded() {
 }
 
 #[test]
+fn emits_source_as_her_when_feminine() {
+    let ctx = EmitCtx {
+        source_types: &["creature".into()],
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("Agent Maria Hill"),
+        grammatical_gender: Some(GrammaticalGender::Feminine),
+    };
+    assert_eq!(
+        emit_object_ref(&ObjectRef::Source, &ctx).as_deref(),
+        Some("her")
+    );
+}
+
+#[test]
+fn emits_source_as_him_when_masculine() {
+    let ctx = EmitCtx {
+        source_types: &["creature".into()],
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("Iron Fist"),
+        grammatical_gender: Some(GrammaticalGender::Masculine),
+    };
+    assert_eq!(
+        emit_object_ref(&ObjectRef::Source, &ctx).as_deref(),
+        Some("him")
+    );
+}
+
+#[test]
+fn emits_source_as_it_when_neuter() {
+    let ctx = EmitCtx {
+        source_types: &["creature".into()],
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("HYDRA Assault Robot"),
+        grammatical_gender: Some(GrammaticalGender::Neuter),
+    };
+    assert_eq!(
+        emit_object_ref(&ObjectRef::Source, &ctx).as_deref(),
+        Some("it")
+    );
+}
+
+#[test]
+fn emits_source_as_name_when_gender_none() {
+    let ctx = EmitCtx {
+        source_types: &["creature".into()],
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: Some("Tigra, Feline Fury"),
+        grammatical_gender: None,
+    };
+    assert_eq!(
+        emit_object_ref(&ObjectRef::Source, &ctx).as_deref(),
+        Some("Tigra")
+    );
+}
+
+#[test]
+fn emits_source_as_it_when_gender_and_name_none() {
+    let ctx = EmitCtx {
+        source_types: &["creature".into()],
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: None,
+        grammatical_gender: None,
+    };
+    assert_eq!(
+        emit_object_ref(&ObjectRef::Source, &ctx).as_deref(),
+        Some("it")
+    );
+}
+
+#[test]
 fn emits_her_for_it_when_feminine() {
     let ctx = EmitCtx {
         source_types: &["creature".into()],

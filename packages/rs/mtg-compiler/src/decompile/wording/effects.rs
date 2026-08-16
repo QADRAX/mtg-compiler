@@ -1506,7 +1506,12 @@ pub(crate) fn emit_put_counters(
 
 pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String> {
     match r {
-        ObjectRef::Source => None, // Task 2: emit via WordingCtx
+        ObjectRef::Source => match ctx.grammatical_gender {
+            Some(crate::ir::GrammaticalGender::Feminine) => Some("her".into()),
+            Some(crate::ir::GrammaticalGender::Masculine) => Some("him".into()),
+            Some(crate::ir::GrammaticalGender::Neuter) => Some("it".into()),
+            None => short_source_name(ctx).or_else(|| Some("it".into())),
+        },
         ObjectRef::It => Some(
             match ctx.grammatical_gender {
                 Some(crate::ir::GrammaticalGender::Feminine) => "her",
