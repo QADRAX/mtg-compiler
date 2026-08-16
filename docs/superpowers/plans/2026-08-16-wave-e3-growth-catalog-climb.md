@@ -157,40 +157,30 @@ git commit -m "docs(corpus): E3 growth CP0 post-E3a MSH gap snapshot"
 When this creature enters, create a Food token or a Treasure token.
 ```
 
-Today compiles to `Effect::Unknown` inside a typed trigger. Target: `Effect::Or` (or existing choice node) of two `CreateToken` arms, remapping reminder text appropriately, honest emit.
+Today compiles to `Effect::Unknown` inside a typed trigger. There is **no** `Effect::Or` today. Options in priority order:
 
-- [ ] **Step 1: Confirm still open**
+1. Reuse an existing choice/may IR arm if one already models exclusive alternatives (search `ir/effect.rs` / modal effects).
+2. If none exists, this template is **IR-blocked → park for 0.12** and replace the starter with the next multi-card `untyped effect` from CP0 that maps to existing atoms (`CreateToken`, `Destroy`, `DrawCards`, `Mill`, `PutCounters`, `Fight`, …).
 
-Read CP0 tree or compile Ant-Man's Army; if already closed, pick next CP0 `untyped` candidate instead.
+Do **not** invent a new choice node in 0.11.
 
-- [ ] **Step 2: Failing test (Food or Treasure)**
+- [ ] **Step 1: Confirm still open + choose starter**
 
-In `tests_unit/compile/effect_text.rs` (or triggered_generic tests if peel lives there):
+Read CP0 tree for Ant-Man's Army. If Food/Treasure needs new IR, park it and pick the first CP0 `untyped effect` that is a single known atom or a compound of known atoms. Record the chosen starter oracle line in the CP1 report.
 
-```rust
-#[test]
-fn create_food_or_treasure_token() {
-    let fx = parse_effect_text(
-        "create a Food token or a Treasure token",
-    );
-    // Assert Or/choice of two CreateToken effects — exact enum arms per existing CreateToken IR.
-    // Must not be a single Unknown.
-    assert!(fx.iter().all(|e| !matches!(e, Effect::Unknown { .. })));
-    assert!(fx.len() >= 1);
-}
-```
+- [ ] **Step 2: Failing test for chosen starter**
 
-Adapt assertions to the real `CreateToken` / `Or` shapes already in `ir/effect.rs` — do **not** invent a new choice IR if `Effect::Or` or modal-like structure already exists; if neither exists and a true new node is required, **park for 0.12** and pick another template.
+Write a focused unit test naming the real effect shape (e.g. `create_n_n_token_with_keyword`, `destroy_target_nonland`, …). Assert no `Effect::Unknown`.
 
 - [ ] **Step 3: Run — expect FAIL**
 
 ```powershell
-cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml create_food_or_treasure_token -- --nocapture
+cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml <your_test_name> -- --nocapture
 ```
 
 - [ ] **Step 4: Implement minimal peel + PASS**
 
-Wire in `effect_text` near other `create` peels. Emit must round-trip Food/Treasure wording closely enough for honesty.
+Wire in `effect_text` (or the owning pattern). Emit must be honest enough for closedOk.
 
 - [ ] **Step 5: Continue Shared peel protocol** for remaining CP1 templates from CP0 list (3–8 total including starter). Prefer multi-card templates.
 
