@@ -1,4 +1,5 @@
 use super::*;
+use crate::ir::ControllerRef;
 use crate::oracle::CardOracle;
 
 fn ctx() -> CardOracle {
@@ -18,6 +19,31 @@ fn ctx() -> CardOracle {
         defense: None,
         layout: "normal".into(),
         faces: None,
+    }
+}
+
+#[test]
+fn parses_creatures_your_opponents_control_pt() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let text = "Designed Only for Killing — Creatures your opponents control get -1/-1.";
+    let m = try_parse(text, text, &pctx).unwrap();
+    match &m.abilities[0] {
+        Ability::StaticAbility { name, effects, .. } => {
+            assert_eq!(name.as_deref(), Some("Designed Only for Killing"));
+            match &effects[0] {
+                Effect::ModifyPt {
+                    power: -1,
+                    toughness: -1,
+                    to: EffectTo::Filter { filter },
+                } => {
+                    assert_eq!(filter.context.controller, Some(ControllerRef::Opponents));
+                    assert!(!filter.is_empty_match());
+                }
+                other => panic!("{other:?}"),
+            }
+        }
+        other => panic!("{other:?}"),
     }
 }
 

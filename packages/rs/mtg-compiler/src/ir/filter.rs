@@ -156,6 +156,7 @@ impl MatchContext {
 pub enum ControllerRef {
     You,
     Opponent,
+    Opponents,
     EachOpponent,
     DefendingPlayer,
 }

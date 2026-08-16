@@ -352,6 +352,14 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
             .or_else(|| o.strip_suffix(" Defending player controls"))
             .unwrap_or(o)
             .trim();
+    } else if let Some(r) = s.strip_suffix(" your opponents control") {
+        f.context.controller = Some(ControllerRef::Opponents);
+        s = r.trim();
+        o = o
+            .strip_suffix(" your opponents control")
+            .or_else(|| o.strip_suffix(" Your opponents control"))
+            .unwrap_or(o)
+            .trim();
     } else if let Some(r) = s.strip_suffix(" an opponent controls") {
         f.context.controller = Some(ControllerRef::Opponent);
         s = r.trim();
@@ -541,7 +549,8 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
         && o.chars().next().is_some_and(|c| c.is_uppercase())
         && !matches!(
             s,
-            "hero"
+            "creatures"
+                | "hero"
                 | "heroes"
                 | "villain"
                 | "villains"
@@ -745,6 +754,14 @@ fn is_card_type(s: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parse_creatures_your_opponents_control() {
+        let f = parse("creatures your opponents control");
+        assert_eq!(f.characteristics.types, vec!["creature"]);
+        assert_eq!(f.context.controller, Some(ControllerRef::Opponents));
+        assert!(!f.is_empty_match());
+    }
 
     #[test]
     fn parse_target_creature_you_control() {

@@ -124,7 +124,7 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         parts.push("each other".to_string());
     } else if filter.context.another {
         parts.push("another".to_string());
-    } else if filter.context.bare_plural {
+    } else if filter.context.bare_plural || matches!(number, VerbNumber::Plural) {
         // no article
     } else {
         let article_word = filter
@@ -161,6 +161,7 @@ fn controller_phrase(c: ControllerRef) -> &'static str {
     match c {
         ControllerRef::You => "you control",
         ControllerRef::Opponent => "an opponent controls",
+        ControllerRef::Opponents => "your opponents control",
         ControllerRef::EachOpponent => "each opponent controls",
         ControllerRef::DefendingPlayer => "defending player controls",
     }
@@ -308,6 +309,25 @@ fn join_with_list(parts: &[String]) -> String {
 mod tests {
     use super::*;
     use crate::ir::{Characteristics, MatchContext, ObjectMatch, Selection};
+
+    #[test]
+    fn emit_creatures_your_opponents_control() {
+        let f = ObjectFilter {
+            characteristics: Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            context: MatchContext {
+                controller: Some(ControllerRef::Opponents),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert_eq!(
+            emit(&f, VerbNumber::Plural),
+            Some("creatures your opponents control".into())
+        );
+    }
 
     #[test]
     fn emit_creature_you_control() {
