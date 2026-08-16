@@ -1,14 +1,14 @@
 # Gameplay IR 1.0.0 — language-decoupled roadmap
 
 **Date:** 2026-08-16  
-**Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR **merged** (`irVersion` **0.6.0**). Next: design+plan **Wave C** (`0.6 → 0.7.0` May / You do) on branch `may-you-do-wave-c`.  
+**Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR merged (`0.6.0`). **Wave C** May / You do **shipped** (`irVersion` **0.7.0**).
 **Goal:** Reach `irVersion` **1.0.0** where GameLine is **100% gameplay**: validable as Magic rules structure and sufficient to author new cards without any English/oracle wording in the graph. Decompile alone owns style and surface English (oracle is the emit validator via closedOk).
 
 **Related:**
 - [gameplay-objectref-design](./2026-08-16-gameplay-objectref-design.md) (Source / SameAs — shipped through 0.4.0)
 - [source-this-retirement-design](./2026-08-16-source-this-retirement-design.md) (**Wave A** — merged, 0.5.0)
 - [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (**Wave B** — merged, 0.6.0)
-- [may-you-do-wave-c-design](./2026-08-16-may-you-do-wave-c-design.md) (**Wave C** detail — approved for planning)
+- [may-you-do-wave-c-design](./2026-08-16-may-you-do-wave-c-design.md) (**Wave C** — shipped, 0.7.0)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
@@ -410,9 +410,9 @@ These were the post-A review minors. Status after A cleanup; open items stay own
 | Bullseye activated `dealer: Filter {}` | Still empty filter | **E** (H5) | **Open for E** |
 | `MaySacrificeOrDiscard` / `MayPay` / `IfYouDo` | Template May frames | **C** | **Open for C** |
 
-### Wave C (sketch) — May / You do (CR 603.12) — next
+### Wave C (detail) — May / You do (CR 603.12) — shipped 0.7.0
 
-**Detail SSOT:** [may-you-do-wave-c-design](./2026-08-16-may-you-do-wave-c-design.md) (approved for planning).  
+**Detail SSOT:** [may-you-do-wave-c-design](./2026-08-16-may-you-do-wave-c-design.md).
 **Plan:** [may-you-do-wave-c](../plans/2026-08-16-may-you-do-wave-c.md).  
 **Branch:** `may-you-do-wave-c`.
 
@@ -427,6 +427,8 @@ Effect::DelayedTrigger { when: TriggerPred(YouDidPrecedingMay), effects }
 Bullseye ETB: `May(Or(Sacrifice, Discard))` + `DelayedTrigger(When you do → Damage, dealer: Source)`.  
 Activated Or cost already Combo from B; activated empty dealer remains **E**.  
 Delete `MaySacrificeOrDiscard` / `MayPay` / `IfYouDo`.
+
+**Shipped:** compositional `May` + `Conditional` / `DelayedTrigger`; old May* / `IfYouDo` kinds deleted; IR **0.7.0**; MSH goldens + baseline pin.
 
 ### Waves D–G
 
@@ -463,6 +465,6 @@ After A–C (minimum) and fully by 1.0:
 1. Roadmap **Locked decisions** are the SSOT for agents  
 2. **Wave A** — done (merged to `main`, IR 0.5.0 + cleanup)  
 3. **Wave B** — done, merged to `main` (`0.6.0` Cost IR)  
-4. Design+plan **Wave C** (IR **0.7.0** May / You do) on `may-you-do-wave-c` → D → … → G  
+4. **Wave C** — shipped on `may-you-do-wave-c` (IR **0.7.0** May / You do) → D → … → G
 5. Do **not** fold H5 empty-filter dealers, M.O.D.O.K. opponents-control static, or G-level schema audit into C  
 
