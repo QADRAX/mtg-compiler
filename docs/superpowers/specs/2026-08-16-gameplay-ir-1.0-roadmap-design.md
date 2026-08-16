@@ -23,7 +23,116 @@
 
 **Rules test:** every gameplay node maps to a CR concept (or an explicit catalog ID for 701/702/122 vocabulary); no node exists only to echo English.
 
+## Target architecture (1.0 high level)
+
+Gameplay graph only. Wording (pronouns, `this N`, name vs legendary) lives in compile/decompile context, not in IR nodes.
+
+```mermaid
+flowchart TB
+  subgraph face["Face / ObjectState"]
+    Char["characteristics<br/>types · subtypes · legendary<br/>P/T · colors · gender hint"]
+  end
+
+  GL["GameLine"]
+  PL["playLines[]"]
+  UL["useLines[]"]
+  Obj["asPermanent / asSpell"]
+  Ab["abilities[]  CR 113"]
+
+  GL --> face
+  GL --> PL
+  GL --> UL
+  PL --> Obj
+  Obj --> Ab
+
+  subgraph resolve["ResolutionKind  X6"]
+    RS["UsesStack"]
+    RM["ManaAbility"]
+    RSA["SpecialAction"]
+    RST["StaticContinuous"]
+  end
+
+  PL -.tag.-> resolve
+  UL -.tag.-> resolve
+  Ab -.tag.-> resolve
+
+  subgraph abil["Ability shapes"]
+    Sp["SpellAbility"]
+    Act["ActivatedAbility"]
+    Tr["TriggeredAbility"]
+    St["StaticAbility"]
+    Rep["Replacement / Prevention"]
+  end
+
+  Ab --> Sp & Act & Tr & St & Rep
+
+  Act --> Cost
+  Sp --> Cost
+  Tr --> Pred["TriggerPred × GameTime<br/>603 · delayed · reflexive When-you-do"]
+  Tr --> Cond["Condition"]
+  St --> Cond
+  Act --> Instr["ActivationInstructions"]
+
+  subgraph costbox["Cost / Action atoms  B–C"]
+    Cost["Cost Combo<br/>All · Or"]
+    Atoms["Mana · Tap · Sacrifice · Discard · PayLife · …"]
+    Action["Action<br/>same atoms, CR tag ≠ Cost"]
+    Cost --> Atoms
+    Action --> Atoms
+  end
+
+  Act --> Eff
+  Sp --> Eff
+  Tr --> Eff
+  St --> Eff
+
+  subgraph eff["Effects  609–616"]
+    Eff["Effect[]"]
+    May["May(Action)"]
+    YouDo["YouDoFollowup When|If"]
+    Cont["Continuous + layer"]
+    Eff --> May & YouDo & Cont
+  end
+
+  May --> Action
+  YouDo --> Eff
+
+  subgraph refs["Object identity  A"]
+    OR["ObjectRef"]
+    Src["Source"]
+    Tgt["Target + filter"]
+    Flt["Filter"]
+    Same["SameAs + DiscourseRole"]
+    OR --> Src & Tgt & Flt & Same
+  end
+
+  Eff --> OR
+  Pred --> OR
+  Cost --> OR
+
+  subgraph lex["Domain lexicon  F"]
+    ManaAST["ManaCost AST"]
+    Kw["Keyword / Counter / Type IDs"]
+  end
+
+  Cost --> ManaAST
+  Eff --> Kw
+  Char --> Kw
+
+  subgraph out["Outside gameplay IR"]
+    Wording["WordingCtx / ParseCtx<br/>her · this creature · NAME"]
+    Diag["diagnostics · coverage"]
+  end
+
+  Char -.-> Wording
+  OR -.-> Wording
+  GL --> Diag
+```
+
+**Read top → bottom:** face + play/use lines → object → abilities tagged with how they resolve → costs/actions/triggers → effects → object refs. Lexicon IDs replace free English. Emit reads face + `Source` (+ wording ctx) to rebuild oracle.
+
 ## CR alignment (2026-08-16 review)
+
 
 Cross-check of this roadmap vs Comprehensive Rules and [cr-mapping](./2026-08-14-cr-mapping.md). Canvas companion: `ir-1.0-cr-alignment` in the workspace canvases folder.
 
