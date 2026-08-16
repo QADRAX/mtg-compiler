@@ -29,7 +29,10 @@ use costs::{activation_prefix, emit_equip};
 use effects::{emit_effects_sentence, emit_spell_effects};
 use static_grant::{emit_condition, emit_enters_with_counters, emit_static_grants};
 use trigger::{emit_spell_modal, emit_triggered, emit_triggered_modal};
-use util::{mid_sentence_clause, must_attack_quote, source_noun};
+use util::{
+    mid_sentence_clause, must_attack_quote, short_source_name, source_is_legendary,
+    source_nominative, source_noun,
+};
 
 /// Source permanent types for `this enchantment` / `this creature` phrasing.
 #[derive(Debug, Clone, Copy, Default)]
@@ -110,7 +113,6 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
                     }
                 }
             )
-                
                 && matches!(
                     effects.as_slice(),
                     [Effect::KeywordAction {
@@ -121,8 +123,14 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
                     }] if id == "connive"
                 )
             {
-                let noun = source_noun(ctx);
-                let body = format!("When this {noun} enters, it connives.");
+                let body = if source_is_legendary(ctx) {
+                    let n = short_source_name(ctx)?;
+                    let pron = source_nominative(ctx)?;
+                    format!("When {n} enters, {pron} connives.")
+                } else {
+                    let noun = source_noun(ctx);
+                    format!("When this {noun} enters, it connives.")
+                };
                 return Some(with_ability_name(name, body));
             }
             let mut body = emit_triggered(when, effects, ctx)?;

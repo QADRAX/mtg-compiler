@@ -48,3 +48,7 @@ fn parse_roman_prefix(s: &str) -> Option<(i64, usize)> {
     };
     Some((n, first.len()))
 }
+
+#[cfg(test)]
+#[path = "../../../tests_unit/compile/patterns/saga_chapter.rs"]
+mod tests;

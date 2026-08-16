@@ -5,7 +5,7 @@ use crate::ir::GrammaticalGender;
 /// Ability verbs that mark a gendered subject as the source (`she gains`, `he deals`).
 const SOURCE_VERBS: &[&str] = &[
     "gains", "gets", "deals", "has", "becomes", "attacks", "blocks", "dies", "enters", "leaves",
-    "fights", "can't", "doesn't",
+    "fights", "can't", "doesn't", "connives",
 ];
 
 const PT_KEYS: &[&str] = &["power", "toughness"];

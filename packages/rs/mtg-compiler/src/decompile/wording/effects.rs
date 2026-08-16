@@ -557,7 +557,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                 {
                     short_source_name(ctx)
                 }
-                Some(s) => s.emit_short().filter(|x| !x.is_empty()),
+                Some(s) => emit_object_ref(s, ctx).or_else(|| s.emit_short()),
                 None => None,
             };
             match subj {
@@ -594,6 +594,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             if id == "connive" {
                 let subj = match subject.as_ref() {
                     None => "you".to_string(),
+                    Some(ObjectRef::Source) => source_nominative(ctx)?,
                     Some(r) => emit_object_ref(r, ctx)?,
                 };
                 return Some(if *optional {

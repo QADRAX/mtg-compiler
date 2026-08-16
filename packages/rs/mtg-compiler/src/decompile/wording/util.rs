@@ -30,6 +30,8 @@ pub(crate) fn source_noun(ctx: &EmitCtx<'_>) -> &'static str {
         "Aura"
     } else if sub("Vehicle") {
         "Vehicle"
+    } else if sub("Saga") {
+        "Saga"
     } else if ctx.source_types.iter().any(|t| t == "enchantment") {
         "enchantment"
     } else if ctx.source_types.iter().any(|t| t == "creature") {

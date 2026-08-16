@@ -1764,7 +1764,13 @@ fn subject_object_ref(printed: &str) -> ObjectRef {
         }
     } else if lower == "self" {
         ObjectRef::Source
-    } else if lower.starts_with("each other ") {
+    } else if lower.starts_with("each other ")
+        || lower.starts_with("each ")
+        || lower.starts_with("all ")
+        || lower.starts_with("creatures ")
+        || lower.starts_with("heroes ")
+        || lower.starts_with("villains ")
+    {
         ObjectRef::Filter {
             filter: np::parse(printed),
         }
@@ -2331,7 +2337,7 @@ fn try_fight(lower: &str, text: &str) -> Option<Effect> {
         ) {
             Some(ObjectRef::Source)
         } else {
-            Some(printed_ref(s))
+            Some(subject_object_ref(s))
         }
     };
     let filter = text[idx + " fights ".len()..].trim().to_string();

@@ -1133,3 +1133,46 @@ fn put_land_from_hand() {
         }
     ));
 }
+
+#[test]
+fn creatures_you_control_get_plus_one_is_typed() {
+    let fx = parse_effect_text("Creatures you control get +1/+1 until end of turn");
+    match &fx[0] {
+        Effect::Pump {
+            power: crate::ir::PumpAxis::Fixed { n: 1 },
+            toughness: crate::ir::PumpAxis::Fixed { n: 1 },
+            on: ObjectRef::Filter { filter },
+            ..
+        } => {
+            assert_eq!(filter.characteristics.types, ["creature"]);
+            assert_eq!(
+                filter.context.controller,
+                Some(crate::ir::ControllerRef::You)
+            );
+            assert!(filter.context.bare_plural);
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(!fx.iter().any(|e| matches!(e, Effect::Unknown)));
+}
+
+#[test]
+fn target_creature_you_control_fights_is_typed() {
+    let fx = parse_effect_text(
+        "Target creature you control fights target creature an opponent controls",
+    );
+    match &fx[0] {
+        Effect::Fight {
+            subject: Some(ObjectRef::Target { filter: subj }),
+            filter,
+        } => {
+            assert_eq!(subj.characteristics.types, ["creature"]);
+            assert_eq!(
+                subj.context.controller,
+                Some(crate::ir::ControllerRef::You)
+            );
+            assert_eq!(filter.characteristics.types, ["creature"]);
+        }
+        other => panic!("{other:?}"),
+    }
+}

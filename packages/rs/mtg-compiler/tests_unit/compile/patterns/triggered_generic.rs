@@ -820,3 +820,42 @@ fn alien_invasion_this_enchantment_is_source() {
     };
     assert_eq!(counter, "invasion");
 }
+
+fn load_msh(slug: &str) -> CardOracle {
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../fixtures/cards/sets/msh")
+        .join(slug)
+        .join("oracle.json");
+    serde_json::from_str(
+        &std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display())),
+    )
+    .unwrap()
+}
+
+fn assert_closes(slug: &str) {
+    let card = load_msh(slug);
+    let report = crate::honest::closed_ok(&card).unwrap();
+    if report.ok {
+        return;
+    }
+    let compiled = crate::compile(&card).unwrap();
+    let back = crate::decompile(&compiled.graph).unwrap();
+    panic!(
+        "{slug} reasons={:?} diags={:?}\nwant:\n{}\ngot:\n{}",
+        report.reasons,
+        report.diagnostics,
+        card.oracle_text.as_deref().unwrap_or(""),
+        back.oracle_text.as_deref().unwrap_or(""),
+    );
+}
+
+#[test]
+fn kang_temporal_tyrant_closes() {
+    assert_closes("kang-temporal-tyrant");
+}
+
+#[test]
+fn madame_masque_closes() {
+    assert_closes("madame-masque");
+}
+

@@ -212,3 +212,7 @@ fn named_etb_modal(header_lower: &str, header_orig: &str, card_name: &str) -> Op
     }))
 }
 
+#[cfg(test)]
+#[path = "../../../tests_unit/compile/patterns/modal_teamwork.rs"]
+mod tests;
+

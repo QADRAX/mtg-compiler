@@ -908,6 +908,21 @@ fn emits_source_as_this_enchantment_when_enchantment_types() {
 }
 
 #[test]
+fn emits_source_as_this_saga_when_saga_subtype() {
+    let ctx = EmitCtx {
+        source_types: &["enchantment".into()],
+        source_supertypes: &[],
+        source_subtypes: &["Saga".into()],
+        source_name: Some("Avengers: Under Siege"),
+        grammatical_gender: None,
+    };
+    assert_eq!(
+        emit_object_ref(&ObjectRef::Source, &ctx).as_deref(),
+        Some("this Saga")
+    );
+}
+
+#[test]
 fn emits_source_as_it_when_gender_and_name_none() {
     let ctx = EmitCtx {
         source_types: &[],
