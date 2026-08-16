@@ -470,6 +470,49 @@ Typed `ModalChoose`; typed `UseLine` (`UseMechanism` + `CostCombo` + `Zone`); mi
 
 **Known-dirty close (Training Regimen):** its E2 `closedOk` gain came from adding sentence-initial `"creatures"` to the NP whitelist, which lets “with …” freeze the pseudo-keyword `"+1/+1_counters_on_them"` in the golden. Treat this as a temporary keyword smuggle, not a clean gameplay-IR closure. **E3+ / F** must replace it with typed counter placement and remove the pseudo-keyword dependency.
 
+### Post-E2 backlog (next steps — park here, do not hotfix ad hoc)
+
+Tracked after Wave E2 final review + corpus triage. Prefer a **named slice** (E3a / E3b …) at wave start rather than drive-by peels.
+
+#### Priority A — match / NP honesty (blocks clean 1.0 filters)
+
+| ID | Issue | Target | Owner |
+|----|--------|--------|-------|
+| **P1** | NP `with …` smuggles non-keywords into `characteristics.keywords` (Training Regimen: `+1/+1_counters_on_them`) | Typed counter predicate on `ObjectMatch` / `MatchContext` (e.g. hasCounter `+1/+1` ≥ 1); refuse unknown “with” tails as Unknown/gap — **do not grow keyword whitelist** | **E3a** (recommended first) → reinforced by **F/M2** registry + **G** prose audit |
+| **P2** | Sentence-initial plural card types still fail capitalization / `is_card_type` guard (`Artifacts you control…`, enchantments, lands, vehicles) while singulars + hand-maintained whitelist (`creatures`) work | Route guard through existing `was_plural` / singularize-before-type-check — one generic fix, not more whitelist words | **E3a** (same NP pass as P1) |
+| **P3** | Residual empty `Filter {}` ObjectRefs (PutCounters hosts, GrantAbility.to, XDef.of, Iron Fist grant-body dealer) | Prefer `Source` or real filters; grant-body dealers may need “enchanted creature” deixis, not ability Source | **E3+** (H5 residual / identity) |
+
+#### Priority B — Wave E3+ smells (roadmap table)
+
+| ID | Smell | Notes |
+|----|--------|-------|
+| **H3** | `CopySpec.abilities: Vec<String>` | Nested `Ability` / keyword refs |
+| **H4** | Opaque `KeywordAction` bridge | Prefer real Effect/cost/grant atoms where corpus allows |
+| **H6 residual** | Continuous / static beyond opponents-control | Layers 611/613 growth; not only M.O.D.O.K. |
+| **X1** | `functionsIn` / zone-of-function on abilities | 113.6 |
+| **X2** | Link groups (607) | Beyond deixis `SameAs` |
+| **X4** | Prevention (615) | Typed nodes |
+
+#### Priority C — Wave F / G (domain + hard gate)
+
+| ID | Issue | Owner |
+|----|--------|-------|
+| **M2 / M3** | Keywords + counters as registry IDs — rejects pseudo-keywords like P1 | **F** |
+| **M1 / M4–M7** | Types/subtypes enums, mana AST, payment/additional conditions, ability-word policy | **F** |
+| **G audit** | CI: no prose-shaped strings under abilities/effects/costs/triggers; schema contracts for `resolution` / `ControllerRef` | **G** |
+| **Schema docs** | `game-line.schema.json` still loose (`additionalProperties`); document `Opponents` / ability `resolution` when tightening | **G** (or opportunistic with next IR bump) |
+
+#### Priority D — corpus / tooling (not IR bumps)
+
+| ID | Issue | Notes |
+|----|--------|-------|
+| **D1** | Ability-word pollution into face `keywords` (Hawkeye Net/Explosive/…) | Presentational vs 702; often **M7** / policy |
+| **D2** | Partial Unknown cards still valuable (Shang-Chi, Villainous Hideout, Hawkeye incomplete frames) | Close when peels exist; do not force closedOk |
+| **D3** | Repo-wide `cargo fmt` / clippy drift | Not a wave gate; clean when touching files |
+| **D4** | Stale docs rows (e.g. `effect-string-gaps.md` still listing AddMana spend strings) | Refresh when next E/F doc pass runs |
+
+**Suggested order:** **E3a = P1 + P2** (typed “with counter” / plural heads) → **E3b = H3 or H4** (whichever has more MSH pressure) → remaining E3+ → **F** → **G**.
+
 ### Waves E3+–G
 
 Detailed specs at wave start **refine shapes only**; do not reopen **Locked decisions** without a changelog row. Contract: none of **C / H / X / M / L** dropped before 1.0.0.
@@ -510,5 +553,8 @@ After A–C (minimum) and fully by 1.0:
 6. **Wave D2** — shipped (IR **0.8.1**)
 7. **Wave E1** — shipped C5 + H5 (IR **0.9.0**)
 8. **Wave E2** — shipped opponents-control H6 slice + X6 abilities (IR **0.9.1**)
-9. **Wave E3+** — H3 / H4 / broader H6 / X2 / X4 / remaining X1 → F → G
+9. **Wave E3a (recommended)** — P1 typed counter-on-filter + P2 plural NP heads (clean Training Regimen; stop `with`-as-keyword growth)  
+10. **Wave E3b+** — H3 / H4 / residual H6 / X2 / X4 / remaining X1 / P3 empty-filter hosts → F → G  
+
+See **Post-E2 backlog** above for the full parked issue list.
 
