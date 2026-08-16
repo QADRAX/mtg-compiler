@@ -1,7 +1,7 @@
 //! Flashback → use_line cast_alt.
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::UseLine;
+use crate::ir::{CostCombo, UseLine};
 
 /// Parses `Flashback {cost}` into a use line (fixture convention).
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -19,7 +19,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     Some(PatternMatch {
         pattern_id: "",
         abilities: vec![],
-        use_lines: vec![UseLine::flashback(cost)],
+        use_lines: vec![UseLine::flashback(CostCombo::mana(cost))],
         cost_patch: None,
     })
 }

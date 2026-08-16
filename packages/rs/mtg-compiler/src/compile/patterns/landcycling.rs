@@ -1,7 +1,7 @@
 //! `Basic landcycling {N}` → use_line activate_in_hand.
 
 use crate::compile::patterns::{PatternCtx, PatternMatch};
-use crate::ir::UseLine;
+use crate::ir::{CostCombo, UseLine};
 
 /// Parses basic landcycling (and generic `Landcycling {N}`).
 pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -24,7 +24,7 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
     Some(PatternMatch {
         pattern_id: "",
         abilities: vec![],
-        use_lines: vec![UseLine::basic_landcycling(cost)],
+        use_lines: vec![UseLine::basic_landcycling(CostCombo::mana(cost))],
         cost_patch: None,
     })
 }

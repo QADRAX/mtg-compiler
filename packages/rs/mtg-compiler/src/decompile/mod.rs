@@ -131,6 +131,13 @@ fn decompile_play_line(graph: &GameLine, pl: &PlayLine, keywords: Vec<String>) -
             }
         }
     }
+    if let Some(use_lines) = &graph.use_lines {
+        for use_line in use_lines {
+            if let Some(line) = wording::emit_use_line(use_line, &ctx) {
+                paras.push(line);
+            }
+        }
+    }
     let oracle_text = if paras.is_empty() {
         None
     } else {

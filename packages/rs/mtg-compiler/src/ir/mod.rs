@@ -58,4 +58,4 @@ pub use object::{AsPermanent, AsPermanentKind, AsSpell, GrammaticalGender, Objec
 pub use play_line::PlayLine;
 pub use replacement::{ReplacementChoice, ReplacementEvent};
 pub use target::{EffectTo, Target, TargetFilter};
-pub use use_line::UseLine;
+pub use use_line::{UseLine, UseMechanism};

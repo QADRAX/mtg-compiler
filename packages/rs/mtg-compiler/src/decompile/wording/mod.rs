@@ -15,9 +15,11 @@ mod joins;
 mod keywords;
 mod static_grant;
 mod trigger;
+mod use_line;
 mod util;
 
 pub use keywords::{emit_keyword_line, emit_keyword_slug};
+pub(crate) use use_line::emit_use_line;
 
 #[cfg(test)]
 pub(crate) use trigger::emit_trigger_event;
