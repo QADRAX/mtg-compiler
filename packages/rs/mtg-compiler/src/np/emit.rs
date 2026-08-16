@@ -603,4 +603,26 @@ mod tests {
             Some("creatures with flying".into())
         );
     }
+
+    #[test]
+    fn emit_creature_with_a_plus_one_counter_on_it() {
+        let f = ObjectFilter {
+            characteristics: Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            context: MatchContext {
+                has_counter: Some(crate::ir::CounterMatch {
+                    counter: "+1/+1".into(),
+                    at_least: 1,
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert_eq!(
+            emit(&f, VerbNumber::Singular),
+            Some("a creature with a +1/+1 counter on it".into())
+        );
+    }
 }

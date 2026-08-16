@@ -782,14 +782,14 @@ fn parse_keyword_with_tail(withs: &str) -> Option<Vec<String>> {
     if withs.contains(',') {
         return None;
     }
-    let kws: Vec<String> = withs
-        .split(" and ")
-        .map(|k| k.trim().replace(' ', "_"))
-        .filter(|k| !k.is_empty())
-        .collect();
-    if kws.is_empty() || kws.len() > 4 {
+    let pieces: Vec<&str> = withs.split(" and ").map(|k| k.trim()).collect();
+    if pieces.is_empty() || pieces.len() > 4 {
         return None;
     }
+    if pieces.iter().any(|k| k.is_empty()) {
+        return None;
+    }
+    let kws: Vec<String> = pieces.into_iter().map(|k| k.replace(' ', "_")).collect();
     if kws.iter().any(|k| !crate::lexicon::is_keyword(k)) {
         return None;
     }
@@ -1074,5 +1074,15 @@ mod tests {
     #[test]
     fn parse_rejects_pseudo_keyword_smuggle_shape() {
         assert!(try_parse("creatures with +1/+1_counters_on_them").is_none());
+    }
+
+    #[test]
+    fn parse_rejects_empty_keyword_conjunct() {
+        assert!(try_parse("creatures with flying and").is_none());
+    }
+
+    #[test]
+    fn parse_rejects_double_and_keyword_conjunct() {
+        assert!(try_parse("creatures with flying and and trample").is_none());
     }
 }
