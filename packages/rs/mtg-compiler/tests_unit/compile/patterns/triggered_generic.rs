@@ -454,6 +454,16 @@ fn trigger_mjolnir_enters_damage_up_to_one_creature_round_trips() {
 }
 
 #[test]
+fn trigger_bullseye_named_damage_dealer_round_trips() {
+    let mut card = ctx();
+    card.name = "Bullseye, Death Dealer".into();
+    assert_round_trip(
+        &card,
+        "When Bullseye enters, you may sacrifice an artifact or discard a nonland card. When you do, Bullseye deals 2 damage to any target.",
+    );
+}
+
+#[test]
 fn trigger_attacks_alone_pump_round_trips() {
     let card = ctx();
     assert_round_trip(

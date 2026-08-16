@@ -743,6 +743,15 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
 
 fn emit_damage_dealer(dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>) -> Option<String> {
     if let Some(d) = dealer {
+        if matches!(
+            d,
+            ObjectRef::Filter { filter }
+                if filter.kind == crate::ir::ObjectKind::Source || filter.is_empty_match()
+        ) {
+            return ctx
+                .source_name
+                .map(|name| name.split(',').next().unwrap_or(name).trim().to_string());
+        }
         if let Some(short) = d.emit_short() {
             return Some(short);
         }
