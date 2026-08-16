@@ -729,9 +729,6 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
 fn emit_damage_dealer(dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>) -> Option<String> {
     if let Some(d) = dealer {
         // Explicit anaphora must stay "it" / "this …".
-        if matches!(d, ObjectRef::It) {
-            return Some("it".into());
-        }
         if matches!(d, ObjectRef::This) {
             return emit_object_ref(d, ctx);
         }
@@ -865,7 +862,6 @@ fn np_filter(filter: &crate::ir::ObjectFilter) -> Option<String> {
 fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
     match r {
         ObjectRef::Source => None, // Task 2: emit via WordingCtx
-        ObjectRef::It => Some("it".into()),
         ObjectRef::This => Some("this".into()),
         ObjectRef::You => Some("you".into()),
         ObjectRef::Target { filter } => {
@@ -876,14 +872,14 @@ fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
         }
         ObjectRef::Filter { filter } if filter.kind == crate::ir::ObjectKind::Source => None,
         ObjectRef::Filter { filter } => np_filter(filter),
-        ObjectRef::That { filter } => Some(format!("that {}", emit_anaphor_tip(filter)?)),
-        ObjectRef::Those { filter } => Some(format!("those {}", emit_anaphor_tip_plural(filter)?)),
-        ObjectRef::The { filter } => Some(format!("the {}", emit_anaphor_tip(filter)?)),
-        ObjectRef::SameAs { filter, .. } => emit_same_as(filter),
+        ObjectRef::SameAs { role, filter } => emit_same_as(*role, filter),
     }
 }
 
-fn emit_same_as(filter: &crate::ir::ObjectFilter) -> Option<String> {
+fn emit_same_as(role: crate::ir::DiscourseRole, filter: &crate::ir::ObjectFilter) -> Option<String> {
+    if matches!(role, crate::ir::DiscourseRole::CreatedByEffect) {
+        return Some("it".into());
+    }
     if filter.is_empty_match() {
         return Some("it".into());
     }
@@ -1139,7 +1135,7 @@ fn emit_becomes(
         None => "it".into(),
     };
     let leading_ueot = duration.is_some_and(|d| d.is_until_end_of_turn())
-        && !matches!(subject, None | Some(ObjectRef::It));
+        && !matches!(subject, None);
 
     let mut core = if leading_ueot {
         format!("until end of turn, {subj} becomes a")
@@ -1430,7 +1426,7 @@ fn emit_damage_x_amount(
             };
             // Named dealers in grants often use "his" (Iron Fist); source anaphora follow face gender.
             let poss = match dealer {
-                Some(ObjectRef::It | ObjectRef::This) | None => source_possessive(ctx),
+                Some(ObjectRef::This) | None => source_possessive(ctx),
                 Some(ObjectRef::Filter { .. }) => "his",
                 _ => source_possessive(ctx),
             };
@@ -1483,9 +1479,7 @@ fn emit_xdef_where(x: &XDef, ctx: &EmitCtx<'_>) -> Option<String> {
                 CharacteristicKey::Toughness => "toughness",
                 CharacteristicKey::ManaValue => "mana value",
             };
-            if matches!(of, ObjectRef::It)
-                || (matches!(of, ObjectRef::Source) && ctx.grammatical_gender.is_some())
-            {
+            if matches!(of, ObjectRef::Source) && ctx.grammatical_gender.is_some() {
                 return Some(format!("{} {char_word}", source_possessive(ctx)));
             }
             let name = emit_object_ref(of, ctx)?;
@@ -1540,14 +1534,6 @@ pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String
             Some(crate::ir::GrammaticalGender::Neuter) => Some("it".into()),
             None => short_source_name(ctx).or_else(|| Some("it".into())),
         },
-        ObjectRef::It => Some(
-            match ctx.grammatical_gender {
-                Some(crate::ir::GrammaticalGender::Feminine) => "her",
-                Some(crate::ir::GrammaticalGender::Masculine) => "him",
-                Some(crate::ir::GrammaticalGender::Neuter) | None => "it",
-            }
-            .into(),
-        ),
         ObjectRef::This => Some(format!("this {}", source_noun(ctx))),
         ObjectRef::You => Some("you".into()),
         ObjectRef::Target { filter } => {
@@ -1559,10 +1545,7 @@ pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String
             .source_name
             .map(|name| name.split(',').next().unwrap_or(name).trim().to_string()),
         ObjectRef::Filter { filter } => np_filter(filter),
-        ObjectRef::That { filter } => Some(format!("that {}", emit_anaphor_tip(filter)?)),
-        ObjectRef::Those { filter } => Some(format!("those {}", emit_anaphor_tip_plural(filter)?)),
-        ObjectRef::The { filter } => Some(format!("the {}", emit_anaphor_tip(filter)?)),
-        ObjectRef::SameAs { filter, .. } => emit_same_as(filter),
+        ObjectRef::SameAs { role, filter } => emit_same_as(*role, filter),
     }
 }
 

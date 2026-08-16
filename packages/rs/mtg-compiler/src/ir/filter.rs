@@ -196,25 +196,20 @@ pub enum DiscourseRole {
     TargetedBySpell,
     /// “the exiled card” / may-play that card.
     ExiledByEffect,
+    /// Token (or other object) created by this effect (`on it` after create).
+    CreatedByEffect,
 }
 
-/// Who an effect applies to (CR 109 source / `it` / `this` / 115 target / demonstratives).
+/// Who an effect applies to (CR 109 source / you / 115 target / discourse deixis).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
 pub enum ObjectRef {
     /// Ability / effect source (CR “source of the ability”).
     Source,
-    It,
     This,
     You,
     Target { filter: ObjectFilter },
     Filter { filter: ObjectFilter },
-    /// Printed `that …`.
-    That { filter: ObjectFilter },
-    /// Printed `those …`.
-    Those { filter: ObjectFilter },
-    /// Printed `the …` (`the exiled card`, …).
-    The { filter: ObjectFilter },
     /// Discourse deixis to a prior typed antecedent.
     SameAs {
         role: DiscourseRole,
@@ -223,11 +218,6 @@ pub enum ObjectRef {
 }
 
 impl ObjectRef {
-    /// Anaphoric `it`.
-    pub fn it() -> Self {
-        Self::It
-    }
-
     /// Source object (`this enchantment` / `this creature`).
     pub fn this() -> Self {
         Self::This
@@ -313,6 +303,20 @@ impl ObjectRef {
         }
     }
 
+    /// Token created by this effect (`on it` after create); creature tip.
+    pub fn created_by_effect() -> Self {
+        Self::SameAs {
+            role: DiscourseRole::CreatedByEffect,
+            filter: ObjectMatch {
+                characteristics: Characteristics {
+                    types: vec!["creature".into()],
+                    ..Characteristics::default()
+                },
+                ..ObjectMatch::default()
+            },
+        }
+    }
+
     /// Pronoun anaphor (`it`) with a typed discourse role.
     pub fn same_as_pronoun(role: DiscourseRole) -> Self {
         Self::SameAs {
@@ -325,13 +329,7 @@ impl ObjectRef {
     pub fn is_anaphor_ref(&self) -> bool {
         matches!(
             self,
-            Self::It
-                | Self::This
-                | Self::Source
-                | Self::That { .. }
-                | Self::Those { .. }
-                | Self::The { .. }
-                | Self::SameAs { .. }
+            Self::This | Self::Source | Self::SameAs { .. }
         )
     }
 }
@@ -410,7 +408,7 @@ impl ObjectRef {
                 return if let Some(role) = deixis {
                     Self::same_as_pronoun(role)
                 } else {
-                    Self::It
+                    Self::created_by_effect()
                 };
             }
             "this" | "this card" | "this creature" | "this permanent" | "this land" => {
@@ -500,15 +498,11 @@ impl ObjectRef {
     /// Short English for dealer / fight subject / cant-be-blocked (anaphora only).
     pub fn emit_short(&self) -> Option<String> {
         match self {
-            Self::It => Some("it".into()),
             Self::This => Some("this".into()),
             Self::You => Some("you".into()),
             Self::Source
             | Self::Filter { .. }
             | Self::Target { .. }
-            | Self::That { .. }
-            | Self::Those { .. }
-            | Self::The { .. }
             | Self::SameAs { .. } => None,
         }
     }

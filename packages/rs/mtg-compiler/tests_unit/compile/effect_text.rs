@@ -405,14 +405,17 @@ fn those_creatures_gain_flying_is_targeted_by_spell() {
 }
 
 #[test]
-fn token_put_counters_on_it_stays_it() {
+fn token_put_counters_on_it_is_created_by_effect() {
     let fx = parse_effect_text("Put a +1/+1 counter on it");
     assert!(matches!(
         &fx[0],
         Effect::PutCounters {
-            on: ObjectRef::It,
+            on: ObjectRef::SameAs {
+                role: crate::ir::DiscourseRole::CreatedByEffect,
+                filter,
+            },
             ..
-        }
+        } if filter.characteristics.types == ["creature"]
     ));
 }
 
@@ -474,7 +477,10 @@ fn splits_quoted_create_then_put_counters() {
     match &fx[1] {
         Effect::PutCounters {
             counter,
-            on: ObjectRef::It,
+            on: ObjectRef::SameAs {
+                role: crate::ir::DiscourseRole::CreatedByEffect,
+                filter,
+            },
             quantity:
                 Quantity::ForEach {
                     count:
@@ -486,6 +492,7 @@ fn splits_quoted_create_then_put_counters() {
         } => {
             assert_eq!(counter, "+1/+1");
             assert_eq!(c, "invasion");
+            assert_eq!(filter.characteristics.types, ["creature"]);
         }
         other => panic!("{other:?}"),
     }

@@ -39,7 +39,16 @@ fn alien_effects() -> Vec<Effect> {
         },
         Effect::PutCounters {
             counter: "+1/+1".into(),
-            on: ObjectRef::It,
+            on: ObjectRef::SameAs {
+                role: DiscourseRole::CreatedByEffect,
+                filter: ObjectMatch {
+                    characteristics: crate::ir::Characteristics {
+                        types: vec!["creature".into()],
+                        ..Default::default()
+                    },
+                    ..ObjectMatch::default()
+                },
+            },
             quantity: Quantity::ForEach {
                 count: Count::Counters {
                     counter: "invasion".into(),
@@ -613,57 +622,6 @@ fn emits_source_as_it_when_gender_and_name_none() {
 }
 
 #[test]
-fn emits_her_for_it_when_feminine() {
-    let ctx = EmitCtx {
-        source_types: &["creature".into()],
-        source_supertypes: &[],
-        source_subtypes: &[],
-        source_name: Some("Agent Maria Hill"),
-        grammatical_gender: Some(GrammaticalGender::Feminine),
-    };
-    assert_eq!(
-        emit_object_ref(&ObjectRef::It, &ctx).as_deref(),
-        Some("her")
-    );
-}
-
-#[test]
-fn emits_him_for_it_when_masculine() {
-    let ctx = EmitCtx {
-        source_types: &["creature".into()],
-        source_supertypes: &[],
-        source_subtypes: &[],
-        source_name: Some("Iron Fist"),
-        grammatical_gender: Some(GrammaticalGender::Masculine),
-    };
-    assert_eq!(
-        emit_object_ref(&ObjectRef::It, &ctx).as_deref(),
-        Some("him")
-    );
-}
-
-#[test]
-fn emits_it_for_it_when_neuter_or_none() {
-    let types = vec!["creature".into()];
-    let neuter = EmitCtx {
-        source_types: &types,
-        source_supertypes: &[],
-        source_subtypes: &[],
-        source_name: Some("HYDRA Assault Robot"),
-        grammatical_gender: Some(GrammaticalGender::Neuter),
-    };
-    let none = EmitCtx {
-        source_types: &types,
-        source_supertypes: &[],
-        source_subtypes: &[],
-        source_name: None,
-        grammatical_gender: None,
-    };
-    assert_eq!(emit_object_ref(&ObjectRef::It, &neuter).as_deref(), Some("it"));
-    assert_eq!(emit_object_ref(&ObjectRef::It, &none).as_deref(), Some("it"));
-}
-
-#[test]
 fn source_possessive_follows_gender() {
     let types = vec!["creature".into()];
     let feminine = EmitCtx {
@@ -709,7 +667,7 @@ fn emits_where_x_is_her_power() {
             filter: crate::np::parse("target creature"),
         },
         x: Some(XDef::Characteristic {
-            of: ObjectRef::It,
+            of: ObjectRef::Source,
             which: CharacteristicKey::Power,
         }),
         duration: Some(Span::until_end_of_turn()),
@@ -803,6 +761,21 @@ fn emits_same_as_empty_filter_as_it() {
     let r = ObjectRef::SameAs {
         role: DiscourseRole::EventSubject,
         filter: ObjectMatch::default(),
+    };
+    assert_eq!(emit_object_ref(&r, &emit_ctx()).as_deref(), Some("it"));
+}
+
+#[test]
+fn emits_created_by_effect_creature_as_it() {
+    let r = ObjectRef::SameAs {
+        role: DiscourseRole::CreatedByEffect,
+        filter: ObjectMatch {
+            characteristics: crate::ir::Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            ..ObjectMatch::default()
+        },
     };
     assert_eq!(emit_object_ref(&r, &emit_ctx()).as_deref(), Some("it"));
 }

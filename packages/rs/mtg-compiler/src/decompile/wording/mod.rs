@@ -112,7 +112,7 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
                     effects.as_slice(),
                     [Effect::KeywordAction {
                         id,
-                        subject: Some(crate::ir::ObjectRef::It | crate::ir::ObjectRef::Source) | None,
+                        subject: Some(crate::ir::ObjectRef::Source) | None,
                         optional: false,
                         ..
                     }] if id == "connive"

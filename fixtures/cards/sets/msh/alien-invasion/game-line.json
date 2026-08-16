@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.3.0",
+  "irVersion": "0.4.0",
   "oracleKey": "Alien Invasion",
   "name": "Alien Invasion",
   "layout": "normal",
@@ -105,7 +105,15 @@
                 "kind": "put_counters",
                 "counter": "+1/+1",
                 "on": {
-                  "kind": "it"
+                  "kind": "same_as",
+                  "role": "created_by_effect",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    }
+                  }
                 },
                 "quantity": {
                   "kind": "for_each",

@@ -1575,8 +1575,8 @@ fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef>
     let c = chunk_lower.trim().trim_end_matches('.');
     match c {
         "him" | "her" => Some(ObjectRef::Source),
-        // Token anaphora (`on it` after create) shares this parser without ParseCtx.
-        "it" => Some(ObjectRef::it()),
+        // Token anaphora (`on it` after create) — CreatedByEffect, creature tip.
+        "it" => Some(ObjectRef::created_by_effect()),
         "this" | "this creature" | "this permanent" | "this artifact" | "this enchantment"
         | "this land" => Some(ObjectRef::this()),
         "them" => Some(ObjectRef::filter_text(chunk_orig.trim().trim_end_matches('.'))),

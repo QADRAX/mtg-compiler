@@ -27,6 +27,48 @@ fn object_ref_same_as_exiled_by_effect_roundtrips() {
 }
 
 #[test]
+fn object_ref_same_as_created_by_effect_roundtrips() {
+    let r = ObjectRef::SameAs {
+        role: DiscourseRole::CreatedByEffect,
+        filter: ObjectMatch {
+            characteristics: Characteristics {
+                types: vec!["creature".into()],
+                ..Characteristics::default()
+            },
+            ..ObjectMatch::default()
+        },
+    };
+    let v = serde_json::to_value(&r).unwrap();
+    assert_eq!(v["kind"], "same_as");
+    assert_eq!(v["role"], "created_by_effect");
+    assert_eq!(v["filter"]["characteristics"]["types"][0], "creature");
+    let back: ObjectRef = serde_json::from_value(v).unwrap();
+    assert_eq!(back, r);
+}
+
+#[test]
+fn from_printed_it_is_same_as_created_by_effect() {
+    assert!(matches!(
+        ObjectRef::from_printed("it"),
+        ObjectRef::SameAs {
+            role: DiscourseRole::CreatedByEffect,
+            filter,
+        } if filter.characteristics.types == ["creature"]
+    ));
+}
+
+#[test]
+fn old_printed_object_ref_kinds_are_rejected() {
+    for kind in ["it", "that", "those", "the"] {
+        let v = serde_json::json!({ "kind": kind });
+        assert!(
+            serde_json::from_value::<ObjectRef>(v).is_err(),
+            "{kind} must not deserialize"
+        );
+    }
+}
+
+#[test]
 fn from_printed_that_card_is_same_as_exiled_by_effect() {
     assert!(matches!(
         ObjectRef::from_printed("that card"),

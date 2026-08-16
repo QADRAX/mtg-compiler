@@ -80,15 +80,16 @@ pub fn actor_of(id: &str) -> Option<KeywordActionActor> {
 
 fn subject_english(subject: Option<&ObjectRef>) -> Option<String> {
     match subject {
-        None | Some(ObjectRef::It) | Some(ObjectRef::Source) => Some("it".into()),
+        None | Some(ObjectRef::Source) => Some("it".into()),
+        Some(ObjectRef::SameAs {
+            role: crate::ir::DiscourseRole::CreatedByEffect,
+            ..
+        }) => Some("it".into()),
         Some(ObjectRef::SameAs { filter, .. }) if filter.is_empty_match() => Some("it".into()),
         Some(ObjectRef::This) => Some("this".into()),
         Some(ObjectRef::You) => Some("you".into()),
         Some(ObjectRef::Filter { filter: _ })
         | Some(ObjectRef::Target { filter: _ })
-        | Some(ObjectRef::That { filter: _ })
-        | Some(ObjectRef::Those { filter: _ })
-        | Some(ObjectRef::The { filter: _ })
         | Some(ObjectRef::SameAs { .. }) => None::<String>,
     }
 }
@@ -169,7 +170,7 @@ mod tests {
 
     #[test]
     fn emit_connive_optional_it() {
-        let it = ObjectRef::it();
+        let it = ObjectRef::same_as_pronoun(crate::ir::DiscourseRole::EventSubject);
         let a = KeywordActionArgs {
             amount: None,
             subject: Some(&it),
