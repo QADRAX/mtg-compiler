@@ -42,7 +42,7 @@ fn parse_activated_line_with_name(
             name,
         );
     }
-    super::triggered_generic::apply_source_refs(&mut effects);
+    super::triggered_generic::apply_empty_damage_dealer_source_refs(&mut effects);
     let activation = match timing {
         Some(t) => match parse_activate_only(&t) {
             Some(act) => Some(act),

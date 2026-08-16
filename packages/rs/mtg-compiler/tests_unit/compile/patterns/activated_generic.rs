@@ -160,6 +160,30 @@ fn activated_named_damage_dealer_becomes_source() {
 }
 
 #[test]
+fn activated_named_counter_recipient_stays_filter() {
+    let mut card = ctx();
+    card.name = "Tigra, Feline Fury".into();
+    let pctx = PatternCtx { card: &card };
+    let text = "{T}: Put a +1/+1 counter on Tigra.";
+    let parsed = try_parse(text, text, &pctx).expect("activated ability should parse");
+
+    let Ability::ActivatedAbility {
+        effects: Some(effects),
+        ..
+    } = &parsed.abilities[0]
+    else {
+        panic!("expected activated ability");
+    };
+    let Effect::PutCounters { on, .. } = &effects[0] else {
+        panic!("expected put counters effect");
+    };
+    assert!(
+        matches!(on, ObjectRef::Filter { filter } if filter.is_empty_match()),
+        "activated counter recipient should remain an empty filter, got {on:?}"
+    );
+}
+
+#[test]
 fn modal_mode_damage_empty_dealer_becomes_source() {
     let mut card = ctx();
     card.name = "Hawkeye, Master Marksman".into();

@@ -936,6 +936,29 @@ pub(crate) fn apply_source_refs(effects: &mut [Effect]) {
     }
 }
 
+pub(crate) fn apply_empty_damage_dealer_source_refs(effects: &mut [Effect]) {
+    for effect in effects.iter_mut() {
+        match effect {
+            Effect::Damage {
+                dealer: Some(dealer),
+                ..
+            } if is_empty_object_ref(dealer) => {
+                *dealer = ObjectRef::Source;
+            }
+            Effect::Conditional {
+                effects: nested, ..
+            }
+            | Effect::DelayedTrigger {
+                effects: nested, ..
+            }
+            | Effect::IfCast {
+                effects: nested, ..
+            } => apply_empty_damage_dealer_source_refs(nested),
+            _ => {}
+        }
+    }
+}
+
 fn connive_subject(payoff: &str) -> Option<String> {
     // Do not split on '.' — legendary names like `M.O.D.O.K.` contain periods.
     let first = payoff.trim().trim_end_matches('.').trim();

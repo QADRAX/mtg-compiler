@@ -1,38 +1,90 @@
-# Task 3 Report — Delete `at_next_end_step` → `DelayedTrigger`
+# Task 3 Report — H5 empty dealer → Source
 
 ## Status
 
 DONE_WITH_CONCERNS
 
+## Commit
+
+- `e32386e fix(compile): remap empty damage dealers to Source on activate/modal`
+
 ## Implementation
 
-- Removed the end-step boolean from `Effect::ReturnToBattlefield`.
-- Parsed end-step return wording as `DelayedTrigger` with `TriggerPred::at(Instant::next_end_step())`.
-- Emitted delayed returns with the original trailing end-step clause.
-- Preserved sentence joining for exile followed by a delayed return.
-- Migrated the Wiccan and S.H.I.E.L.D. Flying Car golden graphs to the typed delayed trigger.
-- Kept `IR_VERSION` at `0.8.0`.
+- Exported `triggered_generic::apply_source_refs` as `pub(crate)`.
+- Applied source-reference remapping after activated effect parsing and connive fixup.
+- Applied source-reference remapping to each modal mode's parsed effects before constructing the mode.
+- Added activated Bullseye and modal Hawkeye regression tests.
+- Did not change `irVersion`, promotion state, or `SpendRestriction`.
 
-## TDD evidence
+## TDD Evidence
 
-- RED: the new emitter test failed to compile because the legacy boolean was still required.
-- GREEN: delayed-return parse, emit, and exile/join tests all pass (3 tests).
+### RED
 
-## Verification
+`cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml becomes_source -- --nocapture`
 
-- Full library suite: 318 passed, 1 failed before the final join test was added.
-- The sole failure is the pre-existing stale `decoy-ploy` ModalChoose golden assigned to Task 5.
-- Focused delayed-return tests: 3 passed.
-- `git diff --check`: passed.
-- IDE lint check on changed Rust files: no errors.
-- Zero `at_next_end_step` / `atNextEndStep` matches under `packages/` and `fixtures/`.
+Result: exit 101; both new tests failed because the damage dealer was an empty `ObjectRef::Filter` instead of `ObjectRef::Source`.
 
-## Scope review
+### GREEN
 
-- No IR 0.8.1 bump or promotion.
-- No Modal, UseLine, ResolutionKind, Bullseye dealer, or AddMana changes.
-- Pre-existing reports and untracked planning/specification documents were left unstaged.
+`cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml becomes_source -- --nocapture`
+
+Result: 2 passed, 0 failed.
+
+## Full Library Suite
+
+`cargo test -p mtg-compiler --lib --manifest-path packages/rs/Cargo.toml`
+
+Result: 337 passed, 1 failed. The sole failure is the pre-existing Avengers Tower golden mismatch: current compilation emits the typed `SpendRestriction` object while its fixture still expects the old string-valued `spendOnly`. This task did not modify `SpendRestriction` or fixtures.
+
+## Checks
+
+- IDE lint check reported no errors in the four changed Rust files.
+- Unrelated working-tree reports and plan/spec files were not staged or committed.
 
 ## Concerns
 
-- The full suite remains blocked only by the unrelated stale `decoy-ploy` golden.
+- The full library suite remains blocked by the unrelated Avengers Tower `SpendRestriction` golden mismatch.
+
+## Important Review Finding Follow-up
+
+- Added `apply_empty_damage_dealer_source_refs`, which remaps only empty-filter
+  `Damage.dealer` references and recurses through `Conditional`, `DelayedTrigger`,
+  and `IfCast` effect lists.
+- Activated and modal parsing now use the dealer-only helper; triggered parsing
+  continues to use the broader `apply_source_refs` behavior.
+- Added an activated PutCounters regression proving an empty named recipient
+  remains an `ObjectRef::Filter`.
+
+### RED
+
+`cargo test -p mtg-compiler --lib activated_named_counter_recipient_stays_filter -- --nocapture`
+
+Result: exit 101; the new regression failed because the activated counter
+recipient was incorrectly remapped to `ObjectRef::Source`.
+
+### GREEN
+
+`cargo test -p mtg-compiler --lib becomes_source -- --nocapture`
+
+Result: 2 passed, 0 failed.
+
+`cargo test -p mtg-compiler --lib activated_named_counter_recipient_stays_filter -- --nocapture`
+
+Result: 1 passed, 0 failed.
+
+`cargo test -p mtg-compiler --lib compile::patterns::activated_generic::tests -- --nocapture`
+
+Result: 6 passed, 0 failed.
+
+### Full Library Suite
+
+`cargo test -p mtg-compiler --lib`
+
+Result: 338 passed, 1 failed. The sole failure remains the pre-existing Avengers
+Tower golden mismatch described above.
+
+### Checks
+
+- IDE lint check reported no errors in the four changed Rust files.
+- Workspace formatting checks remain blocked by pre-existing formatting drift,
+  including in files already modified before this follow-up.

@@ -49,7 +49,7 @@ pub fn try_parse_modal(raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Optio
             let text = l.trim_start_matches('•').trim();
             let (name, body) = split_mode_ability_word(text);
             let mut effects = crate::compile::parse_effect_text(body);
-            super::triggered_generic::apply_source_refs(&mut effects);
+            super::triggered_generic::apply_empty_damage_dealer_source_refs(&mut effects);
             let mut mode = Mode::with_effects(effects);
             mode.name = name;
             mode
