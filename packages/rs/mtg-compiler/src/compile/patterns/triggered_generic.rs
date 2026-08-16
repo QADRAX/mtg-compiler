@@ -896,7 +896,7 @@ fn x_characteristic_subject(payoff: &str) -> Option<String> {
     )
 }
 
-fn apply_source_refs(effects: &mut [Effect]) {
+pub(crate) fn apply_source_refs(effects: &mut [Effect]) {
     for effect in effects.iter_mut() {
         match effect {
             Effect::Damage {

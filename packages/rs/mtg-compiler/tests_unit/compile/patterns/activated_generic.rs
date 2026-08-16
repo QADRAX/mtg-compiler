@@ -1,5 +1,5 @@
 use super::*;
-use crate::ir::{CostAtom, CostCombo};
+use crate::ir::{CostAtom, CostCombo, ObjectRef};
 use crate::oracle::CardOracle;
 
 fn ctx() -> CardOracle {
@@ -132,4 +132,55 @@ fn modok_mental_organism_activated() {
         }
         other => panic!("got {other:?}"),
     }
+}
+
+#[test]
+fn activated_named_damage_dealer_becomes_source() {
+    let mut card = ctx();
+    card.name = "Bullseye, Death-Dealer".into();
+    let pctx = PatternCtx { card: &card };
+    let text = "{3}{B}: Bullseye deals 2 damage to any target.";
+    let parsed = try_parse(text, text, &pctx).expect("activated ability should parse");
+
+    let Ability::ActivatedAbility {
+        effects: Some(effects),
+        ..
+    } = &parsed.abilities[0]
+    else {
+        panic!("expected activated ability");
+    };
+    let Effect::Damage {
+        dealer: Some(dealer),
+        ..
+    } = &effects[0]
+    else {
+        panic!("expected damage effect");
+    };
+    assert_eq!(dealer, &ObjectRef::Source);
+}
+
+#[test]
+fn modal_mode_damage_empty_dealer_becomes_source() {
+    let mut card = ctx();
+    card.name = "Hawkeye, Master Marksman".into();
+    let pctx = PatternCtx { card: &card };
+    let text = "Choose one —\n• Explosive — Hawkeye deals 2 damage to target player.";
+    let parsed = crate::compile::patterns::modal_teamwork::try_parse_modal(text, text, &pctx)
+        .expect("modal ability should parse");
+
+    let Ability::SpellAbility {
+        modal: Some(modal),
+        ..
+    } = &parsed.abilities[0]
+    else {
+        panic!("expected modal spell ability");
+    };
+    let Effect::Damage {
+        dealer: Some(dealer),
+        ..
+    } = &modal.modes[0].effects[0]
+    else {
+        panic!("expected damage effect");
+    };
+    assert_eq!(dealer, &ObjectRef::Source);
 }
