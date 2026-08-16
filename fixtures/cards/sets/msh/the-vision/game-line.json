@@ -78,7 +78,14 @@
             },
             "effects": [],
             "modal": {
-              "choose": "one_not_chosen_this_turn",
+              "choose": {
+                "count": {
+                  "kind": "one"
+                },
+                "gate": {
+                  "kind": "not_chosen_this_turn"
+                }
+              },
               "modes": [
                 {
                   "kind": "mode",

@@ -57,8 +57,16 @@
   "useLines": [
     {
       "kind": "cast_alt",
-      "mechanism": "flashback",
-      "cost": "{2}{U}",
+      "mechanism": {
+        "kind": "flashback"
+      },
+      "cost": {
+        "kind": "atom",
+        "atom": {
+          "kind": "mana",
+          "cost": "{2}{U}"
+        }
+      },
       "from": "graveyard"
     }
   ],

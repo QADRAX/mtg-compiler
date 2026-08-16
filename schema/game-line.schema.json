@@ -9,7 +9,9 @@
   "properties": {
     "irVersion": { "type": "string", "const": "0.8.1" },
     "oracleKey": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
     "layout": { "type": "string" },
+    "typeLine": { "type": "string" },
     "colorIdentity": {
       "type": "array",
       "items": { "type": "string" }
@@ -83,22 +85,48 @@
       }
     },
     "UseLine": {
+      "description": "Intrinsic alternate use, encoded as the typed 0.8.1 UseLine tagged enum.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "mechanism", "cost", "from"],
+          "properties": {
+            "kind": { "const": "cast_alt" },
+            "mechanism": { "$ref": "#/$defs/UseMechanism" },
+            "cost": { "$ref": "costs.schema.json#/$defs/CostCombo" },
+            "from": { "$ref": "#/$defs/Zone" },
+            "faceIndex": { "type": "integer", "minimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "mechanism", "cost", "from"],
+          "properties": {
+            "kind": { "const": "activate_in_hand" },
+            "mechanism": { "$ref": "#/$defs/UseMechanism" },
+            "cost": { "$ref": "costs.schema.json#/$defs/CostCombo" },
+            "from": { "$ref": "#/$defs/Zone" },
+            "faceIndex": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "UseMechanism": {
       "type": "object",
-      "additionalProperties": true,
+      "additionalProperties": false,
       "required": ["kind"],
       "properties": {
         "kind": {
           "type": "string",
-          "enum": ["activate_in_hand", "special_action", "raw_use"]
-        },
-        "costs": { "$ref": "costs.schema.json" },
-        "activationCost": { "$ref": "costs.schema.json#/$defs/ActivationCost" },
-        "cost": { "type": "string" },
-        "effects": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/Effect" }
+          "enum": ["flashback", "basic_landcycling", "unknown"]
         }
       }
+    },
+    "Zone": {
+      "type": "string",
+      "enum": ["battlefield", "graveyard", "hand", "library", "exile", "stack", "command"]
     },
     "AsPermanent": {
       "type": "object",
@@ -159,7 +187,9 @@
         "kind": {
           "type": "string",
           "enum": [
+            "unknown",
             "keyword_ability",
+            "keyword_abilities",
             "spell_ability",
             "activated_ability",
             "triggered_ability",
@@ -185,7 +215,65 @@
           "type": "array",
           "items": { "$ref": "#/$defs/Effect" }
         },
+        "modal": { "$ref": "#/$defs/Modal" },
         "transformPermanent": { "$ref": "#/$defs/AsPermanent" }
+      }
+    },
+    "Modal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["choose", "modes"],
+      "properties": {
+        "choose": { "$ref": "#/$defs/ModalChoose" },
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Mode" }
+        }
+      }
+    },
+    "ModalChoose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count"],
+      "properties": {
+        "count": { "$ref": "#/$defs/ChooseCount" },
+        "gate": { "$ref": "#/$defs/ChooseGate" }
+      }
+    },
+    "ChooseCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["one", "two", "one_or_both", "up_to_that_many", "up_to_x", "unknown"]
+        }
+      }
+    },
+    "ChooseGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["if_teamwork", "not_chosen_this_turn", "unknown"]
+        }
+      }
+    },
+    "Mode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "effects"],
+      "properties": {
+        "kind": { "const": "mode" },
+        "name": { "type": "string" },
+        "effects": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Effect" }
+        }
       }
     },
     "Effect": {

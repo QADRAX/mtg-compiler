@@ -56,7 +56,14 @@
           {
             "kind": "spell_ability",
             "modal": {
-              "choose": "one_or_both_if_teamwork",
+              "choose": {
+                "count": {
+                  "kind": "one_or_both"
+                },
+                "gate": {
+                  "kind": "if_teamwork"
+                }
+              },
               "modes": [
                 {
                   "kind": "mode",

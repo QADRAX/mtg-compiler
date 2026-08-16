@@ -83,7 +83,11 @@
             },
             "effects": [],
             "modal": {
-              "choose": "up_to_that_many",
+              "choose": {
+                "count": {
+                  "kind": "up_to_that_many"
+                }
+              },
               "modes": [
                 {
                   "kind": "mode",

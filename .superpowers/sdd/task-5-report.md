@@ -39,3 +39,12 @@ DONE
 ## Concerns
 
 None.
+
+## Review fixes
+
+- Regenerated the six stale MSH modal goldens with `write-golden`; every `modal.choose` now uses the typed `ModalChoose` object.
+- Regenerated Think Twice so its `cast_alt` use line carries typed `mechanism`, `CostCombo`, and `Zone` values.
+- Aligned `game-line.schema.json` with the 0.8.1 `UseLine` variants and typed modal/count/gate/mode structures; targeted schema validation passes for Think Twice and Murdock's Crusade.
+- String-valued `modal.choose` fixture count: 0.
+- `check-baseline msh` passed (`closedOk=113`, `goldenCount=114`).
+- Library tests passed: 322 passed, 0 failed.

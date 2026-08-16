@@ -71,7 +71,11 @@
             },
             "effects": [],
             "modal": {
-              "choose": "one",
+              "choose": {
+                "count": {
+                  "kind": "one"
+                }
+              },
               "modes": [
                 {
                   "kind": "mode",
