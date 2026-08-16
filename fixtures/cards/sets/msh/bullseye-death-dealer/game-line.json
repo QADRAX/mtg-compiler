@@ -79,10 +79,7 @@
                       }
                     ],
                     "dealer": {
-                      "kind": "filter",
-                      "filter": {
-                        "kind": "source"
-                      }
+                      "kind": "source"
                     }
                   }
                 ]

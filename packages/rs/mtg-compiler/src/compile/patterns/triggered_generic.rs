@@ -829,7 +829,7 @@ pub(super) fn fix_source_name_payoff_refs(
     }
     if let Some(dealer) = damage_dealer_subject(payoff) {
         if name_matches_subject(&dealer.to_ascii_lowercase(), card_name) {
-            apply_source_name_refs(effects);
+            apply_source_refs(effects);
             return;
         }
     }
@@ -837,7 +837,7 @@ pub(super) fn fix_source_name_payoff_refs(
         return;
     };
     if name_matches_subject(&subject.to_ascii_lowercase(), card_name) {
-        apply_source_name_refs(effects);
+        apply_source_refs(effects);
     }
 }
 
@@ -851,12 +851,7 @@ fn apply_source_x_refs(effects: &mut [Effect]) {
             continue;
         };
         if is_empty_object_ref(of) {
-            *of = ObjectRef::Filter {
-                filter: ObjectFilter {
-                    kind: ObjectKind::Source,
-                    ..Default::default()
-                },
-            };
+            *of = ObjectRef::Source;
         }
     }
 }
@@ -910,47 +905,6 @@ fn apply_source_refs(effects: &mut [Effect]) {
     }
 }
 
-fn apply_source_name_refs(effects: &mut [Effect]) {
-    let source_ref = ObjectRef::Filter {
-        filter: ObjectFilter {
-            kind: ObjectKind::Source,
-            ..Default::default()
-        },
-    };
-    let source_to = EffectTo::Filter {
-        filter: ObjectFilter {
-            kind: ObjectKind::Source,
-            ..Default::default()
-        },
-    };
-    for effect in effects.iter_mut() {
-        match effect {
-            Effect::Damage {
-                dealer: Some(dealer),
-                ..
-            } if is_empty_object_ref(dealer) => {
-                *dealer = source_ref.clone();
-            }
-            Effect::PutCounters { on, .. } if is_empty_object_ref(on) => {
-                *on = source_ref.clone();
-            }
-            Effect::Pump { on, .. } if is_empty_object_ref(on) => {
-                *on = source_ref.clone();
-            }
-            Effect::GrantKeyword { to, .. } if is_empty_effect_to_filter(to) => {
-                *to = source_to.clone();
-            }
-            Effect::IfYouDo {
-                effects: nested, ..
-            }
-            | Effect::IfCast {
-                effects: nested, ..
-            } => apply_source_name_refs(nested),
-            _ => {}
-        }
-    }
-}
-
 fn damage_dealer_subject(payoff: &str) -> Option<String> {
     let lower = payoff.to_ascii_lowercase();
     let idx = lower.find(" deals ")?;
@@ -979,7 +933,7 @@ fn is_empty_object_ref(on: &ObjectRef) -> bool {
 }
 
 fn is_source_remap_ref(on: &ObjectRef) -> bool {
-    is_empty_object_ref(on) || matches!(on, ObjectRef::It)
+    is_empty_object_ref(on) || matches!(on, ObjectRef::It | ObjectRef::This)
 }
 
 fn is_empty_effect_to_filter(to: &EffectTo) -> bool {
@@ -987,7 +941,13 @@ fn is_empty_effect_to_filter(to: &EffectTo) -> bool {
 }
 
 fn is_source_remap_to(to: &EffectTo) -> bool {
-    is_empty_effect_to_filter(to) || matches!(to, EffectTo::Ref { what: ObjectRef::It })
+    is_empty_effect_to_filter(to)
+        || matches!(
+            to,
+            EffectTo::Ref {
+                what: ObjectRef::It | ObjectRef::This
+            }
+        )
 }
 
 fn pump_or_grant_subject(payoff: &str) -> Option<String> {

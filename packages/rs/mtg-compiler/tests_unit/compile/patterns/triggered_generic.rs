@@ -448,9 +448,27 @@ fn trigger_put_counter_on_source_name_round_trips() {
 fn trigger_yellowjacket_pump_and_gains_round_trips() {
     let mut card = ctx();
     card.name = "Yellowjacket, Heartless Marauder".into();
-    assert_round_trip(
-        &card,
-        "Whenever another Villain you control enters, Yellowjacket gets +1/+0 and gains lifelink until end of turn.",
+    let text = "Whenever another Villain you control enters, Yellowjacket gets +1/+0 and gains lifelink until end of turn.";
+    assert_round_trip(&card, text);
+
+    let pctx = PatternCtx { card: &card };
+    let parsed = try_parse(text, text, &pctx).expect("trigger should parse");
+    let Ability::TriggeredAbility { effects, .. } = &parsed.abilities[0] else {
+        panic!("expected triggered ability");
+    };
+    let Effect::Pump { on, .. } = &effects[0] else {
+        panic!("expected pump, got {:?}", effects[0]);
+    };
+    assert!(
+        matches!(on, ObjectRef::Source),
+        "named pump subject should be ObjectRef::Source, got {on:?}"
+    );
+    let Effect::GrantKeyword { to, .. } = &effects[1] else {
+        panic!("expected grant keyword, got {:?}", effects[1]);
+    };
+    assert!(
+        matches!(to, EffectTo::Ref { what: ObjectRef::Source }),
+        "named grant subject should be ObjectRef::Source, got {to:?}"
     );
 }
 
@@ -468,9 +486,24 @@ fn trigger_mjolnir_enters_damage_up_to_one_creature_round_trips() {
 fn trigger_human_torch_damage_to_target_opponent_round_trips() {
     let mut card = ctx();
     card.name = "Human Torch, Johnny Storm".into();
-    assert_round_trip(
-        &card,
-        "Whenever you draw a card, Human Torch deals 1 damage to target opponent.",
+    let text = "Whenever you draw a card, Human Torch deals 1 damage to target opponent.";
+    assert_round_trip(&card, text);
+
+    let pctx = PatternCtx { card: &card };
+    let parsed = try_parse(text, text, &pctx).expect("trigger should parse");
+    let Ability::TriggeredAbility { effects, .. } = &parsed.abilities[0] else {
+        panic!("expected triggered ability");
+    };
+    let Effect::Damage {
+        dealer: Some(dealer),
+        ..
+    } = &effects[0]
+    else {
+        panic!("expected damage, got {:?}", effects[0]);
+    };
+    assert!(
+        matches!(dealer, ObjectRef::Source),
+        "named damage dealer should be ObjectRef::Source, got {dealer:?}"
     );
 }
 
@@ -504,10 +537,10 @@ fn trigger_bullseye_named_damage_dealer_round_trips() {
     else {
         panic!("expected damage with a dealer");
     };
-    assert!(matches!(
-        dealer,
-        ObjectRef::Filter { filter } if filter.kind == ObjectKind::Source
-    ));
+    assert!(
+        matches!(dealer, ObjectRef::Source),
+        "named damage dealer should be ObjectRef::Source, got {dealer:?}"
+    );
 }
 
 #[test]
@@ -545,6 +578,23 @@ fn trigger_war_machine_characteristic_pump_round_trips() {
     let text = "At the beginning of combat on your turn, another target creature you control gets +X/+0 until end of turn, where X is War Machine's power.";
     assert_round_trip(&card, text);
     assert_full_round_trip(&card, text);
+
+    let pctx = PatternCtx { card: &card };
+    let parsed = try_parse(text, text, &pctx).expect("trigger should parse");
+    let Ability::TriggeredAbility { effects, .. } = &parsed.abilities[0] else {
+        panic!("expected triggered ability");
+    };
+    let Effect::Pump {
+        x: Some(crate::ir::XDef::Characteristic { of, .. }),
+        ..
+    } = &effects[0]
+    else {
+        panic!("expected characteristic pump, got {:?}", effects[0]);
+    };
+    assert!(
+        matches!(of, ObjectRef::Source),
+        "X-of source characteristic should be ObjectRef::Source, got {of:?}"
+    );
 }
 
 #[test]

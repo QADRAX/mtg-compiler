@@ -735,8 +735,11 @@ fn emit_damage_dealer(dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>) -> Option<S
         if matches!(d, ObjectRef::This) {
             return emit_object_ref(d, ctx);
         }
-        // Named dealers often parse as empty filter or ObjectKind::Source
-        // (e.g. activated "Bullseye deals…"). Prefer printed short name.
+        if matches!(d, ObjectRef::Source) {
+            return emit_object_ref(d, ctx);
+        }
+        // Fallback: older graphs used Filter { kind: Source } or empty filter
+        // for named dealers (e.g. activated "Bullseye deals…").
         if matches!(
             d,
             ObjectRef::Filter { filter }
@@ -847,6 +850,9 @@ pub(crate) fn emit_effect_to(to: &EffectTo, ctx: &EmitCtx<'_>) -> Option<String>
             .source_name
             .map(|name| name.split(',').next().unwrap_or(name).trim().to_string()),
         EffectTo::Filter { filter } => np_filter(filter),
+        EffectTo::Ref {
+            what: ObjectRef::Source,
+        } => emit_object_ref(&ObjectRef::Source, ctx),
         EffectTo::Ref { what } => emit_object_ref_np(what),
     }
 }
@@ -1457,7 +1463,9 @@ fn emit_xdef_where(x: &XDef, ctx: &EmitCtx<'_>) -> Option<String> {
                 CharacteristicKey::Toughness => "toughness",
                 CharacteristicKey::ManaValue => "mana value",
             };
-            if matches!(of, ObjectRef::It) {
+            if matches!(of, ObjectRef::It)
+                || (matches!(of, ObjectRef::Source) && ctx.grammatical_gender.is_some())
+            {
                 return Some(format!("{} {char_word}", source_possessive(ctx)));
             }
             let name = emit_object_ref(of, ctx)?;

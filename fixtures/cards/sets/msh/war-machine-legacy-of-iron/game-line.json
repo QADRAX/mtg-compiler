@@ -100,10 +100,7 @@
                 "x": {
                   "kind": "characteristic",
                   "of": {
-                    "kind": "filter",
-                    "filter": {
-                      "kind": "source"
-                    }
+                    "kind": "source"
                   },
                   "which": "power"
                 },

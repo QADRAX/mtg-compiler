@@ -894,6 +894,7 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
             ObjectRef::from_printed(s),
             ObjectRef::It
                 | ObjectRef::This
+                | ObjectRef::Source
                 | ObjectRef::That { .. }
                 | ObjectRef::Those { .. }
                 | ObjectRef::The { .. }
@@ -1698,6 +1699,7 @@ fn try_pump_and_gains(lower: &str, text: &str) -> Option<Vec<Effect>> {
                 to: match &what {
                     ObjectRef::It
                     | ObjectRef::This
+                    | ObjectRef::Source
                     | ObjectRef::That { .. }
                     | ObjectRef::Those { .. }
                     | ObjectRef::The { .. } => EffectTo::Ref { what },
@@ -1754,6 +1756,7 @@ fn try_have_keyword(lower: &str, text: &str) -> Option<Effect> {
             match &what {
                 ObjectRef::It
                 | ObjectRef::This
+                | ObjectRef::Source
                 | ObjectRef::That { .. }
                 | ObjectRef::Those { .. }
                 | ObjectRef::The { .. } => EffectTo::Ref { what },

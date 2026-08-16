@@ -88,10 +88,7 @@
                   "n": 0
                 },
                 "on": {
-                  "kind": "filter",
-                  "filter": {
-                    "kind": "source"
-                  }
+                  "kind": "source"
                 },
                 "duration": {
                   "kind": "until_end_of",
@@ -106,8 +103,8 @@
                 "kind": "grant_keyword",
                 "keyword": "lifelink",
                 "to": {
-                  "kind": "filter",
-                  "filter": {
+                  "kind": "ref",
+                  "what": {
                     "kind": "source"
                   }
                 }
