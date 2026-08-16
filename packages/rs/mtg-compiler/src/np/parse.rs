@@ -327,19 +327,22 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
     }
 
     if let Some((head, withs)) = s.rsplit_once(" with ") {
-        let kws: Vec<String> = withs
-            .split(" and ")
-            .map(|k| k.trim().replace(' ', "_"))
-            .filter(|k| !k.is_empty() && !k.contains(','))
-            .collect();
-        if kws.is_empty() || kws.len() > 4 {
+        if let Some(cm) = parse_counter_with_tail(withs) {
+            f.context.has_counter = Some(cm);
+            s = head.trim();
+            if let Some((oh, _)) = o.to_ascii_lowercase().rsplit_once(" with ") {
+                let end = oh.len().min(o.len());
+                o = o[..end].trim();
+            }
+        } else if let Some(kws) = parse_keyword_with_tail(withs) {
+            f.characteristics.keywords = kws;
+            s = head.trim();
+            if let Some((oh, _)) = o.to_ascii_lowercase().rsplit_once(" with ") {
+                let end = oh.len().min(o.len());
+                o = o[..end].trim();
+            }
+        } else {
             return None;
-        }
-        f.characteristics.keywords = kws;
-        s = head.trim();
-        if let Some((oh, _)) = o.to_ascii_lowercase().rsplit_once(" with ") {
-            let end = oh.len().min(o.len());
-            o = o[..end].trim();
         }
     }
 
@@ -751,6 +754,48 @@ fn is_card_type(s: &str) -> bool {
     )
 }
 
+fn parse_counter_with_tail(withs: &str) -> Option<crate::ir::CounterMatch> {
+    let w = withs.trim();
+    let w = w.strip_prefix("a ").unwrap_or(w);
+    let (name, rest) = if let Some(r) = w.rsplit_once(" counters on ") {
+        r
+    } else if let Some(r) = w.rsplit_once(" counter on ") {
+        r
+    } else {
+        return None;
+    };
+    let name = name.trim();
+    if name.is_empty() || name.contains(" and ") {
+        return None;
+    }
+    let pron = rest.trim();
+    if pron != "them" && pron != "it" {
+        return None;
+    }
+    Some(crate::ir::CounterMatch {
+        counter: name.to_string(),
+        at_least: 1,
+    })
+}
+
+fn parse_keyword_with_tail(withs: &str) -> Option<Vec<String>> {
+    if withs.contains(',') {
+        return None;
+    }
+    let kws: Vec<String> = withs
+        .split(" and ")
+        .map(|k| k.trim().replace(' ', "_"))
+        .filter(|k| !k.is_empty())
+        .collect();
+    if kws.is_empty() || kws.len() > 4 {
+        return None;
+    }
+    if kws.iter().any(|k| !crate::lexicon::is_keyword(k)) {
+        return None;
+    }
+    Some(kws)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -980,5 +1025,54 @@ mod tests {
                 ..
             }
         ));
+    }
+
+    #[test]
+    fn parse_creatures_you_control_with_plus_one_counters() {
+        let f = try_parse("creatures you control with +1/+1 counters on them").expect("parse");
+        assert_eq!(f.characteristics.types, vec!["creature"]);
+        assert_eq!(f.context.controller, Some(ControllerRef::You));
+        assert!(f.context.bare_plural);
+        assert!(f.characteristics.keywords.is_empty());
+        assert_eq!(
+            f.context.has_counter,
+            Some(crate::ir::CounterMatch {
+                counter: "+1/+1".into(),
+                at_least: 1,
+            })
+        );
+    }
+
+    #[test]
+    fn parse_creature_with_a_plus_one_counter_on_it() {
+        let f = try_parse("a creature with a +1/+1 counter on it").expect("parse");
+        assert_eq!(f.characteristics.types, vec!["creature"]);
+        assert!(f.characteristics.keywords.is_empty());
+        assert_eq!(
+            f.context.has_counter.as_ref().map(|c| c.counter.as_str()),
+            Some("+1/+1")
+        );
+    }
+
+    #[test]
+    fn parse_creatures_with_flying_stays_keyword() {
+        let f = try_parse("creatures with flying").expect("parse");
+        assert_eq!(f.characteristics.keywords, vec!["flying"]);
+        assert!(f.context.has_counter.is_none());
+    }
+
+    #[test]
+    fn parse_creatures_with_unknown_tail_fails() {
+        assert!(try_parse("creatures with foo").is_none());
+    }
+
+    #[test]
+    fn parse_mixed_keyword_and_counter_with_fails() {
+        assert!(try_parse("creatures with flying and +1/+1 counters on them").is_none());
+    }
+
+    #[test]
+    fn parse_rejects_pseudo_keyword_smuggle_shape() {
+        assert!(try_parse("creatures with +1/+1_counters_on_them").is_none());
     }
 }

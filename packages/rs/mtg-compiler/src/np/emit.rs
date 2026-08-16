@@ -99,6 +99,15 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
                 .unwrap_or(&tip);
             parts.push(format!("other than {tip}"));
         }
+        if let Some(cm) = &filter.context.has_counter {
+            let plural = filter.context.bare_plural || matches!(number, VerbNumber::Plural);
+            let clause = if plural {
+                format!("with {} counters on them", cm.counter)
+            } else {
+                format!("with a {} counter on it", cm.counter)
+            };
+            parts.push(clause);
+        }
         if !filter.characteristics.keywords.is_empty() {
             let kws: Vec<String> = filter
                 .characteristics
@@ -144,6 +153,15 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
     parts.push(head);
     if let Some(c) = filter.context.controller {
         parts.push(controller_phrase(c).into());
+    }
+    if let Some(cm) = &filter.context.has_counter {
+        let plural = filter.context.bare_plural || matches!(number, VerbNumber::Plural);
+        let clause = if plural {
+            format!("with {} counters on them", cm.counter)
+        } else {
+            format!("with a {} counter on it", cm.counter)
+        };
+        parts.push(clause);
     }
     if !filter.characteristics.keywords.is_empty() {
         let kws: Vec<String> = filter
@@ -539,6 +557,50 @@ mod tests {
         assert_eq!(
             emit(&f, VerbNumber::Singular).as_deref(),
             Some("target creature defending player controls")
+        );
+    }
+
+    #[test]
+    fn emit_creatures_you_control_with_plus_one_counters() {
+        let f = ObjectFilter {
+            characteristics: Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            context: MatchContext {
+                controller: Some(ControllerRef::You),
+                bare_plural: true,
+                has_counter: Some(crate::ir::CounterMatch {
+                    counter: "+1/+1".into(),
+                    at_least: 1,
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert_eq!(
+            emit(&f, VerbNumber::Plural),
+            Some("creatures you control with +1/+1 counters on them".into())
+        );
+    }
+
+    #[test]
+    fn emit_creatures_with_flying_unchanged() {
+        let f = ObjectFilter {
+            characteristics: Characteristics {
+                types: vec!["creature".into()],
+                keywords: vec!["flying".into()],
+                ..Default::default()
+            },
+            context: MatchContext {
+                bare_plural: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert_eq!(
+            emit(&f, VerbNumber::Plural),
+            Some("creatures with flying".into())
         );
     }
 }

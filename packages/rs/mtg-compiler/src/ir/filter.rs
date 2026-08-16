@@ -136,6 +136,15 @@ pub struct MatchContext {
     /// Printed `other than …`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub other_than: Option<Box<ObjectRef>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub has_counter: Option<CounterMatch>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CounterMatch {
+    pub counter: String,
+    pub at_least: i64,
 }
 
 impl MatchContext {
@@ -148,6 +157,7 @@ impl MatchContext {
             && !self.you_and_other
             && !self.bare_plural
             && self.other_than.is_none()
+            && self.has_counter.is_none()
     }
 }
 
