@@ -8,9 +8,9 @@ mod zone_effect;
 
 use crate::np;
 use crate::ir::{
-    Ability, AsPermanent, CastCondition, Count, DiscourseRole, Duration, Effect, EffectTo,
-    ObjectFilter, ObjectRef, ObjectState, Quantity, Recipient, Restriction, Target, TargetFilter,
-    Zone,
+    Ability, ActionCombo, AsPermanent, CastCondition, CondPred, Condition, CostAtom, CostCombo,
+    Count, DiscourseRole, Duration, Effect, EffectTo, ObjectFilter, ObjectRef, ObjectState,
+    Quantity, Recipient, Restriction, Target, TargetFilter, TriggerPred, Zone,
 };
 use std::cell::Cell;
 
@@ -430,9 +430,16 @@ fn try_may_then_you_do(text: &str, lower: &str) -> Option<Vec<Effect>> {
         return None;
     }
     let mut out = may_fx;
-    out.push(Effect::IfYouDo {
-        when,
-        effects: payoff_fx,
+    out.push(if when {
+        Effect::DelayedTrigger {
+            when: TriggerPred::when_you_did_preceding_may(),
+            effects: payoff_fx,
+        }
+    } else {
+        Effect::Conditional {
+            condition: Condition::atom(CondPred::DidPrecedingMay),
+            effects: payoff_fx,
+        }
     });
     Some(out)
 }
@@ -455,9 +462,13 @@ fn try_may_sacrifice_or_discard(lower: &str, text: &str) -> Option<Effect> {
         let i = l.find(" or discard ")? + " or discard ".len();
         text[i..].trim().trim_end_matches('.').to_string()
     };
-    Some(Effect::MaySacrificeOrDiscard {
-        sacrifice: sac_orig,
-        discard: disc_orig,
+    let sacrifice = cost_atom_with_filter(&sac_orig, |filter| CostAtom::Sacrifice { filter });
+    let discard = cost_atom_with_filter(&disc_orig, |filter| CostAtom::Discard { filter });
+    Some(Effect::May {
+        action: ActionCombo(CostCombo::or(vec![
+            CostCombo::atom(sacrifice),
+            CostCombo::atom(discard),
+        ])),
     })
 }
 
@@ -477,7 +488,23 @@ fn try_may_pay(lower: &str, text: &str) -> Option<Effect> {
             Some(orig[i + "pay ".len()..].trim().to_string())
         })
         .unwrap_or_else(|| rest.to_string());
-    Some(Effect::MayPay { cost })
+    let action = super::patterns::parse_costs(&cost)
+        .unwrap_or_else(|| CostCombo::atom(CostAtom::Unknown));
+    Some(Effect::May {
+        action: ActionCombo(action),
+    })
+}
+
+fn cost_atom_with_filter(
+    text: &str,
+    build: impl FnOnce(ObjectFilter) -> CostAtom,
+) -> CostAtom {
+    let filter = np::parse(text);
+    if filter.is_empty_match() {
+        CostAtom::Unknown
+    } else {
+        build(filter)
+    }
 }
 
 fn try_gain_control(lower: &str, text: &str) -> Option<Effect> {

@@ -1,6 +1,41 @@
 use super::*;
 
 #[test]
+fn parses_may_sacrifice_or_discard_when_you_do() {
+    let text = "You may sacrifice an artifact or discard a nonland card. When you do, CARDNAME deals 2 damage to any target.";
+    let fx = parse_effect_text(text);
+    assert!(matches!(fx[0], Effect::May { .. }));
+    assert!(matches!(
+        fx[1],
+        Effect::DelayedTrigger {
+            when: crate::ir::TriggerPred {
+                timing: crate::ir::TriggerTiming::When,
+                ..
+            },
+            ..
+        }
+    ));
+}
+
+#[test]
+fn parses_may_pay_if_you_do() {
+    let text = "You may pay {1}. If you do, put a +1/+1 counter on target creature.";
+    let fx = parse_effect_text(text);
+    assert!(matches!(fx[0], Effect::May { .. }));
+    match &fx[1] {
+        Effect::Conditional { condition, .. } => {
+            assert!(matches!(
+                condition,
+                crate::ir::Condition::Atom {
+                    pred: crate::ir::CondPred::DidPrecedingMay
+                }
+            ));
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
 fn unrecognized_effect_is_unknown_not_clause() {
     let fx = parse_effect_text("Frobnicate the gleeb until next Thursday");
     assert!(matches!(fx.as_slice(), [Effect::Unknown]));
