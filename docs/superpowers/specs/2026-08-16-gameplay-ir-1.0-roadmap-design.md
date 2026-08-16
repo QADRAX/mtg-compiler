@@ -13,6 +13,7 @@
 - [wave-d2-modal-useline-delayed-design](./2026-08-16-wave-d2-modal-useline-delayed-design.md) (**Wave D2** — shipped, 0.8.1)
 - [wave-e1-spend-restriction-dealer-design](./2026-08-16-wave-e1-spend-restriction-dealer-design.md) (**Wave E1** — shipped, 0.9.0)
 - [wave-e2-opponents-resolution-design](./2026-08-16-wave-e2-opponents-resolution-design.md) (**Wave E2** — shipped, 0.9.1)
+- [wave-e3a-counter-filter-plural-np-design](./2026-08-16-wave-e3a-counter-filter-plural-np-design.md) (**Wave E3a** — design locked, → 0.10.0)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
