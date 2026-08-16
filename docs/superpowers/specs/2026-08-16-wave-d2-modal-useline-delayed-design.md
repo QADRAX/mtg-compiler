@@ -1,7 +1,7 @@
 # Wave D2 — Modal / UseLine / Delayed end-step / ResolutionKind (play lines)
 
 **Date:** 2026-08-16  
-**Status:** Shipped (`irVersion` **0.8.1**)  
+**Status:** Shipped (`irVersion` **0.8.1**)
 **Roadmap:** [2026-08-16-gameplay-ir-1.0-roadmap-design.md](./2026-08-16-gameplay-ir-1.0-roadmap-design.md) **Wave D2** (`irVersion` **0.8.0 → 0.8.1**)  
 **Branch:** `wave-d-replacements` (continues after D1; merge to `main` after D2)  
 **Approach:** Single IR bump with four parallel migrations: typed modal choose (H2), typed UseLine (C7), compositional delayed next-end-step (X3), `ResolutionKind` on play lines (X6 start). No English in the graph.
