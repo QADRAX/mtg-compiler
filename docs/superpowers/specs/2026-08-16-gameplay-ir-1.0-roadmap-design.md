@@ -1,12 +1,13 @@
 # Gameplay IR 1.0.0 — language-decoupled roadmap
 
 **Date:** 2026-08-16  
-**Status:** Decisions locked for planning (see **Locked decisions**); Wave A approved for plan/implement  
+**Status:** Decisions locked. **Wave A merged** (`irVersion` **0.5.0** + A cleanup). Next: design+plan **Wave B** (`0.5 → 0.6.0` Cost IR). Do not start B until this doc’s Wave A exit notes are current (they are, below).  
 **Goal:** Reach `irVersion` **1.0.0** where GameLine is **100% gameplay**: validable as Magic rules structure and sufficient to author new cards without any English/oracle wording in the graph. Decompile alone owns style and surface English (oracle is the emit validator via closedOk).
 
 **Related:**
 - [gameplay-objectref-design](./2026-08-16-gameplay-objectref-design.md) (Source / SameAs — shipped through 0.4.0)
-- [source-this-retirement-design](./2026-08-16-source-this-retirement-design.md) (**Wave A** detail)
+- [source-this-retirement-design](./2026-08-16-source-this-retirement-design.md) (**Wave A** — merged, 0.5.0)
+- [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (**Wave B** detail — next)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
@@ -144,7 +145,7 @@ These are **defaults for implementation and for agents**. Do not re-ask unless c
 | CR authority | Single-card IR maps to CR concepts. Match simulation (stack resolution engine, SBAs across objects, multiplayer) stays **out**. |
 | Migration style | **Big-bang per wave** at IR bump (no long dual-read of deleted arms). |
 | Wave order | Strict **A → B → C → D → E → F → G**. No B+ until A merged (unless explicit spike). |
-| IR bumps | A 0.5 · B 0.6 · C 0.7 · D 0.8 · E 0.9 · F 0.9.x · G **1.0.0** |
+| IR bumps | **A 0.5.0 (done)** · **B 0.6.0** · **C 0.7.0** · D 0.8 · E 0.9 · F 0.9.x · G **1.0.0** |
 | `Unknown` | Gap marker only — **no oracle text payload** by G. |
 | Face identity | `name` / `typeLine` / characteristics OK on face; not ability wording. |
 | Gender | Stays on `ObjectState` as **wording hint** only (not a CR 109.3 characteristic). |
@@ -160,8 +161,10 @@ These are **defaults for implementation and for agents**. Do not re-ask unless c
 | Deixis | `SameAs { DiscourseRole, ObjectMatch }` (shipped). Expand roles from corpus (`CreatedByEffect` already). |
 | Targets | `ObjectRef::Target { filter }` (CR 115). |
 | Non-source filters | `ObjectRef::Filter` — never as substitute for `Source`. |
-| Emit `Source` cascade | (1) gender Some → her/him/it · (2) legendary → short name · (3) else `this {source_noun}` from types/subtypes · (4) else `it`. Zone specials (e.g. “this card” from GY) in emit only. |
+| Emit `Source` cascade | **Effect / operand / dealer paths only:** (1) gender Some → her/him/it · (2) legendary → short name · (3) else `this {source_noun}` from types/subtypes · (4) else `it`. Zone specials (e.g. “this card” from GY) in emit only. |
+| Trigger-subject emit | **Does not** use the effect-operand gender cascade. Oracle prints `Whenever NAME…` / `Whenever this creature…`, not `Whenever her…`. Trigger subject wording stays name / typed this-N style (`emit_source_trigger_np`). |
 | Temporal “this” | `TurnWhich::This` / “this turn” **unchanged** — not ObjectRef. |
+| Helpers | Prefer `ObjectRef::source()` / `EventSubject::source()` only — no `this()` / `source_name()` aliases (A cleanup). |
 
 ### Costs, actions, May / You do (Waves B–C)
 
@@ -223,7 +226,7 @@ These are **defaults for implementation and for agents**. Do not re-ask unless c
 | Decision | Locked choice |
 |----------|----------------|
 | Per-wave exit | Lib green + `promote-set msh` + `check-baseline`; closedOk ≥ prior unless emit fix documented. |
-| 1.0 hard gate | CI audit: no prose-shaped strings under abilities/effects/costs/triggers; C/H/X closed or Explicit Unknown gap. |
+| 1.0 hard gate | CI audit: no prose-shaped strings under abilities/effects/costs/triggers; C/H/X closed or Explicit Unknown gap; ObjectRef (and peers) schema-enforced beyond Rust serde. |
 | Spec depth | Waves B+ get a detailed design **at wave start**; this table is not reopened without changelog. |
 
 ## CR alignment (2026-08-16 review)
@@ -306,7 +309,7 @@ Derive/validate from CR criteria where possible (605 tests for mana abilities); 
 | H2 | `Modal.choose: String` (`one`, `up_to_that_many`, `one_or_both_if_teamwork`, …) | Typed choose quantifier / modal frame (700.2) |
 | H3 | `CopySpec.abilities: Vec<String>` | Nested `Ability` / keyword refs, not prose |
 | H4 | `KeywordAction` as opaque bridge | Prefer real `Effect` / cost / keyword grant atoms (701) |
-| H5 | Empty `Filter {}` dealers / hosts | `Source` (or explicit filter) |
+| H5 | Empty `Filter {}` dealers / hosts (e.g. Bullseye **activated** `dealer`) | `Source` (or explicit filter). ETB dealers already Source after A. |
 | H6 | Underspecified `Continuous` / static remnants | Layered continuous effects with typed operands (611/613) |
 
 ### CR structure gaps (X)
@@ -346,7 +349,7 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 
 | Wave | IR | Scope | Closes |
 |------|-----|--------|--------|
-| **A** | 0.4 → **0.5.0** | Source-only ability source; delete `This` / `SourceName`; emit style cascade | C1, H5 (as touched) |
+| **A** | 0.4 → **0.5.0** ✅ | Source-only ability source; delete `This` / `SourceName`; emit style cascade; A cleanup (helpers + unified emit + `$defs.ObjectRef`) | **C1** closed; **H5** only where touched (ETB who/dealer → Source); residual empty `Filter {}` → **E** |
 | **B** | 0.5 → **0.6.0** | Cost IR: atoms + `All` / `Or`; kill `extra`; keep 118.8 / 118.9 / payment-methods distinct; Cost vs Action shared atoms | C2, parts of C4/C7/M5/M6 |
 | **C** | 0.6 → **0.7.0** | `May` + reflexive **When you do** / conditional **If you do**; delete `MaySacrificeOrDiscard`, string `MayPay` | C3, C4, H1 |
 | **D** | 0.7 → **0.8.0** | Typed replacements (incl. 614.12); delayed triggers (603.7); typed `UseLine`; typed modal choose; migrate legacy `"when":"enters"`; `functionsIn` if not deferred to E; start `ResolutionKind` on play lines (land = SpecialAction) | C6, C7, C8, H2, X3, X5, (X1), (X6) |
@@ -354,13 +357,37 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 | **F** | 0.9 → **0.9.x / 1.0.0-rc** | Domain taxonomy: mana AST, counter/keyword/type enums or registry IDs; payment/additional/reduction fully typed; ability-word policy | M1–M7 |
 | **G** | **1.0.0** | Hard gate: no English-bearing fields; `Unknown` has no text; schema + corpus audit; CR checklist (C/H/X/M/L = closed or Explicit Unknown gap) | L1–L3 + residual |
 
-### Wave A (detail)
+### Wave A (detail) — merged
 
-See [source-this-retirement-design](./2026-08-16-source-this-retirement-design.md) + **Locked decisions → Object identity**. Implement first.
+See [source-this-retirement-design](./2026-08-16-source-this-retirement-design.md) + **Locked decisions → Object identity**.
 
-### Wave B (sketch) — Cost IR (CR 118)
+**Shipped:** delete `ObjectRef::This` / `EventSubject::SourceName`; compile remaps this/SourceName → `Source`; effect-operand emit cascade; IR **0.5.0**; MSH goldens + baseline pin; A cleanup commit (`source()` helpers, delete `emit_object_ref_np`, schema `$defs.ObjectRef` oneOf).
 
-Defaults locked above (Cost atoms, All/Or, 118.8≠118.9≠payment methods, Cost vs Action).
+#### Wave A exit notes (minors → roadmap ownership)
+
+These were the post-A review minors. Status after A cleanup; open items stay owned by later waves — **do not reopen as Wave B work**.
+
+| Minor (review wording) | Meaning | Roadmap home | Status after A |
+|------------------------|---------|--------------|----------------|
+| `this()` / `source_name()` aliases still compile to Source | Rust helpers kept old names while IR kinds were already `Source` | Hygiene under **A** (Object identity) | **Done (A cleanup)** — only `source()` remains |
+| Schema ObjectRef kinds description-only; rejection serde-only | JSON Schema did not structurally reject `this` / `source_name` / old deixis kinds | **A** added `$defs.ObjectRef` oneOf; full corpus schema wiring + CI prose audit remains **G** | **Partial** — kinds locked in `$defs`; Effect fields still loosely typed until G |
+| `emit_object_ref_np(Source) → None` | NP emit path lacked `EmitCtx`, so Source could not emit | Emit under **A** (cascade applies everywhere Source is an effect operand) | **Done (A cleanup)** — all paths use `emit_object_ref(..., ctx)` |
+| Trigger subjects skip gender | Trigger `who: Source` emits name / this-N, not her/him | **Locked** (Object identity → Trigger-subject emit). Not a smell; oracle-backed | **By design** — do not “fix” with effect cascade |
+| Bullseye activated `dealer: Filter {}` | Activated damage still uses empty filter; ETB `who` / ETB dealer already `Source` | Smell **H5** → Wave **E**; Bullseye cost/May frames → **B/C** | **Open for E** (identity). Cost `extra` / `may_sacrifice_or_discard` → **B/C** |
+
+**Bullseye split (do not conflate):**
+
+| Layer | Current | Closes in |
+|-------|---------|-----------|
+| ETB `who` / ETB damage `dealer` | `Source` | **A** ✅ |
+| Activated damage `dealer: Filter {}` | Empty filter standing in for source | **E** (H5) |
+| `may_sacrifice_or_discard` + `if_you_do` + activated `extra: ["Sacrifice…"]` | English/template cost-action | **B** (atoms/`extra`) + **C** (May / When you do) |
+
+### Wave B (sketch) — Cost IR (CR 118) — next
+
+**Detail SSOT:** [cost-ir-wave-b-design](./2026-08-16-cost-ir-wave-b-design.md) (approved for planning).
+
+Defaults locked above (Cost atoms, All/Or, 118.8≠118.9≠payment methods, Cost vs Action). May* unchanged until C.
 
 ```text
 Cost := Mana(ManaCost)
@@ -419,8 +446,9 @@ After A–C (minimum) and fully by 1.0:
 
 ## Implementation order
 
-1. Roadmap **Locked decisions** + Wave A detail are the SSOT for agents  
-2. writing-plans for **Wave A** only; execute  
-3. Design+plan Wave B → … → G (shapes only; decisions stay locked)  
+1. Roadmap **Locked decisions** are the SSOT for agents  
+2. **Wave A** — done (merged to `main`, IR 0.5.0 + cleanup)  
+3. Design+plan **Wave B** (IR **0.6.0** Cost IR) → C (**0.7.0**) → … → G (shapes only; decisions stay locked)  
+4. Do **not** fold H5 empty-filter dealers, trigger-gender “fixes”, or G-level schema audit into B  
 
-Do not start B+ until A merged unless an explicit spike is requested.
+Wave B starts only after Wave A exit notes above are accepted as current.
