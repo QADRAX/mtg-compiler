@@ -2,11 +2,11 @@
 
 use crate::compile::ability_word::split_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
+use crate::ir::Effect;
 use crate::ir::{
     Ability, AbilityOrSpellFilter, Event, EventExpr, EventSubject, Instant, ObjectFilter,
     ObjectKind, PlayerSubject, Restriction, TapReason, TriggerPred, TriggerTiming,
 };
-use crate::ir::Effect;
 
 /// Parses unmatched triggered abilities into a typed frame + best-effort effects.
 pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -43,9 +43,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     };
 
     // Keep existing special-case: combat on your turn before generic classify
-    let when = if timing == TriggerTiming::At
-        && after_lower.starts_with("combat on your turn")
-    {
+    let when = if timing == TriggerTiming::At && after_lower.starts_with("combat on your turn") {
         TriggerPred::begin_combat_you()
     } else {
         classify_trigger(after_lower, after_orig, &ctx.card.name).unwrap_or(TriggerPred {
@@ -99,6 +97,20 @@ fn classify_trigger(lower_after: &str, orig_after: &str, card_name: &str) -> Opt
 
 /// Type/subtype/controller-parametric board & spell triggers.
 fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerPred> {
+    // a player draws / you draw a second card each turn
+    if chunk == "a player draws their second card each turn" {
+        return Some(TriggerPred::whenever(Event::Draws {
+            who: PlayerSubject::AnyPlayer,
+            ordinal: Some(2),
+        }));
+    }
+    if chunk == "you draw your second card each turn" {
+        return Some(TriggerPred::whenever(Event::Draws {
+            who: PlayerSubject::You,
+            ordinal: Some(2),
+        }));
+    }
+
     // you put a +1/+1 counter on …
     if let Some(rest) = chunk.strip_prefix("you put a ") {
         if let Some((counter, on)) = rest.split_once(" counter on ") {
@@ -120,6 +132,14 @@ fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerPred> {
                 targets: None,
             }));
         }
+    }
+
+    // … is dealt damage
+    if let Some(subj) = chunk.strip_suffix(" is dealt damage") {
+        let filter = parse_trigger_np(subj, orig_subject(orig_chunk, " is dealt damage"))?;
+        return Some(TriggerPred::whenever(Event::IsDealtDamage {
+            who: EventSubject::filter(filter),
+        }));
     }
 
     // … deal damage to a player
@@ -148,8 +168,7 @@ fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerPred> {
 
     // … attacks (board subject; not “attacks alone”)
     if let Some(subj) = chunk.strip_suffix(" attacks") {
-        if !subj.ends_with(" alone") && !subj.starts_with("this ") && subj != "equipped creature"
-        {
+        if !subj.ends_with(" alone") && !subj.starts_with("this ") && subj != "equipped creature" {
             let filter = parse_trigger_np(subj, orig_subject(orig_chunk, " attacks"))?;
             return Some(TriggerPred::filtered_attacks(filter, false));
         }
@@ -174,7 +193,8 @@ fn parametric_trigger(chunk: &str, orig_chunk: &str) -> Option<TriggerPred> {
     if let Some(rest) = chunk.strip_prefix("you cast ") {
         if let Some((spell_l, target_l)) = rest.split_once(" that targets ") {
             let spell = parse_cast_spell_filter(spell_l, orig_chunk)?;
-            let target = parse_trigger_np(target_l, orig_after_suffix(orig_chunk, " that targets "))?;
+            let target =
+                parse_trigger_np(target_l, orig_after_suffix(orig_chunk, " that targets "))?;
             return Some(TriggerPred::cast_spell_targeting(
                 spell.unwrap_or_default(),
                 target,
@@ -327,7 +347,11 @@ pub(crate) fn parse_trigger_np(lower: &str, orig: &str) -> Option<ObjectFilter> 
     if let Some(r) = s.strip_prefix("another ") {
         f.context.another = true;
         s = r;
-        o = o.strip_prefix("another ").or_else(|| o.strip_prefix("Another ")).unwrap_or(o).trim();
+        o = o
+            .strip_prefix("another ")
+            .or_else(|| o.strip_prefix("Another "))
+            .unwrap_or(o)
+            .trim();
     }
     if let Some(r) = s.strip_prefix("nontoken ") {
         f.context.nontoken = true;
@@ -348,10 +372,18 @@ pub(crate) fn parse_trigger_np(lower: &str, orig: &str) -> Option<ObjectFilter> 
             .trim();
     } else if let Some(r) = s.strip_prefix("an ") {
         s = r;
-        o = o.strip_prefix("an ").or_else(|| o.strip_prefix("An ")).unwrap_or(o).trim();
+        o = o
+            .strip_prefix("an ")
+            .or_else(|| o.strip_prefix("An "))
+            .unwrap_or(o)
+            .trim();
     } else if let Some(r) = s.strip_prefix("a ") {
         s = r;
-        o = o.strip_prefix("a ").or_else(|| o.strip_prefix("A ")).unwrap_or(o).trim();
+        o = o
+            .strip_prefix("a ")
+            .or_else(|| o.strip_prefix("A "))
+            .unwrap_or(o)
+            .trim();
     }
 
     for st in ["attacking", "equipped"] {
@@ -543,10 +575,16 @@ fn named_trigger(chunk: &str) -> Option<TriggerPred> {
 
     // P1 — attached / cast targeting
     if chunk == "equipped creature attacks" {
-        return Some(TriggerPred::filtered_attacks(equipped_creature_filter(), false));
+        return Some(TriggerPred::filtered_attacks(
+            equipped_creature_filter(),
+            false,
+        ));
     }
     if chunk == "equipped creature attacks alone" {
-        return Some(TriggerPred::filtered_attacks(equipped_creature_filter(), true));
+        return Some(TriggerPred::filtered_attacks(
+            equipped_creature_filter(),
+            true,
+        ));
     }
     if chunk == "equipped creature becomes tapped" {
         return Some(TriggerPred::whenever(Event::BecomesTapped {
@@ -624,11 +662,7 @@ fn named_trigger(chunk: &str) -> Option<TriggerPred> {
 }
 
 /// `{CardName} enters/attacks/dies…` → SourceName event subject.
-fn self_named_trigger(
-    chunk_lower: &str,
-    chunk_orig: &str,
-    card_name: &str,
-) -> Option<TriggerPred> {
+fn self_named_trigger(chunk_lower: &str, chunk_orig: &str, card_name: &str) -> Option<TriggerPred> {
     let prefix = "a player casts a spell that targets ";
     if let Some(subj_l) = chunk_lower.strip_prefix(prefix) {
         let subj_l = subj_l.trim();
@@ -645,10 +679,16 @@ fn self_named_trigger(
         }
     }
     let suffixes: &[(&str, &str)] = &[
-        (" becomes tapped to pay a teamwork cost", "tapped_teamwork_named"),
+        (
+            " becomes tapped to pay a teamwork cost",
+            "tapped_teamwork_named",
+        ),
         (" enters or attacks", "etb_or_attacks_named"),
         (" attacks alone", "attacks_alone_named"),
-        (" deals combat damage to a player", "combat_damage_to_player_named"),
+        (
+            " deals combat damage to a player",
+            "combat_damage_to_player_named",
+        ),
         (" is dealt damage", "dealt_damage_named"),
         (" enters", "etb_named"),
         (" enter", "etb_named"),

@@ -1,7 +1,7 @@
-﻿//! Trigger when-clause emit from [`TriggerPred`] / [`Event`].
+//! Trigger when-clause emit from [`TriggerPred`] / [`Event`].
 
 use crate::ir::{
-    AbilityOrSpellFilter, Effect, Event, EventExpr, EventSubject, Instant, Mode, Modal,
+    AbilityOrSpellFilter, Effect, Event, EventExpr, EventSubject, Instant, Modal, Mode,
     ObjectFilter, ObjectKind, PlayerSubject, QuantitySpec, StepOrPhase, TapReason, TriggerPred,
     TriggerTiming, TurnWhich, TurnWhose,
 };
@@ -12,13 +12,21 @@ use super::joins::join_triggered_effects;
 use super::util::{indefinite_article, lowercase_first, source_noun};
 use super::EmitCtx;
 
-pub(crate) fn emit_triggered(when: &TriggerPred, effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
+pub(crate) fn emit_triggered(
+    when: &TriggerPred,
+    effects: &[Effect],
+    ctx: &EmitCtx<'_>,
+) -> Option<String> {
     let prefix = emit_trigger_event(when, ctx)?;
     let body = join_triggered_effects(effects, ctx)?;
     Some(format!("{prefix}{body}"))
 }
 
-pub(crate) fn emit_triggered_modal(when: &TriggerPred, modal: &Modal, ctx: &EmitCtx<'_>) -> Option<String> {
+pub(crate) fn emit_triggered_modal(
+    when: &TriggerPred,
+    modal: &Modal,
+    ctx: &EmitCtx<'_>,
+) -> Option<String> {
     let prefix = emit_trigger_event(when, ctx)?;
     let choose = emit_choose(&modal.choose)?;
     let bullets = emit_modes(&modal.modes, ctx)?;
@@ -36,9 +44,9 @@ pub(crate) fn emit_choose(choose: &str) -> Option<String> {
     match choose {
         "one" => Some("Choose one \u{2014}".into()),
         "one_or_both" => Some("Choose one or both \u{2014}".into()),
-        "one_or_both_if_teamwork" => Some(
-            "Choose one. If this spell was cast using teamwork, choose both instead.".into(),
-        ),
+        "one_or_both_if_teamwork" => {
+            Some("Choose one. If this spell was cast using teamwork, choose both instead.".into())
+        }
         "one_not_chosen_this_turn" => {
             Some("Choose one that hasn't been chosen this turn \u{2014}".into())
         }
@@ -110,9 +118,10 @@ fn emit_or_trigger(
                     },
             },
             EventExpr::Atom {
-                event: Event::Blocks {
-                    who: EventSubject::Filter { filter: f2 },
-                },
+                event:
+                    Event::Blocks {
+                        who: EventSubject::Filter { filter: f2 },
+                    },
             },
         ) = (&events[0], &events[1])
         {
@@ -125,11 +134,7 @@ fn emit_or_trigger(
     None
 }
 
-fn emit_atom_trigger(
-    timing: TriggerTiming,
-    event: &Event,
-    ctx: &EmitCtx<'_>,
-) -> Option<String> {
+fn emit_atom_trigger(timing: TriggerTiming, event: &Event, ctx: &EmitCtx<'_>) -> Option<String> {
     match event {
         Event::BeginningOf { at } | Event::EndOf { at } => emit_instant_trigger(at),
         Event::Enters { who } => emit_enters(timing, who, ctx),
@@ -164,10 +169,7 @@ fn emit_atom_trigger(
             }
         }
         Event::DealsDamage { who, combat, to } => emit_deals_damage(who, *combat, to.as_ref(), ctx),
-        Event::IsDealtDamage { who } => {
-            let n = emit_subject_name(who, ctx)?;
-            Some(format!("Whenever {n} is dealt damage, "))
-        }
+        Event::IsDealtDamage { who } => emit_is_dealt_damage(who, ctx),
         Event::BecomesTapped { who, reason } => emit_becomes_tapped(who, reason.as_ref(), ctx),
         Event::BecomesTarget { who, of } => emit_becomes_target(who, of.as_ref(), ctx),
         Event::PutCounter {
@@ -317,7 +319,9 @@ fn emit_casts(
         if let Some(t) = targets {
             if t.kind == ObjectKind::Source {
                 let n = short_source_name(ctx)?;
-                return Some(format!("Whenever a player casts a spell that targets {n}, "));
+                return Some(format!(
+                    "Whenever a player casts a spell that targets {n}, "
+                ));
             }
         }
     }
@@ -345,13 +349,28 @@ fn emit_casts(
 }
 
 fn emit_draws(who: PlayerSubject, ordinal: Option<u32>) -> Option<String> {
-    if who != PlayerSubject::You {
-        return None;
-    }
-    match ordinal {
-        Some(2) => Some("Whenever you draw your second card each turn, ".into()),
-        None => Some("Whenever you draw a card, ".into()),
+    match (who, ordinal) {
+        (PlayerSubject::You, Some(2)) => {
+            Some("Whenever you draw your second card each turn, ".into())
+        }
+        (PlayerSubject::AnyPlayer, Some(2)) => {
+            Some("Whenever a player draws their second card each turn, ".into())
+        }
+        (PlayerSubject::You, None) => Some("Whenever you draw a card, ".into()),
         _ => None,
+    }
+}
+
+fn emit_is_dealt_damage(who: &EventSubject, ctx: &EmitCtx<'_>) -> Option<String> {
+    match who {
+        EventSubject::Filter { filter } => {
+            let phrase = np::emit(filter, VerbNumber::Singular)?;
+            Some(format!("Whenever {phrase} is dealt damage, "))
+        }
+        _ => {
+            let phrase = emit_subject_name(who, ctx)?;
+            Some(format!("Whenever {phrase} is dealt damage, "))
+        }
     }
 }
 
@@ -433,10 +452,9 @@ fn emit_becomes_target(
     ctx: &EmitCtx<'_>,
 ) -> Option<String> {
     match (who, of) {
-        (
-            EventSubject::Filter { filter },
-            Some(AbilityOrSpellFilter::AbilityYouControl),
-        ) if filter.kind == ObjectKind::AnyTarget => {
+        (EventSubject::Filter { filter }, Some(AbilityOrSpellFilter::AbilityYouControl))
+            if filter.kind == ObjectKind::AnyTarget =>
+        {
             Some(
                 "Whenever a player or permanent becomes the target of an ability you control, "
                     .into(),
@@ -444,7 +462,9 @@ fn emit_becomes_target(
         }
         (EventSubject::SourceName, Some(AbilityOrSpellFilter::Spell)) => {
             let n = short_source_name(ctx)?;
-            Some(format!("Whenever a player casts a spell that targets {n}, "))
+            Some(format!(
+                "Whenever a player casts a spell that targets {n}, "
+            ))
         }
         _ => None,
     }
@@ -515,11 +535,7 @@ fn emit_subject_name(who: &EventSubject, ctx: &EmitCtx<'_>) -> Option<String> {
     }
 }
 
-fn emit_subject_np(
-    who: &EventSubject,
-    ctx: &EmitCtx<'_>,
-    number: VerbNumber,
-) -> Option<String> {
+fn emit_subject_np(who: &EventSubject, ctx: &EmitCtx<'_>, number: VerbNumber) -> Option<String> {
     match who {
         EventSubject::Filter { filter } => np::emit(filter, number),
         EventSubject::SourceName => short_source_name(ctx).map(|s| s.to_string()),

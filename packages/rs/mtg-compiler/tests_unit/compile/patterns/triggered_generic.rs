@@ -1,8 +1,6 @@
 use super::*;
+use crate::ir::{Event, EventExpr, EventSubject, PlayerSubject, QuantitySpec, TriggerPred};
 use crate::oracle::CardOracle;
-use crate::ir::{
-    Event, EventExpr, EventSubject, PlayerSubject, QuantitySpec, TriggerPred,
-};
 
 fn ctx() -> CardOracle {
     CardOracle {
@@ -51,8 +49,7 @@ fn parses_enrage() {
         faces: None,
     };
     let pctx = PatternCtx { card: &card };
-    let text =
-        "Enrage — Whenever Red Hulk is dealt damage, put two +1/+1 counters on him.";
+    let text = "Enrage — Whenever Red Hulk is dealt damage, put two +1/+1 counters on him.";
     let m = try_parse(text, text, &pctx).unwrap();
     match &m.abilities[0] {
         Ability::TriggeredAbility {
@@ -136,23 +133,19 @@ fn parametric_other_villain_etb() {
     )
     .unwrap();
     match &m.abilities[0] {
-        Ability::TriggeredAbility {
-            when: Some(w), ..
-        } => {
-            match atom_event(w) {
-                Event::Enters {
-                    who: EventSubject::Filter { filter },
-                } => {
-                    assert!(filter.context.another);
-                    assert_eq!(filter.characteristics.subtypes, ["Villain"]);
-                    assert_eq!(
-                        filter.context.controller,
-                        Some(crate::ir::ControllerRef::You)
-                    );
-                }
-                other => panic!("{other:?}"),
+        Ability::TriggeredAbility { when: Some(w), .. } => match atom_event(w) {
+            Event::Enters {
+                who: EventSubject::Filter { filter },
+            } => {
+                assert!(filter.context.another);
+                assert_eq!(filter.characteristics.subtypes, ["Villain"]);
+                assert_eq!(
+                    filter.context.controller,
+                    Some(crate::ir::ControllerRef::You)
+                );
             }
-        }
+            other => panic!("{other:?}"),
+        },
         other => panic!("{other:?}"),
     }
 }
@@ -168,27 +161,20 @@ fn parametric_merfolk_attack_player() {
     )
     .unwrap();
     match &m.abilities[0] {
-        Ability::TriggeredAbility {
-            when: Some(w), ..
-        } => {
-            match atom_event(w) {
-                Event::Attacks {
-                    who: EventSubject::Filter { filter },
-                    alone: false,
-                    defending:
-                        Some(EventSubject::Player {
-                            player: PlayerSubject::AnyPlayer,
-                        }),
-                } => {
-                    assert_eq!(
-                        filter.selection.quantity,
-                        Some(QuantitySpec::OneOrMore)
-                    );
-                    assert_eq!(filter.characteristics.subtypes, ["Merfolk"]);
-                }
-                other => panic!("{other:?}"),
+        Ability::TriggeredAbility { when: Some(w), .. } => match atom_event(w) {
+            Event::Attacks {
+                who: EventSubject::Filter { filter },
+                alone: false,
+                defending:
+                    Some(EventSubject::Player {
+                        player: PlayerSubject::AnyPlayer,
+                    }),
+            } => {
+                assert_eq!(filter.selection.quantity, Some(QuantitySpec::OneOrMore));
+                assert_eq!(filter.characteristics.subtypes, ["Merfolk"]);
             }
-        }
+            other => panic!("{other:?}"),
+        },
         other => panic!("{other:?}"),
     }
 }
@@ -200,9 +186,7 @@ fn classifies_this_creature_enters_as_etb() {
     let text = "When this creature enters, draw a card.";
     let m = try_parse(text, text, &pctx).unwrap();
     match &m.abilities[0] {
-        Ability::TriggeredAbility {
-            when: Some(w), ..
-        } => {
+        Ability::TriggeredAbility { when: Some(w), .. } => {
             assert_eq!(w, &TriggerPred::etb_this());
         }
         other => panic!("{other:?}"),
@@ -220,9 +204,7 @@ fn classifies_dies_and_attacks_alone() {
     )
     .unwrap();
     match &dies.abilities[0] {
-        Ability::TriggeredAbility {
-            when: Some(w), ..
-        } => assert!(matches!(
+        Ability::TriggeredAbility { when: Some(w), .. } => assert!(matches!(
             atom_event(w),
             Event::Dies {
                 who: EventSubject::Ref {
@@ -239,9 +221,7 @@ fn classifies_dies_and_attacks_alone() {
     )
     .unwrap();
     match &alone.abilities[0] {
-        Ability::TriggeredAbility {
-            when: Some(w), ..
-        } => match atom_event(w) {
+        Ability::TriggeredAbility { when: Some(w), .. } => match atom_event(w) {
             Event::Attacks {
                 who: EventSubject::Filter { filter },
                 alone: true,
@@ -286,15 +266,60 @@ fn classifies_short_name_etb() {
     )
     .unwrap();
     match &m.abilities[0] {
-        Ability::TriggeredAbility {
-            when: Some(w), ..
-        } => {
+        Ability::TriggeredAbility { when: Some(w), .. } => {
             assert!(matches!(
                 atom_event(w),
                 Event::Enters {
                     who: EventSubject::SourceName
                 }
             ));
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn classifies_player_draws_their_second_card() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let text = "Whenever a player draws their second card each turn, you draw a card.";
+    let m = try_parse(text, text, &pctx).unwrap();
+    match &m.abilities[0] {
+        Ability::TriggeredAbility { when: Some(w), .. } => {
+            assert!(!w.event.has_unknown(), "{w:?}");
+            assert!(matches!(
+                atom_event(w),
+                Event::Draws {
+                    who: PlayerSubject::AnyPlayer,
+                    ordinal: Some(2)
+                }
+            ));
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn classifies_creature_you_control_is_dealt_damage() {
+    let card = ctx();
+    let pctx = PatternCtx { card: &card };
+    let text = "Whenever a creature you control is dealt damage, you may have The Sensational She-Hulk deal that much damage to any target. Do this only once each turn.";
+    let m = try_parse(text, text, &pctx).unwrap();
+    match &m.abilities[0] {
+        Ability::TriggeredAbility { when: Some(w), .. } => {
+            assert!(!w.event.has_unknown(), "{w:?}");
+            match atom_event(w) {
+                Event::IsDealtDamage {
+                    who: EventSubject::Filter { filter },
+                } => {
+                    assert_eq!(filter.characteristics.types, ["creature"]);
+                    assert_eq!(
+                        filter.context.controller,
+                        Some(crate::ir::ControllerRef::You)
+                    );
+                }
+                other => panic!("{other:?}"),
+            }
         }
         other => panic!("{other:?}"),
     }
@@ -327,9 +352,7 @@ fn always_frames_unrecognized_when() {
     let text = "When the galactic council convenes, exile it.";
     let m = try_parse(text, text, &pctx).expect("should frame");
     match &m.abilities[0] {
-        Ability::TriggeredAbility {
-            when: Some(w), ..
-        } => {
+        Ability::TriggeredAbility { when: Some(w), .. } => {
             assert_eq!(w.timing, crate::ir::TriggerTiming::When);
             assert!(matches!(w.event, EventExpr::Unknown));
         }
@@ -344,9 +367,7 @@ fn always_frames_unrecognized_at_beginning() {
     let text = "At the beginning of the galactic phase, draw a card.";
     let m = try_parse(text, text, &pctx).expect("should frame");
     match &m.abilities[0] {
-        Ability::TriggeredAbility {
-            when: Some(w), ..
-        } => {
+        Ability::TriggeredAbility { when: Some(w), .. } => {
             assert_eq!(w.timing, crate::ir::TriggerTiming::At);
             assert!(matches!(w.event, EventExpr::Unknown));
         }
