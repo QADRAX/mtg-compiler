@@ -1,7 +1,7 @@
 # Wave D1 — Typed replacements (C6 / X5 / C8-replacement)
 
 **Date:** 2026-08-16  
-**Status:** Approved for planning  
+**Status:** Shipped
 **Roadmap:** [2026-08-16-gameplay-ir-1.0-roadmap-design.md](./2026-08-16-gameplay-ir-1.0-roadmap-design.md) **Wave D** split — this slice is **D1** (`irVersion` **0.7.0 → 0.8.0**)  
 **Branch:** `wave-d-replacements`  
 **Approach:** Migrate-in-place. Replace `ReplacementEffect.when: String` with typed `ReplacementEvent`; add optional typed `choices` for 614.12; keep existing effect payloads (`EntersTapped`, `PutCounters`). No English in the graph.

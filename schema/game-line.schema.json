@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/QADRAX/mtg-compiler/schema/game-line.schema.json",
   "title": "CardGameLine",
-  "description": "Canonical gameplay tree for a single card (play-line-centric). irVersion 0.7.0. ObjectRef kinds: source, you, target, filter, same_as — not this / source_name. Costs: CostCombo + typed Payment.",
+  "description": "Canonical gameplay tree for a single card (play-line-centric). irVersion 0.8.0. ObjectRef kinds: source, you, target, filter, same_as — not this / source_name. Costs: CostCombo + typed Payment.",
   "type": "object",
   "additionalProperties": false,
   "required": ["irVersion", "oracleKey", "layout", "playLines"],
   "properties": {
-    "irVersion": { "type": "string", "const": "0.7.0" },
+    "irVersion": { "type": "string", "const": "0.8.0" },
     "oracleKey": { "type": "string", "minLength": 1 },
     "layout": { "type": "string" },
     "colorIdentity": {
