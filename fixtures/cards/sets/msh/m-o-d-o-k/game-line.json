@@ -60,7 +60,31 @@
             ]
           },
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "name": "Mental Organism",
+            "costs": {
+              "kind": "atom",
+              "atom": {
+                "kind": "pay_life",
+                "amount": 3
+              }
+            },
+            "effects": [
+              {
+                "kind": "keyword_action",
+                "id": "connive",
+                "subject": {
+                  "kind": "source"
+                }
+              }
+            ],
+            "activation": {
+              "timing": {
+                "kind": "during",
+                "step": "turn",
+                "whose": "you"
+              }
+            }
           },
           {
             "kind": "unknown"
@@ -75,21 +99,13 @@
       "severity": "warning",
       "oracleKey": "M.O.D.O.K.",
       "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "Mental Organism — Pay 3 life: M.O.D.O.K. connives. Activate only during your tur"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "M.O.D.O.K.",
-      "message": "Ability stored as unknown",
       "path": "playLines[0].asPermanent.abilities[2]",
       "snippet": "Designed Only for Killing — Creatures your opponents control get -1/-1."
     }
   ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 16,
-    "typedRatio": 0.3333333333333333
+    "typedChars": 16,
+    "rawChars": 8,
+    "typedRatio": 0.6666666666666666
   }
 }

@@ -548,14 +548,33 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             amount,
             subject,
             optional,
-        } => crate::lexicon::keyword_actions::emit(
-            id,
-            &crate::lexicon::keyword_actions::KeywordActionArgs {
-                amount: *amount,
-                subject: subject.as_ref(),
-                optional: *optional,
-            },
-        ),
+        } => {
+            if id == "connive" {
+                let subj = match subject.as_ref() {
+                    None => "you".to_string(),
+                    Some(r) => emit_object_ref(r, ctx)?,
+                };
+                return Some(if *optional {
+                    if subject.is_none() {
+                        "you may connive".into()
+                    } else {
+                        format!("you may have {subj} connive")
+                    }
+                } else if subject.is_none() {
+                    "connive".into()
+                } else {
+                    format!("{subj} connives")
+                });
+            }
+            crate::lexicon::keyword_actions::emit(
+                id,
+                &crate::lexicon::keyword_actions::KeywordActionArgs {
+                    amount: *amount,
+                    subject: subject.as_ref(),
+                    optional: *optional,
+                },
+            )
+        }
         Effect::PutRestOnBottom { random: false } => {
             Some("put the rest on the bottom of your library in any order".into())
         }

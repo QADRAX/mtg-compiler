@@ -813,7 +813,7 @@ fn payoff_effects(body: &str, card_name: &str) -> Vec<Effect> {
     effects
 }
 
-pub(super) fn fix_source_name_payoff_refs(
+pub(crate) fn fix_source_name_payoff_refs(
     effects: &mut [Effect],
     payoff: &str,
     card_name: &str,
@@ -836,12 +836,31 @@ pub(super) fn fix_source_name_payoff_refs(
             return;
         }
     }
+    if fix_connive_source_name_refs(effects, payoff, card_name) {
+        return;
+    }
     let Some(subject) = pump_or_grant_subject(payoff) else {
         return;
     };
     if name_matches_subject(&subject.to_ascii_lowercase(), card_name) {
         apply_source_refs(effects);
     }
+}
+
+/// Remap `CardName connives` → [`ObjectRef::Source`] (periods in names like M.O.D.O.K. OK).
+pub(crate) fn fix_connive_source_name_refs(
+    effects: &mut [Effect],
+    payoff: &str,
+    card_name: &str,
+) -> bool {
+    let Some(subject) = connive_subject(payoff) else {
+        return false;
+    };
+    if !name_matches_subject(&subject.to_ascii_lowercase(), card_name) {
+        return false;
+    }
+    apply_source_refs(effects);
+    true
 }
 
 fn apply_source_x_refs(effects: &mut [Effect]) {
@@ -897,6 +916,12 @@ fn apply_source_refs(effects: &mut [Effect]) {
                     what: ObjectRef::Source,
                 };
             }
+            Effect::KeywordAction {
+                subject: Some(subj),
+                ..
+            } if is_source_remap_ref(subj) => {
+                *subj = ObjectRef::Source;
+            }
             Effect::IfYouDo {
                 effects: nested, ..
             }
@@ -906,6 +931,22 @@ fn apply_source_refs(effects: &mut [Effect]) {
             _ => {}
         }
     }
+}
+
+fn connive_subject(payoff: &str) -> Option<String> {
+    // Do not split on '.' — legendary names like `M.O.D.O.K.` contain periods.
+    let first = payoff.trim().trim_end_matches('.').trim();
+    let lower = first.to_ascii_lowercase();
+    let subj = lower.strip_suffix(" connives")?;
+    let subj = subj.trim();
+    if subj.is_empty() || subj == "it" {
+        return None;
+    }
+    let orig = first
+        .strip_suffix(" connives")
+        .or_else(|| first.strip_suffix(" Connives"))?
+        .trim();
+    Some(orig.to_string())
 }
 
 fn damage_dealer_subject(payoff: &str) -> Option<String> {

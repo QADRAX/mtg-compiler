@@ -6,9 +6,10 @@ use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, CostAtom, CostCombo, Effect, ObjectKind, ObjectMatch};
 
 /// Parses a generic activated ability with typed costs and best-effort effects.
-pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
+pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
     let (ability_name, body) = split_ability_word(stripped);
-    let ability = parse_activated_line(body, ability_name)?;
+    let ability =
+        parse_activated_line_with_name(body, ability_name, Some(ctx.card.name.as_str()))?;
     Some(PatternMatch::abilities("", vec![ability]))
 }
 
@@ -16,6 +17,14 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
 pub(crate) fn parse_activated_line(
     body: &str,
     ability_name: Option<String>,
+) -> Option<Ability> {
+    parse_activated_line_with_name(body, ability_name, None)
+}
+
+fn parse_activated_line_with_name(
+    body: &str,
+    ability_name: Option<String>,
+    card_name: Option<&str>,
 ) -> Option<Ability> {
     let colon = body.find(':')?;
     let before = body[..colon].trim();
@@ -25,7 +34,14 @@ pub(crate) fn parse_activated_line(
     }
     let costs = parse_costs(before)?;
     let (effect_text, timing) = split_timing(after);
-    let effects = parse_effects(&effect_text);
+    let mut effects = parse_effects(&effect_text);
+    if let Some(name) = card_name {
+        super::triggered_generic::fix_connive_source_name_refs(
+            &mut effects,
+            &effect_text,
+            name,
+        );
+    }
     let activation = match timing {
         Some(t) => match parse_activate_only(&t) {
             Some(act) => Some(act),

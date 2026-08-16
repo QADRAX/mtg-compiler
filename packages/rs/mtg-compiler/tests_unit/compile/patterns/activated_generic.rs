@@ -73,3 +73,63 @@ fn rejects_trigger() {
     )
     .is_none());
 }
+
+#[test]
+fn modok_mental_organism_activated() {
+    let card = CardOracle {
+        oracle_key: "M.O.D.O.K.".into(),
+        name: "M.O.D.O.K.".into(),
+        mana_cost: Some("{3}{B}{B}".into()),
+        cmc: Some(5.0),
+        type_line: Some("Legendary Artifact Creature".into()),
+        oracle_text: None,
+        colors: Some(vec!["B".into()]),
+        color_identity: vec!["B".into()],
+        keywords: vec![
+            "Mental Organism".into(),
+            "Flying".into(),
+            "Lifelink".into(),
+            "Connive".into(),
+        ],
+        power: Some("2".into()),
+        toughness: Some("2".into()),
+        loyalty: None,
+        defense: None,
+        layout: "normal".into(),
+        faces: None,
+    };
+    let pctx = PatternCtx { card: &card };
+    let text = format!(
+        "Mental Organism {} Pay 3 life: M.O.D.O.K. connives. Activate only during your turn.",
+        '\u{2014}'
+    );
+    let m = try_parse(&text, &text, &pctx);
+    assert!(m.is_some(), "try_parse returned None");
+    match &m.unwrap().abilities[0] {
+        Ability::ActivatedAbility {
+            costs: Some(c),
+            effects: Some(fx),
+            activation: Some(_),
+            name: Some(n),
+            ..
+        } => {
+            assert_eq!(n, "Mental Organism");
+            assert!(matches!(
+                c,
+                CostCombo::Atom {
+                    atom: CostAtom::PayLife { amount: 3 }
+                }
+            ));
+            assert!(matches!(
+                &fx[0],
+                Effect::KeywordAction {
+                    id,
+                    subject: Some(crate::ir::ObjectRef::Source),
+                    optional: false,
+                    ..
+                } if id == "connive"
+            ));
+        }
+        other => panic!("got {other:?}"),
+    }
+}
