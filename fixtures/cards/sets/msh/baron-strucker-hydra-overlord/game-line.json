@@ -91,7 +91,9 @@
                 "kind": "keyword_action",
                 "id": "connive",
                 "subject": {
-                  "kind": "it"
+                  "kind": "same_as",
+                  "role": "event_subject",
+                  "filter": {}
                 },
                 "optional": true
               }

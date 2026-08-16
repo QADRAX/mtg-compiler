@@ -277,9 +277,10 @@ impl ObjectRef {
         Self::filter_untyped()
     }
 
-    /// Anaphoric `that card`.
+    /// Discourse `that card` (typically the card exiled by this effect).
     pub fn that_card() -> Self {
-        Self::That {
+        Self::SameAs {
+            role: DiscourseRole::ExiledByEffect,
             filter: ObjectMatch {
                 kind: ObjectKind::Card,
                 ..ObjectMatch::default()
@@ -287,9 +288,10 @@ impl ObjectRef {
         }
     }
 
-    /// Anaphoric `that spell`.
+    /// Discourse `that spell`.
     pub fn that_spell() -> Self {
-        Self::That {
+        Self::SameAs {
+            role: DiscourseRole::EventSubject,
             filter: ObjectMatch {
                 kind: ObjectKind::Spell,
                 ..ObjectMatch::default()
@@ -297,9 +299,10 @@ impl ObjectRef {
         }
     }
 
-    /// Anaphoric `that creature`.
+    /// Discourse `that creature` (trigger event subject).
     pub fn that_creature() -> Self {
-        Self::That {
+        Self::SameAs {
+            role: DiscourseRole::EventSubject,
             filter: ObjectMatch {
                 characteristics: Characteristics {
                     types: vec!["creature".into()],
@@ -308,6 +311,28 @@ impl ObjectRef {
                 ..ObjectMatch::default()
             },
         }
+    }
+
+    /// Pronoun anaphor (`it`) with a typed discourse role.
+    pub fn same_as_pronoun(role: DiscourseRole) -> Self {
+        Self::SameAs {
+            role,
+            filter: ObjectMatch::default(),
+        }
+    }
+
+    /// True when this ref is a deixis / source / printed-form anaphor (not Target/Filter).
+    pub fn is_anaphor_ref(&self) -> bool {
+        matches!(
+            self,
+            Self::It
+                | Self::This
+                | Self::Source
+                | Self::That { .. }
+                | Self::Those { .. }
+                | Self::The { .. }
+                | Self::SameAs { .. }
+        )
     }
 }
 
@@ -370,10 +395,24 @@ impl Recipient {
 impl ObjectRef {
     /// Tip from printed subject/dealer English (`it` / `this` / `that …` / residual).
     pub fn from_printed(s: &str) -> Self {
+        Self::from_printed_deixis(s, None)
+    }
+
+    /// Like [`from_printed`], with an optional discourse role for `it` / `that creature`.
+    ///
+    /// `that card` stays [`DiscourseRole::ExiledByEffect`] unless the caller builds
+    /// a different [`ObjectRef::SameAs`] (e.g. dies → return to hand).
+    pub fn from_printed_deixis(s: &str, deixis: Option<DiscourseRole>) -> Self {
         let t = s.trim();
         let lower = t.to_ascii_lowercase();
         match lower.as_str() {
-            "it" => return Self::It,
+            "it" => {
+                return if let Some(role) = deixis {
+                    Self::same_as_pronoun(role)
+                } else {
+                    Self::It
+                };
+            }
             "this" | "this card" | "this creature" | "this permanent" | "this land" => {
                 return Self::This;
             }
@@ -382,21 +421,40 @@ impl ObjectRef {
         }
         if let Some(rest) = lower.strip_prefix("that ") {
             if let Some(filter) = Self::demonstrative_noun_tip(rest) {
-                return Self::That { filter };
+                let role = Self::role_for_that(rest, deixis);
+                return Self::SameAs { role, filter };
             }
         }
         if let Some(rest) = lower.strip_prefix("those ") {
-            if let Some(filter) = Self::demonstrative_noun_tip(rest) {
-                return Self::Those { filter };
+            if let Some(mut filter) = Self::demonstrative_noun_tip(rest) {
+                filter.context.bare_plural = true;
+                let role = if matches!(rest, "card" | "cards") {
+                    DiscourseRole::ExiledByEffect
+                } else {
+                    DiscourseRole::TargetedBySpell
+                };
+                return Self::SameAs { role, filter };
             }
         }
         if let Some(rest) = lower.strip_prefix("the ") {
             if let Some(filter) = Self::demonstrative_noun_tip(rest) {
-                return Self::The { filter };
+                let role = if rest == "exiled card" {
+                    DiscourseRole::ExiledByEffect
+                } else {
+                    deixis.unwrap_or(DiscourseRole::EventSubject)
+                };
+                return Self::SameAs { role, filter };
             }
         }
         let _ = t;
         Self::filter_untyped()
+    }
+
+    fn role_for_that(rest: &str, deixis: Option<DiscourseRole>) -> DiscourseRole {
+        match rest {
+            "card" | "cards" => DiscourseRole::ExiledByEffect,
+            _ => deixis.unwrap_or(DiscourseRole::EventSubject),
+        }
     }
 
     fn demonstrative_noun_tip(rest: &str) -> Option<ObjectMatch> {

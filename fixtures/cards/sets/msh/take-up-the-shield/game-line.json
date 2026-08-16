@@ -62,7 +62,9 @@
                 "to": {
                   "kind": "ref",
                   "what": {
-                    "kind": "it"
+                    "kind": "same_as",
+                    "role": "targeted_by_spell",
+                    "filter": {}
                   }
                 }
               },
@@ -72,7 +74,9 @@
                 "to": {
                   "kind": "ref",
                   "what": {
-                    "kind": "it"
+                    "kind": "same_as",
+                    "role": "targeted_by_spell",
+                    "filter": {}
                   }
                 }
               }

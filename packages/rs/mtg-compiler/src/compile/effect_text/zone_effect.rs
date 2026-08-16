@@ -231,7 +231,7 @@ pub(super) fn try_counter(lower: &str, text: &str) -> Option<Effect> {
             filter: np::parse(head_orig),
         }
     } else {
-        ObjectRef::from_printed(head_orig)
+        super::printed_ref(head_orig)
     };
     Some(Effect::CounterSpell {
         what,

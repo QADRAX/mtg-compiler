@@ -77,7 +77,8 @@
                 "to": {
                   "kind": "ref",
                   "what": {
-                    "kind": "that",
+                    "kind": "same_as",
+                    "role": "targeted_by_spell",
                     "filter": {
                       "characteristics": {
                         "types": [

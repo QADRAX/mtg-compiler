@@ -943,19 +943,25 @@ mod tests {
 
     #[test]
     fn from_printed_that_card() {
-        use crate::ir::ObjectRef;
+        use crate::ir::{DiscourseRole, ObjectRef};
         assert!(matches!(
             ObjectRef::from_printed("that card"),
-            ObjectRef::That { filter } if matches!(filter.kind, ObjectKind::Card) && true
+            ObjectRef::SameAs {
+                role: DiscourseRole::ExiledByEffect,
+                filter,
+            } if matches!(filter.kind, ObjectKind::Card)
         ));
     }
 
     #[test]
     fn from_printed_those_cards() {
-        use crate::ir::ObjectRef;
+        use crate::ir::{DiscourseRole, ObjectRef};
         assert!(matches!(
             ObjectRef::from_printed("those cards"),
-            ObjectRef::Those { .. }
+            ObjectRef::SameAs {
+                role: DiscourseRole::ExiledByEffect,
+                ..
+            }
         ));
     }
 }

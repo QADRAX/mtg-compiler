@@ -805,7 +805,10 @@ fn payoff_effects(body: &str, card_name: &str) -> Vec<Effect> {
     } else {
         body.trim().trim_end_matches('.')
     };
-    let mut effects = crate::compile::parse_effect_text(payoff);
+    let mut effects = crate::compile::parse_effect_text_with_deixis(
+        payoff,
+        crate::ir::DiscourseRole::EventSubject,
+    );
     fix_source_name_payoff_refs(&mut effects, payoff, card_name);
     effects
 }

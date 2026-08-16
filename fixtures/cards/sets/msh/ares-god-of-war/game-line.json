@@ -82,7 +82,8 @@
               {
                 "kind": "return_to_hand",
                 "what": {
-                  "kind": "that",
+                  "kind": "same_as",
+                  "role": "event_subject",
                   "filter": {
                     "kind": "card"
                   }

@@ -1,6 +1,5 @@
 //! Generic spell one-shots (instant/sorcery paragraphs).
 
-use crate::compile::parse_effect_text;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::compile::spine::{is_instant_or_sorcery, parse_type_line};
 use crate::ir::Ability;
@@ -25,7 +24,10 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
     Some(PatternMatch::abilities(
         "",
         vec![Ability::SpellAbility {
-            effects: Some(parse_effect_text(&text)),
+            effects: Some(crate::compile::parse_effect_text_with_deixis(
+                &text,
+                crate::ir::DiscourseRole::TargetedBySpell,
+            )),
             modal: None,
         }],
     ))

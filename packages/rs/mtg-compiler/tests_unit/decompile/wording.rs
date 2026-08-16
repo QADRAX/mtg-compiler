@@ -1,7 +1,8 @@
 use super::*;
 use crate::ir::{
-    AsPermanent, CharacteristicKey, Count, EffectTo, Event, EventSubject, GrammaticalGender,
-    ObjectFilter, ObjectRef, ObjectState, PumpAxis, Quantity, Span, TriggerPred, XDef,
+    AsPermanent, CharacteristicKey, Count, DiscourseRole, EffectTo, Event, EventSubject,
+    GrammaticalGender, ObjectFilter, ObjectKind, ObjectMatch, ObjectRef, ObjectState, PumpAxis,
+    Quantity, Span, TriggerPred, Zone, XDef,
 };
 use super::effects::{emit_effect, emit_object_ref};
 
@@ -717,6 +718,93 @@ fn emits_where_x_is_her_power() {
         emit_effect(&e, &ctx).as_deref(),
         Some("target creature gets +X/+0 until end of turn, where X is her power")
     );
+}
+
+fn emit_ctx() -> EmitCtx<'static> {
+    EmitCtx {
+        source_types: &[],
+        source_supertypes: &[],
+        source_subtypes: &[],
+        source_name: None,
+        grammatical_gender: None,
+    }
+}
+
+#[test]
+fn emits_same_as_that_card() {
+    let r = ObjectRef::SameAs {
+        role: DiscourseRole::ExiledByEffect,
+        filter: ObjectMatch {
+            kind: ObjectKind::Card,
+            ..ObjectMatch::default()
+        },
+    };
+    assert_eq!(emit_object_ref(&r, &emit_ctx()).as_deref(), Some("that card"));
+}
+
+#[test]
+fn emits_same_as_that_creature() {
+    let r = ObjectRef::SameAs {
+        role: DiscourseRole::EventSubject,
+        filter: ObjectMatch {
+            characteristics: crate::ir::Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            ..ObjectMatch::default()
+        },
+    };
+    assert_eq!(
+        emit_object_ref(&r, &emit_ctx()).as_deref(),
+        Some("that creature")
+    );
+}
+
+#[test]
+fn emits_same_as_those_creatures() {
+    let r = ObjectRef::SameAs {
+        role: DiscourseRole::TargetedBySpell,
+        filter: ObjectMatch {
+            characteristics: crate::ir::Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            context: crate::ir::MatchContext {
+                bare_plural: true,
+                ..Default::default()
+            },
+            ..ObjectMatch::default()
+        },
+    };
+    assert_eq!(
+        emit_object_ref(&r, &emit_ctx()).as_deref(),
+        Some("those creatures")
+    );
+}
+
+#[test]
+fn emits_same_as_the_exiled_card() {
+    let r = ObjectRef::SameAs {
+        role: DiscourseRole::ExiledByEffect,
+        filter: ObjectMatch {
+            kind: ObjectKind::Card,
+            zone: Some(Zone::Exile),
+            ..ObjectMatch::default()
+        },
+    };
+    assert_eq!(
+        emit_object_ref(&r, &emit_ctx()).as_deref(),
+        Some("the exiled card")
+    );
+}
+
+#[test]
+fn emits_same_as_empty_filter_as_it() {
+    let r = ObjectRef::SameAs {
+        role: DiscourseRole::EventSubject,
+        filter: ObjectMatch::default(),
+    };
+    assert_eq!(emit_object_ref(&r, &emit_ctx()).as_deref(), Some("it"));
 }
 
 

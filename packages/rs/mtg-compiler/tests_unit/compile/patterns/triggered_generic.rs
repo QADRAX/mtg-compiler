@@ -676,3 +676,34 @@ fn maria_hill_put_counters_on_it_and_feminine() {
         .expect("permanent state");
     assert_eq!(state.grammatical_gender, Some(GrammaticalGender::Feminine));
 }
+
+#[test]
+fn etb_it_connives_is_source() {
+    let mut card = ctx();
+    card.name = "Red Room Recruit".into();
+    card.oracle_text = Some("When this creature enters, it connives.".into());
+    let compiled = crate::compile::compile(&card).unwrap();
+    let Ability::TriggeredAbility { effects, .. } = compiled.graph.play_lines[0]
+        .ability_slice()
+        .iter()
+        .find(|a| matches!(a, Ability::TriggeredAbility { .. }))
+        .expect("etb trigger")
+    else {
+        unreachable!()
+    };
+    assert!(
+        matches!(
+            &effects[0],
+            Effect::KeywordAction {
+                subject: Some(ObjectRef::Source),
+                ..
+            }
+        ),
+        "ETB it connives should be Source, got {:?}",
+        effects[0]
+    );
+    assert!(
+        crate::round_trip_ok(&card).expect("etb connive should emit"),
+        "ETB it connives must still emit as it, not drop closedOk"
+    );
+}

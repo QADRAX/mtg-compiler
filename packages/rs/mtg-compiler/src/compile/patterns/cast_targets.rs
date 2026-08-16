@@ -99,7 +99,7 @@ fn parse_payoff(payoff: &str, card_name: &str) -> Option<Vec<Effect>> {
         } else if target.eq_ignore_ascii_case("this creature") {
             ObjectRef::this()
         } else if target.eq_ignore_ascii_case("it") {
-            ObjectRef::it()
+            ObjectRef::Source
         } else {
             ObjectRef::filter_text(target)
         };

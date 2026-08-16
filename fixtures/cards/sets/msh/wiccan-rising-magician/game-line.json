@@ -91,7 +91,8 @@
               {
                 "kind": "return_to_battlefield",
                 "what": {
-                  "kind": "that",
+                  "kind": "same_as",
+                  "role": "exiled_by_effect",
                   "filter": {
                     "kind": "card"
                   }

@@ -67,13 +67,23 @@
                 "kind": "keyword_action",
                 "id": "connive",
                 "subject": {
-                  "kind": "it"
+                  "kind": "source"
                 }
               }
             ]
           }
         ]
       }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "parse.unknown_effect",
+      "severity": "warning",
+      "oracleKey": "Red Room Recruit",
+      "message": "Effect stored as unknown",
+      "path": "playLines[0].asPermanent.abilities[0].effects",
+      "snippet": "When this creature enters, it connives. (Draw a card, then discard a card. If yo"
     }
   ],
   "coverage": {

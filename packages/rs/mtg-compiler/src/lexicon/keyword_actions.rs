@@ -80,11 +80,11 @@ pub fn actor_of(id: &str) -> Option<KeywordActionActor> {
 
 fn subject_english(subject: Option<&ObjectRef>) -> Option<String> {
     match subject {
-        None | Some(ObjectRef::It) => Some("it".into()),
+        None | Some(ObjectRef::It) | Some(ObjectRef::Source) => Some("it".into()),
+        Some(ObjectRef::SameAs { filter, .. }) if filter.is_empty_match() => Some("it".into()),
         Some(ObjectRef::This) => Some("this".into()),
         Some(ObjectRef::You) => Some("you".into()),
-        Some(ObjectRef::Source)
-        | Some(ObjectRef::Filter { filter: _ })
+        Some(ObjectRef::Filter { filter: _ })
         | Some(ObjectRef::Target { filter: _ })
         | Some(ObjectRef::That { filter: _ })
         | Some(ObjectRef::Those { filter: _ })

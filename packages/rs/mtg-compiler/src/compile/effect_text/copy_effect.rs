@@ -39,7 +39,7 @@ pub(super) fn try_becomes_copy(lower: &str, text: &str) -> Option<Effect> {
         return Some(keep_becomes_copy(text));
     }
 
-    let subject = Some(ObjectRef::from_printed(subject_t));
+    let subject = Some(super::printed_ref(subject_t));
     let source = parse_copy_source(source_l, source_t);
 
     let except = if let (Some(el), Some(et)) = (except_l, except_t) {
@@ -162,7 +162,7 @@ fn parse_copy_source(lower: &str, orig: &str) -> ObjectRef {
             filter: np::parse(o),
         }
     } else {
-        ObjectRef::from_printed(o)
+        super::printed_ref(o)
     }
 }
 

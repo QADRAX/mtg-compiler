@@ -1,6 +1,6 @@
 //! Compile “becomes a …” (non-copy) into typed `TypeChange`.
 
-use crate::ir::{Duration, Effect, ObjectRef, TypeChange};
+use crate::ir::{Duration, Effect, TypeChange};
 use crate::lexicon::is_keyword;
 
 const CARD_TYPES: &[&str] = &[
@@ -42,7 +42,7 @@ pub(super) fn try_becomes(lower: &str, text: &str) -> Option<Effect> {
     let subject = if subject_l.is_empty() {
         None
     } else {
-        Some(ObjectRef::from_printed(subject_t))
+        Some(super::printed_ref(subject_t))
     };
 
     let Some(change) = parse_type_change(after_l, after_t) else {

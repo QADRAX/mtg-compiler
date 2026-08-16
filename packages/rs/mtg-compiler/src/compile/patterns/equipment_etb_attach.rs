@@ -30,7 +30,10 @@ pub fn try_parse(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pa
             let lower_full = trimmed.to_ascii_lowercase();
             let idx = lower_full.find(follow)?;
             let orig_follow = trimmed[idx..].trim().trim_end_matches('.').trim();
-            let extra = crate::compile::parse_effect_text(orig_follow);
+            let extra = crate::compile::parse_effect_text_with_deixis(
+                orig_follow,
+                crate::ir::DiscourseRole::TargetedBySpell,
+            );
             if extra.iter().any(|e| matches!(e, Effect::Unknown)) {
                 return None;
             }

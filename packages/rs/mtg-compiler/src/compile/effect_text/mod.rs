@@ -8,9 +8,33 @@ mod zone_effect;
 
 use crate::np;
 use crate::ir::{
-    Ability, AsPermanent, CastCondition, Count, Duration, Effect, EffectTo, ObjectFilter, ObjectRef,
-    ObjectState, Quantity, Recipient, Restriction, Target, TargetFilter, Zone,
+    Ability, AsPermanent, CastCondition, Count, DiscourseRole, Duration, Effect, EffectTo,
+    ObjectFilter, ObjectRef, ObjectState, Quantity, Recipient, Restriction, Target, TargetFilter,
+    Zone,
 };
+use std::cell::Cell;
+
+thread_local! {
+    static DEFAULT_DEIXIS: Cell<Option<DiscourseRole>> = const { Cell::new(None) };
+}
+
+fn current_deixis() -> Option<DiscourseRole> {
+    DEFAULT_DEIXIS.with(|c| c.get())
+}
+
+/// Parse effects with a default discourse role for `it` / `that creature`.
+pub fn parse_effect_text_with_deixis(text: &str, role: DiscourseRole) -> Vec<Effect> {
+    DEFAULT_DEIXIS.with(|c| {
+        let prev = c.replace(Some(role));
+        let out = parse_effect_text(text);
+        c.set(prev);
+        out
+    })
+}
+
+fn printed_ref(s: &str) -> ObjectRef {
+    ObjectRef::from_printed_deixis(s, current_deixis())
+}
 
 /// Parses one or more effect sentences into typed IR.
 ///
@@ -496,7 +520,7 @@ fn try_cant_be_blocked(lower: &str, text: &str) -> Option<Effect> {
         .trim()
         .to_string();
     Some(Effect::CantBeBlocked {
-        subject: ObjectRef::from_printed(&orig),
+        subject: printed_ref(&orig),
     })
 }
 
@@ -645,7 +669,7 @@ fn parse_x_characteristic(
     where_lower: &str,
     full_text: &str,
 ) -> Option<(crate::ir::XDef, bool)> {
-    use crate::ir::{CharacteristicKey, ObjectRef, XDef};
+    use crate::ir::{CharacteristicKey, XDef};
     let where_lower = where_lower.trim();
     let (which, name_end) = if where_lower.ends_with(" power") {
         (CharacteristicKey::Power, where_lower.len() - " power".len())
@@ -693,7 +717,7 @@ fn parse_x_characteristic(
     };
     Some((
         XDef::Characteristic {
-            of: ObjectRef::from_printed(&name),
+            of: printed_ref(&name),
             which,
         },
         true,
@@ -816,7 +840,7 @@ fn try_return_to_battlefield(lower: &str, text: &str) -> Option<Effect> {
             .unwrap_or_else(|| what.to_string())
     };
     Some(Effect::ReturnToBattlefield {
-        what: ObjectRef::from_printed(&what),
+        what: printed_ref(&what),
         tapped,
         at_next_end_step,
     })
@@ -857,7 +881,17 @@ fn try_return_to_hand(lower: &str, text: &str) -> Option<Effect> {
                 })
                 .unwrap_or_else(|| head.to_string());
             return Some(Effect::ReturnToHand {
-                what: subject_object_ref(&filter),
+                what: if filter.eq_ignore_ascii_case("that card") {
+                    ObjectRef::SameAs {
+                        role: DiscourseRole::EventSubject,
+                        filter: crate::ir::ObjectMatch {
+                            kind: crate::ir::ObjectKind::Card,
+                            ..Default::default()
+                        },
+                    }
+                } else {
+                    subject_object_ref(&filter)
+                },
                 from: Zone::Battlefield,
             });
         }
@@ -890,20 +924,9 @@ fn try_gains_keyword_ueot(lower: &str, text: &str) -> Option<Vec<Effect>> {
         "target creature" => EffectTo::Filter {
             filter: np::parse("target creature"),
         },
-        s if matches!(
-            ObjectRef::from_printed(s),
-            ObjectRef::It
-                | ObjectRef::This
-                | ObjectRef::Source
-                | ObjectRef::That { .. }
-                | ObjectRef::Those { .. }
-                | ObjectRef::The { .. }
-        ) =>
-        {
-            EffectTo::Ref {
-                what: ObjectRef::from_printed(subject),
-            }
-        }
+        s if printed_ref(s).is_anaphor_ref() => EffectTo::Ref {
+            what: printed_ref(subject),
+        },
         _ if !subject.is_empty() && subject.len() <= 40 => EffectTo::Filter {
             filter: np::parse(subject),
         },
@@ -1350,13 +1373,23 @@ fn try_investigate(lower: &str) -> Option<Effect> {
 fn try_connive(lower: &str, text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
     if lower == "you may have it connive" {
-        return Some(Effect::connive(Some(ObjectRef::it()), true));
+        return Some(Effect::connive(
+            Some(ObjectRef::same_as_pronoun(
+                current_deixis().unwrap_or(DiscourseRole::EventSubject),
+            )),
+            true,
+        ));
     }
     if lower == "you may connive" {
         return Some(Effect::connive(None, true));
     }
     if lower == "connive" || lower == "it connives" {
-        return Some(Effect::connive(Some(ObjectRef::it()), false));
+        return Some(Effect::connive(
+            Some(ObjectRef::same_as_pronoun(
+                current_deixis().unwrap_or(DiscourseRole::EventSubject),
+            )),
+            false,
+        ));
     }
     if let Some(subj) = lower.strip_suffix(" connives") {
         let subj = subj.trim();
@@ -1605,7 +1638,7 @@ fn subject_object_ref(printed: &str) -> ObjectRef {
             filter: np::parse(printed),
         }
     } else {
-        ObjectRef::from_printed(printed)
+        printed_ref(printed)
     }
 }
 
@@ -1693,22 +1726,15 @@ fn try_pump_and_gains(lower: &str, text: &str) -> Option<Vec<Effect>> {
     Some(vec![
         Effect::pump_fixed(power, toughness, subject_object_ref(&filter), true),
         {
-            let what = ObjectRef::from_printed(&filter);
+            let what = printed_ref(&filter);
             Effect::GrantKeyword {
                 keyword,
-                to: match &what {
-                    ObjectRef::It
-                    | ObjectRef::This
-                    | ObjectRef::Source
-                    | ObjectRef::That { .. }
-                    | ObjectRef::Those { .. }
-                    | ObjectRef::The { .. } => EffectTo::Ref { what },
-                    _ if filter.to_ascii_lowercase().starts_with("target ") => EffectTo::Filter {
+                to: if what.is_anaphor_ref() {
+                    EffectTo::Ref { what }
+                } else {
+                    EffectTo::Filter {
                         filter: np::parse(&filter),
-                    },
-                    _ => EffectTo::Filter {
-                        filter: np::parse(&filter),
-                    },
+                    }
                 },
             }
         },
@@ -1752,17 +1778,13 @@ fn try_have_keyword(lower: &str, text: &str) -> Option<Effect> {
     Some(Effect::GrantKeyword {
         keyword,
         to: {
-            let what = ObjectRef::from_printed(&subject);
-            match &what {
-                ObjectRef::It
-                | ObjectRef::This
-                | ObjectRef::Source
-                | ObjectRef::That { .. }
-                | ObjectRef::Those { .. }
-                | ObjectRef::The { .. } => EffectTo::Ref { what },
-                _ => EffectTo::Filter {
+            let what = printed_ref(&subject);
+            if what.is_anaphor_ref() {
+                EffectTo::Ref { what }
+            } else {
+                EffectTo::Filter {
                     filter: np::parse(&subject),
-                },
+                }
             }
         },
     })
@@ -1937,7 +1959,7 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
         if !any {
             return None;
         }
-        let of = dealer.clone().unwrap_or(ObjectRef::It);
+        let of = dealer.clone().unwrap_or(ObjectRef::Source);
         let filter = if any_other {
             TargetFilter::any_other_target()
         } else {
@@ -2066,7 +2088,7 @@ fn parse_damage_dealer(dealer_text: &str) -> Option<ObjectRef> {
     ) {
         return Some(ObjectRef::This);
     }
-    Some(ObjectRef::from_printed(d))
+    Some(printed_ref(d))
 }
 
 fn parse_each_filter(chunk: &str) -> Option<ObjectFilter> {
@@ -2159,7 +2181,7 @@ fn try_fight(lower: &str, text: &str) -> Option<Effect> {
         if s.is_empty() || s.eq_ignore_ascii_case("it") {
             None
         } else {
-            Some(ObjectRef::from_printed(s))
+            Some(printed_ref(s))
         }
     };
     let filter = text[idx + " fights ".len()..].trim().to_string();

@@ -85,7 +85,9 @@
                 "to": {
                   "kind": "ref",
                   "what": {
-                    "kind": "it"
+                    "kind": "same_as",
+                    "role": "event_subject",
+                    "filter": {}
                   }
                 }
               },
@@ -95,7 +97,9 @@
                 "to": {
                   "kind": "ref",
                   "what": {
-                    "kind": "it"
+                    "kind": "same_as",
+                    "role": "event_subject",
+                    "filter": {}
                   }
                 }
               }

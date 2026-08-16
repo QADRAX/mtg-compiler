@@ -879,8 +879,27 @@ fn emit_object_ref_np(r: &ObjectRef) -> Option<String> {
         ObjectRef::That { filter } => Some(format!("that {}", emit_anaphor_tip(filter)?)),
         ObjectRef::Those { filter } => Some(format!("those {}", emit_anaphor_tip_plural(filter)?)),
         ObjectRef::The { filter } => Some(format!("the {}", emit_anaphor_tip(filter)?)),
-        ObjectRef::SameAs { .. } => None, // Task 7: emit SameAs via WordingCtx
+        ObjectRef::SameAs { filter, .. } => emit_same_as(filter),
     }
+}
+
+fn emit_same_as(filter: &crate::ir::ObjectFilter) -> Option<String> {
+    if filter.is_empty_match() {
+        return Some("it".into());
+    }
+    if filter.zone == Some(crate::ir::Zone::Exile) && matches!(filter.kind, crate::ir::ObjectKind::Card)
+    {
+        return Some("the exiled card".into());
+    }
+    if filter.context.bare_plural
+        || matches!(
+            filter.selection.quantity,
+            Some(crate::ir::QuantitySpec::OneOrMore)
+        )
+    {
+        return Some(format!("those {}", emit_anaphor_tip_plural(filter)?));
+    }
+    Some(format!("that {}", emit_anaphor_tip(filter)?))
 }
 
 fn emit_anaphor_tip(filter: &crate::ir::ObjectFilter) -> Option<String> {
@@ -1543,7 +1562,7 @@ pub(crate) fn emit_object_ref(r: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String
         ObjectRef::That { filter } => Some(format!("that {}", emit_anaphor_tip(filter)?)),
         ObjectRef::Those { filter } => Some(format!("those {}", emit_anaphor_tip_plural(filter)?)),
         ObjectRef::The { filter } => Some(format!("the {}", emit_anaphor_tip(filter)?)),
-        ObjectRef::SameAs { .. } => None, // Task 7: emit SameAs via WordingCtx
+        ObjectRef::SameAs { filter, .. } => emit_same_as(filter),
     }
 }
 

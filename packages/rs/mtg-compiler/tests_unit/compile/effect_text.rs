@@ -182,14 +182,17 @@ fn counter_target_spell() {
 }
 
 #[test]
-fn return_that_card_is_objectref_that() {
+fn return_that_card_is_same_as_exiled_by_effect() {
     let fx = parse_effect_text(
         "return that card to the battlefield under its owner's control at the beginning of the next end step",
     );
     assert!(matches!(
         &fx[0],
         Effect::ReturnToBattlefield {
-            what: crate::ir::ObjectRef::That { filter },
+            what: crate::ir::ObjectRef::SameAs {
+                role: crate::ir::DiscourseRole::ExiledByEffect,
+                filter,
+            },
             at_next_end_step: true,
             ..
         } if matches!(filter.kind, crate::ir::ObjectKind::Card)
@@ -202,7 +205,10 @@ fn may_play_that_card_typed() {
     assert!(matches!(
         &fx[0],
         Effect::MayPlay {
-            what: crate::ir::ObjectRef::That { .. },
+            what: crate::ir::ObjectRef::SameAs {
+                role: crate::ir::DiscourseRole::ExiledByEffect,
+                ..
+            },
             duration: Some(d),
         } if d.is_until_your_next_turn()
     ));
@@ -234,7 +240,7 @@ fn counter_that_spell_teamwork_instead() {
         } if matches!(
             effects.as_slice(),
             [Effect::CounterSpell {
-                what: crate::ir::ObjectRef::That { .. },
+                what: crate::ir::ObjectRef::SameAs { .. },
                 unless_pays: Some(c),
             }] if c == "{4}"
         )
@@ -346,8 +352,82 @@ fn fin_fang_copy_that_spell() {
     assert!(matches!(
         &fx[0],
         Effect::Copy {
-            what: ObjectRef::That { filter },
+            what: ObjectRef::SameAs { filter, .. },
         } if matches!(filter.kind, crate::ir::ObjectKind::Spell)
+    ));
+}
+
+#[test]
+fn pump_that_creature_is_event_subject() {
+    let fx = parse_effect_text("that creature gets +1/+1 until end of turn");
+    assert!(matches!(
+        &fx[0],
+        Effect::Pump {
+            on: ObjectRef::SameAs {
+                role: crate::ir::DiscourseRole::EventSubject,
+                filter,
+            },
+            ..
+        } if filter.characteristics.types == ["creature"]
+    ));
+}
+
+#[test]
+fn return_that_card_to_hand_is_event_subject() {
+    let fx = parse_effect_text("return that card to its owner's hand");
+    assert!(matches!(
+        &fx[0],
+        Effect::ReturnToHand {
+            what: ObjectRef::SameAs {
+                role: crate::ir::DiscourseRole::EventSubject,
+                filter,
+            },
+            ..
+        } if matches!(filter.kind, crate::ir::ObjectKind::Card)
+    ));
+}
+
+#[test]
+fn those_creatures_gain_flying_is_targeted_by_spell() {
+    let fx = parse_effect_text("those creatures gain flying until end of turn");
+    assert!(matches!(
+        &fx[0],
+        Effect::GrantKeyword {
+            to: crate::ir::EffectTo::Ref {
+                what: ObjectRef::SameAs {
+                    role: crate::ir::DiscourseRole::TargetedBySpell,
+                    filter,
+                },
+            },
+            ..
+        } if filter.characteristics.types == ["creature"] && filter.context.bare_plural
+    ));
+}
+
+#[test]
+fn token_put_counters_on_it_stays_it() {
+    let fx = parse_effect_text("Put a +1/+1 counter on it");
+    assert!(matches!(
+        &fx[0],
+        Effect::PutCounters {
+            on: ObjectRef::It,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn you_may_have_it_connive_is_event_subject() {
+    let fx = parse_effect_text("you may have it connive");
+    assert!(matches!(
+        &fx[0],
+        Effect::KeywordAction {
+            subject: Some(ObjectRef::SameAs {
+                role: crate::ir::DiscourseRole::EventSubject,
+                filter,
+            }),
+            ..
+        } if filter.is_empty_match()
     ));
 }
 

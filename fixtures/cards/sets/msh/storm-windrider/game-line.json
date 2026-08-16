@@ -126,12 +126,16 @@
                 "to": {
                   "kind": "ref",
                   "what": {
-                    "kind": "those",
+                    "kind": "same_as",
+                    "role": "targeted_by_spell",
                     "filter": {
                       "characteristics": {
                         "types": [
                           "creature"
                         ]
+                      },
+                      "context": {
+                        "barePlural": true
                       }
                     }
                   }
