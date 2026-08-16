@@ -15,6 +15,10 @@ pub mod spine;
 
 pub use effect_text::{parse_effect_text, split_instructions};
 
+#[cfg(test)]
+#[path = "../../tests_unit/compile/trigger_soft_gate.rs"]
+mod trigger_soft_gate_tests;
+
 use crate::decompile::{can_emit_ability, EmitCtx};
 use crate::ir::{Ability, CompileResult, Coverage, CostPatch, GameLine, PlayLine, IR_VERSION};
 use crate::oracle::CardOracle;
@@ -73,15 +77,45 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
                 diagnostics.extend(diags);
                 for a in m.abilities {
                     let ab_path = format!("{path}[{}]", abilities.len());
-                    if can_emit_ability(&a, &emit_ctx) {
-                        abilities.push(a);
-                    } else {
-                        diagnostics.push(crate::ir::Diagnostic::unknown_ability(
-                            &card.oracle_key,
-                            &ab_path,
-                            para,
-                        ));
-                        abilities.push(Ability::Unknown);
+                    match a {
+                        Ability::TriggeredAbility { .. } => {
+                            let keep = a;
+                            if !can_emit_ability(&keep, &emit_ctx) {
+                                let needs_diag = match &keep {
+                                    Ability::TriggeredAbility { when, effects, .. } => {
+                                        let when_unk =
+                                            when.as_ref().is_some_and(|w| w.has_unknown());
+                                        let fx_unk = effects
+                                            .iter()
+                                            .any(|e| matches!(e, crate::ir::Effect::Unknown));
+                                        !when_unk && !fx_unk
+                                    }
+                                    _ => true,
+                                };
+                                if needs_diag {
+                                    diagnostics.push(
+                                        crate::ir::Diagnostic::unknown_effect(
+                                            &card.oracle_key,
+                                            &format!("{ab_path}.effects"),
+                                            para,
+                                        ),
+                                    );
+                                }
+                            }
+                            abilities.push(keep);
+                        }
+                        other => {
+                            if can_emit_ability(&other, &emit_ctx) {
+                                abilities.push(other);
+                            } else {
+                                diagnostics.push(crate::ir::Diagnostic::unknown_ability(
+                                    &card.oracle_key,
+                                    &ab_path,
+                                    para,
+                                ));
+                                abilities.push(Ability::Unknown);
+                            }
+                        }
                     }
                 }
                 extra_use.extend(m.use_lines);
