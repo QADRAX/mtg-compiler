@@ -760,7 +760,10 @@ fn is_plural_card_type_head(lower: &str) -> bool {
 
 fn parse_counter_with_tail(withs: &str) -> Option<crate::ir::CounterMatch> {
     let w = withs.trim();
-    let w = w.strip_prefix("a ").unwrap_or(w);
+    let w = w
+        .strip_prefix("a ")
+        .or_else(|| w.strip_prefix("an "))
+        .unwrap_or(w);
     let (name, rest) = if let Some(r) = w.rsplit_once(" counters on ") {
         r
     } else if let Some(r) = w.rsplit_once(" counter on ") {
@@ -769,7 +772,7 @@ fn parse_counter_with_tail(withs: &str) -> Option<crate::ir::CounterMatch> {
         return None;
     };
     let name = name.trim();
-    if name.is_empty() || name.contains(" and ") {
+    if !crate::lexicon::is_counter(name) {
         return None;
     }
     let pron = rest.trim();
@@ -1056,6 +1059,21 @@ mod tests {
             f.context.has_counter.as_ref().map(|c| c.counter.as_str()),
             Some("+1/+1")
         );
+    }
+
+    #[test]
+    fn parse_rejects_quantified_counter_name() {
+        assert!(try_parse("creatures with three +1/+1 counters on them").is_none());
+    }
+
+    #[test]
+    fn parse_rejects_counter_name_with_minimum_quantity() {
+        assert!(try_parse("creatures with two or more quest counters on them").is_none());
+    }
+
+    #[test]
+    fn parse_rejects_uncataloged_counter_after_an_article() {
+        assert!(try_parse("a creature with an oil counter on it").is_none());
     }
 
     #[test]

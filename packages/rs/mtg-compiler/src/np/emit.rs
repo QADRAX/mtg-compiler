@@ -101,12 +101,7 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         }
         if let Some(cm) = &filter.context.has_counter {
             let plural = filter.context.bare_plural || matches!(number, VerbNumber::Plural);
-            let clause = if plural {
-                format!("with {} counters on them", cm.counter)
-            } else {
-                format!("with a {} counter on it", cm.counter)
-            };
-            parts.push(clause);
+            parts.push(emit_counter_clause(cm, plural));
         }
         if !filter.characteristics.keywords.is_empty() {
             let kws: Vec<String> = filter
@@ -156,12 +151,7 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
     }
     if let Some(cm) = &filter.context.has_counter {
         let plural = filter.context.bare_plural || matches!(number, VerbNumber::Plural);
-        let clause = if plural {
-            format!("with {} counters on them", cm.counter)
-        } else {
-            format!("with a {} counter on it", cm.counter)
-        };
-        parts.push(clause);
+        parts.push(emit_counter_clause(cm, plural));
     }
     if !filter.characteristics.keywords.is_empty() {
         let kws: Vec<String> = filter
@@ -173,6 +163,14 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         parts.push(format!("with {}", join_with_list(&kws)));
     }
     Some(parts.join(" "))
+}
+
+fn emit_counter_clause(cm: &crate::ir::CounterMatch, plural: bool) -> String {
+    if plural {
+        format!("with {} counters on them", cm.counter)
+    } else {
+        format!("with a {} counter on it", cm.counter)
+    }
 }
 
 fn controller_phrase(c: ControllerRef) -> &'static str {

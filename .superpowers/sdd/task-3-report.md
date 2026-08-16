@@ -53,3 +53,13 @@ The static ability grants real keyword `trample`; the triggered counter-placemen
 
 - The intentional honesty correction lowers both baseline counters by two. This is documented and guarded by a test that keeps Cruel Alliance and Murdock's Crusade open until their comparison filters are typed.
 - Repository-wide rustfmt drift remains, but all Rust files touched by Task 3 pass direct formatting checks.
+
+## Final review fixes
+
+- Gated parsed `hasCounter` names through the counter catalog after stripping either `a ` or `an `.
+- Added regressions rejecting `three +1/+1`, `two or more quest`, and `an oil`; `oil` is not present in `catalogs/counters.json`.
+- Preserved the typed Training Regimen / `+1/+1` path and extracted the duplicated counter emit clause.
+- TDD evidence: all three new regressions failed before the parser fix, then the NP parser tests passed (40 passed).
+- Final library suite: 367 passed, 0 failed.
+- Final `check-baseline msh`: pin/live both `closedOk=113`, `goldenCount=114`; passed.
+- IDE diagnostics found no errors in the touched Rust files. Direct `rustfmt --check` still reports pre-existing formatting drift in both files; no broad reformat was applied.
