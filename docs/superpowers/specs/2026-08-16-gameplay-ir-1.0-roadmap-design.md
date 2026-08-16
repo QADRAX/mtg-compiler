@@ -1,7 +1,7 @@
 # Gameplay IR 1.0.0 — language-decoupled roadmap
 
 **Date:** 2026-08-16  
-**Status:** Draft for review (CR alignment integrated)  
+**Status:** Decisions locked for planning (see **Locked decisions**); Wave A approved for plan/implement  
 **Goal:** Reach `irVersion` **1.0.0** where GameLine is **100% gameplay**: validable as Magic rules structure and sufficient to author new cards without any English/oracle wording in the graph. Decompile alone owns style and surface English (oracle is the emit validator via closedOk).
 
 **Related:**
@@ -131,7 +131,103 @@ flowchart TB
 
 **Read top → bottom:** face + play/use lines → object → abilities tagged with how they resolve → costs/actions/triggers → effects → object refs. Lexicon IDs replace free English. Emit reads face + `Source` (+ wording ctx) to rebuild oracle.
 
+## Locked decisions (all waves)
+
+These are **defaults for implementation and for agents**. Do not re-ask unless closedOk or CR evidence forces a documented revision. Wave-local specs may refine *shapes*, not reopen these.
+
+### Global principles
+
+| Decision | Locked choice |
+|----------|----------------|
+| IR vs wording | Graph = gameplay / CR only. Pronouns, demonstratives, name-vs-`this N`, ability-word flash = **emit** (+ face hints). |
+| Style authority | **Oracle + closedOk**. Emit hypotheses follow reverse-engineered MTG style; if closedOk drops, **fix emit**, never reintroduce English into IR. |
+| CR authority | Single-card IR maps to CR concepts. Match simulation (stack resolution engine, SBAs across objects, multiplayer) stays **out**. |
+| Migration style | **Big-bang per wave** at IR bump (no long dual-read of deleted arms). |
+| Wave order | Strict **A → B → C → D → E → F → G**. No B+ until A merged (unless explicit spike). |
+| IR bumps | A 0.5 · B 0.6 · C 0.7 · D 0.8 · E 0.9 · F 0.9.x · G **1.0.0** |
+| `Unknown` | Gap marker only — **no oracle text payload** by G. |
+| Face identity | `name` / `typeLine` / characteristics OK on face; not ability wording. |
+| Gender | Stays on `ObjectState` as **wording hint** only (not a CR 109.3 characteristic). |
+| Ability words (`Avian Telepathy —`) | **Presentational**: may remain on ability for emit; **not** required for CR validation (M7). |
+| Agent questions | Ask only for true CR conflicts, closedOk evidence that breaks a locked row, or new inventory not listed here. |
+
+### Object identity & deixis (Wave A + shipped SameAs)
+
+| Decision | Locked choice |
+|----------|----------------|
+| Ability source | Always `ObjectRef::Source` (effects, `who`, conditions, trigger subjects). |
+| Delete | `ObjectRef::This`, `EventSubject::SourceName` (A / 0.5.0). |
+| Deixis | `SameAs { DiscourseRole, ObjectMatch }` (shipped). Expand roles from corpus (`CreatedByEffect` already). |
+| Targets | `ObjectRef::Target { filter }` (CR 115). |
+| Non-source filters | `ObjectRef::Filter` — never as substitute for `Source`. |
+| Emit `Source` cascade | (1) gender Some → her/him/it · (2) legendary → short name · (3) else `this {source_noun}` from types/subtypes · (4) else `it`. Zone specials (e.g. “this card” from GY) in emit only. |
+| Temporal “this” | `TurnWhich::This` / “this turn” **unchanged** — not ObjectRef. |
+
+### Costs, actions, May / You do (Waves B–C)
+
+| Decision | Locked choice |
+|----------|----------------|
+| Cost atoms | Shared vocabulary: Mana, Tap, Sacrifice{filter}, Discard{filter}, PayLife, Exile, … |
+| Combinators | `All` = comma-separated payment; `Or` = choose one payment/action branch. |
+| Cost vs Action | **Same atoms**, different CR tag. Paying an activated/cast cost ≠ optional action in a trigger payoff. |
+| 118 categories | Keep distinct: additional (118.8) ≠ alternative (118.9) ≠ payment methods (convoke/delve/…). |
+| Kill | `ActivationCosts.extra: [String]`, `MaySacrificeOrDiscard`, string `MayPay`. |
+| May | `May { action: Action }`. |
+| You do | `YouDoFollowup { timing: When \| If, effects }`. **When** = reflexive triggered (603.12); **If** = same-resolution condition. |
+| Bullseye pattern | Shared `Or(Sacrifice(artifact), Discard(nonland))` as may-action **and** activation cost; damage dealer/`who` = `Source`. |
+
+### Resolution / stack (X6, Waves D–E)
+
+| Decision | Locked choice |
+|----------|----------------|
+| First-class tag | `ResolutionKind`: `UsesStack` \| `ManaAbility` \| `SpecialAction` \| `StaticContinuous`. |
+| Ability kind unchanged | Mana ability stays `ActivatedAbility` or `TriggeredAbility` + `ResolutionKind::ManaAbility` — **not** a different Ability kind. |
+| Play land | `PlayLine::play_land` + `SpecialAction`. |
+| 605 | Derive/validate with CR mana-ability tests; not “adds mana” alone. |
+| Rollout | **D**: tag play/use lines. **E**: tag abilities. |
+
+### Triggers, replacements, links, zones (Waves D–E)
+
+| Decision | Locked choice |
+|----------|----------------|
+| Trigger spine | Only `TriggerPred` × GameTime — delete legacy `"when": "enters"`. |
+| Delayed | Explicit delayed/next-instant framing (603.7) in **D**. |
+| Replacement | Typed replaced-event + effects; no `when: String`. “As … enters” = replacement (614.12), **not** ETB trigger. |
+| Prevention | Typed nodes (615) in **E**. |
+| Modal | Typed choose quantifier (700.2) — no free-string `choose`. |
+| UseLine | Typed mechanism + Cost atoms — no string cost/from. |
+| `functionsIn` (113.6) | Typed `Zone[]`. **D** if needed on play/use permissions; **E** on abilities (default home). |
+| Links (607) | `linkGroup` / `linkedTo` in **E**. `SameAs` remains deixis, not a substitute for link identity. |
+
+### Effects, continuous, keywords (Wave E)
+
+| Decision | Locked choice |
+|----------|----------------|
+| Empty dealers/hosts | Prefer `Source` (or real filter) — no empty `Filter {}` for source. |
+| CopySpec | Nested `Ability` / keyword IDs — not prose ability strings. |
+| KeywordAction | Prefer real Effect/cost/grant atoms; opaque KeywordAction only as temporary gap. |
+| Continuous | Typed operands + layer field where relevant; no English remainder. |
+| Mana restrictions | Typed spend-only / can’t-spend (not free strings). |
+
+### Lexicon & taxonomy (Wave F)
+
+| Decision | Locked choice |
+|----------|----------------|
+| Types / subtypes / status | Closed enums or lexicon-backed IDs. |
+| Keywords (702) / counters (122) | Registry IDs. |
+| Mana cost | Mana **AST** (not only `"{2}{B/R}"` string). |
+| Payment / additional / reduction | Fully typed conditions — no `condition: String`. |
+
+### Process & gates (Wave G + every wave)
+
+| Decision | Locked choice |
+|----------|----------------|
+| Per-wave exit | Lib green + `promote-set msh` + `check-baseline`; closedOk ≥ prior unless emit fix documented. |
+| 1.0 hard gate | CI audit: no prose-shaped strings under abilities/effects/costs/triggers; C/H/X closed or Explicit Unknown gap. |
+| Spec depth | Waves B+ get a detailed design **at wave start**; this table is not reopened without changelog. |
+
 ## CR alignment (2026-08-16 review)
+
 
 
 Cross-check of this roadmap vs Comprehensive Rules and [cr-mapping](./2026-08-14-cr-mapping.md). Canvas companion: `ir-1.0-cr-alignment` in the workspace canvases folder.
@@ -165,12 +261,12 @@ Previously missing from the smell list; required before claiming 1.0 is rules-co
 
 | ID | CR | Gap | Target | Wave |
 |----|-----|-----|--------|------|
-| X1 | 113.6 | Zone of function (`functionsIn`) | Typed `Zone[]` on abilities / play permissions | **D** or **E** |
+| X1 | 113.6 | Zone of function (`functionsIn`) | Typed `Zone[]` on abilities / play permissions | **E** (abilities); **D** if play/use needs it |
 | X2 | 607 | Linked abilities beyond deixis | `linkGroup` / `linkedTo` (exile↔cast, etc.) | **E** |
 | X3 | 603.7 | Delayed triggers | `triggered` + delayed/next-instant framing | **D** |
 | X4 | 615 | Prevention effects | Typed prevention nodes (no English `when`) | **E** |
 | X5 | 614.12 | “As … enters” replacements | Replacement with choice slots; ≠ ETB trigger | **D** (with C6) |
-| X6 | 116 / 305 / 602 / 605 | Stack participation | First-class `ResolutionKind` (not only a `mana` flag) | **D** or **E** |
+| X6 | 116 / 305 / 602 / 605 | Stack participation | `ResolutionKind` | **D** play/use · **E** abilities |
 
 ### X6 — ResolutionKind (uses stack?)
 
@@ -260,9 +356,11 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 
 ### Wave A (detail)
 
-See [source-this-retirement-design](./2026-08-16-source-this-retirement-design.md). Implement first.
+See [source-this-retirement-design](./2026-08-16-source-this-retirement-design.md) + **Locked decisions → Object identity**. Implement first.
 
 ### Wave B (sketch) — Cost IR (CR 118)
+
+Defaults locked above (Cost atoms, All/Or, 118.8≠118.9≠payment methods, Cost vs Action).
 
 ```text
 Cost := Mana(ManaCost)
@@ -277,22 +375,21 @@ Combo := All([Cost]) | Or([Cost])   // “,” vs “or” within a payment
 
 `ActivationCosts` becomes structured `costs: Combo` (mana/tap folded in). Play-line / UseLine / May-**pay** share the same atoms.
 
-**CR note:** reuse the same *atoms* for optional **actions** in Wave C, but tag Cost vs Action so rules validation stays honest.
-
 ### Wave C (sketch) — May / You do (CR 603.12)
 
+Defaults locked above (May, YouDoFollowup When|If, Bullseye pattern).
+
 ```text
-Effect::May { action: Action }   // Action may wrap Cost atoms or Effect (e.g. sacrifice-as-action)
+Effect::May { action: Action }
 Effect::YouDoFollowup { timing: When | If, effects: [Effect] }
-// When ⇒ reflexive triggered ability; If ⇒ same-resolution condition
 ```
 
 Bullseye ETB: `May(Or(Sacrifice(artifact), Discard(nonland)))` + `YouDoFollowup(When, [Damage(..., dealer: Source)])`.  
-Same `Or(...)` reused on the activated ability **cost**.
+Same `Or(...)` on the activated ability **cost**.
 
 ### Waves D–G
 
-Detailed specs written **at the start of each wave** (inventory → design → plan → implement). This document is the contract that none of **C / H / X / M / L** are dropped before 1.0.0.
+Detailed specs at wave start **refine shapes only**; do not reopen **Locked decisions** without a changelog row. Contract: none of **C / H / X / M / L** dropped before 1.0.0.
 
 ## Bullseye acceptance (end state vignette)
 
@@ -322,8 +419,8 @@ After A–C (minimum) and fully by 1.0:
 
 ## Implementation order
 
-1. Approve this roadmap + Wave A detail  
+1. Roadmap **Locked decisions** + Wave A detail are the SSOT for agents  
 2. writing-plans for **Wave A** only; execute  
-3. Design+plan Wave B → … → G until 1.0.0  
+3. Design+plan Wave B → … → G (shapes only; decisions stay locked)  
 
-Do not start B+ until A is merged unless a spike is explicitly scoped.
+Do not start B+ until A merged unless an explicit spike is requested.

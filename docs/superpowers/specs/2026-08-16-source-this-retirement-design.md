@@ -22,6 +22,8 @@ Every reference to the **ability source** is `ObjectRef::Source`. Decompile rebu
 
 ## Locked decisions
 
+Wave-local (this doc). Global defaults for A–G: [roadmap Locked decisions](./2026-08-16-gameplay-ir-1.0-roadmap-design.md#locked-decisions-all-waves).
+
 | Decision | Choice |
 |----------|--------|
 | Scope | Full: effect operands, activation `who`, conditions, trigger subjects — anything that meant “this source” |
@@ -29,6 +31,7 @@ Every reference to the **ability source** is `ObjectRef::Source`. Decompile rebu
 | `ObjectRef::This` | Delete after migration; IR bump **0.4.0 → 0.5.0** |
 | Style authority | Oracle / closedOk; emit hypotheses adjusted only when corpus proves them wrong |
 | Migration | Big-bang (no long dual-read of `This`) |
+| Emit cascade | Gender → legendary name → `this {noun}` → `it` (see roadmap) |
 
 ## Emit cascade for `Source` (hypothesis)
 
