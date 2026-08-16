@@ -696,6 +696,21 @@ fn variable_pump_where_x() {
 }
 
 #[test]
+fn nested_target_player_is_not_object_ref_target() {
+    // “target” is nested controller English, not the NP determiner.
+    let fx = parse_effect_text(
+        "Creatures target player controls get +1/+1 until end of turn",
+    );
+    let Effect::Pump { on, .. } = &fx[0] else {
+        panic!("{:?}", fx);
+    };
+    assert!(
+        !matches!(on, ObjectRef::Target { .. }),
+        "nested 'target player' must not classify the creatures as ObjectRef::Target: {on:?}"
+    );
+}
+
+#[test]
 fn captain_america_variable_pump_typed() {
     let fx = parse_effect_text(
         "each other Hero you control gets +X/+X until end of turn, where X is Captain America's toughness",

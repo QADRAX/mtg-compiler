@@ -1573,13 +1573,24 @@ fn parse_object_ref_on(chunk_lower: &str, chunk_orig: &str) -> Option<ObjectRef>
     }
 }
 
+/// True when the NP itself is a target phrase (`target …`, `another target …`,
+/// `up to N target …`), not when “target” appears later as nested
+/// `target player` / `target opponent`.
+fn is_target_np(lower: &str) -> bool {
+    let s = lower.strip_prefix("another ").unwrap_or(lower);
+    let s = s.strip_prefix("each of ").unwrap_or(s);
+    let s = if let Some(rest) = s.strip_prefix("up to ") {
+        rest.split_once(' ').map(|(_, r)| r).unwrap_or(rest)
+    } else {
+        s
+    };
+    s.starts_with("target ")
+}
+
 fn subject_object_ref(printed: &str) -> ObjectRef {
     let printed = printed.trim().trim_end_matches('.');
     let lower = printed.to_ascii_lowercase();
-    if lower.starts_with("target ")
-        || lower.starts_with("up to ")
-        || lower.contains(" target ")
-    {
+    if is_target_np(&lower) {
         ObjectRef::Target {
             filter: np::parse(printed),
         }
