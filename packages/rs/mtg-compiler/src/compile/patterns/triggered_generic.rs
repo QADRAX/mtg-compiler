@@ -821,7 +821,12 @@ pub(super) fn fix_source_name_payoff_refs(
         }
     }
     if let Some(recipient) = put_counter_recipient(payoff) {
-        if name_matches_subject(&recipient.to_ascii_lowercase(), card_name) {
+        let r = recipient.to_ascii_lowercase();
+        if matches!(r.as_str(), "her" | "him" | "it") {
+            apply_it_refs(effects);
+            return;
+        }
+        if name_matches_subject(&r, card_name) {
             apply_source_name_refs(effects);
             return;
         }
@@ -876,6 +881,37 @@ fn x_characteristic_subject(payoff: &str) -> Option<String> {
             .trim()
             .to_string(),
     )
+}
+
+fn apply_it_refs(effects: &mut [Effect]) {
+    for effect in effects.iter_mut() {
+        match effect {
+            Effect::Damage {
+                dealer: Some(dealer),
+                ..
+            } if is_empty_object_ref(dealer) => {
+                *dealer = ObjectRef::It;
+            }
+            Effect::PutCounters { on, .. } if is_empty_object_ref(on) => {
+                *on = ObjectRef::It;
+            }
+            Effect::Pump { on, .. } if is_empty_object_ref(on) => {
+                *on = ObjectRef::It;
+            }
+            Effect::GrantKeyword { to, .. } if is_empty_effect_to_filter(to) => {
+                *to = EffectTo::Ref {
+                    what: ObjectRef::It,
+                };
+            }
+            Effect::IfYouDo {
+                effects: nested, ..
+            }
+            | Effect::IfCast {
+                effects: nested, ..
+            } => apply_it_refs(nested),
+            _ => {}
+        }
+    }
 }
 
 fn apply_source_name_refs(effects: &mut [Effect]) {
@@ -933,7 +969,13 @@ fn put_counter_recipient(payoff: &str) -> Option<String> {
         return None;
     }
     let idx = lower.rfind(" on ")?;
-    Some(first.get(idx + " on ".len()..)?.trim().to_string())
+    let mut recipient = first.get(idx + " on ".len()..)?.trim().to_string();
+    let recipient_lower = recipient.to_ascii_lowercase();
+    if let Some(and_at) = recipient_lower.find(" and ") {
+        recipient.truncate(and_at);
+        recipient = recipient.trim().to_string();
+    }
+    Some(recipient)
 }
 
 fn is_empty_object_ref(on: &ObjectRef) -> bool {

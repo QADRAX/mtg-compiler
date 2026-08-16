@@ -1,5 +1,7 @@
 use super::*;
-use crate::ir::{Event, EventExpr, EventSubject, PlayerSubject, QuantitySpec, TriggerPred};
+use crate::ir::{
+    Event, EventExpr, EventSubject, GrammaticalGender, PlayerSubject, QuantitySpec, TriggerPred,
+};
 use crate::oracle::CardOracle;
 
 fn ctx() -> CardOracle {
@@ -553,4 +555,75 @@ fn trigger_captain_america_characteristic_pump_round_trips() {
     let text = "Whenever Captain America attacks, each other Hero you control gets +X/+X until end of turn, where X is Captain America's toughness.";
     assert_round_trip(&card, text);
     assert_full_round_trip(&card, text);
+}
+
+fn maria_hill_oracle() -> CardOracle {
+    CardOracle {
+        oracle_key: "Agent Maria Hill".into(),
+        name: "Agent Maria Hill".into(),
+        mana_cost: Some("{W}".into()),
+        cmc: Some(1.0),
+        type_line: Some("Legendary Creature — Human Spy Hero".into()),
+        oracle_text: Some(
+            "Whenever Agent Maria Hill becomes tapped to pay a teamwork cost, put a +1/+1 counter on her and draw a card."
+                .into(),
+        ),
+        colors: Some(vec!["W".into()]),
+        color_identity: vec!["W".into()],
+        keywords: vec![],
+        power: Some("2".into()),
+        toughness: Some("1".into()),
+        loyalty: None,
+        defense: None,
+        layout: "normal".into(),
+        faces: None,
+    }
+}
+
+#[test]
+fn maria_hill_on_her_round_trips() {
+    let card = maria_hill_oracle();
+    let report = crate::honest::closed_ok(&card).unwrap();
+    assert!(
+        report.ok,
+        "reasons={:?} diags={:?}",
+        report.reasons, report.diagnostics
+    );
+}
+
+#[test]
+fn maria_hill_put_counters_on_it_and_feminine() {
+    let card = maria_hill_oracle();
+    let text = card.oracle_text.as_deref().unwrap();
+    let pctx = PatternCtx { card: &card };
+    let parsed = try_parse(text, text, &pctx).expect("trigger should parse");
+    let Ability::TriggeredAbility {
+        when: Some(when),
+        effects,
+        ..
+    } = &parsed.abilities[0]
+    else {
+        panic!("expected triggered ability");
+    };
+    assert!(matches!(
+        atom_event(when),
+        Event::BecomesTapped {
+            who: EventSubject::SourceName,
+            reason: Some(TapReason::TeamworkCost),
+        }
+    ));
+    let Effect::PutCounters { on, .. } = &effects[0] else {
+        panic!("expected put counters, got {:?}", effects[0]);
+    };
+    assert!(
+        matches!(on, ObjectRef::It),
+        "on her should remap to ObjectRef::It, got {on:?}"
+    );
+    assert!(matches!(effects[1], Effect::DrawCards { .. }));
+
+    let compiled = crate::compile::compile(&card).unwrap();
+    let state = compiled.graph.play_lines[0]
+        .object_state()
+        .expect("permanent state");
+    assert_eq!(state.grammatical_gender, Some(GrammaticalGender::Feminine));
 }

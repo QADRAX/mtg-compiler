@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.2.0",
+  "irVersion": "0.3.0",
   "oracleKey": "Agent Maria Hill",
   "name": "Agent Maria Hill",
   "layout": "normal",
@@ -38,37 +38,52 @@
           "defense": null,
           "colors": [
             "W"
-          ]
+          ],
+          "grammaticalGender": "feminine"
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "whenever",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "becomes_tapped",
+                  "who": {
+                    "kind": "source_name"
+                  },
+                  "reason": {
+                    "kind": "teamwork_cost"
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "it"
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              },
+              {
+                "kind": "draw_cards",
+                "amount": 1
+              }
+            ]
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Agent Maria Hill",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities",
-      "snippet": "Whenever Agent Maria Hill becomes tapped to pay a teamwork cost, put a +1/+1 cou"
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Agent Maria Hill",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "unknown"
-    }
-  ],
   "coverage": {
-    "typedChars": 0,
-    "rawChars": 8,
-    "typedRatio": 0.0
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }
