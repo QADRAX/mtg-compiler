@@ -155,6 +155,7 @@ pub enum Event {
     EndOf {
         at: Instant,
     },
+    YouDidPrecedingMay,
     Unknown,
 }
 
@@ -238,6 +239,13 @@ impl TriggerPred {
 
     pub fn has_unknown(&self) -> bool {
         self.event.has_unknown()
+    }
+
+    pub fn when_you_did_preceding_may() -> TriggerPred {
+        TriggerPred {
+            timing: TriggerTiming::When,
+            event: EventExpr::atom(Event::YouDidPrecedingMay),
+        }
     }
 
     /// Self ETB (`When this … enters`).

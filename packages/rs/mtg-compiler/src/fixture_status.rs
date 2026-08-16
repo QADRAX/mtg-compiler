@@ -192,6 +192,7 @@ fn walk_event(event: &Event, out: &mut Vec<String>) {
         | Event::Draws { .. }
         | Event::GainsLife { .. }
         | Event::Discards { .. }
+        | Event::YouDidPrecedingMay
         | Event::Unknown => {}
     }
 }
@@ -240,6 +241,7 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             | Effect::DrainOpponents { .. }
             | Effect::Attach { .. }
             | Effect::SacrificeSelf
+            | Effect::May { .. }
             | Effect::AddMana { .. } => {}
             Effect::MayPlay { what, .. } => walk_object_ref(what, out),
             Effect::GainControl { filter, .. } => walk_filter(filter, out),
@@ -247,7 +249,13 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             Effect::GrantKeyword { to, .. }
             | Effect::ModifyPt { to, .. }
             | Effect::CantAttackOrBlock { to } => walk_effect_to(to, out),
-            Effect::IfYouDo { effects, .. } | Effect::IfCast { effects, .. } => {
+            Effect::Conditional { effects, .. }
+            | Effect::IfYouDo { effects, .. }
+            | Effect::IfCast { effects, .. } => {
+                walk_effects(effects, out);
+            }
+            Effect::DelayedTrigger { when, effects } => {
+                walk_trigger(when, out);
                 walk_effects(effects, out);
             }
             Effect::BecomesCopy { subject, spec, .. } => {

@@ -6,10 +6,12 @@ use crate::ir::ability::Ability;
 use crate::ir::cast_condition::CastCondition;
 use crate::ir::condition::Condition;
 use crate::ir::copy_spec::CopySpec;
+use crate::ir::costs::ActionCombo;
 use crate::ir::duration::{Duration, Span};
 use crate::ir::filter::{ObjectFilter, ObjectRef, Quantity, QuantitySpec, Recipient, Zone};
 use crate::ir::object::AsPermanent;
 use crate::ir::target::{EffectTo, Target};
+use crate::ir::trigger_pred::TriggerPred;
 use crate::ir::type_change::TypeChange;
 use crate::ir::x_def::XDef;
 
@@ -296,6 +298,17 @@ pub enum Effect {
     CantBeBlocked {
         subject: ObjectRef,
     },
+    May {
+        action: ActionCombo,
+    },
+    Conditional {
+        condition: Condition,
+        effects: Vec<Effect>,
+    },
+    DelayedTrigger {
+        when: TriggerPred,
+        effects: Vec<Effect>,
+    },
     /// `you may sacrifice an artifact or discard a card`.
     MaySacrificeOrDiscard {
         sacrifice: String,
@@ -415,3 +428,7 @@ impl Effect {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests_unit/ir/effect_may.rs"]
+mod tests;

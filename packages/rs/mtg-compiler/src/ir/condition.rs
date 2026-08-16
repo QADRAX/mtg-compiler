@@ -29,6 +29,7 @@ pub enum CondPred {
         #[serde(default, skip_serializing_if = "ObjectFilter::is_empty_match")]
         spell: ObjectFilter,
     },
+    DidPrecedingMay,
     Unknown,
 }
 

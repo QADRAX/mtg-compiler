@@ -184,7 +184,7 @@ fn emit_atom_trigger(timing: TriggerTiming, event: &Event, ctx: &EmitCtx<'_>) ->
                 "Whenever {phrase} is returned to its owner's hand, "
             ))
         }
-        Event::Leaves { .. } | Event::Unknown => None,
+        Event::Leaves { .. } | Event::YouDidPrecedingMay | Event::Unknown => None,
     }
 }
 
