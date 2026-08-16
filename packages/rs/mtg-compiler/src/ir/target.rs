@@ -12,7 +12,7 @@ pub enum Target {
 }
 
 /// Target filter object.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TargetFilter {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -20,6 +20,9 @@ pub struct TargetFilter {
     /// Printed `any other target`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub other: bool,
+    /// Structured NP target (`target creature`, `up to one target creature`, …).
+    #[serde(default, skip_serializing_if = "ObjectFilter::is_empty_match")]
+    pub np: ObjectFilter,
 }
 
 impl TargetFilter {
@@ -28,6 +31,7 @@ impl TargetFilter {
         Self {
             any_target: Some(true),
             other: false,
+            np: ObjectFilter::default(),
         }
     }
 
@@ -36,6 +40,7 @@ impl TargetFilter {
         Self {
             any_target: Some(true),
             other: true,
+            np: ObjectFilter::default(),
         }
     }
 }

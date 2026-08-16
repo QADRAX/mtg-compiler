@@ -434,6 +434,35 @@ fn trigger_put_counter_on_source_name_round_trips() {
 }
 
 #[test]
+fn trigger_yellowjacket_pump_and_gains_round_trips() {
+    let mut card = ctx();
+    card.name = "Yellowjacket, Heartless Marauder".into();
+    assert_round_trip(
+        &card,
+        "Whenever another Villain you control enters, Yellowjacket gets +1/+0 and gains lifelink until end of turn.",
+    );
+}
+
+#[test]
+fn trigger_mjolnir_enters_damage_up_to_one_creature_round_trips() {
+    let mut card = ctx();
+    card.name = "Mjölnir, Hammer of Thor".into();
+    assert_round_trip(
+        &card,
+        "When Mjölnir enters, it deals 4 damage to up to one target creature.",
+    );
+}
+
+#[test]
+fn trigger_attacks_alone_pump_round_trips() {
+    let card = ctx();
+    assert_round_trip(
+        &card,
+        "Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn.",
+    );
+}
+
+#[test]
 fn trigger_create_named_colorless_token_round_trips() {
     let mut card = ctx();
     card.name = "Doctor Doom".into();

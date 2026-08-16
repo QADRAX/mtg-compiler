@@ -17,7 +17,7 @@ pub(crate) fn emit_static_grants(effects: &[Effect], ctx: &EmitCtx<'_>) -> Optio
     }
     // Pacifism / Bonesplitter style: one subject, multiple grant fragments.
     if let [Effect::CantAttackOrBlock { to }] = effects {
-        let subject = emit_effect_to(to)?;
+        let subject = emit_effect_to(to, ctx)?;
         return Some(capitalize_first(&format!(
             "{subject} can't attack or block."
         )));
@@ -25,13 +25,13 @@ pub(crate) fn emit_static_grants(effects: &[Effect], ctx: &EmitCtx<'_>) -> Optio
     // Enchanted/equipped creature gets +N/+M [, has keywords…] [, and is …]
     let (subject, rest) = match effects.first() {
         Some(Effect::ModifyPt { to, power, toughness }) => {
-            let subject = emit_effect_to(to)?;
+            let subject = emit_effect_to(to, ctx)?;
             let pt = format_pt(*power, *toughness);
             let verb = get_verb(&subject);
             (subject, format!("{verb} {pt}"))
         }
         Some(Effect::GrantKeyword { to, keyword }) if effects.len() == 1 => {
-            let subject = emit_effect_to(to)?;
+            let subject = emit_effect_to(to, ctx)?;
             let kw = emit_keyword_slug(keyword)
                 .map(|s| lowercase_first(&s))
                 .unwrap_or_else(|| keyword.replace('_', " "));
@@ -48,7 +48,7 @@ pub(crate) fn emit_static_grants(effects: &[Effect], ctx: &EmitCtx<'_>) -> Optio
     for e in effects.iter().skip(1) {
         match e {
             Effect::GrantKeyword { keyword, to: t2 } => {
-                let _ = emit_effect_to(t2)?;
+                let _ = emit_effect_to(t2, ctx)?;
                 let kw = emit_keyword_slug(keyword)
                     .map(|s| lowercase_first(&s))
                     .unwrap_or_else(|| keyword.replace('_', " "));

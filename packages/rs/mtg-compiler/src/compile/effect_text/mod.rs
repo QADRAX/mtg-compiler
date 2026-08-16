@@ -1891,14 +1891,7 @@ fn try_spells_cost_less(lower: &str, text: &str) -> Option<Effect> {
 fn try_damage(lower: &str, text: &str) -> Option<Effect> {
     // deals N damage to … / deals damage equal to his|its|their power to …
     let idx = lower.find(" deals ")?;
-    let dealer = {
-        let d = text[..idx].trim();
-        if d.is_empty() || d.eq_ignore_ascii_case("it") {
-            None
-        } else {
-            Some(ObjectRef::from_printed(d))
-        }
-    };
+    let dealer = parse_damage_dealer(&text[..idx]);
     let after = &lower[idx + " deals ".len()..];
     let any_other = lower.contains("to any other target");
     let any = lower.contains("to any target") || any_other;
@@ -1981,18 +1974,75 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
             });
         }
     }
-    Some(Effect::Damage {
-        amount,
-        x: None,
-        targets: vec![Target::Target {
-            filter: TargetFilter {
-                any_target: None,
-                other: false,
-            },
-        }],
-        recipients: vec![],
-        dealer,
-    })
+    if let Some(recipient) = after
+        .find(" damage to ")
+        .and_then(|idx| Recipient::parse_who(&after[idx + " damage to ".len()..]))
+    {
+        return Some(Effect::Damage {
+            amount,
+            x: None,
+            targets: vec![],
+            recipients: vec![recipient],
+            dealer,
+        });
+    }
+    if let Some((targets, recipients)) = parse_damage_to_target(after, text.get(idx + " deals ".len()..).unwrap_or(after)) {
+        return Some(Effect::Damage {
+            amount,
+            x: None,
+            targets,
+            recipients,
+            dealer,
+        });
+    }
+    None
+}
+
+fn parse_damage_to_target(
+    after_lower: &str,
+    after_orig: &str,
+) -> Option<(Vec<Target>, Vec<Recipient>)> {
+    let needle = " damage to ";
+    let idx = after_lower.find(needle)?;
+    let target_lower = after_lower[idx + needle.len()..]
+        .trim()
+        .trim_end_matches('.');
+    let target_orig = after_orig
+        .get(idx + needle.len()..)
+        .unwrap_or(target_lower)
+        .trim()
+        .trim_end_matches('.');
+    if target_lower.starts_with("target ")
+        || target_lower.starts_with("up to ")
+        || target_lower.starts_with("another ")
+    {
+        let np = np::parse(target_orig);
+        return Some((
+            vec![Target::Target {
+                filter: TargetFilter {
+                    np,
+                    ..TargetFilter::default()
+                },
+            }],
+            vec![],
+        ));
+    }
+    None
+}
+
+fn parse_damage_dealer(dealer_text: &str) -> Option<ObjectRef> {
+    let d = dealer_text.trim();
+    if d.is_empty() || d.eq_ignore_ascii_case("it") {
+        return None;
+    }
+    let lower = d.to_ascii_lowercase();
+    if matches!(
+        lower.as_str(),
+        "this creature" | "this permanent" | "this card"
+    ) {
+        return Some(ObjectRef::This);
+    }
+    Some(ObjectRef::from_printed(d))
 }
 
 fn parse_each_filter(chunk: &str) -> Option<ObjectFilter> {

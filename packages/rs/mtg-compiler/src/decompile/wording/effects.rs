@@ -86,7 +86,7 @@ pub(crate) fn emit_effect_parts(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option
                     _ => break,
                 }
             }
-            let subject = emit_effect_to(&subject_to)?;
+            let subject = emit_effect_to(&subject_to, ctx)?;
             let verb = if have_verb(&subject) == "have" {
                 "gain"
             } else {
@@ -168,7 +168,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             x,
             duration,
         } => {
-            let subj = emit_object_ref_np(on)?;
+            let subj = emit_object_ref(on, ctx)?;
             let pt = format_pump_axes(power, toughness)?;
             let verb = get_verb(&subj);
             let mut s = format!("{subj} {verb} {pt}");
@@ -183,7 +183,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             Some(s)
         }
         Effect::GrantKeyword { keyword, to } => {
-            let subject = emit_effect_to(to)?;
+            let subject = emit_effect_to(to, ctx)?;
             let kw = emit_keyword_slug(keyword)
                 .map(|s| lowercase_first(&s))
                 .unwrap_or_else(|| keyword.replace('_', " "));
@@ -199,7 +199,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             abilities,
             duration,
         } => {
-            let subject = emit_effect_to(to)?;
+            let subject = emit_effect_to(to, ctx)?;
             let quoted = emit_granted_ability_quote(abilities, ctx)?;
             let body = format!("{subject} gains \"{quoted}\"");
             if duration.as_ref().is_some_and(|d| d.is_until_end_of_turn()) {
@@ -213,13 +213,13 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             toughness,
             to,
         } => {
-            let subject = emit_effect_to(to)?;
+            let subject = emit_effect_to(to, ctx)?;
             let pt = format_pt(*power, *toughness);
             let verb = get_verb(&subject);
             Some(format!("{subject} {verb} {pt}"))
         }
         Effect::CantAttackOrBlock { to } => {
-            let subject = emit_effect_to(to)?;
+            let subject = emit_effect_to(to, ctx)?;
             Some(format!("{subject} can't attack or block"))
         }
         Effect::SacrificeSelf => {
@@ -318,7 +318,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             };
             let body = match effects.as_slice() {
                 [Effect::GrantKeyword { keyword, to }] => {
-                    let subject = emit_effect_to(to)?;
+                    let subject = emit_effect_to(to, ctx)?;
                     let kw = emit_keyword_slug(keyword)
                         .map(|s| lowercase_first(&s))
                         .unwrap_or_else(|| keyword.replace('_', " "));
@@ -706,10 +706,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         } if recipients.is_empty() => {
             if let [Target::Target { filter }] = targets.as_slice() {
                 if filter.any_target == Some(true) {
-                    let name = dealer
-                        .as_ref()
-                        .and_then(|d| d.emit_short())
-                        .or_else(|| ctx.source_name.map(|n| n.split(',').next().unwrap_or(n).trim().to_string()))?;
+                    let name = emit_damage_dealer(dealer.as_ref(), ctx)?;
                     let target_phrase = if filter.other {
                         "any other target"
                     } else {
@@ -717,6 +714,24 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                     };
                     return Some(format!("{name} deals {amount} damage to {target_phrase}"));
                 }
+                if !filter.np.is_empty_match() {
+                    let name = emit_damage_dealer(dealer.as_ref(), ctx)?;
+                    let target_phrase = np_filter(&filter.np)?;
+                    return Some(format!("{name} deals {amount} damage to {target_phrase}"));
+                }
+            }
+            None
+        }
+        Effect::Damage {
+            amount,
+            x: None,
+            targets,
+            recipients,
+            dealer,
+        } if targets.is_empty() && recipients.len() == 1 => {
+            let name = emit_damage_dealer(dealer.as_ref(), ctx)?;
+            if let Some(who) = recipients[0].emit_who() {
+                return Some(format!("{name} deals {amount} damage to {who}"));
             }
             None
         }
@@ -724,6 +739,26 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::Unknown => None,
         _ => None,
     }
+}
+
+fn emit_damage_dealer(dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>) -> Option<String> {
+    if let Some(d) = dealer {
+        if let Some(short) = d.emit_short() {
+            return Some(short);
+        }
+        if let Some(name) = emit_object_ref(d, ctx) {
+            return Some(name);
+        }
+    }
+    if ctx
+        .source_types
+        .iter()
+        .any(|t| matches!(t.as_str(), "creature" | "artifact" | "enchantment" | "vehicle"))
+    {
+        return Some("it".into());
+    }
+    ctx.source_name
+        .map(|n| n.split(',').next().unwrap_or(n).trim().to_string())
 }
 
 pub(crate) fn emit_damage_recipients(
@@ -805,10 +840,13 @@ pub(crate) fn emit_spell_effects(fx: &[Effect], ctx: &EmitCtx<'_>) -> Option<Str
     emit_effects_sentence(fx, ctx)
 }
 
-pub(crate) fn emit_effect_to(to: &EffectTo) -> Option<String> {
+pub(crate) fn emit_effect_to(to: &EffectTo, ctx: &EmitCtx<'_>) -> Option<String> {
     match to {
         EffectTo::EnchantedCreature => Some("enchanted creature".into()),
         EffectTo::EquippedCreature => Some("equipped creature".into()),
+        EffectTo::Filter { filter } if filter.kind == crate::ir::ObjectKind::Source => ctx
+            .source_name
+            .map(|name| name.split(',').next().unwrap_or(name).trim().to_string()),
         EffectTo::Filter { filter } => np_filter(filter),
         EffectTo::Ref { what } => emit_object_ref_np(what),
     }

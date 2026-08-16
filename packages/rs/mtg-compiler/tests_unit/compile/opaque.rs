@@ -65,6 +65,7 @@ fn non_any_target_damage_is_opaque() {
                 filter: TargetFilter {
                     any_target: None,
                     other: false,
+                    np: Default::default(),
                 },
             }],
             recipients: vec![],

@@ -4,7 +4,7 @@ use crate::compile::ability_word::split_ability_word;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::Effect;
 use crate::ir::{
-    Ability, AbilityOrSpellFilter, Event, EventExpr, EventSubject, Instant, ObjectFilter,
+    Ability, AbilityOrSpellFilter, EffectTo, Event, EventExpr, EventSubject, Instant, ObjectFilter,
     ObjectKind, ObjectRef, PlayerSubject, Restriction, TapReason, TriggerPred, TriggerTiming,
 };
 
@@ -806,37 +806,85 @@ fn payoff_effects(body: &str, card_name: &str) -> Vec<Effect> {
         body.trim().trim_end_matches('.')
     };
     let mut effects = crate::compile::parse_effect_text(payoff);
-    if let Some(recipient) = put_counter_recipient(payoff) {
-        if name_matches_subject(&recipient.to_ascii_lowercase(), card_name) {
-            for effect in &mut effects {
-                if let Effect::PutCounters { on, .. } = effect {
-                    if matches!(
-                        on,
-                        ObjectRef::Filter { filter } if filter.is_empty_match()
-                    ) {
-                        *on = ObjectRef::Filter {
-                            filter: ObjectFilter {
-                                kind: ObjectKind::Source,
-                                ..Default::default()
-                            },
-                        };
-                        break;
-                    }
-                }
-            }
-        }
-    }
+    fix_source_name_payoff_refs(&mut effects, payoff, card_name);
     effects
 }
 
-fn put_counter_recipient(payoff: &str) -> Option<&str> {
+fn fix_source_name_payoff_refs(effects: &mut [Effect], payoff: &str, card_name: &str) {
+    if let Some(recipient) = put_counter_recipient(payoff) {
+        if name_matches_subject(&recipient.to_ascii_lowercase(), card_name) {
+            apply_source_name_refs(effects);
+            return;
+        }
+    }
+    let Some(subject) = pump_or_grant_subject(payoff) else {
+        return;
+    };
+    if name_matches_subject(&subject.to_ascii_lowercase(), card_name) {
+        apply_source_name_refs(effects);
+    }
+}
+
+fn apply_source_name_refs(effects: &mut [Effect]) {
+    let source_ref = ObjectRef::Filter {
+        filter: ObjectFilter {
+            kind: ObjectKind::Source,
+            ..Default::default()
+        },
+    };
+    let source_to = EffectTo::Filter {
+        filter: ObjectFilter {
+            kind: ObjectKind::Source,
+            ..Default::default()
+        },
+    };
+    for effect in effects.iter_mut() {
+        match effect {
+            Effect::PutCounters { on, .. } if is_empty_object_ref(on) => {
+                *on = source_ref.clone();
+            }
+            Effect::Pump { on, .. } if is_empty_object_ref(on) => {
+                *on = source_ref.clone();
+            }
+            Effect::GrantKeyword { to, .. } if is_empty_effect_to_filter(to) => {
+                *to = source_to.clone();
+            }
+            _ => {}
+        }
+    }
+}
+
+fn put_counter_recipient(payoff: &str) -> Option<String> {
     let first = payoff.split('.').next()?.trim();
     let lower = first.to_ascii_lowercase();
-    if !lower.starts_with("put ") || !lower.contains("counter on ") {
+    if !lower.starts_with("put ") || !lower.contains(" counter on ") {
         return None;
     }
     let idx = lower.rfind(" on ")?;
-    first.get(idx + " on ".len()..).map(str::trim)
+    Some(first.get(idx + " on ".len()..)?.trim().to_string())
+}
+
+fn is_empty_object_ref(on: &ObjectRef) -> bool {
+    matches!(on, ObjectRef::Filter { filter } if filter.is_empty_match())
+}
+
+fn is_empty_effect_to_filter(to: &EffectTo) -> bool {
+    matches!(to, EffectTo::Filter { filter } if filter.is_empty_match())
+}
+
+fn pump_or_grant_subject(payoff: &str) -> Option<String> {
+    let first = payoff.split('.').next()?.trim();
+    let lower = first.to_ascii_lowercase();
+    let idx = lower
+        .find(" gets +")
+        .or_else(|| lower.find(" gets -"))
+        .or_else(|| lower.find(" get +"))
+        .or_else(|| lower.find(" get -"))
+        .or_else(|| lower.find(" and gains "))
+        .or_else(|| lower.find(" and gain "))
+        .or_else(|| lower.find(" gains "))
+        .or_else(|| lower.find(" gain "))?;
+    Some(first[..idx].trim().to_string())
 }
 
 #[cfg(test)]

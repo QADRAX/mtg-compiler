@@ -138,7 +138,7 @@ fn check_effect(e: &Effect, oracle_key: &str, path: &str, out: &mut Vec<Diagnost
             recipients,
             ..
         } => {
-            if recipients.is_empty() && !is_any_target(targets) {
+            if recipients.is_empty() && !is_typed_damage(targets) {
                 out.push(Diagnostic::opaque_effect(oracle_key, path, "damage"));
             }
         }
@@ -170,6 +170,18 @@ fn is_any_target(targets: &[Target]) -> bool {
                 ..
             }
         }]
+    )
+}
+
+fn is_typed_damage(targets: &[Target]) -> bool {
+    if is_any_target(targets) {
+        return true;
+    }
+    matches!(
+        targets,
+        [Target::Target {
+            filter: TargetFilter { np, .. },
+        }] if !np.is_empty_match()
     )
 }
 

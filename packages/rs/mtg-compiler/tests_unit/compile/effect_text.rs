@@ -108,6 +108,26 @@ fn damage_each_creature_and_opponents() {
 }
 
 #[test]
+fn damage_target_opponent() {
+    use crate::ir::Recipient;
+    let fx = parse_effect_text("this creature deals 1 damage to target opponent");
+    match &fx[0] {
+        Effect::Damage {
+            amount: 1,
+            targets,
+            recipients,
+            dealer,
+            ..
+        } => {
+            assert!(targets.is_empty());
+            assert_eq!(recipients.as_slice(), [Recipient::TargetOpponent]);
+            assert!(matches!(dealer, Some(ObjectRef::This)));
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
 fn damage_any_target_unchanged() {
     let fx = parse_effect_text("Shock deals 2 damage to any target");
     match &fx[0] {
