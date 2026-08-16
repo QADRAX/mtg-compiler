@@ -360,7 +360,7 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 | **A** | 0.4 → **0.5.0** ✅ | Source-only ability source; delete `This` / `SourceName`; emit style cascade; A cleanup (helpers + unified emit + `$defs.ObjectRef`) | **C1** closed; **H5** only where touched (ETB who/dealer → Source); residual empty `Filter {}` → **E** |
 | **B** | 0.5 → **0.6.0** | Cost IR: atoms + `All` / `Or`; kill `extra`; keep 118.8 / 118.9 / payment-methods distinct; Cost vs Action shared atoms | C2, parts of C4/C7/M5/M6 |
 | **C** | 0.6 → **0.7.0** | `May` + reflexive **When you do** / conditional **If you do**; delete `MaySacrificeOrDiscard`, string `MayPay` | C3, C4, H1 |
-| **D** | 0.7 → **0.8.0** | Typed replacements (incl. 614.12); delayed triggers (603.7); typed `UseLine`; typed modal choose; migrate legacy `"when":"enters"`; `functionsIn` if not deferred to E; start `ResolutionKind` on play lines (land = SpecialAction) | C6, C7, C8, H2, X3, X5, (X1), (X6) |
+| **D** | 0.7 → **0.8.x** | Split: **D1** typed replacements + migrate string `when` → **0.8.0** (C6, X5 shape, C8-replacement). **D2** typed `UseLine`, modal choose, delayed library, optional X1/X6 start → **0.8.1+** (C7, H2, X3 rest, …) | C6, C7, C8, H2, X3, X5, (X1), (X6) |
 | **E** | 0.8 → **0.9.0** | Mana spend restrictions; CopySpec nested abilities; KeywordAction reduction; Continuous cleanup; empty-filter sources; prevention (615); link groups (607); remaining X1; finish `ResolutionKind` on abilities (605 mana vs UsesStack) | C5, H3, H4, H5, H6, X2, X4, (X1), X6 |
 | **F** | 0.9 → **0.9.x / 1.0.0-rc** | Domain taxonomy: mana AST, counter/keyword/type enums or registry IDs; payment/additional/reduction fully typed; ability-word policy | M1–M7 |
 | **G** | **1.0.0** | Hard gate: no English-bearing fields; `Unknown` has no text; schema + corpus audit; CR checklist (C/H/X/M/L = closed or Explicit Unknown gap) | L1–L3 + residual |
@@ -428,9 +428,16 @@ Bullseye ETB: `May(Or(Sacrifice, Discard))` + `DelayedTrigger(When you do → Da
 Activated Or cost already Combo from B; activated empty dealer remains **E**.  
 Delete `MaySacrificeOrDiscard` / `MayPay` / `IfYouDo`.
 
-**Shipped:** compositional `May` + `Conditional` / `DelayedTrigger`; old May* / `IfYouDo` kinds deleted; IR **0.7.0**; MSH goldens + baseline pin.
+**Shipped:** compositional `May` + `Conditional` / `DelayedTrigger`; old May* / `IfYouDo` kinds deleted; IR **0.7.0**; MSH goldens + baseline pin. Branch merged to `main`.
 
-### Waves D–G
+### Wave D1 (detail) — Typed replacements — design approved
+
+**Detail SSOT:** [wave-d1-typed-replacements-design](./2026-08-16-wave-d1-typed-replacements-design.md).  
+**Branch:** `wave-d-replacements`.
+
+`ReplacementEffect.when: ReplacementEvent` (`EntersBattlefield` + `Unknown`); `choices: Vec<ReplacementChoice>` for 614.12 (empty in MSH); delete string `"enters"`; IR **0.8.0**. D2 owns UseLine / modal / delayed library.
+
+### Waves D2–G
 
 Detailed specs at wave start **refine shapes only**; do not reopen **Locked decisions** without a changelog row. Contract: none of **C / H / X / M / L** dropped before 1.0.0.
 
@@ -465,6 +472,7 @@ After A–C (minimum) and fully by 1.0:
 1. Roadmap **Locked decisions** are the SSOT for agents  
 2. **Wave A** — done (merged to `main`, IR 0.5.0 + cleanup)  
 3. **Wave B** — done, merged to `main` (`0.6.0` Cost IR)  
-4. **Wave C** — shipped on `may-you-do-wave-c` (IR **0.7.0** May / You do) → D → … → G
-5. Do **not** fold H5 empty-filter dealers, M.O.D.O.K. opponents-control static, or G-level schema audit into C  
+4. **Wave C** — shipped / merged (IR **0.7.0** May / You do)  
+5. **Wave D1** — typed replacements (IR **0.8.0**) → **D2** → E → … → G  
+6. Do **not** fold H5 empty-filter dealers, M.O.D.O.K. opponents-control static, AddMana strings, or G-level schema audit into D1  
 
