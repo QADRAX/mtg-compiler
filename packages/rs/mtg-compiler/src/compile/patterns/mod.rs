@@ -158,7 +158,8 @@ pub fn try_match_paragraph(
 }
 
 fn normalize_keyword_part(p: &str) -> String {
-    let p = p.trim().to_ascii_lowercase();
+    let orig = p.trim();
+    let p = orig.to_ascii_lowercase();
     if let Some(rest) = p.strip_prefix("ward ") {
         let cost = rest.trim().trim_matches(|c| c == '{' || c == '}');
         return format!("ward_{cost}");
@@ -182,6 +183,17 @@ fn normalize_keyword_part(p: &str) -> String {
                 let base = prefix.trim().replace(' ', "_");
                 return format!("{base}_{cost}");
             }
+        }
+    }
+    if let Some(idx) = orig.find('{') {
+        let name = orig[..idx].trim();
+        let mana = orig[idx..].trim();
+        let name_slug = name.to_ascii_lowercase().replace(' ', "_").replace('-', "_");
+        if !name_slug.is_empty()
+            && crate::lexicon::is_mana_cost_suffix(mana)
+            && crate::lexicon::is_keyword(&name_slug)
+        {
+            return format!("{name_slug}_{mana}");
         }
     }
     p
@@ -220,11 +232,11 @@ fn is_keyword_part(p: &str, card: &CardOracle) -> bool {
         .iter()
         .any(|k| k.to_ascii_lowercase() == norm || k.to_ascii_lowercase() == p.trim())
         || EVERGREEN.iter().any(|k| *k == p.trim() || *k == norm.as_str())
+        || crate::lexicon::is_keyword(&norm)
 }
 
 fn is_keyword_only_line(stripped: &str, card: &CardOracle) -> bool {
-    let lower = stripped.to_ascii_lowercase();
-    let parts: Vec<_> = lower
+    let parts: Vec<_> = stripped
         .split(',')
         .map(|s| s.trim())
         .filter(|s| !s.is_empty())
@@ -245,7 +257,7 @@ fn keyword_abilities_from_printed_line(stripped: &str) -> Vec<Ability> {
     if crate::lexicon::is_payment_method(&lower) {
         return vec![];
     }
-    let parts: Vec<_> = lower
+    let parts: Vec<_> = stripped
         .split(',')
         .map(|s| s.trim())
         .filter(|s| !s.is_empty())

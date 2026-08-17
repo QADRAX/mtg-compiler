@@ -191,6 +191,9 @@ fn looks_like_keyword_token(p: &str) -> bool {
     if p.starts_with("ward ") || p.starts_with("ward{") {
         return true;
     }
+    if p.starts_with("sneak {") || p.starts_with("sneak{") {
+        return true;
+    }
     crate::compile::keywords_702::is_keyword(&p.replace(' ', "_"))
         || matches!(
             p,
@@ -235,7 +238,7 @@ pub(crate) fn is_stamped_keyword(slug: &str) -> bool {
     }
     // Scryfall lists bare `ward`; the cost lives in oracle text (Ward—… / Ward {2}).
     // Only valued `ward_N` is a spine KeywordAbility.
-    if slug == "ward" {
+    if slug == "ward" || slug == "sneak" {
         return false;
     }
     crate::compile::keywords_702::is_keyword(slug)
