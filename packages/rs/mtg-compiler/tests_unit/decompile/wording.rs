@@ -1166,7 +1166,7 @@ fn emits_created_by_effect_creature_as_it() {
 #[test]
 fn emit_may_or_sacrifice_discard() {
     let effect = Effect::May {
-        action: ActionCombo(CostCombo::or(vec![
+        action: Some(ActionCombo(CostCombo::or(vec![
             CostCombo::atom(CostAtom::Sacrifice {
                 filter: ObjectMatch {
                     characteristics: crate::ir::Characteristics {
@@ -1186,7 +1186,8 @@ fn emit_may_or_sacrifice_discard() {
                     ..Default::default()
                 },
             }),
-        ])),
+        ]))),
+        effects: None,
     };
 
     let text = emit_effect(&effect, &emit_ctx()).unwrap();
@@ -1198,7 +1199,8 @@ fn emit_may_or_sacrifice_discard() {
 fn join_may_delayed_trigger_when_you_do() {
     let effects = vec![
         Effect::May {
-            action: ActionCombo(CostCombo::mana("{2}")),
+            action: Some(ActionCombo(CostCombo::mana("{2}"))),
+            effects: None,
         },
         Effect::DelayedTrigger {
             when: TriggerPred::when_you_did_preceding_may(),
@@ -1267,7 +1269,8 @@ fn join_exile_and_delayed_return_reconstructs_oracle_sentences() {
 fn join_may_conditional_if_you_do() {
     let effects = vec![
         Effect::May {
-            action: ActionCombo(CostCombo::mana("{2}")),
+            action: Some(ActionCombo(CostCombo::mana("{2}"))),
+            effects: None,
         },
         Effect::Conditional {
             condition: Condition::atom(CondPred::DidPrecedingMay),

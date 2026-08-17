@@ -157,6 +157,20 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             who: None | Some(Recipient::You),
         } => Some("draw a card for each card you've discarded this turn".into()),
         Effect::DrawCards {
+            amount: 1,
+            quantity: Some(Quantity::ForEach {
+                count: Count::Objects { filter },
+            }),
+            who: None | Some(Recipient::You),
+        } if filter.characteristics.types == ["artifact"]
+            && matches!(
+                filter.context.controller,
+                Some(crate::ir::ControllerRef::You) | None
+            ) =>
+        {
+            Some("draw a card for each artifact you control".into())
+        },
+        Effect::DrawCards {
             quantity: Some(_), ..
         } => None,
         Effect::GainLife { amount } => Some(format!("you gain {amount} life")),
@@ -284,7 +298,21 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             3 => "discard three cards".into(),
             n => format!("discard {n} cards"),
         }),
-        Effect::May { action } => Some(format!("you may {}", emit_action_combo(action, ctx)?)),
+        Effect::May {
+            action: Some(action),
+            effects: None,
+        } => Some(format!("you may {}", emit_action_combo(action, ctx)?)),
+        Effect::May {
+            action: None,
+            effects: Some(fx),
+        } => {
+            let inner = emit_effects_sentence(fx, ctx)?;
+            Some(format!(
+                "you may {}",
+                super::util::lowercase_first(inner.trim_end_matches('.'))
+            ))
+        }
+        Effect::May { .. } => None,
         Effect::Conditional { condition, effects } => {
             let condition = match condition {
                 Condition::Atom {

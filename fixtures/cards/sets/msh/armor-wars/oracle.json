@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Armor Wars",
+  "name": "Armor Wars",
+  "manaCost": "{2}{U}{R}",
+  "cmc": 4,
+  "typeLine": "Enchantment — Saga",
+  "oracleText": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — You may draw a card for each artifact you control. If you do, each opponent draws a card.\nII — Artifact spells you cast this turn cost {1} less to cast.\nIII — This Saga deals X damage to target opponent, where X is the greatest mana value among artifacts you control.",
+  "colors": [
+    "R",
+    "U"
+  ],
+  "colorIdentity": [
+    "R",
+    "U"
+  ],
+  "keywords": [],
+  "power": null,
+  "toughness": null,
+  "loyalty": null,
+  "defense": null,
+  "layout": "saga",
+  "faces": null
+}

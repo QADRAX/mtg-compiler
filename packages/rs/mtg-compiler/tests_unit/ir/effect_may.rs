@@ -3,7 +3,7 @@ use crate::ir::*;
 #[test]
 fn may_action_combo_roundtrips() {
     let e = Effect::May {
-        action: ActionCombo(CostCombo::or(vec![
+        action: Some(ActionCombo(CostCombo::or(vec![
             CostCombo::atom(CostAtom::Sacrifice {
                 filter: ObjectMatch {
                     characteristics: Characteristics {
@@ -23,7 +23,8 @@ fn may_action_combo_roundtrips() {
                     ..Default::default()
                 },
             }),
-        ])),
+        ]))),
+        effects: None,
     };
     let v = serde_json::to_value(&e).unwrap();
     assert_eq!(v["kind"], "may");

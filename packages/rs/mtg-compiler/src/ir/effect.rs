@@ -339,7 +339,11 @@ pub enum Effect {
         subject: ObjectRef,
     },
     May {
-        action: ActionCombo,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        action: Option<ActionCombo>,
+        /// Optional effect choice (`You may draw …`) — mutually exclusive with `action`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        effects: Option<Vec<Effect>>,
     },
     Conditional {
         condition: Condition,

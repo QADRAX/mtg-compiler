@@ -69,7 +69,11 @@ fn unknown_effect_is_skip() {
     );
     let st = classify(&r, false);
     assert_eq!(st.class, FixtureClass::Skip);
-    assert!(st.leftovers.iter().any(|s| s == "unknown"), "{:?}", st.leftovers);
+    assert!(
+        st.leftovers.iter().any(|s| s == "unknown"),
+        "{:?}",
+        st.leftovers
+    );
 }
 
 #[test]
@@ -77,7 +81,8 @@ fn may_with_unknown_action_is_skip() {
     let r = result_with_abilities(
         vec![Ability::SpellAbility {
             effects: Some(vec![Effect::May {
-                action: ActionCombo(CostCombo::atom(CostAtom::Unknown)),
+                action: Some(ActionCombo(CostCombo::atom(CostAtom::Unknown))),
+                effects: None,
             }]),
             modal: None,
             resolution: crate::ir::ResolutionKind::UsesStack,
@@ -136,14 +141,21 @@ fn fake_keyword_is_skip() {
     let r = result_with_abilities(vec![Ability::keyword("trick_arrows")], vec![]);
     let st = classify(&r, false);
     assert_eq!(st.class, FixtureClass::Skip);
-    assert!(st.leftovers.iter().any(|s| s == "unknown_keyword:trick_arrows"));
+    assert!(st
+        .leftovers
+        .iter()
+        .any(|s| s == "unknown_keyword:trick_arrows"));
 }
 
 #[test]
 fn opaque_diag_is_skip() {
     let r = result_with_abilities(
         vec![],
-        vec![Diagnostic::opaque_effect("T", "effects[0]", "Create two goblins")],
+        vec![Diagnostic::opaque_effect(
+            "T",
+            "effects[0]",
+            "Create two goblins",
+        )],
     );
     let st = classify(&r, false);
     assert_eq!(st.class, FixtureClass::Skip);
@@ -155,7 +167,11 @@ fn unknown_ability_is_leftover() {
     let r = result_with_abilities(vec![Ability::Unknown], vec![]);
     let st = classify(&r, false);
     assert_eq!(st.class, FixtureClass::Skip);
-    assert!(st.leftovers.iter().any(|s| s == "unknown"), "{:?}", st.leftovers);
+    assert!(
+        st.leftovers.iter().any(|s| s == "unknown"),
+        "{:?}",
+        st.leftovers
+    );
 }
 
 #[test]
@@ -170,9 +186,10 @@ fn fixture_oracle(slug: &str) -> CardOracle {
     let mut root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     root.push("../../../fixtures/cards");
     let dir = crate::find_fixture(&root, slug).unwrap_or_else(|e| panic!("{slug}: {e}"));
-    serde_json::from_str(&std::fs::read_to_string(dir.path.join("oracle.json")).unwrap_or_else(
-        |e| panic!("read {}: {e}", dir.path.display()),
-    ))
+    serde_json::from_str(
+        &std::fs::read_to_string(dir.path.join("oracle.json"))
+            .unwrap_or_else(|e| panic!("read {}: {e}", dir.path.display())),
+    )
     .unwrap()
 }
 

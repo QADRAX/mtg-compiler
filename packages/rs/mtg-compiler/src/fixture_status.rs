@@ -285,7 +285,14 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                     walk_xdef(xd, out);
                 }
             }
-            Effect::May { action } => walk_action_combo(action, out),
+            Effect::May { action, effects } => {
+                if let Some(action) = action {
+                    walk_action_combo(action, out);
+                }
+                if let Some(fx) = effects {
+                    walk_effects(fx, out);
+                }
+            }
             Effect::MayPlay { what, .. } => walk_object_ref(what, out),
             Effect::GainControl { filter, .. } => walk_filter(filter, out),
             Effect::CantBeBlocked { subject } => walk_object_ref(subject, out),

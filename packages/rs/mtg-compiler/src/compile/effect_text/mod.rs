@@ -7,9 +7,10 @@ mod dig_payoff;
 mod zone_effect;
 
 use crate::ir::{
-    Ability, ActionCombo, AsPermanent, CastCondition, CondPred, Condition, CostAtom, CostCombo,
-    Count, DiscourseRole, Duration, Effect, EffectTo, Instant, ObjectFilter, ObjectKind, ObjectRef,
-    ObjectState, Quantity, Recipient, Restriction, Target, TargetFilter, TriggerPred, Zone,
+    Ability, ActionCombo, AsPermanent, CastCondition, Characteristics, CondPred, Condition,
+    ControllerRef, CostAtom, CostCombo, Count, DiscourseRole, Duration, Effect, EffectTo, Instant,
+    MatchContext, ObjectFilter, ObjectKind, ObjectRef, ObjectState, Quantity, Recipient,
+    Restriction, Target, TargetFilter, TriggerPred, Zone,
 };
 use crate::np;
 use std::cell::{Cell, RefCell};
@@ -262,6 +263,10 @@ fn _detect_verb(text: &str) -> String {
 
 fn try_one(text: &str) -> Option<Vec<Effect>> {
     let lower = text.to_ascii_lowercase();
+
+    if let Some(fxs) = try_you_may_effects(&lower, text) {
+        return Some(fxs);
+    }
 
     if let Some(fx) = try_if_you_control(&lower, text) {
         return Some(vec![fx]);
@@ -541,10 +546,11 @@ fn try_may_sacrifice_or_discard(lower: &str, text: &str) -> Option<Effect> {
     let sacrifice = cost_atom_with_filter(&sac_orig, |filter| CostAtom::Sacrifice { filter });
     let discard = cost_atom_with_filter(&disc_orig, |filter| CostAtom::Discard { filter });
     Some(Effect::May {
-        action: ActionCombo(CostCombo::or(vec![
+        action: Some(ActionCombo(CostCombo::or(vec![
             CostCombo::atom(sacrifice),
             CostCombo::atom(discard),
-        ])),
+        ]))),
+        effects: None,
     })
 }
 
@@ -567,7 +573,8 @@ fn try_may_pay(lower: &str, text: &str) -> Option<Effect> {
     let action =
         super::patterns::parse_costs(&cost).unwrap_or_else(|| CostCombo::atom(CostAtom::Unknown));
     Some(Effect::May {
-        action: ActionCombo(action),
+        action: Some(ActionCombo(action)),
+        effects: None,
     })
 }
 
@@ -875,6 +882,20 @@ fn parse_x_characteristic(where_lower: &str, full_text: &str) -> Option<(crate::
     ))
 }
 
+fn try_you_may_effects(lower: &str, text: &str) -> Option<Vec<Effect>> {
+    let prefix = "you may ";
+    let idx = lower.find(prefix)?;
+    let inner_text = text[idx + prefix.len()..].trim();
+    let inner_lower = inner_text.to_ascii_lowercase();
+    if let Some(fx) = try_draw_for(&inner_lower, inner_text) {
+        return Some(vec![Effect::May {
+            action: None,
+            effects: Some(vec![fx]),
+        }]);
+    }
+    None
+}
+
 fn try_draw_for(lower: &str, _text: &str) -> Option<Effect> {
     let lower = lower.trim().trim_end_matches('.');
     if lower == "draw a card for each card you've discarded this turn" {
@@ -882,6 +903,27 @@ fn try_draw_for(lower: &str, _text: &str) -> Option<Effect> {
             amount: 1,
             quantity: Some(Quantity::ForEach {
                 count: Count::DiscardedThisTurn,
+            }),
+            who: None,
+        });
+    }
+    if lower == "draw a card for each artifact you control" {
+        return Some(Effect::DrawCards {
+            amount: 1,
+            quantity: Some(Quantity::ForEach {
+                count: Count::Objects {
+                    filter: ObjectFilter {
+                        characteristics: Characteristics {
+                            types: vec!["artifact".into()],
+                            ..Default::default()
+                        },
+                        context: MatchContext {
+                            controller: Some(ControllerRef::You),
+                            ..Default::default()
+                        },
+                        ..Default::default()
+                    },
+                },
             }),
             who: None,
         });
@@ -2656,3 +2698,6 @@ mod tests;
 #[cfg(test)]
 #[path = "../../../tests_unit/compile/patterns/e12_abilities_cost_less.rs"]
 mod e12_abilities_cost_less_tests;
+
+#[path = "../../../tests_unit/compile/patterns/e12_draw_for_each.rs"]
+mod e12_draw_for_each_tests;
