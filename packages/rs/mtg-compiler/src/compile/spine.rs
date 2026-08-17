@@ -48,17 +48,13 @@ pub fn is_land(parts: &TypeParts) -> bool {
 
 /// Returns true for instant or sorcery (spell object, not permanent).
 pub fn is_instant_or_sorcery(parts: &TypeParts) -> bool {
-    parts
-        .types
-        .iter()
-        .any(|t| t == "instant" || t == "sorcery")
+    parts.types.iter().any(|t| t == "instant" || t == "sorcery")
 }
 
 /// Builds `ObjectState` from oracle + parsed type line.
 pub fn build_state(card: &CardOracle, parts: &TypeParts) -> ObjectState {
-    let (gender, _conflict) = crate::compile::gender::infer_grammatical_gender(
-        card.oracle_text.as_deref().unwrap_or(""),
-    );
+    let (gender, _conflict) =
+        crate::compile::gender::infer_grammatical_gender(card.oracle_text.as_deref().unwrap_or(""));
     ObjectState {
         name: card.name.clone(),
         supertypes: parts.supertypes.clone(),
@@ -79,10 +75,7 @@ pub fn payment_methods(card: &CardOracle) -> Vec<crate::ir::PaymentMethod> {
     card.keywords
         .iter()
         .filter_map(|k| {
-            let slug = k
-                .to_ascii_lowercase()
-                .replace(' ', "_")
-                .replace('-', "_");
+            let slug = k.to_ascii_lowercase().replace(' ', "_").replace('-', "_");
             if crate::lexicon::is_payment_method(&slug) {
                 Some(crate::ir::PaymentMethod::from_slug(&slug))
             } else {
@@ -115,10 +108,7 @@ pub fn keyword_abilities(card: &CardOracle) -> Vec<Ability> {
     card.keywords
         .iter()
         .filter_map(|kw| {
-            let slug = kw
-                .to_ascii_lowercase()
-                .replace(' ', "_")
-                .replace('-', "_");
+            let slug = kw.to_ascii_lowercase().replace(' ', "_").replace('-', "_");
             if !is_stamped_keyword(&slug) {
                 return None;
             }
@@ -220,15 +210,12 @@ pub(crate) fn is_stamped_keyword(slug: &str) -> bool {
     // Valued cycling / ward / crew are KeywordAbility even when the bare name is
     // a non-ability keyword action elsewhere.
     if let Some((base, n)) = slug.rsplit_once('_') {
-        if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) {
+        if !n.is_empty()
+            && (n.chars().all(|c| c.is_ascii_digit()) || crate::lexicon::is_mana_cost_suffix(n))
+        {
             return matches!(
                 base,
-                "ward"
-                    | "crew"
-                    | "cycling"
-                    | "landcycling"
-                    | "basic_landcycling"
-                    | "typecycling"
+                "ward" | "crew" | "cycling" | "landcycling" | "basic_landcycling" | "typecycling"
             ) || (!is_non_ability_keyword(base)
                 && crate::compile::keywords_702::is_keyword(base));
         }

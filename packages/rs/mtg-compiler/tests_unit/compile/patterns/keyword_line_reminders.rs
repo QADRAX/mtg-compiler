@@ -71,3 +71,35 @@ fn keyword_line_sneak_mana_drops_reminder() {
         other => panic!("{other:?}"),
     }
 }
+
+#[test]
+fn elektra_sneak_is_keyword_ability() {
+    let card = CardOracle {
+        oracle_key: "Elektra, Daughter of the Hand".into(),
+        name: "Elektra, Daughter of the Hand".into(),
+        mana_cost: Some("{2}{B}{B}".into()),
+        cmc: Some(4.0),
+        type_line: Some("Legendary Creature — Human Ninja Villain".into()),
+        oracle_text: Some(
+            "Sneak {1}{B}{B} (You may cast this spell for {1}{B}{B} if you also return an unblocked attacker you control to hand during the declare blockers step. She enters tapped and attacking.)\nWhen Elektra enters, destroy target creature an opponent controls with power 3 or less."
+                .into(),
+        ),
+        colors: Some(vec!["B".into()]),
+        color_identity: vec!["B".into()],
+        keywords: vec!["Sneak".into()],
+        power: Some("3".into()),
+        toughness: Some("3".into()),
+        loyalty: None,
+        defense: None,
+        layout: "normal".into(),
+        faces: None,
+    };
+    let compiled = crate::compile(&card).unwrap();
+    let abs = compiled.graph.play_lines[0].ability_slice();
+    match &abs[0] {
+        Ability::KeywordAbility { keyword } => {
+            assert_eq!(keyword, "sneak_{1}{B}{B}");
+        }
+        other => panic!("ability 0 {other:?}"),
+    }
+}

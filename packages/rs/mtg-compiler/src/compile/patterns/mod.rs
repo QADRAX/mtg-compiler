@@ -83,7 +83,10 @@ const PATTERNS: &[(&str, TryFn)] = &[
     ("trigger.etb_connive", connive::try_parse),
     ("trigger.draw_second_card", draw_second::try_parse),
     ("trigger.begin_combat_your_turn", begin_combat::try_parse),
-    ("trigger.equipment_etb_attach", equipment_etb_attach::try_parse),
+    (
+        "trigger.equipment_etb_attach",
+        equipment_etb_attach::try_parse,
+    ),
     ("trigger.landfall", landfall::try_parse),
     ("trigger.cast_spell_targets", cast_targets::try_parse),
     ("use.basic_landcycling", landcycling::try_parse),
@@ -143,10 +146,7 @@ pub fn try_match_paragraph(
     }
     if is_keyword_only_line(&match_text, ctx.card) {
         let abilities = keyword_abilities_from_printed_line(&match_text);
-        return Some((
-            PatternMatch::abilities("keyword_line", abilities),
-            vec![],
-        ));
+        return Some((PatternMatch::abilities("keyword_line", abilities), vec![]));
     }
     for (id, f) in PATTERNS {
         if let Some(mut m) = f(paragraph, &match_text, ctx) {
@@ -188,7 +188,10 @@ fn normalize_keyword_part(p: &str) -> String {
     if let Some(idx) = orig.find('{') {
         let name = orig[..idx].trim();
         let mana = orig[idx..].trim();
-        let name_slug = name.to_ascii_lowercase().replace(' ', "_").replace('-', "_");
+        let name_slug = name
+            .to_ascii_lowercase()
+            .replace(' ', "_")
+            .replace('-', "_");
         if !name_slug.is_empty()
             && crate::lexicon::is_mana_cost_suffix(mana)
             && crate::lexicon::is_keyword(&name_slug)
@@ -201,12 +204,13 @@ fn normalize_keyword_part(p: &str) -> String {
 
 fn is_keyword_part(p: &str, card: &CardOracle) -> bool {
     let norm = normalize_keyword_part(p);
-    if norm.starts_with("ward_")
-        || norm.starts_with("cycling_")
-        || norm.starts_with("landcycling_")
-        || norm.starts_with("basic_landcycling_")
-        || norm.starts_with("typecycling_")
-        || norm.starts_with("crew_")
+    let slug = norm.replace(' ', "_");
+    if slug.starts_with("ward_")
+        || slug.starts_with("cycling_")
+        || slug.starts_with("landcycling_")
+        || slug.starts_with("basic_landcycling_")
+        || slug.starts_with("typecycling_")
+        || slug.starts_with("crew_")
     {
         return true;
     }
@@ -230,9 +234,11 @@ fn is_keyword_part(p: &str, card: &CardOracle) -> bool {
     ];
     card.keywords
         .iter()
-        .any(|k| k.to_ascii_lowercase() == norm || k.to_ascii_lowercase() == p.trim())
-        || EVERGREEN.iter().any(|k| *k == p.trim() || *k == norm.as_str())
-        || crate::lexicon::is_keyword(&norm)
+        .any(|k| k.to_ascii_lowercase() == slug || k.to_ascii_lowercase() == p.trim())
+        || EVERGREEN
+            .iter()
+            .any(|k| *k == p.trim() || *k == slug.as_str())
+        || crate::compile::spine::is_stamped_keyword(&slug)
 }
 
 fn is_keyword_only_line(stripped: &str, card: &CardOracle) -> bool {
