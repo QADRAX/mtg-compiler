@@ -35,9 +35,13 @@ pub fn parse_effect_text_with_deixis(text: &str, role: DiscourseRole) -> Vec<Eff
 
 /// Parse effects with the source permanent's printed name (named hosts → Source).
 pub fn parse_effect_text_with_source_name(text: &str, card_name: &str) -> Vec<Effect> {
+    with_source_name(card_name, || parse_effect_text(text))
+}
+
+pub(crate) fn with_source_name<T>(card_name: &str, f: impl FnOnce() -> T) -> T {
     SOURCE_CARD_NAME.with(|c| {
         let prev = c.replace(Some(card_name.to_string()));
-        let out = parse_effect_text(text);
+        let out = f();
         *c.borrow_mut() = prev;
         out
     })
@@ -705,7 +709,7 @@ fn try_variable_pump(lower: &str, text: &str) -> Option<Effect> {
         (false, rest)
     };
     let where_rest = rest.strip_prefix("where x is ")?;
-    let (xdef, ok) = parse_x_characteristic(where_rest, text)?;
+    let (xdef, ok) = parse_x_def_from_where(where_rest, text)?;
     let filter = text[..text.len().min(idx)]
         .trim()
         .trim_end_matches(',')
@@ -753,6 +757,62 @@ fn parse_pump_axis_token(tok: &str) -> Option<crate::ir::PumpAxis> {
     }
     let n: i64 = tok.parse().ok()?;
     Some(PumpAxis::Fixed { n })
+}
+
+/// Parse `where X is …` tail into [`XDef`].
+pub(crate) fn parse_x_def_from_where(
+    where_rest: &str,
+    full_text: &str,
+) -> Option<(crate::ir::XDef, bool)> {
+    let where_lower = where_rest.trim().trim_end_matches('.').to_ascii_lowercase();
+    if let Some(rest) = where_lower.strip_prefix("the greatest ") {
+        if let Some((char_phrase, among_l)) = rest.split_once(" among ") {
+            use crate::ir::{CharacteristicKey, XDef};
+            let which = match char_phrase {
+                "power" => CharacteristicKey::Power,
+                "toughness" => CharacteristicKey::Toughness,
+                "mana value" => CharacteristicKey::ManaValue,
+                _ => return None,
+            };
+            let among_orig = among_phrase_from_full(full_text).unwrap_or_else(|| among_l.to_string());
+            let among = np::parse(&among_orig);
+            let ok = !among.is_empty_match();
+            return Some((
+                XDef::GreatestAmong {
+                    among,
+                    which,
+                },
+                ok,
+            ));
+        }
+    }
+    parse_x_characteristic(&where_lower, full_text)
+}
+
+fn among_phrase_from_full(full_text: &str) -> Option<String> {
+    let fl = full_text.to_ascii_lowercase();
+    let i = fl.find("where x is ")?;
+    let after = &full_text[i + "where x is ".len()..];
+    let after_l = after.to_ascii_lowercase();
+    let j = after_l.find(" among ")?;
+    Some(
+        after[j + " among ".len()..]
+            .trim()
+            .trim_end_matches('.')
+            .to_string(),
+    )
+}
+
+pub(crate) fn split_trailing_where_x_is<'a>(s: &'a str) -> Option<(&'a str, &'a str)> {
+    let lower = s.to_ascii_lowercase();
+    for marker in [", where x is ", ". where x is "] {
+        if let Some(idx) = lower.find(marker) {
+            let head = s[..idx].trim().trim_end_matches('.');
+            let tail = s[idx + marker.len()..].trim().trim_end_matches('.');
+            return Some((head, tail));
+        }
+    }
+    None
 }
 
 /// `NAME's power|toughness` — uses original `text` casing for the name when possible.
@@ -2050,22 +2110,29 @@ fn try_add_mana_effect(lower: &str, text: &str) -> Option<Effect> {
     if !lower.starts_with("add ") {
         return None;
     }
-    // Reject "where X is …" valued mana for now.
-    if lower.contains(" where ") {
+    let (mana_lower, xdef) = if let Some((head, where_rest)) = split_trailing_where_x_is(lower) {
+        let (xdef, ok) = parse_x_def_from_where(where_rest, text)?;
+        if !ok {
+            return Some(Effect::Unknown);
+        }
+        (head, Some(xdef))
+    } else if lower.contains(" where ") {
         return None;
-    }
+    } else {
+        (lower, None)
+    };
     // Split optional spend restriction clause (same or next sentence).
     let spend_markers = [". spend this mana only to ", " spend this mana only to "];
     let cant_markers = [
         ". this mana can't be spent to ",
         " this mana can't be spent to ",
     ];
-    let mut mana_lower = lower;
+    let mut mana_lower = mana_lower;
     let mut spend = None;
     let mut cant = None;
     for marker in spend_markers {
-        if let Some(idx) = lower.find(marker) {
-            mana_lower = lower[..idx].trim();
+        if let Some(idx) = mana_lower.find(marker) {
+            mana_lower = mana_lower[..idx].trim();
             let l = text.to_ascii_lowercase();
             if let Some(i) = l.find(marker) {
                 spend = Some(crate::compile::spend_restriction::parse_spend_restriction(
@@ -2076,8 +2143,8 @@ fn try_add_mana_effect(lower: &str, text: &str) -> Option<Effect> {
         }
     }
     for marker in cant_markers {
-        if let Some(idx) = lower.find(marker) {
-            mana_lower = lower[..idx].trim();
+        if let Some(idx) = mana_lower.find(marker) {
+            mana_lower = mana_lower[..idx].trim();
             let l = text.to_ascii_lowercase();
             if let Some(i) = l.find(marker) {
                 cant = Some(crate::compile::spend_restriction::parse_spend_restriction(
@@ -2096,6 +2163,7 @@ fn try_add_mana_effect(lower: &str, text: &str) -> Option<Effect> {
     };
     Some(Effect::AddMana {
         mana,
+        x: xdef,
         spend_only: spend,
         cant_spend_to: cant,
     })
@@ -2207,6 +2275,30 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
     }
 
     let amount = if after.starts_with("x damage") {
+        if let Some((head, where_rest)) = split_trailing_where_x_is(lower) {
+            if !head.contains("x damage") {
+                return None;
+            }
+            if !any {
+                return None;
+            }
+            let (xdef, ok) = parse_x_def_from_where(where_rest, text)?;
+            if !ok {
+                return Some(Effect::Unknown);
+            }
+            let filter = if any_other {
+                TargetFilter::any_other_target()
+            } else {
+                TargetFilter::any_target()
+            };
+            return Some(Effect::Damage {
+                amount: 0,
+                x: Some(xdef),
+                targets: vec![Target::Target { filter }],
+                recipients: vec![],
+                dealer,
+            });
+        }
         -1
     } else {
         let n = after.split_whitespace().next()?;

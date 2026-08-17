@@ -10,6 +10,7 @@ fn activated_mana_ability_serializes_resolution() {
         }),
         effects: Some(vec![Effect::AddMana {
             mana: "{W}".into(),
+            x: None,
             spend_only: None,
             cant_spend_to: None,
         }]),

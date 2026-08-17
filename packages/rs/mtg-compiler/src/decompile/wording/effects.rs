@@ -162,9 +162,10 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::GainLife { amount } => Some(format!("you gain {amount} life")),
         Effect::AddMana {
             mana,
+            x,
             spend_only,
             cant_spend_to,
-        } => emit_add_mana(mana, spend_only.as_ref(), cant_spend_to.as_ref()),
+        } => emit_add_mana(mana, x.as_ref(), spend_only.as_ref(), cant_spend_to.as_ref(), ctx),
         Effect::Mill { amount } => Some(match *amount {
             1 => "mill a card".into(),
             2 => "mill two cards".into(),
@@ -779,6 +780,12 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
                     } else {
                         "any target"
                     };
+                    if matches!(xdef, XDef::GreatestAmong { .. }) {
+                        let where_s = emit_xdef_where(xdef, ctx)?;
+                        return Some(format!(
+                            "{name} deals X damage to {target_phrase}, where X is {where_s}"
+                        ));
+                    }
                     let amt = emit_damage_x_amount(xdef, dealer.as_ref(), ctx)?;
                     return Some(format!("{name} deals {amt} to {target_phrase}"));
                 }
@@ -1009,14 +1016,16 @@ fn emit_anaphor_tip_plural(filter: &crate::ir::ObjectFilter) -> Option<String> {
 
 pub(crate) fn emit_add_mana(
     mana: &str,
+    x: Option<&XDef>,
     spend_only: Option<&SpendRestriction>,
     cant_spend_to: Option<&SpendRestriction>,
+    ctx: &EmitCtx<'_>,
 ) -> Option<String> {
     // Reject mana blobs that still embed activation timing / leftover sentence text.
     if mana.contains("Activate") || mana.contains(". ") || mana.contains('\n') {
         return None;
     }
-    let core = if mana == "any" {
+    let base = if mana == "any" {
         "Add one mana of any color".to_string()
     } else if mana == "2 any_one" {
         "Add two mana of any one color".to_string()
@@ -1046,11 +1055,15 @@ pub(crate) fn emit_add_mana(
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || "{}WUBRGCor/ ".contains(c))
     {
-        // `{B} or {R}` — ends with `}` already covered above when single symbol;
-        // keep explicit arm for clarity / hybrid-safe multi-symbol OR blobs.
         format!("Add {mana}")
     } else {
         return None;
+    };
+    let core = if let Some(xdef) = x {
+        let where_s = emit_xdef_where(xdef, ctx)?;
+        format!("{base}, where X is {where_s}")
+    } else {
+        base
     };
     match (spend_only, cant_spend_to) {
         (Some(restriction), None) => Some(format!(
@@ -1662,6 +1675,7 @@ fn emit_damage_x_amount(x: &XDef, dealer: Option<&ObjectRef>, ctx: &EmitCtx<'_>)
             Some(format!("damage equal to {poss} {char_word}"))
         }
         XDef::Count { .. } => None,
+        XDef::GreatestAmong { .. } => None,
     }
 }
 
@@ -1712,6 +1726,15 @@ fn emit_xdef_where(x: &XDef, ctx: &EmitCtx<'_>) -> Option<String> {
             Some(format!("{name}'s {char_word}"))
         }
         XDef::Count { .. } => None,
+        XDef::GreatestAmong { among, which } => {
+            let char_word = match which {
+                CharacteristicKey::Power => "power",
+                CharacteristicKey::Toughness => "toughness",
+                CharacteristicKey::ManaValue => "mana value",
+            };
+            let np = np_filter(among)?;
+            Some(format!("the greatest {char_word} among {np}"))
+        }
     }
 }
 

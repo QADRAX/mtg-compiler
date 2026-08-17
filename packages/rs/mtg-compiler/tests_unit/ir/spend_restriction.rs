@@ -27,6 +27,7 @@ fn spend_restriction_or_roundtrips() {
     ]);
     let effect = Effect::AddMana {
         mana: "any".into(),
+        x: None,
         spend_only: Some(r.clone()),
         cant_spend_to: None,
     };

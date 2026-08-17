@@ -115,6 +115,7 @@ fn emits_tap_add_white() {
         costs: Some(CostCombo::tap()),
         effects: Some(vec![Effect::AddMana {
             mana: "{W}".into(),
+            x: None,
             spend_only: None,
             cant_spend_to: None,
         }]),
@@ -154,7 +155,7 @@ fn emit_avengers_tower_spend() {
     ]);
 
     assert_eq!(
-        emit_add_mana("any", Some(&restriction), None).as_deref(),
+        emit_add_mana("any", None, Some(&restriction), None, &EmitCtx::default()).as_deref(),
         Some(
             "Add one mana of any color. Spend this mana only to cast a Hero spell or to activate an ability of a Hero source"
         )
@@ -182,7 +183,7 @@ fn emit_ronin_spend() {
     ]);
 
     assert_eq!(
-        emit_add_mana("2 any_one", Some(&restriction), None).as_deref(),
+        emit_add_mana("2 any_one", None, Some(&restriction), None, &EmitCtx::default()).as_deref(),
         Some(
             "Add two mana of any one color. Spend this mana only to cast Equipment spells or activate equip abilities"
         )
@@ -203,7 +204,7 @@ fn emit_hydraulic_cant() {
     };
 
     assert_eq!(
-        emit_add_mana("{U}", None, Some(&restriction)).as_deref(),
+        emit_add_mana("{U}", None, None, Some(&restriction), &EmitCtx::default()).as_deref(),
         Some("Add {U}. This mana can't be spent to cast a nonartifact spell")
     );
 }
@@ -212,7 +213,7 @@ fn emit_hydraulic_cant() {
 fn emit_unknown_spend_is_none() {
     let restriction = SpendRestriction::Unknown("cast a weird thing".into());
 
-    assert!(emit_add_mana("any", Some(&restriction), None).is_none());
+    assert!(emit_add_mana("any", None, Some(&restriction), None, &EmitCtx::default()).is_none());
 }
 
 #[test]
@@ -264,7 +265,7 @@ fn emit_spend_cast_spell_with_extra_constraints_is_none() {
 
     for filter in filters {
         let restriction = SpendRestriction::CastSpell { filter };
-        assert!(emit_add_mana("any", Some(&restriction), None).is_none());
+        assert!(emit_add_mana("any", None, Some(&restriction), None, &EmitCtx::default()).is_none());
     }
 }
 
@@ -310,7 +311,7 @@ fn emit_spend_activate_with_extra_constraints_is_none() {
     ];
 
     for restriction in restrictions {
-        assert!(emit_add_mana("any", Some(&restriction), None).is_none());
+        assert!(emit_add_mana("any", None, Some(&restriction), None, &EmitCtx::default()).is_none());
     }
 }
 
@@ -324,7 +325,7 @@ fn emit_spend_equip_with_source_filter_is_none() {
         keyword: Some("equip".into()),
     };
 
-    assert!(emit_add_mana("any", Some(&restriction), None).is_none());
+    assert!(emit_add_mana("any", None, Some(&restriction), None, &EmitCtx::default()).is_none());
 }
 
 #[test]
@@ -1286,4 +1287,14 @@ fn emit_if_you_control_preserves_control_filter() {
         text.to_ascii_lowercase().contains("control another hero"),
         "{text}"
     );
+}
+
+#[test]
+fn greatest_mana_value_x_damage_emits() {
+    let fx = crate::compile::parse_effect_text(
+        "This Saga deals X damage to any target, where X is the greatest mana value among artifacts you control",
+    );
+    let text = emit_effect(&fx[0], &EmitCtx::default()).expect("emit");
+    assert!(text.contains("deals X damage to any target"));
+    assert!(text.contains("greatest mana value among artifacts you control"));
 }

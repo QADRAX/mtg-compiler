@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::ir::{Count, ObjectRef};
+use crate::ir::{Count, ObjectFilter, ObjectRef};
 
 /// Which characteristic `X` is defined from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,5 +23,10 @@ pub enum XDef {
     },
     Count {
         count: Count,
+    },
+    /// `the greatest mana value among artifacts you control`.
+    GreatestAmong {
+        among: ObjectFilter,
+        which: CharacteristicKey,
     },
 }

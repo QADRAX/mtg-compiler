@@ -68,6 +68,7 @@ fn emit_restricted_or_mana() {
         costs: Some(CostCombo::tap()),
         effects: Some(vec![Effect::AddMana {
             mana: "{B} or {R}".into(),
+            x: None,
             spend_only: None,
             cant_spend_to: None,
         }]),

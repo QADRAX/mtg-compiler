@@ -39,6 +39,7 @@ fn parses_basic_mana() {
                     mana,
                     spend_only,
                     cant_spend_to,
+                    ..
                 } => {
                     assert_eq!(mana, "{W}");
                     assert!(spend_only.is_none());
@@ -74,6 +75,7 @@ fn parses_any_color_restricted() {
                 mana,
                 spend_only,
                 cant_spend_to,
+                ..
             } => {
                 assert_eq!(mana, "any");
                 assert!(matches!(
@@ -103,10 +105,7 @@ fn parses_or_mana_with_activate_only() {
             ..
         } => {
             assert!(matches!(fx[0], Effect::AddMana { .. }));
-            assert!(matches!(
-                act.only_if,
-                Some(crate::ir::Condition::Or { .. })
-            ));
+            assert!(matches!(act.only_if, Some(crate::ir::Condition::Or { .. })));
         }
         other => panic!("expected activated with activation: {other:?}"),
     }
@@ -126,6 +125,7 @@ fn parses_cant_spend_to() {
                 mana,
                 spend_only,
                 cant_spend_to,
+                ..
             } => {
                 assert_eq!(mana, "{U}");
                 assert!(spend_only.is_none());

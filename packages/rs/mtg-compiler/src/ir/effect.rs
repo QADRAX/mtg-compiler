@@ -92,6 +92,8 @@ pub enum Effect {
     },
     AddMana {
         mana: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        x: Option<XDef>,
         /// Optional typed “Spend this mana only to …” restriction.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         spend_only: Option<SpendRestriction>,

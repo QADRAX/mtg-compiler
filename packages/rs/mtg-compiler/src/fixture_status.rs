@@ -272,12 +272,16 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             Effect::AddMana {
                 spend_only,
                 cant_spend_to,
+                x,
                 ..
             } => {
                 if spend_only.as_ref().is_some_and(|r| r.has_unknown())
                     || cant_spend_to.as_ref().is_some_and(|r| r.has_unknown())
                 {
                     push_unique(out, "unknown");
+                }
+                if let Some(xd) = x {
+                    walk_xdef(xd, out);
                 }
             }
             Effect::May { action } => walk_action_combo(action, out),
@@ -460,6 +464,7 @@ fn walk_xdef(x: &XDef, out: &mut Vec<String>) {
     match x {
         XDef::Characteristic { of, .. } => walk_object_ref(of, out),
         XDef::Count { count } => walk_count(count, out),
+        XDef::GreatestAmong { among, .. } => walk_filter(among, out),
     }
 }
 

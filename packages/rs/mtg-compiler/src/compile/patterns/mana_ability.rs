@@ -1,13 +1,15 @@
 //! `{T}: Add {W}.` / paid tap / any-color / multi any-one mana.
 
 use crate::compile::activation::parse_activate_only;
+use crate::compile::effect_text::{parse_x_def_from_where, split_trailing_where_x_is};
 use crate::compile::patterns::{parse_costs, PatternCtx, PatternMatch};
 use crate::compile::resolution::{activated_resolution, cost_combo_is_mana_and_or_tap};
-use crate::ir::{Ability, CostCombo, Effect, SpendRestriction};
+use crate::ir::{Ability, CostCombo, Effect, SpendRestriction, XDef};
 
 /// Parses a tap-for-mana activated ability (optional mana cost before tap).
-pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
-    let (costs, mana, spend_only, cant_spend_to, timing) = parse_add_mana(raw, stripped)?;
+pub fn try_parse(raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
+    let (costs, mana, x, spend_only, cant_spend_to, timing) =
+        parse_add_mana(raw, stripped, ctx.card.name.as_str())?;
     let activation = match timing {
         Some(t) => match parse_activate_only(&t) {
             Some(act) => Some(act),
@@ -19,6 +21,7 @@ pub fn try_parse(raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<Pat
     };
     let effects = vec![Effect::AddMana {
         mana,
+        x,
         spend_only,
         cant_spend_to,
     }];
@@ -58,13 +61,15 @@ fn cost_combo_has_tap(c: &CostCombo) -> bool {
     }
 }
 
-/// Extracts costs + mana after `Add `, including spend / activate-only clauses.
+/// Extracts costs + mana after `Add `, including spend / activate-only / where-X clauses.
 fn parse_add_mana(
     raw: &str,
     stripped: &str,
+    card_name: &str,
 ) -> Option<(
     CostCombo,
     String,
+    Option<XDef>,
     Option<SpendRestriction>,
     Option<SpendRestriction>,
     Option<String>,
@@ -76,19 +81,32 @@ fn parse_add_mana(
 
     let after_add_lower = &lower[colon + ": add ".len()..];
     let after_add_orig = &stripped[colon + ": add ".len()..];
-    // `where X is …` is not modeled on AddMana yet — refuse so the paragraph
-    // stays recoverable instead of emitting incomplete mana text.
-    if after_add_lower.contains(", where ") || after_add_lower.contains(". where ") {
-        return None;
-    }
 
     let (body_orig, body_lower, timing) = split_activate_only(after_add_orig, after_add_lower);
 
+    let (mana_body_orig, mana_body_lower, xdef) =
+        if let Some((head, where_rest)) = split_trailing_where_x_is(body_orig) {
+            let (xdef, ok) = with_source_name(card_name, || parse_x_def_from_where(where_rest, raw))?;
+            if !ok {
+                return None;
+            }
+            (
+                head.to_string(),
+                head.to_ascii_lowercase(),
+                Some(xdef),
+            )
+        } else {
+            (
+                body_orig.to_string(),
+                body_lower.to_string(),
+                None,
+            )
+        };
+
     let (mana_orig, spend_only, cant_spend_to) =
-        split_mana_spend(raw, stripped, body_orig, body_lower)?;
+        split_mana_spend(raw, stripped, &mana_body_orig, &mana_body_lower)?;
 
     let mana_lower = mana_orig.to_ascii_lowercase();
-    // Refuse leftover sentence pollution in the mana blob.
     if mana_lower.contains(". ") || mana_lower.contains("activate ") {
         return None;
     }
@@ -105,18 +123,19 @@ fn parse_add_mana(
         return None;
     };
 
-    let spend_only = spend_only
-        .map(|s| crate::compile::spend_restriction::parse_spend_restriction(&s));
-    let cant_spend_to = cant_spend_to
-        .map(|s| crate::compile::spend_restriction::parse_spend_restriction(&s));
+    let spend_only =
+        spend_only.map(|s| crate::compile::spend_restriction::parse_spend_restriction(&s));
+    let cant_spend_to =
+        cant_spend_to.map(|s| crate::compile::spend_restriction::parse_spend_restriction(&s));
 
-    Some((costs, mana, spend_only, cant_spend_to, timing))
+    Some((costs, mana, xdef, spend_only, cant_spend_to, timing))
 }
 
-fn split_activate_only<'a>(
-    orig: &'a str,
-    lower: &'a str,
-) -> (&'a str, &'a str, Option<String>) {
+fn with_source_name<T>(card_name: &str, f: impl FnOnce() -> Option<T>) -> Option<T> {
+    crate::compile::effect_text::with_source_name(card_name, f)
+}
+
+fn split_activate_only<'a>(orig: &'a str, lower: &'a str) -> (&'a str, &'a str, Option<String>) {
     if let Some(idx) = lower.find(". activate only") {
         let body = orig[..idx].trim().trim_end_matches('.');
         let timing = orig[idx + 2..].trim().trim_end_matches('.').to_string();
@@ -188,3 +207,7 @@ fn extract_after_marker(raw: &str, stripped: &str, needle: &str) -> Option<Strin
 #[cfg(test)]
 #[path = "../../../tests_unit/compile/patterns/mana_ability.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "../../../tests_unit/compile/patterns/x_def_cp4.rs"]
+mod x_def_cp4_tests;

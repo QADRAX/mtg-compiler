@@ -259,6 +259,7 @@ fn parse_effects(text: &str) -> Vec<Effect> {
         if let Some(mana) = parse_add_mana_blob(&lower, text) {
             return vec![Effect::AddMana {
                 mana,
+                x: None,
                 spend_only: None,
                 cant_spend_to: None,
             }];
