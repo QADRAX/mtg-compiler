@@ -550,6 +550,29 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             }
             Some(s)
         }
+        Effect::AbilitiesCostLess {
+            amount,
+            sources,
+            ability_tags,
+            other,
+        } => {
+            let tag_label = if ability_tags.iter().any(|t| t == "power_up") {
+                "Power-up"
+            } else if ability_tags.is_empty() {
+                "Activated"
+            } else {
+                return None;
+            };
+            let np = np_filter(sources)?;
+            let of_phrase = if *other {
+                format!("other {np}")
+            } else {
+                np
+            };
+            Some(format!(
+                "{tag_label} abilities of {of_phrase} cost {amount} less to activate"
+            ))
+        }
         Effect::Tap { filter } => {
             if filter.characteristics.types.as_slice() == ["creature"]
                 && filter.context.status.as_slice() == ["enchanted"]

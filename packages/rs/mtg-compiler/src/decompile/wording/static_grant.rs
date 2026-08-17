@@ -15,6 +15,10 @@ pub(crate) fn emit_static_grants(effects: &[Effect], ctx: &EmitCtx<'_>) -> Optio
         let body = emit_effect(e, ctx)?;
         return Some(ensure_sentence_period(&capitalize_first(&body)));
     }
+    if let [e @ Effect::AbilitiesCostLess { .. }] = effects {
+        let body = emit_effect(e, ctx)?;
+        return Some(ensure_sentence_period(&capitalize_first(&body)));
+    }
     // Pacifism / Bonesplitter style: one subject, multiple grant fragments.
     if let [Effect::CantAttackOrBlock { to }] = effects {
         let subject = emit_effect_to(to, ctx)?;

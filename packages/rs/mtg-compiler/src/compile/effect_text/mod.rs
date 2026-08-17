@@ -411,6 +411,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if let Some(fx) = try_spells_cost_less(&lower, text) {
         return Some(vec![fx]);
     }
+    if let Some(fx) = try_abilities_cost_less(&lower, text) {
+        return Some(vec![fx]);
+    }
     if let Some(fx) = try_put_rest_on_bottom(&lower) {
         return Some(vec![fx]);
     }
@@ -2234,6 +2237,54 @@ fn try_spells_cost_less(lower: &str, text: &str) -> Option<Effect> {
     })
 }
 
+fn try_abilities_cost_less(lower: &str, text: &str) -> Option<Effect> {
+    let lower = lower.trim().trim_end_matches('.');
+    if !lower.ends_with(" less to activate") {
+        return None;
+    }
+    let core = lower.strip_suffix(" less to activate")?;
+    let (left, amount) = core.rsplit_once(" cost ")?;
+    let amount = amount.trim();
+    if !amount.starts_with('{') {
+        return None;
+    }
+    let abilities_idx = left.find(" abilities of ")?;
+    let tag_part = left[..abilities_idx].trim();
+    let ability_tags = match tag_part {
+        "power-up" | "power up" => vec!["power_up".into()],
+        _ => return None,
+    };
+    let after_of = &left[abilities_idx + " abilities of ".len()..];
+    let other = after_of.starts_with("other ");
+    let sources = sources_from_abilities_cost_less(text)?;
+    if sources.is_empty_match() {
+        return Some(Effect::Unknown);
+    }
+    Some(Effect::AbilitiesCostLess {
+        amount: amount.to_string(),
+        sources,
+        ability_tags,
+        other,
+    })
+}
+
+fn sources_from_abilities_cost_less(text: &str) -> Option<crate::ir::ObjectFilter> {
+    let fl = text.to_ascii_lowercase();
+    let i = fl.find(" abilities of ")?;
+    let after = &text[i + " abilities of ".len()..];
+    let after_l = after.to_ascii_lowercase();
+    let j = after_l.find(" cost ")?;
+    let mut phrase = after[..j].trim();
+    if phrase.to_ascii_lowercase().starts_with("other ") {
+        phrase = phrase["other ".len()..].trim();
+    }
+    let among = crate::np::parse(phrase);
+    if among.is_empty_match() {
+        return None;
+    }
+    Some(among)
+}
+
 fn try_damage(lower: &str, text: &str) -> Option<Effect> {
     // deals N damage to … / deals damage equal to his|its|their power to …
     let idx = lower.find(" deals ")?;
@@ -2601,3 +2652,7 @@ fn number_after(s: &str) -> Option<i64> {
 #[cfg(test)]
 #[path = "../../../tests_unit/compile/effect_text.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "../../../tests_unit/compile/patterns/e12_abilities_cost_less.rs"]
+mod e12_abilities_cost_less_tests;

@@ -269,6 +269,7 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             | Effect::DrainOpponents { .. }
             | Effect::Attach { .. }
             | Effect::SacrificeSelf => {}
+            Effect::AbilitiesCostLess { sources, .. } => walk_filter(sources, out),
             Effect::AddMana {
                 spend_only,
                 cant_spend_to,

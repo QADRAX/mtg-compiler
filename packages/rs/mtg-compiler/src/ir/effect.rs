@@ -219,6 +219,15 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         this_turn: bool,
     },
+    /// Continuous: `{Tag} abilities of {sources} cost {N} less to activate`.
+    AbilitiesCostLess {
+        amount: String,
+        sources: ObjectFilter,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        ability_tags: Vec<String>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        other: bool,
+    },
     OpponentsCantCast {
         during: String,
     },

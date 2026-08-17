@@ -1298,3 +1298,13 @@ fn greatest_mana_value_x_damage_emits() {
     assert!(text.contains("deals X damage to any target"));
     assert!(text.contains("greatest mana value among artifacts you control"));
 }
+
+#[test]
+fn emits_abilities_cost_less_hulk_static() {
+    let fx = crate::compile::parse_effect_text(
+        "Power-up abilities of other creatures you control cost {3} less to activate.",
+    );
+    let text = emit_effect(&fx[0], &EmitCtx::default()).expect("emit");
+    assert!(text.contains("cost {3} less to activate"));
+    assert!(text.contains("other creatures you control"));
+}
