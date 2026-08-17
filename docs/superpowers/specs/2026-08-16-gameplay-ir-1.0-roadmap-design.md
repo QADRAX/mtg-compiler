@@ -15,7 +15,8 @@
 - [wave-e2-opponents-resolution-design](./2026-08-16-wave-e2-opponents-resolution-design.md) (**Wave E2** — shipped, 0.9.1)
 - [wave-e3a-counter-filter-plural-np-design](./2026-08-16-wave-e3a-counter-filter-plural-np-design.md) (**Wave E3a** — shipped, 0.10.0)
 - [wave-e3-growth-catalog-climb-design](./2026-08-16-wave-e3-growth-catalog-climb-design.md) (**Wave E3 growth** — shipped, 0.11.0)
-- [wave-e3b-ir-unlocks-design](./2026-08-17-wave-e3b-ir-unlocks-design.md) (**Wave E3b** — design locked, → 0.12.0)
+- [wave-e12-residual-unlocks-design](./2026-08-18-wave-e12-residual-unlocks-design.md) (**Wave E12** — shipped **0.12.1**)
+- [wave-f-domain-taxonomy-design](./2026-08-18-wave-f-domain-taxonomy-design.md) (**Wave F** — approved, → **0.13.0**)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
@@ -376,7 +377,7 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 | **E3 growth** | → **0.11.0** ✅ | Corpus checkpoints: top `gap.other` / activated / power_up / saga / trigger payoffs (existing IR) | Catalog growth (Actual **129**, not 180–230) |
 | **E3b+** | → **0.12.0** ✅ | H3/H4/residual H6/X1/X2/X4/P3 as templates demand + more peels | H3, H4, residual H6, X2, X4, (X1), P3 |
 | **E12 residual** | → **0.12.1** ✅ | E3b park closure: activation cost reduction, draw-for-each, replacement counters, Armor Wars saga | [e12-residual spec](./2026-08-18-wave-e12-residual-unlocks-design.md) |
-| **F** | → **0.13.0** | Domain taxonomy: mana AST, counter/keyword/type registries; payment conditions; ability-word policy | M1–M7 |
+| **F** | → **0.13.0** | Domain taxonomy: mana AST, counter/keyword/type registries; payment conditions; ability-word policy | [F spec](./2026-08-18-wave-f-domain-taxonomy-design.md) — **in progress** |
 | **G + set finish** | → **1.0.0** | Prose audit + schema hard gate **and** MSH **closedOk 281/281** | L1–L3 + residual; **100% of set** |
 
 Minor bumps inside a wave (e.g. `0.11.1`) are allowed for hotfix/promote; the table shows the **exit** IR that advances the ladder.
@@ -681,9 +682,10 @@ After A–C (minimum) and fully by 1.0:
 6. **Wave E1 / E2** — done (`0.9.0` / `0.9.1`)  
 7. **0.10.0 E3a** — done (P1 + P2)
 8. **0.11.0 E3 growth** — done (catalog peels; Actual closedOk **129**)  
-9. **0.12.0 E3b+** — H3/H4/H6/X*/P3 as needed + peels  
-10. **0.13.0 F** — domain registries / M1–M7  
-11. **1.0.0** — G audit **+** MSH **281/281**  
+9. **0.12.0 E3b+** — done (**0.12.0**)  
+10. **0.12.1 E12** — done (E3b park closure)  
+11. **0.13.0 F** — domain registries / M1–M7 (**in progress**)  
+12. **1.0.0** — G audit **+** MSH **281/281**  
 
 See **MSH closedOk ladder** + **Post-E2 backlog** + **Corpus gaps → wave home**.
 
