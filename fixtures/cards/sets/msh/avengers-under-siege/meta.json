@@ -1,5 +1,5 @@
 {
-  "compileGolden": false,
+  "compileGolden": true,
   "crRefs": [
     "714",
     "111.10",

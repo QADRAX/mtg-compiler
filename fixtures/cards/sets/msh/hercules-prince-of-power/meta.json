@@ -1,5 +1,5 @@
 {
-  "compileGolden": false,
+  "compileGolden": true,
   "harnessFor": [],
   "id": "hercules-prince-of-power",
   "patterns": [],

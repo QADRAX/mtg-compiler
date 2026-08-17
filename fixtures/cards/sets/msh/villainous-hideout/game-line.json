@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.10.0",
+  "irVersion": "0.11.0",
   "oracleKey": "Villainous Hideout",
   "name": "Villainous Hideout",
   "layout": "normal",
@@ -50,7 +50,8 @@
                 "kind": "add_mana",
                 "mana": "{C}"
               }
-            ]
+            ],
+            "resolution": "mana_ability"
           },
           {
             "kind": "activated_ability",
@@ -92,28 +93,65 @@
                   ]
                 }
               }
-            ]
+            ],
+            "resolution": "mana_ability"
           },
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "kind": "all",
+              "parts": [
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "mana",
+                    "cost": "{3}"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "tap"
+                  }
+                }
+              ]
+            },
+            "effects": [
+              {
+                "kind": "keyword_action",
+                "id": "connive",
+                "subject": {
+                  "kind": "target",
+                  "filter": {
+                    "characteristics": {
+                      "subtypes": [
+                        "Villain"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you"
+                    },
+                    "selection": {
+                      "targeted": true
+                    }
+                  }
+                }
+              }
+            ],
+            "activation": {
+              "timing": {
+                "kind": "as_speed",
+                "speed": "sorcery"
+              }
+            }
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Villainous Hideout",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[2]",
-      "snippet": "{3}, {T}: Target Villain you control connives. Activate only as a sorcery. (Draw"
-    }
-  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 8,
-    "typedRatio": 0.6666666666666666
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

@@ -1,7 +1,7 @@
 # Gameplay IR 1.0.0 — language-decoupled roadmap
 
 **Date:** 2026-08-16  
-**Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR merged (`0.6.0`). **Wave C** May / You do shipped (`0.7.0`). **Wave D** shipped through D2 (`0.8.1`). **Wave E1** shipped C5 + H5 (`0.9.0`). **Wave E2** shipped opponents-control + ability `ResolutionKind` (`0.9.1`). **Wave E3a** shipped counter-filter honesty + plural NP heads (`0.10.0`); next is **0.11.0 E3 growth**.
+**Status:** Decisions locked. **Wave A** merged (`0.5.0`). **Wave B** Cost IR merged (`0.6.0`). **Wave C** May / You do shipped (`0.7.0`). **Wave D** shipped through D2 (`0.8.1`). **Wave E1** shipped C5 + H5 (`0.9.0`). **Wave E2** shipped opponents-control + ability `ResolutionKind` (`0.9.1`). **Wave E3a** shipped counter-filter honesty + plural NP heads (`0.10.0`). **Wave E3 growth** shipped catalog peels (`0.11.0`, Actual closedOk **129** / 45.9% of 281); next is **0.12.0 E3b+**.
 **Goal:** Reach `irVersion` **1.0.0** where GameLine is **100% gameplay** (no English in the graph) **and** MSH **closedOk = 281/281 (100% of set)**. Decompile alone owns style; oracle validates emit via closedOk.
 
 **Related:**
@@ -14,7 +14,7 @@
 - [wave-e1-spend-restriction-dealer-design](./2026-08-16-wave-e1-spend-restriction-dealer-design.md) (**Wave E1** — shipped, 0.9.0)
 - [wave-e2-opponents-resolution-design](./2026-08-16-wave-e2-opponents-resolution-design.md) (**Wave E2** — shipped, 0.9.1)
 - [wave-e3a-counter-filter-plural-np-design](./2026-08-16-wave-e3a-counter-filter-plural-np-design.md) (**Wave E3a** — shipped, 0.10.0)
-- [wave-e3-growth-catalog-climb-design](./2026-08-16-wave-e3-growth-catalog-climb-design.md) (**Wave E3 growth** — design locked, → 0.11.0)
+- [wave-e3-growth-catalog-climb-design](./2026-08-16-wave-e3-growth-catalog-climb-design.md) (**Wave E3 growth** — shipped, 0.11.0)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
@@ -372,7 +372,7 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 | **E1** | → **0.9.0** ✅ | SpendRestriction; empty dealers → Source | C5, H5 |
 | **E2** | → **0.9.1** ✅ | Opponents control; ability ResolutionKind | H6 slice, X6 abilities |
 | **E3a** | → **0.10.0** ✅ | Counter-on-filter (P1) + plural NP heads (P2); clean Training Regimen | P1, P2 |
-| **E3 growth** | → **0.11.0** | Corpus checkpoints: top `gap.other` / activated / power_up / saga / trigger payoffs (existing IR) | Catalog growth (main closedOk climb) |
+| **E3 growth** | → **0.11.0** ✅ | Corpus checkpoints: top `gap.other` / activated / power_up / saga / trigger payoffs (existing IR) | Catalog growth (Actual **129**, not 180–230) |
 | **E3b+** | → **0.12.0** | H3/H4/residual H6/X1/X2/X4/P3 as templates demand + more peels | H3, H4, residual H6, X2, X4, (X1), P3 |
 | **F** | → **0.13.0** | Domain taxonomy: mana AST, counter/keyword/type registries; payment conditions; ability-word policy | M1–M7 |
 | **G + set finish** | → **1.0.0** | Prose audit + schema hard gate **and** MSH **closedOk 281/281** | L1–L3 + residual; **100% of set** |
@@ -383,7 +383,7 @@ Minor bumps inside a wave (e.g. `0.11.1`) are allowed for hotfix/promote; the ta
 
 **Set size:** 281 oracle-unique MSH cards.  
 **Primary KPI:** `closedOk` (compile + honest emit round-trip).  
-**Latest report:** [`msh-post-e2-2026-08-16`](../reports/msh-post-e2-2026-08-16.md).
+**Latest report:** [`msh-post-e3-growth-2026-08-16`](../reports/msh-post-e3-growth-2026-08-16.md).
 
 ### One finish line at 1.0.0
 
@@ -402,13 +402,14 @@ Until 1.0, prefer open + diagnostic over dirty closes (Training Regimen lesson).
 | **0.6.0**–**0.9.0** | B–E1 | **113** | 40.2% |
 | **0.9.1** | E2 | **115** | **40.9%** (open **166**) |
 | **0.10.0** | E3a | **113** | **40.2%** (open **168**; honesty-first reopen) |
+| **0.11.0** | E3 growth | **129** | **45.9%** (open **152**; +16 vs 0.10.0; below aspirational 180–230) |
 
 ### Forward path (planning bands)
 
 | IR | Wave | closedOk band | % of 281 | Role |
 |----|------|-------------:|--------:|------|
 | **0.10.0** | E3a | **113 shipped** | **40.2%** | Honesty NP; Training Regimen clean; two pseudo-keyword closes reopened |
-| **0.11.0** | E3 growth | **180–230** | 64–82% | **Main climb** (gap.other / power_up / activated / saga / triggers) |
+| **0.11.0** | E3 growth | **129 shipped** (band was 180–230) | **45.9%** | Catalog peels under existing IR; remaining volume IR-blocked → **0.12** |
 | **0.12.0** | E3b+ | **230–260** | 82–93% | IR unlocks (H3/H4/…) + peels they enable |
 | **0.13.0** | F | **260–280** | 93–99% | Domain registries; ability-word policy |
 | **1.0.0** | G + set finish | **281** | **100%** | **Signed:** prose-free IR **and** full MSH closedOk |
@@ -420,11 +421,10 @@ MSH closedOk → 281 = 100% @ 1.0.0
       |                         ..../
   260 |                   0.13 F
       |              ..../
-  230 |         0.12 E3b
-      |    ..../
-  180 | 0.11 growth
-      |/
-  115 | * 0.9.1 E2 (now)
+  230 |         0.12 E3b (planning)
+      |
+  129 | * 0.11.0 E3 growth Actual (aspirational 180 missed)
+  115 | * 0.9.1 E2
       +------------------------------------------------→ IR
         0.9.1   0.10   0.11   0.12   0.13   1.0.0
 ```
@@ -432,7 +432,7 @@ MSH closedOk → 281 = 100% @ 1.0.0
 ### How to use this table
 
 1. Each wave exit: record Actual closedOk / %; ratchet baseline pin; bump to the wave’s exit IR.  
-2. Volume = **0.11** growth checkpoints; structure = **0.12** only when templates demand new nodes.  
+2. Volume leftover after **0.11** = residual catalog + **0.12** IR when templates need new nodes.  
 3. **Do not declare 1.0.0** until `closedOk == 281` **and** G audit (no prose-shaped gameplay fields) is green.  
 4. If a single card blocks 1.0, either type it, Explicit-Unknown + honest emit strategy that still round-trips, or document a temporary pin exception — default is **block 1.0**.
 
@@ -535,6 +535,34 @@ Typed `ModalChoose`; typed `UseLine` (`UseMechanism` + `CostCombo` + `Zone`); mi
 
 **Resolved in E3a (Training Regimen):** its filter now uses typed `MatchContext.hasCounter` for `+1/+1` (at least one), and `characteristics.keywords` no longer contains `"+1/+1_counters_on_them"`. The same strict `with …` gate intentionally reopened and demoted Cruel Alliance and Murdock's Crusade instead of retaining mana-value/toughness pseudo-keywords; the `0.10.0` baseline therefore records **closedOk 113 / goldenCount 114**, down from 115/116 with an explicit honesty-first exception.
 
+### Wave E3a (detail) — Counter filter + plural NP — shipped 0.10.0
+
+**Detail SSOT:** [wave-e3a-counter-filter-plural-np-design](./2026-08-16-wave-e3a-counter-filter-plural-np-design.md).  
+**Branch:** `wave-e3a`.
+
+**Shipped:** typed `hasCounter` on NP `with … counters`; strict CR 702 keyword gate; plural card-type heads; Training Regimen clean; IR **0.10.0**; baseline **closedOk 113 / goldenCount 114**.
+
+### Wave E3 growth (detail) — Catalog climb — shipped 0.11.0
+
+**Detail SSOT:** [wave-e3-growth-catalog-climb-design](./2026-08-16-wave-e3-growth-catalog-climb-design.md).  
+**Branch:** `wave-e3-growth`.  
+**Exit report:** [msh-post-e3-growth-2026-08-16](../reports/msh-post-e3-growth-2026-08-16.md).
+
+**Shipped:** catalog peels under existing IR (CP1 untyped, CP2 power_up, CP3 activated, CP4 saga/trigger/modal); IR **0.11.0**; all GameLine fixtures version-bumped; MSH goldens promoted; baseline ratcheted to **closedOk 129 / goldenCount 130** (**45.9%** of 281; open **152**; wave **+16** vs 113). Quality gate unchanged. Aspirational band **180–230** was not reached — remaining volume is IR-blocked or residual catalog, not a honesty-gate miss.
+
+**0.12 park (do not smuggle):**
+
+| Need | Examples |
+|------|----------|
+| H3 nested copy | Echo / Scientist Supreme copy ability; Shuri artifact-becomes-copy |
+| `Effect::Or` / cost Or | Ant-Man Food or Treasure; additional cost discard-or-pay |
+| Draw recipient / who | Target player draws four; Armor Wars I opponents draw |
+| Token / Each / XDef | Attacking creature tokens; put a counter on **each**; Armor Wars III greatest MV; Doc Samson Add X |
+| Ability-cost reduction | Hulk Power-up static; Raft Security Officer |
+| Other nodes | Kang extra turn; Thanos odd/even; Nick Fury transform; White Tiger quoted token; Stature Put X; delayed next-cast copy; remove-counter; modal double P/T; remaining saga chapters |
+
+**E3b+** owns H3, H4, residual H6, X1/X2/X4, P3, and peels those nodes enable.
+
 ### Post-E2 backlog (next steps — park here, do not hotfix ad hoc)
 
 Tracked after Wave E2 final review + corpus triage. Prefer a **named slice** (E3a / E3b …) at wave start rather than drive-by peels.
@@ -577,7 +605,7 @@ Tracked after Wave E2 final review + corpus triage. Prefer a **named slice** (E3
 | **D3** | Repo-wide `cargo fmt` / clippy drift | Not a wave gate; clean when touching files |
 | **D4** | Stale docs rows (e.g. `effect-string-gaps.md` still listing AddMana spend strings) | Refresh when next E/F doc pass runs |
 
-**Suggested order:** **0.11 E3 growth** → **0.12 E3b+** → **0.13 F** → **1.0.0** (prose gate + **281/281**). **0.10 E3a** (P1+P2) is shipped.
+**Suggested order:** **0.12 E3b+** → **0.13 F** → **1.0.0** (prose gate + **281/281**). **0.10 E3a** and **0.11 E3 growth** are shipped.
 
 #### Corpus gaps → wave home (MSH post-E2 report)
 
@@ -601,8 +629,8 @@ These are **diagnostic buckets**, not new smells. Most closedOk gains come from 
 
 **How to schedule (do not invent Wave “Gaps”):**
 
-1. **0.10 E3a** — honesty NP (**P1/P2**).  
-2. **0.11 growth checkpoints** — chew `gap.other` / `activated` / `power_up` / saga / triggers.  
+1. **0.10 E3a** — honesty NP (**P1/P2**) ✅.  
+2. **0.11 growth checkpoints** — chew `gap.other` / `activated` / `power_up` / saga / triggers ✅ (Actual 129).  
 3. **0.12 E3b** — IR only when templates need H3/H4/H6/X*/P3.  
 4. **0.13 F** — domain registries / ability words.  
 5. **1.0.0** — G audit **and** `closedOk == 281` (signed together).
@@ -650,7 +678,7 @@ After A–C (minimum) and fully by 1.0:
 5. **Wave D1 / D2** — done (`0.8.0` / `0.8.1`)  
 6. **Wave E1 / E2** — done (`0.9.0` / `0.9.1`)  
 7. **0.10.0 E3a** — done (P1 + P2)
-8. **0.11.0 E3 growth** — corpus checkpoints (main closedOk climb)  
+8. **0.11.0 E3 growth** — done (catalog peels; Actual closedOk **129**)  
 9. **0.12.0 E3b+** — H3/H4/H6/X*/P3 as needed + peels  
 10. **0.13.0 F** — domain registries / M1–M7  
 11. **1.0.0** — G audit **+** MSH **281/281**  

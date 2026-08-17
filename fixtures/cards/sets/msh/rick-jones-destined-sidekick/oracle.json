@@ -1,0 +1,23 @@
+{
+  "oracleKey": "Rick Jones, Destined Sidekick",
+  "name": "Rick Jones, Destined Sidekick",
+  "manaCost": "{G}",
+  "cmc": 1.0,
+  "typeLine": "Legendary Creature — Human Advisor",
+  "oracleText": "{3}, {T}: Mill four cards. You may put a Hero or enchantment card from among those cards into your hand. (To mill four cards, put the top four cards of your library into your graveyard.)",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Mill"
+  ],
+  "power": "0",
+  "toughness": "3",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}

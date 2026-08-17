@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.10.0",
+  "irVersion": "0.11.0",
   "oracleKey": "Crowd of True Believers",
   "name": "Crowd of True Believers",
   "layout": "normal",
@@ -39,25 +39,65 @@
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "kind": "atom",
+              "atom": {
+                "kind": "tap"
+              }
+            },
+            "effects": [
+              {
+                "kind": "pump",
+                "power": {
+                  "kind": "fixed",
+                  "n": 1
+                },
+                "toughness": {
+                  "kind": "fixed",
+                  "n": 0
+                },
+                "on": {
+                  "kind": "target",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you",
+                      "status": [
+                        "attacking alone"
+                      ]
+                    },
+                    "selection": {
+                      "targeted": true
+                    }
+                  }
+                },
+                "duration": {
+                  "kind": "until_end_of",
+                  "step": "turn",
+                  "whose": "active",
+                  "which": {
+                    "kind": "this"
+                  }
+                }
+              },
+              {
+                "kind": "gain_life",
+                "amount": 1
+              }
+            ]
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Crowd of True Believers",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "{T}: Target creature you control that's attacking alone gets +1/+0 until end of "
-    }
-  ],
   "coverage": {
-    "typedChars": 0,
-    "rawChars": 8,
-    "typedRatio": 0.0
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

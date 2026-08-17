@@ -1,0 +1,111 @@
+{
+  "irVersion": "0.11.0",
+  "oracleKey": "Rick Jones, Destined Sidekick",
+  "name": "Rick Jones, Destined Sidekick",
+  "layout": "normal",
+  "typeLine": "Legendary Creature — Human Advisor",
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Mill"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{G}",
+      "costs": {
+        "manaCost": "{G}",
+        "manaValue": 1.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Rick Jones, Destined Sidekick",
+          "supertypes": [
+            "Legendary"
+          ],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Advisor"
+          ],
+          "power": "0",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Mill"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "kind": "all",
+              "parts": [
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "mana",
+                    "cost": "{3}"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "tap"
+                  }
+                }
+              ]
+            },
+            "effects": [
+              {
+                "kind": "mill",
+                "amount": 4
+              },
+              {
+                "kind": "put_from_among",
+                "filter": {
+                  "kind": "card",
+                  "anyOf": [
+                    {
+                      "kind": "card",
+                      "characteristics": {
+                        "subtypes": [
+                          "Hero"
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "characteristics": {
+                        "types": [
+                          "enchantment"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "zone": "hand",
+                "optional": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

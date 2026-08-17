@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.10.0",
+  "irVersion": "0.11.0",
   "oracleKey": "Madame Masque",
   "name": "Madame Masque",
   "layout": "normal",
@@ -43,7 +43,8 @@
           ],
           "keywords": [
             "Connive"
-          ]
+          ],
+          "grammaticalGender": "feminine"
         },
         "abilities": [
           {
@@ -68,8 +69,7 @@
                 "kind": "keyword_action",
                 "id": "connive",
                 "subject": {
-                  "kind": "filter",
-                  "filter": {}
+                  "kind": "source"
                 }
               }
             ]
@@ -128,16 +128,6 @@
           }
         ]
       }
-    }
-  ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_effect",
-      "severity": "warning",
-      "oracleKey": "Madame Masque",
-      "message": "Effect stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0].effects",
-      "snippet": "When Madame Masque enters, she connives. (Draw a card, then discard a card. If y"
     }
   ],
   "coverage": {

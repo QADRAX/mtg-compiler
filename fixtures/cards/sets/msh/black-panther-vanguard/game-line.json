@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.10.0",
+  "irVersion": "0.11.0",
   "oracleKey": "Black Panther, Vanguard",
   "name": "Black Panther, Vanguard",
   "layout": "normal",
@@ -124,7 +124,17 @@
                       },
                       "on": {
                         "kind": "filter",
-                        "filter": {}
+                        "filter": {
+                          "characteristics": {
+                            "types": [
+                              "creature"
+                            ]
+                          },
+                          "context": {
+                            "controller": "you",
+                            "barePlural": true
+                          }
+                        }
                       },
                       "duration": {
                         "kind": "until_end_of",
@@ -142,16 +152,6 @@
           }
         ]
       }
-    }
-  ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_effect",
-      "severity": "warning",
-      "oracleKey": "Black Panther, Vanguard",
-      "message": "Effect stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0].effects",
-      "snippet": "Whenever another nontoken Hero you control enters, choose one —\n• Create a 1/1 w"
     }
   ],
   "coverage": {

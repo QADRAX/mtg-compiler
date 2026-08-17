@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.10.0",
+  "irVersion": "0.11.0",
   "oracleKey": "Captain Marvel, Earth's Protector",
   "name": "Captain Marvel, Earth's Protector",
   "layout": "normal",
@@ -65,25 +65,59 @@
             ]
           },
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "kind": "atom",
+              "atom": {
+                "kind": "mana",
+                "cost": "{5}{W}{W}"
+              }
+            },
+            "effects": [
+              {
+                "kind": "put_counters",
+                "counter": "+1/+1",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "kind": "source"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              },
+              {
+                "kind": "put_counters",
+                "counter": "indestructible",
+                "on": {
+                  "kind": "filter",
+                  "filter": {
+                    "kind": "source"
+                  }
+                },
+                "quantity": {
+                  "kind": "fixed",
+                  "amount": 1
+                }
+              }
+            ],
+            "tags": [
+              "power_up"
+            ],
+            "limits": {
+              "once": true,
+              "powerUp": true
+            }
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Captain Marvel, Earth's Protector",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[2]",
-      "snippet": "Power-up — {5}{W}{W}: Put a +1/+1 counter and an indestructible counter on Capta"
-    }
-  ],
   "coverage": {
-    "typedChars": 16,
-    "rawChars": 8,
-    "typedRatio": 0.6666666666666666
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

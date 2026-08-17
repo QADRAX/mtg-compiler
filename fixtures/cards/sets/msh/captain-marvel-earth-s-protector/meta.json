@@ -1,5 +1,5 @@
 {
-  "compileGolden": false,
+  "compileGolden": true,
   "harnessFor": [],
   "id": "captain-marvel-earth-s-protector",
   "patterns": [],

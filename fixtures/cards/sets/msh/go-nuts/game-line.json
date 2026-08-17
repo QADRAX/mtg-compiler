@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.10.0",
+  "irVersion": "0.11.0",
   "oracleKey": "Go Nuts!",
   "name": "Go Nuts!",
   "layout": "normal",
@@ -94,8 +94,20 @@
                     {
                       "kind": "fight",
                       "subject": {
-                        "kind": "filter",
-                        "filter": {}
+                        "kind": "target",
+                        "filter": {
+                          "characteristics": {
+                            "types": [
+                              "creature"
+                            ]
+                          },
+                          "context": {
+                            "controller": "you"
+                          },
+                          "selection": {
+                            "targeted": true
+                          }
+                        }
                       },
                       "filter": {
                         "characteristics": {

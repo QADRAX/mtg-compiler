@@ -1,7 +1,7 @@
 # Wave E3 growth — Catalog peels + closedOk climb (IR 0.11)
 
 **Date:** 2026-08-16  
-**Status:** Approved for planning (design locked)  
+**Status:** Shipped (`0.11.0`) — Actual closedOk **129** / 281 (**45.9%**); below aspirational 180–230; honesty held  
 **Roadmap:** [2026-08-16-gameplay-ir-1.0-roadmap-design.md](./2026-08-16-gameplay-ir-1.0-roadmap-design.md) — **E3 growth** → `irVersion` **0.10.0 → 0.11.0**  
 **Branch:** `wave-e3-growth`  
 **Approach:** **A** — roadmap-ordered peel families as measurable checkpoints. Same wave pattern as E1/E2/E3a (spec → plan → peels → verify). Quality gate unchanged. Gaps and card closes move together.
@@ -132,3 +132,7 @@ No new IR kinds required for success. Work lives in:
 - Counter/keyword registries as enums  
 - Ability-word face keyword policy (M7)  
 - Forcing KPI into 180–230 by relaxing honesty  
+
+## Shipped (2026-08-16)
+
+IR **0.11.0**. MSH pin **closedOk 129 / goldenCount 130** (45.9% of 281; open 152). Wave Δ **+16** vs CP0 113. Quality gate unchanged (`withClause` / `withOpaqueEffect` / `withRaw` = 0). Aspirational 180–230 not reached. Park list and gap snapshot: [msh-post-e3-growth-2026-08-16](../reports/msh-post-e3-growth-2026-08-16.md). Next: **0.12.0 E3b+**.

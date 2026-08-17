@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "rick-jones-destined-sidekick",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

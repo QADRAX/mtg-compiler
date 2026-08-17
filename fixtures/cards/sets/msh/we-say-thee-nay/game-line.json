@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.10.0",
+  "irVersion": "0.11.0",
   "oracleKey": "We Say Thee Nay!",
   "name": "We Say Thee Nay!",
   "layout": "normal",
@@ -54,25 +54,51 @@
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "spell_ability",
+            "effects": [
+              {
+                "kind": "counter_spell",
+                "what": {
+                  "kind": "target",
+                  "filter": {
+                    "kind": "spell",
+                    "selection": {
+                      "targeted": true
+                    }
+                  }
+                },
+                "unlessPays": "{2}"
+              },
+              {
+                "kind": "if_cast",
+                "when": {
+                  "kind": "additional_paid",
+                  "id": "teamwork"
+                },
+                "instead": true,
+                "effects": [
+                  {
+                    "kind": "counter_spell",
+                    "what": {
+                      "kind": "same_as",
+                      "role": "targeted_by_spell",
+                      "filter": {
+                        "kind": "spell"
+                      }
+                    },
+                    "unlessPays": "{4}"
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "We Say Thee Nay!",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asSpell.abilities[0]",
-      "snippet": "Counter target spell unless its controller pays {2}. Counter that spell unless i"
-    }
-  ],
   "coverage": {
-    "typedChars": 0,
-    "rawChars": 8,
-    "typedRatio": 0.0
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }
