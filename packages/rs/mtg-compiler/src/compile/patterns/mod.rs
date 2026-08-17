@@ -26,6 +26,7 @@ mod modal_teamwork;
 mod opponents_cant_cast;
 mod plan_threshold;
 mod power_up;
+mod replacement_counters;
 mod saga_chapter;
 mod scry;
 mod spell_generic;
@@ -99,6 +100,10 @@ const PATTERNS: &[(&str, TryFn)] = &[
     ("spell.scry", scry::try_parse),
     ("trigger.plan_threshold", plan_threshold::try_parse),
     ("spell.damage_any_target", damage_any_target::try_parse),
+    (
+        "replacement.would_put_counters",
+        replacement_counters::try_parse,
+    ),
     (
         "replacement.enters_with_counters",
         enters_with_counters::try_parse,

@@ -1,3 +1,5 @@
+#![cfg(test)]
+
 use crate::ir::{Ability, CondPred, Condition, Count, Effect, Quantity, Recipient};
 
 #[test]

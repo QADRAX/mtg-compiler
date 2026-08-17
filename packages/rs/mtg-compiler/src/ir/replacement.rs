@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::ir::filter::ObjectFilter;
 use crate::ir::trigger_pred::EventSubject;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -12,6 +13,8 @@ use crate::ir::trigger_pred::EventSubject;
 )]
 pub enum ReplacementEvent {
     EntersBattlefield { who: EventSubject },
+    /// `If you would put … counters on …` (Doc Samson).
+    WouldPutCounters { on: ObjectFilter },
     Unknown,
 }
 

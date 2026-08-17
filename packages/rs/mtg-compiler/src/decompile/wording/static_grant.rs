@@ -82,6 +82,20 @@ pub(crate) fn emit_static_grants(effects: &[Effect], ctx: &EmitCtx<'_>) -> Optio
     Some(capitalize_first(&format!("{subject} {body}.")))
 }
 
+pub(crate) fn emit_would_put_counters(
+    on: &crate::ir::ObjectFilter,
+    effects: &[Effect],
+    _ctx: &EmitCtx<'_>,
+) -> Option<String> {
+    let [Effect::ModifyPutCounters { bonus_per_kind: 1 }] = effects else {
+        return None;
+    };
+    let np = crate::np::emit(on, crate::np::VerbNumber::Singular)?;
+    Some(format!(
+        "If you would put one or more counters on {np}, put that many plus one of each of those kinds of counters on that permanent instead."
+    ))
+}
+
 pub(crate) fn emit_enters_with_counters(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
     let [Effect::PutCounters {
         counter,

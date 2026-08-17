@@ -154,6 +154,9 @@ fn walk_replacement_event(when: &ReplacementEvent, out: &mut Vec<String>) {
     if let ReplacementEvent::EntersBattlefield { who } = when {
         walk_event_subject(who, out);
     }
+    if let ReplacementEvent::WouldPutCounters { on } = when {
+        walk_filter(on, out);
+    }
 }
 
 fn walk_replacement_choices(choices: &[ReplacementChoice], out: &mut Vec<String>) {
@@ -264,6 +267,7 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
             | Effect::PutRestOnBottom { .. }
             | Effect::OpponentsCantCast { .. }
             | Effect::EntersTapped
+            | Effect::ModifyPutCounters { .. }
             | Effect::GainLife { .. }
             | Effect::Mill { .. }
             | Effect::DrainOpponents { .. }

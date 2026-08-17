@@ -6,7 +6,7 @@ use crate::ir::activation::ActivationInstructions;
 use crate::ir::condition::Condition;
 use crate::ir::costs::{CostCombo, CostReduction};
 use crate::ir::effect::Effect;
-use crate::ir::filter::ObjectRef;
+use crate::ir::filter::{ObjectFilter, ObjectRef};
 use crate::ir::modal_choose::ModalChoose;
 use crate::ir::replacement::{ReplacementChoice, ReplacementEvent};
 use crate::ir::resolution::ResolutionKind;
@@ -234,6 +234,15 @@ impl Ability {
             when: ReplacementEvent::enters_source(),
             choices: vec![],
             effects: vec![Effect::put_n_counters(counter, on, n)],
+            resolution: ResolutionKind::StaticContinuous,
+        }
+    }
+
+    pub fn would_put_counters_replacement(on: ObjectFilter, bonus_per_kind: i64) -> Self {
+        Self::ReplacementEffect {
+            when: ReplacementEvent::WouldPutCounters { on },
+            choices: vec![],
+            effects: vec![Effect::ModifyPutCounters { bonus_per_kind }],
             resolution: ResolutionKind::StaticContinuous,
         }
     }

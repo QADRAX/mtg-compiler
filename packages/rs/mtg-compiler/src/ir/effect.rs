@@ -240,6 +240,10 @@ pub enum Effect {
     },
     /// Permanent enters the battlefield tapped (replacement / enters ability).
     EntersTapped,
+    /// Replacement: put N more of each counter kind (`plus one of each of those kinds`).
+    ModifyPutCounters {
+        bonus_per_kind: i64,
+    },
     GainLife {
         amount: i64,
     },
