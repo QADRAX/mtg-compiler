@@ -61,6 +61,47 @@ fn saga_chapter_this_saga_damage_is_typed() {
 }
 
 #[test]
+fn origin_iii_put_counter_on_each_is_typed() {
+    let card = CardOracle {
+        oracle_key: "Origin of the Avengers".into(),
+        name: "Origin of the Avengers".into(),
+        mana_cost: Some("{1}{W}".into()),
+        cmc: Some(2.0),
+        type_line: Some("Enchantment — Saga".into()),
+        oracle_text: None,
+        colors: Some(vec!["W".into()]),
+        color_identity: vec!["W".into()],
+        keywords: vec!["Scry".into()],
+        power: None,
+        toughness: None,
+        loyalty: None,
+        defense: None,
+        layout: "saga".into(),
+        faces: None,
+    };
+    let pctx = PatternCtx { card: &card };
+    let text = "III — Put a +1/+1 counter on each creature you control.";
+    let m = try_parse(text, text, &pctx).expect("saga chapter");
+    match &m.abilities[0] {
+        Ability::SagaChapter {
+            chapter: 3,
+            effects,
+        } => match &effects[..] {
+            [Effect::PutCounters {
+                counter,
+                on: ObjectRef::Filter { filter },
+                ..
+            }] => {
+                assert_eq!(counter, "+1/+1");
+                assert!(filter.context.each);
+            }
+            other => panic!("{other:?}"),
+        },
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
 fn avengers_under_siege_closes() {
     assert_closes("avengers-under-siege");
 }

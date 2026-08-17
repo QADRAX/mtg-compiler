@@ -24,9 +24,10 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
 
     let mut head = filter_head_singular(filter)?;
     let each_other = filter.context.another && filter.context.bare_plural;
-    let plural = matches!(number, VerbNumber::Plural)
-        || (filter.context.bare_plural && !each_other)
-        || matches!(filter.selection.quantity, Some(QuantitySpec::OneOrMore));
+    let plural = !filter.context.each
+        && (matches!(number, VerbNumber::Plural)
+            || (filter.context.bare_plural && !each_other)
+            || matches!(filter.selection.quantity, Some(QuantitySpec::OneOrMore)));
     if plural
         && filter.characteristics.types.len() < 2
         && filter.characteristics.subtypes.len() <= 1
@@ -122,6 +123,8 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         parts.push("one or more".to_string());
     } else if each_other {
         parts.push("each other".to_string());
+    } else if filter.context.each {
+        parts.push("each".to_string());
     } else if filter.context.another {
         parts.push("another".to_string());
     } else if filter.context.bare_plural || matches!(number, VerbNumber::Plural) {
@@ -395,6 +398,26 @@ mod tests {
         assert_eq!(
             emit(&f, VerbNumber::Singular).as_deref(),
             Some("a creature you control")
+        );
+    }
+
+    #[test]
+    fn emit_each_creature_you_control() {
+        let f = ObjectMatch {
+            characteristics: Characteristics {
+                types: vec!["creature".into()],
+                ..Default::default()
+            },
+            context: MatchContext {
+                controller: Some(ControllerRef::You),
+                each: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert_eq!(
+            emit(&f, VerbNumber::Singular).as_deref(),
+            Some("each creature you control")
         );
     }
 

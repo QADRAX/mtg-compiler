@@ -36,6 +36,9 @@ fn try_parse(np: &str) -> Option<ObjectFilter> {
     if let Some(f) = try_each_other(&lower, np) {
         return Some(f);
     }
+    if let Some(f) = try_each(&lower, np) {
+        return Some(f);
+    }
 
     // `each of up to N` / `up to N` [target] …
     let (mut lower, mut orig, quantity) =
@@ -73,6 +76,24 @@ fn try_each_other(lower: &str, orig: &str) -> Option<ObjectFilter> {
     let mut f = parse_core_targeted(rest, orig_rest, false)?;
     f.context.another = true;
     f.context.bare_plural = true;
+    Some(f)
+}
+
+/// Distributive `each creature you control` (not `each other` / `each of up to`).
+fn try_each(lower: &str, orig: &str) -> Option<ObjectFilter> {
+    if lower.starts_with("each other ") || lower.starts_with("each of ") {
+        return None;
+    }
+    let rest = lower.strip_prefix("each ")?.trim();
+    if rest.is_empty() {
+        return None;
+    }
+    let orig_rest = orig
+        .get("each ".len()..)
+        .or_else(|| orig.get("Each ".len()..))?
+        .trim();
+    let mut f = parse_core_targeted(rest, orig_rest, false)?;
+    f.context.each = true;
     Some(f)
 }
 
@@ -846,6 +867,16 @@ mod tests {
         let f = parse("creatures your opponents control");
         assert_eq!(f.characteristics.types, vec!["creature"]);
         assert_eq!(f.context.controller, Some(ControllerRef::Opponents));
+        assert!(!f.is_empty_match());
+    }
+
+    #[test]
+    fn parse_each_creature_you_control() {
+        let f = parse("each creature you control");
+        assert_eq!(f.characteristics.types, vec!["creature"]);
+        assert_eq!(f.context.controller, Some(ControllerRef::You));
+        assert!(f.context.each);
+        assert!(!f.context.bare_plural);
         assert!(!f.is_empty_match());
     }
 

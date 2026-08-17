@@ -2,7 +2,7 @@
 
 use crate::ir::{
     Ability, AsPermanent, CharacteristicKey, CopyExcept, CopySpec, Count, Duration, Effect,
-    EffectTo, ObjectFilter, ObjectKind, ObjectRef, PumpAxis, Quantity, Restriction,
+    EffectTo, ObjectFilter, ObjectKind, ObjectRef, PumpAxis, Quantity, Recipient, Restriction,
     SpendRestriction, Target, TypeChange, XDef,
 };
 
@@ -127,19 +127,33 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
         Effect::DrawCards {
             amount,
             quantity: None,
-        } => Some(match *amount {
-            1 => "draw a card".into(),
-            2 => "draw two cards".into(),
-            -1 => "draw X cards".into(),
-            n if n > 0 => format!("draw {n} cards"),
-            _ => return None,
-        }),
+            who,
+        } => {
+            let verb = match *amount {
+                1 => "draw a card".to_string(),
+                2 => "draw two cards".into(),
+                3 => "draw three cards".into(),
+                4 => "draw four cards".into(),
+                -1 => "draw X cards".into(),
+                n if n > 0 => format!("draw {n} cards"),
+                _ => return None,
+            };
+            match who {
+                None | Some(Recipient::You) => Some(verb),
+                Some(r) => {
+                    let who = r.emit_who()?;
+                    let rest = verb.strip_prefix("draw ")?;
+                    Some(format!("{who} draws {rest}"))
+                }
+            }
+        },
         Effect::DrawCards {
             amount: 1,
             quantity:
                 Some(Quantity::ForEach {
                     count: Count::DiscardedThisTurn,
                 }),
+            who: None | Some(Recipient::You),
         } => Some("draw a card for each card you've discarded this turn".into()),
         Effect::DrawCards {
             quantity: Some(_), ..

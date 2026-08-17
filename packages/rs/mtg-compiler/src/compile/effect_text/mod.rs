@@ -820,6 +820,7 @@ fn try_draw_for(lower: &str, _text: &str) -> Option<Effect> {
             quantity: Some(Quantity::ForEach {
                 count: Count::DiscardedThisTurn,
             }),
+            who: None,
         });
     }
     None
@@ -1559,34 +1560,42 @@ fn parse_small_amount(s: &str) -> Option<i64> {
 
 fn try_draw(lower: &str) -> Option<Effect> {
     let lower = lower.strip_prefix("you ").unwrap_or(lower);
+    if let Some(fx) = try_draw_with_who(lower) {
+        return Some(fx);
+    }
     if lower == "draw a card" || lower.starts_with("draw a card.") {
         return Some(Effect::DrawCards {
             amount: 1,
             quantity: None,
+            who: None,
         });
     }
     if lower == "draw two cards" {
         return Some(Effect::DrawCards {
             amount: 2,
             quantity: None,
+            who: None,
         });
     }
     if lower == "draw three cards" {
         return Some(Effect::DrawCards {
             amount: 3,
             quantity: None,
+            who: None,
         });
     }
     if lower == "draw four cards" {
         return Some(Effect::DrawCards {
             amount: 4,
             quantity: None,
+            who: None,
         });
     }
     if lower == "draw x cards" {
         return Some(Effect::DrawCards {
             amount: -1,
             quantity: None,
+            who: None,
         });
     }
     let rest = lower.strip_prefix("draw ")?;
@@ -1604,7 +1613,36 @@ fn try_draw(lower: &str) -> Option<Effect> {
     Some(Effect::DrawCards {
         amount,
         quantity: None,
+        who: None,
     })
+}
+
+fn try_draw_with_who(lower: &str) -> Option<Effect> {
+    for who in ["target player", "target opponent", "each opponent", "each player"] {
+        let prefix = format!("{who} draws ");
+        let Some(rest) = lower.strip_prefix(&prefix) else {
+            continue;
+        };
+        let rest = rest.trim().trim_end_matches('.');
+        let amount = if rest == "a card" {
+            1
+        } else {
+            let n = rest.strip_suffix(" cards")?.trim();
+            match n {
+                "two" => 2,
+                "three" => 3,
+                "four" => 4,
+                "x" => -1,
+                _ => n.parse().ok()?,
+            }
+        };
+        return Some(Effect::DrawCards {
+            amount,
+            quantity: None,
+            who: Recipient::parse_who(who),
+        });
+    }
+    None
 }
 
 fn try_if_you_control(lower: &str, text: &str) -> Option<Effect> {

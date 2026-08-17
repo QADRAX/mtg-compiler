@@ -829,12 +829,26 @@ fn emits_source_from_graveyard_as_this_card() {
 }
 
 #[test]
+fn emits_target_player_draws_four() {
+    let e = Effect::DrawCards {
+        amount: 4,
+        quantity: None,
+        who: Some(crate::ir::Recipient::TargetPlayer),
+    };
+    assert_eq!(
+        emit_effect(&e, &EmitCtx::default()).as_deref(),
+        Some("target player draws four cards")
+    );
+}
+
+#[test]
 fn emit_draw_for_each_discarded() {
     let e = Effect::DrawCards {
         amount: 1,
         quantity: Some(Quantity::ForEach {
             count: Count::DiscardedThisTurn,
         }),
+        who: None,
     };
     assert_eq!(
         emit_effect(&e, &EmitCtx::default()).as_deref(),

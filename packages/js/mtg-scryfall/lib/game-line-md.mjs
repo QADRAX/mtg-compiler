@@ -276,8 +276,10 @@ function effectNode(e) {
       return leaf(
         `damage ${e.amount} → ${targetsLabel(e.targets)}`,
       );
-    case "draw_cards":
-      return leaf(`draw ${e.amount}`);
+    case "draw_cards": {
+      const who = e.who?.kind && e.who.kind !== "you" ? ` ${e.who.kind}` : "";
+      return leaf(`draw ${e.amount}${who}`);
+    }
     case "gain_life":
       return leaf(`gain_life ${e.amount}`);
     case "scry":

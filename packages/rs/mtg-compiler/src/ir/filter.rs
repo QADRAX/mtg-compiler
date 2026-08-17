@@ -138,6 +138,9 @@ pub struct MatchContext {
     pub other_than: Option<Box<ObjectRef>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub has_counter: Option<CounterMatch>,
+    /// Distributive `each creature you control` (not `each of up to N`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub each: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -158,6 +161,7 @@ impl MatchContext {
             && !self.bare_plural
             && self.other_than.is_none()
             && self.has_counter.is_none()
+            && !self.each
     }
 }
 

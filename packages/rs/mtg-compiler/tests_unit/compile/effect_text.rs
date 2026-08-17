@@ -62,6 +62,39 @@ fn you_draw_a_card_uses_default_draw_recipient() {
         [Effect::DrawCards {
             amount: 1,
             quantity: None,
+            ..
+        }]
+    ));
+}
+
+#[test]
+fn put_counter_on_each_creature_you_control() {
+    let fx = parse_effect_text("Put a +1/+1 counter on each creature you control.");
+    match &fx[..] {
+        [Effect::PutCounters { counter, on, .. }] => {
+            assert_eq!(counter, "+1/+1");
+            match on {
+                ObjectRef::Filter { filter } => {
+                    assert_eq!(filter.characteristics.types, ["creature"]);
+                    assert_eq!(filter.context.controller, Some(crate::ir::ControllerRef::You));
+                    assert!(filter.context.each);
+                }
+                other => panic!("{other:?}"),
+            }
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn target_player_draws_four_cards() {
+    let fx = parse_effect_text("Target player draws four cards.");
+    assert!(matches!(
+        fx.as_slice(),
+        [Effect::DrawCards {
+            amount: 4,
+            quantity: None,
+            who: Some(crate::ir::Recipient::TargetPlayer),
         }]
     ));
 }
@@ -977,6 +1010,7 @@ fn draw_for_each() {
                 Some(crate::ir::Quantity::ForEach {
                     count: crate::ir::Count::DiscardedThisTurn,
                 }),
+            ..
         } => {}
         other => panic!("unexpected {other:?}"),
     }

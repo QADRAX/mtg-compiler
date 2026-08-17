@@ -16,6 +16,10 @@ use crate::ir::trigger_pred::TriggerPred;
 use crate::ir::type_change::TypeChange;
 use crate::ir::x_def::XDef;
 
+fn who_is_default_draw(who: &Option<Recipient>) -> bool {
+    matches!(who, None | Some(Recipient::You))
+}
+
 /// One continuous restriction / grant inside [`Effect::Continuous`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(
@@ -232,6 +236,9 @@ pub enum Effect {
         amount: i64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         quantity: Option<Quantity>,
+        /// Omit when You / compiler default.
+        #[serde(default, skip_serializing_if = "who_is_default_draw")]
+        who: Option<Recipient>,
     },
     /// CR 701 keyword action (`scry`, `surveil`, `connive`, `investigate`, …).
     KeywordAction {
@@ -387,6 +394,7 @@ impl Effect {
         Self::DrawCards {
             amount,
             quantity: None,
+            who: None,
         }
     }
 
