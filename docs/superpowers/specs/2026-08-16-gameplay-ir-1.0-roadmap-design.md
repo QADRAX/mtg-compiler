@@ -374,7 +374,8 @@ Each wave ends with: lib green, MSH `promote-set` + `check-baseline`, closedOk n
 | **E2** | → **0.9.1** ✅ | Opponents control; ability ResolutionKind | H6 slice, X6 abilities |
 | **E3a** | → **0.10.0** ✅ | Counter-on-filter (P1) + plural NP heads (P2); clean Training Regimen | P1, P2 |
 | **E3 growth** | → **0.11.0** ✅ | Corpus checkpoints: top `gap.other` / activated / power_up / saga / trigger payoffs (existing IR) | Catalog growth (Actual **129**, not 180–230) |
-| **E3b+** | → **0.12.0** | H3/H4/residual H6/X1/X2/X4/P3 as templates demand + more peels | H3, H4, residual H6, X2, X4, (X1), P3 |
+| **E3b+** | → **0.12.0** ✅ | H3/H4/residual H6/X1/X2/X4/P3 as templates demand + more peels | H3, H4, residual H6, X2, X4, (X1), P3 |
+| **E12 residual** | → **0.12.1** | E3b park closure: activation cost reduction, draw-for-each, replacement counters, Armor Wars saga | [e12-residual spec](./2026-08-18-wave-e12-residual-unlocks-design.md) |
 | **F** | → **0.13.0** | Domain taxonomy: mana AST, counter/keyword/type registries; payment conditions; ability-word policy | M1–M7 |
 | **G + set finish** | → **1.0.0** | Prose audit + schema hard gate **and** MSH **closedOk 281/281** | L1–L3 + residual; **100% of set** |
 
