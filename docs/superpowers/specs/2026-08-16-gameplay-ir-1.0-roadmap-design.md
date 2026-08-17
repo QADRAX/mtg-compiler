@@ -15,6 +15,7 @@
 - [wave-e2-opponents-resolution-design](./2026-08-16-wave-e2-opponents-resolution-design.md) (**Wave E2** — shipped, 0.9.1)
 - [wave-e3a-counter-filter-plural-np-design](./2026-08-16-wave-e3a-counter-filter-plural-np-design.md) (**Wave E3a** — shipped, 0.10.0)
 - [wave-e3-growth-catalog-climb-design](./2026-08-16-wave-e3-growth-catalog-climb-design.md) (**Wave E3 growth** — shipped, 0.11.0)
+- [wave-e3b-ir-unlocks-design](./2026-08-17-wave-e3b-ir-unlocks-design.md) (**Wave E3b** — design locked, → 0.12.0)
 - [cr-mapping](./2026-08-14-cr-mapping.md) (CR → GameLine; gap review)
 - [cr-trigger-gametime](./2026-08-15-cr-trigger-gametime-design.md) (603 / GameTime)
 
