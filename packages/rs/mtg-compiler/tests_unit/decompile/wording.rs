@@ -122,6 +122,7 @@ fn emits_tap_add_white() {
         tags: None,
         limits: None,
         activation: None,
+        activate_reduction: None,
         resolution: crate::ir::ResolutionKind::ManaAbility,
     };
     let ctx = EmitCtx::default();
@@ -556,6 +557,7 @@ fn emits_equip_and_enters_tapped() {
         tags: Some(vec!["equip".into()]),
         limits: None,
         activation: None,
+        activate_reduction: None,
         resolution: crate::ir::ResolutionKind::UsesStack,
     };
     assert_eq!(emit_ability(&equip, &ctx).as_deref(), Some("Equip {2}"));

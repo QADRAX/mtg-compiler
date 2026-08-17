@@ -176,9 +176,15 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             limits,
             tags,
             activation,
+            activate_reduction,
             ..
         } if can_emit_activated(limits.as_ref(), tags.as_ref())
-            && activation.as_ref().is_none_or(|a| !a.has_unknown()) =>
+            && activation.as_ref().is_none_or(|a| !a.has_unknown())
+            && activate_reduction.as_ref().is_none_or(|r| {
+                r.condition
+                    .as_ref()
+                    .is_none_or(|c| !c.has_unknown())
+            }) =>
         {
             if tags
                 .as_ref()
@@ -198,6 +204,10 @@ pub fn emit_ability(a: &Ability, ctx: &EmitCtx<'_>) -> Option<String> {
             if let Some(act) = activation {
                 let instr = crate::compile::activation::emit_activate_only(act)?;
                 s = format!("{}. {instr}.", s.trim_end_matches('.'));
+            }
+            if let Some(red) = activate_reduction {
+                let suffix = emit_activate_reduction(red)?;
+                s = format!("{}. {suffix}", s.trim_end_matches('.'));
             }
             if is_basic_land(ctx) && display_name.is_none() {
                 s = format!("({s})");
@@ -382,6 +392,40 @@ pub fn emit_cost_reduction(red: &crate::ir::CostReduction) -> String {
             }
         }
         None => format!("This spell costs {} less to cast.", red.amount),
+    }
+}
+
+fn emit_activate_reduction(red: &crate::ir::CostReduction) -> Option<String> {
+    match &red.condition {
+        Some(cond) => {
+            let phrase = emit_activate_reduction_condition(cond)?;
+            Some(format!(
+                "This ability costs {} less to activate if {}.",
+                red.amount, phrase
+            ))
+        }
+        None => Some(format!(
+            "This ability costs {} less to activate.",
+            red.amount
+        )),
+    }
+}
+
+fn emit_activate_reduction_condition(cond: &crate::ir::Condition) -> Option<String> {
+    use crate::ir::{CondPred, Condition, NumPred};
+    match cond {
+        Condition::Atom {
+            pred: CondPred::Targets { filter },
+        } => match filter.characteristics.power {
+            Some(NumPred::Lte { n })
+                if filter.characteristics.types == ["creature"] && filter.selection.targeted =>
+            {
+                Some(format!("it targets a creature with power {n} or less"))
+            }
+            _ => None,
+        },
+        Condition::Unknown => None,
+        _ => None,
     }
 }
 

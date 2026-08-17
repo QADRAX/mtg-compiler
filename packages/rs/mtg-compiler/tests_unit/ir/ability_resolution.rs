@@ -17,6 +17,7 @@ fn activated_mana_ability_serializes_resolution() {
         tags: None,
         limits: None,
         activation: None,
+        activate_reduction: None,
         resolution: ResolutionKind::ManaAbility,
     };
 

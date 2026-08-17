@@ -75,6 +75,7 @@ fn emit_restricted_or_mana() {
         tags: None,
         limits: None,
         activation: Some(act),
+        activate_reduction: None,
         resolution: crate::ir::ResolutionKind::ManaAbility,
     };
     let types = vec!["land".into()];

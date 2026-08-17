@@ -35,6 +35,7 @@ pub fn try_parse(raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Patt
             tags: None,
             limits: None,
             activation,
+            activate_reduction: None,
             resolution,
         }],
     ))

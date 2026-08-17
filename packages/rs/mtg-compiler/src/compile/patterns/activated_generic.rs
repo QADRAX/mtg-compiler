@@ -4,7 +4,10 @@ use crate::compile::ability_word::split_ability_word;
 use crate::compile::activation::parse_activate_only;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::compile::resolution::activated_resolution;
-use crate::ir::{Ability, CostAtom, CostCombo, Effect, ObjectKind, ObjectMatch};
+use crate::ir::{
+    Ability, Characteristics, CondPred, Condition, CostAtom, CostCombo, CostReduction, Effect,
+    NumPred, ObjectKind, ObjectMatch, Selection,
+};
 
 /// Parses a generic activated ability with typed costs and best-effort effects.
 pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
@@ -31,6 +34,7 @@ fn parse_activated_line_with_name(
     }
     let costs = parse_costs(before)?;
     let (effect_text, timing) = split_timing(after);
+    let (effect_text, activate_reduction) = split_activate_reduction(&effect_text);
     let mut effects = parse_effects(&effect_text);
     if let Some(name) = card_name {
         super::triggered_generic::fix_connive_source_name_refs(&mut effects, &effect_text, name);
@@ -51,6 +55,7 @@ fn parse_activated_line_with_name(
         tags: None,
         limits: None,
         activation,
+        activate_reduction,
         resolution,
     })
 }
@@ -239,6 +244,69 @@ fn split_timing(after: &str) -> (String, Option<String>) {
         return (effect, Some(timing));
     }
     (after.trim().trim_end_matches('.').to_string(), None)
+}
+
+fn split_activate_reduction(text: &str) -> (String, Option<CostReduction>) {
+    let lower = text.to_ascii_lowercase();
+    let needle = "this ability costs ";
+    let Some(idx) = lower.find(needle) else {
+        return (text.to_string(), None);
+    };
+    if idx > 0 && !text[..idx].trim_end().ends_with('.') {
+        return (text.to_string(), None);
+    }
+    let effect = text[..idx].trim().trim_end_matches('.').to_string();
+    let suffix = text[idx..].trim().trim_end_matches('.');
+    match parse_activate_reduction_suffix(suffix) {
+        Some(red) => (effect, Some(red)),
+        None => (text.to_string(), None),
+    }
+}
+
+fn parse_activate_reduction_suffix(suffix: &str) -> Option<CostReduction> {
+    let lower = suffix.to_ascii_lowercase();
+    let rest = lower.strip_prefix("this ability costs ")?;
+    let amount_end = rest.find(" less to activate")?;
+    let amount = suffix["this ability costs ".len().."this ability costs ".len() + amount_end]
+        .trim()
+        .to_string();
+    if !amount.starts_with('{') {
+        return None;
+    }
+    let condition = if let Some(cond_start) = lower.find(" less to activate if ") {
+        let start = cond_start + " less to activate if ".len();
+        Some(parse_activate_reduction_condition(suffix[start..].trim()))
+    } else if lower.ends_with(" less to activate") {
+        None
+    } else {
+        return None;
+    };
+    Some(CostReduction { amount, condition })
+}
+
+fn parse_activate_reduction_condition(text: &str) -> Condition {
+    let lower = text.to_ascii_lowercase();
+    if let Some(rest) = lower.strip_prefix("it targets a creature with power ") {
+        if let Some(n_str) = rest.strip_suffix(" or less") {
+            if let Ok(n) = n_str.trim().parse::<i64>() {
+                return Condition::atom(CondPred::Targets {
+                    filter: ObjectMatch {
+                        characteristics: Characteristics {
+                            types: vec!["creature".into()],
+                            power: Some(NumPred::Lte { n }),
+                            ..Default::default()
+                        },
+                        selection: Selection {
+                            targeted: true,
+                            ..Default::default()
+                        },
+                        ..Default::default()
+                    },
+                });
+            }
+        }
+    }
+    Condition::Unknown
 }
 
 fn strip_trailing_reminder(text: &str) -> &str {

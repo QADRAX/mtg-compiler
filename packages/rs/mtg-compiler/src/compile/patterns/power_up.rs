@@ -36,6 +36,7 @@ pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<Pat
                 once_per_turn: None,
             }),
             activation: None,
+            activate_reduction: None,
             resolution: crate::ir::ResolutionKind::UsesStack,
         }],
     ))

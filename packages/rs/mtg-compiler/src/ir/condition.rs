@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::ir::filter::{ObjectFilter, ObjectRef};
+use crate::ir::filter::{ObjectFilter, ObjectMatch, ObjectRef};
 use crate::ir::trigger_pred::PlayerSubject;
 
 /// Predicate tree attached to static / activated / duration slots.
@@ -30,6 +30,8 @@ pub enum CondPred {
         spell: ObjectFilter,
     },
     DidPrecedingMay,
+    /// Activation-cost reduction when the chosen target matches (`it targets …`).
+    Targets { filter: ObjectMatch },
     Unknown,
 }
 

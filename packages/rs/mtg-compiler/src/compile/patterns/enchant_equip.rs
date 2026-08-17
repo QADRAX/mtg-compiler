@@ -1,8 +1,8 @@
 //! Aura Enchant line + Equipment Equip activated.
 
-use crate::np;
 use crate::compile::patterns::{PatternCtx, PatternMatch};
 use crate::ir::{Ability, CostCombo, Effect};
+use crate::np;
 
 /// Parses `Enchant creature` (etc.) as a static enchant effect.
 pub fn try_parse_enchant(
@@ -28,18 +28,16 @@ pub fn try_parse_enchant(
             layer: None,
             condition: None,
             restrictions: vec![],
-            effects: vec![Effect::Enchant { filter: np::parse(&target) }],
+            effects: vec![Effect::Enchant {
+                filter: np::parse(&target),
+            }],
             resolution: crate::ir::ResolutionKind::StaticContinuous,
         }],
     ))
 }
 
 /// Parses `Equip {N}` as an activated attach ability.
-pub fn try_parse_equip(
-    _raw: &str,
-    stripped: &str,
-    _ctx: &PatternCtx<'_>,
-) -> Option<PatternMatch> {
+pub fn try_parse_equip(_raw: &str, stripped: &str, _ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
     let lower = stripped.to_ascii_lowercase();
     if !lower.starts_with("equip ") {
         return None;
@@ -65,8 +63,9 @@ pub fn try_parse_equip(
             }]),
             tags: Some(vec!["equip".into()]),
             limits: None,
-            activation: None,
-            resolution: crate::ir::ResolutionKind::UsesStack,
+        activation: None,
+        activate_reduction: None,
+        resolution: crate::ir::ResolutionKind::UsesStack,
         }],
     ))
 }

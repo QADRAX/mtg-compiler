@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ir::activation::ActivationInstructions;
 use crate::ir::condition::Condition;
-use crate::ir::costs::CostCombo;
+use crate::ir::costs::{CostCombo, CostReduction};
 use crate::ir::effect::Effect;
 use crate::ir::filter::ObjectRef;
 use crate::ir::modal_choose::ModalChoose;
@@ -134,6 +134,9 @@ pub enum Ability {
         /// CR 602.1b activation instructions (`Activate only…`).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         activation: Option<ActivationInstructions>,
+        /// `This ability costs {N} less to activate if …` (Raft Security Officer).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        activate_reduction: Option<CostReduction>,
         #[serde(default, skip_serializing_if = "resolution_uses_stack")]
         resolution: ResolutionKind,
     },
