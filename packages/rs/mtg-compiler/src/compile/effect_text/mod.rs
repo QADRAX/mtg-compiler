@@ -2372,25 +2372,37 @@ fn try_damage(lower: &str, text: &str) -> Option<Effect> {
             if !head.contains("x damage") {
                 return None;
             }
-            if !any {
-                return None;
-            }
             let (xdef, ok) = parse_x_def_from_where(where_rest, text)?;
             if !ok {
                 return Some(Effect::Unknown);
             }
-            let filter = if any_other {
-                TargetFilter::any_other_target()
-            } else {
-                TargetFilter::any_target()
-            };
-            return Some(Effect::Damage {
-                amount: 0,
-                x: Some(xdef),
-                targets: vec![Target::Target { filter }],
-                recipients: vec![],
-                dealer,
-            });
+            if any {
+                let filter = if any_other {
+                    TargetFilter::any_other_target()
+                } else {
+                    TargetFilter::any_target()
+                };
+                return Some(Effect::Damage {
+                    amount: 0,
+                    x: Some(xdef),
+                    targets: vec![Target::Target { filter }],
+                    recipients: vec![],
+                    dealer,
+                });
+            }
+            if let Some(damage_to_idx) = head.find(" damage to ") {
+                let who_text = head[damage_to_idx + " damage to ".len()..].trim();
+                if let Some(recipient) = Recipient::parse_who(who_text) {
+                    return Some(Effect::Damage {
+                        amount: 0,
+                        x: Some(xdef),
+                        targets: vec![],
+                        recipients: vec![recipient],
+                        dealer,
+                    });
+                }
+            }
+            return None;
         }
         -1
     } else {
@@ -2503,7 +2515,7 @@ fn parse_damage_dealer(dealer_text: &str) -> Option<ObjectRef> {
     let lower = d.to_ascii_lowercase();
     if matches!(
         lower.as_str(),
-        "this creature" | "this permanent" | "this card"
+        "this creature" | "this permanent" | "this card" | "this saga"
     ) {
         return Some(ObjectRef::Source);
     }
@@ -2701,3 +2713,6 @@ mod e12_abilities_cost_less_tests;
 
 #[path = "../../../tests_unit/compile/patterns/e12_draw_for_each.rs"]
 mod e12_draw_for_each_tests;
+
+#[path = "../../../tests_unit/compile/patterns/e12_armor_wars.rs"]
+mod e12_armor_wars_tests;

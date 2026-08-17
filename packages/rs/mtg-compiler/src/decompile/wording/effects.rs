@@ -822,6 +822,26 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             targets,
             recipients,
             dealer,
+        } if targets.is_empty() && recipients.len() == 1 => {
+            if let Some(who) = recipients[0].emit_who() {
+                let name = emit_damage_dealer(dealer.as_ref(), ctx)?;
+                if matches!(xdef, XDef::GreatestAmong { .. }) {
+                    let where_s = emit_xdef_where(xdef, ctx)?;
+                    return Some(format!(
+                        "{name} deals X damage to {who}, where X is {where_s}"
+                    ));
+                }
+                let amt = emit_damage_x_amount(xdef, dealer.as_ref(), ctx)?;
+                return Some(format!("{name} deals {amt} to {who}"));
+            }
+            None
+        }
+        Effect::Damage {
+            amount: _,
+            x: Some(xdef),
+            targets,
+            recipients,
+            dealer,
         } if recipients.is_empty() => {
             if let [Target::Target { filter }] = targets.as_slice() {
                 if filter.any_target == Some(true) {
