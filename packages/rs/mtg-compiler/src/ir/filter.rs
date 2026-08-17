@@ -141,6 +141,9 @@ pub struct MatchContext {
     /// Distributive `each creature you control` (not `each of up to N`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub each: bool,
+    /// Permanent type on ability-copy targets (`from a creature source`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_source_type: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -162,6 +165,7 @@ impl MatchContext {
             && self.other_than.is_none()
             && self.has_counter.is_none()
             && !self.each
+            && self.from_source_type.is_none()
     }
 }
 
@@ -180,6 +184,9 @@ pub enum ControllerRef {
 pub struct Selection {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub targeted: bool,
+    /// Copy wording: `a second target …` (Shuri-style).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub second_target: bool,
     /// How many (CR 115 quantity wording).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quantity: Option<QuantitySpec>,
@@ -197,7 +204,7 @@ pub enum QuantitySpec {
 
 impl Selection {
     pub fn is_empty(&self) -> bool {
-        !self.targeted && self.quantity.is_none()
+        !self.targeted && !self.second_target && self.quantity.is_none()
     }
 }
 
@@ -552,6 +559,7 @@ mod tests {
             selection: Selection {
                 targeted: true,
                 quantity: Some(QuantitySpec::UpTo { n: 1 }),
+                ..Default::default()
             },
             ..Default::default()
         };
@@ -587,6 +595,7 @@ mod tests {
             selection: Selection {
                 targeted: true,
                 quantity: Some(QuantitySpec::UpTo { n: 1 }),
+                ..Default::default()
             },
             ..Default::default()
         };

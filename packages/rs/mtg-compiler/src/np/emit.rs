@@ -53,7 +53,7 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         head = format!("{head} spell");
     }
 
-    if filter.selection.targeted {
+    if filter.selection.targeted || filter.selection.second_target {
         let land_nontoken_perm = filter.context.nontoken
             && filter.characteristics.not_types.iter().any(|t| t == "land")
             && filter.characteristics.types.is_empty();
@@ -73,7 +73,7 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         if filter.context.another {
             parts.push("another".into());
         }
-        parts.push("target".to_string());
+        push_target_prefix(&mut parts, &filter.selection);
         if filter.context.nontoken && !land_nontoken_perm {
             parts.push("nontoken".into());
         }
@@ -84,6 +84,10 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
         parts.push(head);
         if let Some(c) = filter.context.controller {
             parts.push(controller_phrase(c).into());
+        }
+        if let Some(src) = &filter.context.from_source_type {
+            let article = indefinite_article(src);
+            parts.push(format!("from {article} {src} source"));
         }
         if let Some(other) = &filter.context.other_than {
             let tip = match other.as_ref() {
@@ -149,6 +153,10 @@ fn emit_structured(filter: &ObjectFilter, number: VerbNumber) -> Option<String> 
     parts.push(head);
     if let Some(c) = filter.context.controller {
         parts.push(controller_phrase(c).into());
+    }
+    if let Some(src) = &filter.context.from_source_type {
+        let article = indefinite_article(src);
+        parts.push(format!("from {article} {src} source"));
     }
     push_relative_status(&mut parts, &relative_status);
     if let Some(cm) = &filter.context.has_counter {
@@ -249,6 +257,22 @@ fn emit_any_of(parent: &ObjectFilter, arms: &[ObjectFilter], number: VerbNumber)
         }
         arm_strs.push(leaf);
     }
+    let body = if arms.len() == 2
+        && arms[0].characteristics.types.as_slice() == ["activated"]
+        && arms[1].characteristics.types.as_slice() == ["triggered"]
+    {
+        "activated or triggered ability".into()
+    } else {
+        match arm_strs.as_slice() {
+            [] => return None,
+            [one] => one.clone(),
+            [a, b] => format!("{a} or {b}"),
+            _ => {
+                let (last, rest) = arm_strs.split_last()?;
+                format!("{}, or {last}", rest.join(", "))
+            }
+        }
+    };
     if matches!(parent.kind, ObjectKind::Card) && !parent.selection.targeted {
         let mut heads = Vec::new();
         for a in arms {
@@ -265,16 +289,6 @@ fn emit_any_of(parent: &ObjectFilter, arms: &[ObjectFilter], number: VerbNumber)
         };
         return Some(body);
     }
-    let body = match arm_strs.as_slice() {
-        [] => return None,
-        [one] => one.clone(),
-        [a, b] => format!("{a} or {b}"),
-        _ => {
-            let (last, rest) = arm_strs.split_last()?;
-            format!("{}, or {last}", rest.join(", "))
-        }
-    };
-
     if parent.selection.targeted {
         let mut parts = Vec::new();
         match parent.selection.quantity.as_ref() {
@@ -286,11 +300,28 @@ fn emit_any_of(parent: &ObjectFilter, arms: &[ObjectFilter], number: VerbNumber)
             }
             _ => {}
         }
-        parts.push("target".into());
+        push_target_prefix(&mut parts, &parent.selection);
         parts.push(body);
+        if let Some(c) = parent.context.controller {
+            parts.push(controller_phrase(c).into());
+        }
+        if let Some(src) = &parent.context.from_source_type {
+            let article = indefinite_article(src);
+            parts.push(format!("from {article} {src} source"));
+        }
         return Some(parts.join(" "));
     }
     Some(body)
+}
+
+fn push_target_prefix(parts: &mut Vec<String>, selection: &crate::ir::Selection) {
+    if selection.second_target {
+        parts.push("a".into());
+        parts.push("second".into());
+        parts.push("target".into());
+    } else if selection.targeted {
+        parts.push("target".into());
+    }
 }
 
 fn emit_you_and_other(filter: &ObjectFilter, _number: VerbNumber) -> Option<String> {
@@ -317,6 +348,12 @@ fn filter_head_singular(filter: &ObjectFilter) -> Option<String> {
     }
     if ch.not_types.iter().any(|t| t == "creature") && ch.types.len() == 1 {
         return Some(format!("noncreature {}", ch.types[0]));
+    }
+    if ch.types.as_slice() == ["activated"] {
+        return Some("activated ability".into());
+    }
+    if ch.types.as_slice() == ["triggered"] {
+        return Some("triggered ability".into());
     }
     if ch.types.as_slice() == ["instant", "sorcery"] {
         return Some("instant and/or sorcery".into());
@@ -500,6 +537,7 @@ mod tests {
             selection: Selection {
                 targeted: true,
                 quantity: Some(QuantitySpec::UpTo { n: 1 }),
+                ..Default::default()
             },
             ..Default::default()
         };
@@ -540,6 +578,7 @@ mod tests {
             selection: Selection {
                 targeted: true,
                 quantity: Some(QuantitySpec::UpTo { n: 2 }),
+                ..Default::default()
             },
             ..Default::default()
         };
@@ -678,6 +717,54 @@ mod tests {
         assert_eq!(
             emit(&f, VerbNumber::Singular),
             Some("a creature with a +1/+1 counter on it".into())
+        );
+    }
+
+    #[test]
+    fn emit_second_target_artifact_you_control() {
+        let f = crate::np::parse("a second target artifact you control");
+        assert!(f.selection.second_target);
+        assert_eq!(
+            emit(&f, VerbNumber::Singular).as_deref(),
+            Some("a second target artifact you control")
+        );
+    }
+
+    #[test]
+    fn emit_copy_target_activated_or_triggered_ability() {
+        let f = ObjectFilter {
+            any_of: Some(vec![
+                ObjectMatch {
+                    characteristics: Characteristics {
+                        types: vec!["activated".into()],
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+                ObjectMatch {
+                    characteristics: Characteristics {
+                        types: vec!["triggered".into()],
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+            ]),
+            context: MatchContext {
+                controller: Some(crate::ir::ControllerRef::You),
+                from_source_type: Some("creature".into()),
+                ..Default::default()
+            },
+            selection: Selection {
+                targeted: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert_eq!(
+            emit(&f, VerbNumber::Singular),
+            Some(
+                "target activated or triggered ability you control from a creature source".into()
+            )
         );
     }
 }

@@ -241,7 +241,19 @@ fn split_timing(after: &str) -> (String, Option<String>) {
     (after.trim().trim_end_matches('.').to_string(), None)
 }
 
+fn strip_trailing_reminder(text: &str) -> &str {
+    let t = text.trim().trim_end_matches('.').trim();
+    if !t.ends_with(')') {
+        return t;
+    }
+    let Some(start) = t.rfind('(') else {
+        return t;
+    };
+    t[..start].trim().trim_end_matches('.').trim()
+}
+
 fn parse_effects(text: &str) -> Vec<Effect> {
+    let text = strip_trailing_reminder(text);
     let lower = text.to_ascii_lowercase();
     if lower.starts_with("add ") && (lower.contains("mana") || lower.starts_with("add {")) {
         if let Some(mana) = parse_add_mana_blob(&lower, text) {
@@ -290,3 +302,7 @@ fn parse_add_mana_blob(lower: &str, text: &str) -> Option<String> {
 #[cfg(test)]
 #[path = "../../../tests_unit/compile/patterns/activated_generic.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "../../../tests_unit/compile/patterns/copy_ability.rs"]
+mod copy_ability_tests;

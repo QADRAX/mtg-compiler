@@ -1,6 +1,7 @@
 //! Compile “becomes a copy of” / “copy …” into typed IR.
 
-use crate::ir::{CopyExcept, CopySpec, Duration, Effect, ObjectRef};
+use crate::compile::patterns::parse_activated_line;
+use crate::ir::{Ability, CopyExcept, CopySpec, Duration, Effect, ObjectRef, Restriction};
 use crate::lexicon::is_keyword;
 use crate::np;
 
@@ -39,7 +40,7 @@ pub(super) fn try_becomes_copy(lower: &str, text: &str) -> Option<Effect> {
         return Some(keep_becomes_copy(text));
     }
 
-    let subject = Some(super::printed_ref(subject_t));
+    let subject = Some(parse_copy_subject(subject_l, subject_t));
     let source = parse_copy_source(source_l, source_t);
 
     let except = if let (Some(el), Some(et)) = (except_l, except_t) {
@@ -79,9 +80,7 @@ pub(super) fn try_copy(lower: &str, text: &str) -> Option<Effect> {
         });
     }
     let what = parse_copy_source(rest_l, rest_t);
-    Some(Effect::Copy {
-        what,
-    })
+    Some(Effect::Copy { what })
 }
 
 fn keep_becomes_copy(_text: &str) -> Effect {
@@ -105,7 +104,10 @@ fn split_except<'a>(
     (after_l, after_t, None, None)
 }
 
-fn peel_leading_duration<'a>(before_l: &'a str, before_t: &'a str) -> (Option<Duration>, &'a str, &'a str) {
+fn peel_leading_duration<'a>(
+    before_l: &'a str,
+    before_t: &'a str,
+) -> (Option<Duration>, &'a str, &'a str) {
     for phrase in [
         "until this aura leaves the battlefield",
         "until the end of your next turn",
@@ -125,7 +127,10 @@ fn peel_leading_duration<'a>(before_l: &'a str, before_t: &'a str) -> (Option<Du
     (None, before_l, before_t)
 }
 
-fn peel_trailing_duration<'a>(source_l: &'a str, source_t: &'a str) -> (Option<Duration>, &'a str, &'a str) {
+fn peel_trailing_duration<'a>(
+    source_l: &'a str,
+    source_t: &'a str,
+) -> (Option<Duration>, &'a str, &'a str) {
     for phrase in [
         "until this aura leaves the battlefield",
         "until the end of your next turn",
@@ -147,6 +152,21 @@ fn peel_trailing_duration<'a>(source_l: &'a str, source_t: &'a str) -> (Option<D
         }
     }
     (None, source_l, source_t)
+}
+
+fn parse_copy_subject(lower: &str, orig: &str) -> ObjectRef {
+    let l = lower.trim();
+    let o = orig.trim();
+    if l.starts_with("target ")
+        || l.starts_with("enchanted creature")
+        || l.starts_with("equipped creature")
+    {
+        ObjectRef::Filter {
+            filter: np::parse(o),
+        }
+    } else {
+        super::printed_ref(o)
+    }
 }
 
 fn parse_copy_source(lower: &str, orig: &str) -> ObjectRef {
@@ -178,8 +198,11 @@ fn parse_copy_except(lower: &str, orig: &str) -> Option<CopyExcept> {
             break;
         };
         let end = after + end_rel;
-        let quoted = work_t.get(after..end).unwrap_or(&work_l[after..end]).to_string();
-        ex.abilities.push(quoted);
+        let quoted = work_t
+            .get(after..end)
+            .unwrap_or(&work_l[after..end])
+            .to_string();
+        ex.abilities.push(parse_copy_except_ability(&quoted));
         let mut next_l = String::new();
         next_l.push_str(&work_l[..start]);
         next_l.push_str(&work_l[end + 1..]);
@@ -289,7 +312,11 @@ fn parse_copy_except(lower: &str, orig: &str) -> Option<CopyExcept> {
             work_l = format!(
                 "{}{}",
                 work_l[..remove_from].trim_end_matches(',').trim_end(),
-                work_l.get(remove_to..).unwrap_or("").trim_start_matches(',').trim_start()
+                work_l
+                    .get(remove_to..)
+                    .unwrap_or("")
+                    .trim_start_matches(',')
+                    .trim_start()
             );
             // Approximate work_t cleanup
             work_t = work_l.clone(); // casing lost for residual; ok if residual empty
@@ -376,4 +403,34 @@ fn parse_type_phrase(lower: &str, orig: &str, ex: &mut CopyExcept) {
             ex.subtypes.push(sub);
         }
     }
+}
+
+fn parse_copy_except_ability(text: &str) -> Ability {
+    let trimmed = text.trim().trim_end_matches('.').trim();
+    if trimmed.is_empty() {
+        return Ability::Unknown;
+    }
+    if trimmed.eq_ignore_ascii_case("this token attacks each combat if able") {
+        return Ability::StaticAbility {
+            name: None,
+            layer: None,
+            condition: None,
+            restrictions: vec![Restriction::MustAttack],
+            effects: vec![],
+            resolution: crate::ir::ResolutionKind::StaticContinuous,
+        };
+    }
+    if let Some(ab) = parse_activated_line(trimmed, None) {
+        let closed = match &ab {
+            Ability::ActivatedAbility {
+                effects: Some(eff), ..
+            } if !eff.is_empty() && !eff.iter().any(|e| matches!(e, Effect::Unknown)) => true,
+            _ => false,
+        };
+        return if closed { ab } else { Ability::Unknown };
+    }
+    if is_keyword(trimmed) {
+        return Ability::keyword(trimmed.to_ascii_lowercase().replace(' ', "_"));
+    }
+    Ability::Unknown
 }

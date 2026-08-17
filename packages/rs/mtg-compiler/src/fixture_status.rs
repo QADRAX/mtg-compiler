@@ -305,6 +305,9 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                     walk_object_ref(s, out);
                 }
                 walk_object_ref(&spec.source, out);
+                for a in &spec.except.abilities {
+                    walk_ability(a, out);
+                }
             }
             Effect::Becomes { subject, .. } => {
                 if let Some(s) = subject {

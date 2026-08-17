@@ -22,6 +22,7 @@ use super::util::{
     source_is_legendary, source_nominative, source_noun, source_possessive,
 };
 use super::EmitCtx;
+use super::emit_ability;
 use crate::ir::{CondPred, Condition, Span};
 
 /// Emit a duration, using source characteristics for “until this Aura/enchantment leaves…”.
@@ -1509,7 +1510,7 @@ fn emit_becomes_copy(
     let mut s = parts.join(", ");
     if !spec.except.is_empty() {
         s.push_str(", except ");
-        s.push_str(&emit_copy_except(&spec.except)?);
+        s.push_str(&emit_copy_except(&spec.except, ctx)?);
     }
     Some(s)
 }
@@ -1522,7 +1523,7 @@ fn emit_copy_what(what: &ObjectRef, ctx: &EmitCtx<'_>) -> Option<String> {
     emit_object_ref(what, ctx)
 }
 
-fn emit_copy_except(ex: &CopyExcept) -> Option<String> {
+fn emit_copy_except(ex: &CopyExcept, ctx: &EmitCtx<'_>) -> Option<String> {
     let he = if ex.name.is_some() { "he" } else { "it" };
     let his = if ex.name.is_some() { "his" } else { "its" };
     let mut chunks: Vec<String> = Vec::new();
@@ -1575,7 +1576,8 @@ fn emit_copy_except(ex: &CopyExcept) -> Option<String> {
         chunks.push(format!("{he} has {kw}"));
     }
     for a in &ex.abilities {
-        chunks.push(format!("\"{a}\""));
+        let quoted = emit_ability(a, ctx)?;
+        chunks.push(format!("\"{quoted}\""));
     }
     if chunks.is_empty() {
         return None;

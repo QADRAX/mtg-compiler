@@ -2,11 +2,12 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::ir::ability::Ability;
 use crate::ir::duration::Duration;
 use crate::ir::filter::ObjectRef;
 
 /// Exceptions layered onto a copy effect (`except …`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct CopyExcept {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -26,9 +27,9 @@ pub struct CopyExcept {
     pub in_addition_to_other_types: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub keywords: Vec<String>,
-    /// Quoted granted ability text.
+    /// Nested granted abilities (quoted on copy except).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub abilities: Vec<String>,
+    pub abilities: Vec<Ability>,
 }
 
 impl CopyExcept {
@@ -46,7 +47,7 @@ impl CopyExcept {
 }
 
 /// Source object, exceptions, and duration for a becomes-copy effect.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CopySpec {
     pub source: ObjectRef,

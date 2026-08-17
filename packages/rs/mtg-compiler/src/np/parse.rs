@@ -1,8 +1,8 @@
 //! English NP → [`ObjectFilter`].
 
 use crate::ir::{
-    ControllerRef, MatchContext, ObjectFilter, ObjectKind, ObjectMatch, ObjectRef, QuantitySpec,
-    Selection,
+    Characteristics, ControllerRef, MatchContext, ObjectFilter, ObjectKind, ObjectMatch, ObjectRef,
+    QuantitySpec, Selection,
 };
 use crate::np::filter_text;
 
@@ -303,6 +303,22 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
             .trim();
     }
 
+    if let Some(r) = s.strip_prefix("second target ") {
+        f.selection.second_target = true;
+        f.selection.targeted = true;
+        targeted = true;
+        s = r;
+        o = strip_prefix_ci(o, "second target ")
+            .or_else(|| {
+                if o.starts_with("Second target ") {
+                    Some(o["Second target ".len()..].trim())
+                } else {
+                    None
+                }
+            })
+            .unwrap_or(o);
+    }
+
     // Negation / token flags (may be comma-separated: `nonland, nontoken`).
     loop {
         if let Some(r) = s.strip_prefix("nontoken ") {
@@ -381,6 +397,25 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
         }
     }
 
+    // `from a creature source` on ability-copy targets (before controller suffix).
+    if let Some(r) = s.strip_suffix(" source") {
+        if let Some((head, src)) = r.rsplit_once(" from a ") {
+            f.context.from_source_type = Some(src.trim().to_string());
+            s = head.trim();
+            if let Some((oh, _)) = o.to_ascii_lowercase().rsplit_once(" from a ") {
+                let end = oh.len().min(o.len());
+                o = o[..end].trim();
+            }
+        } else if let Some((head, src)) = r.rsplit_once(" from an ") {
+            f.context.from_source_type = Some(src.trim().to_string());
+            s = head.trim();
+            if let Some((oh, _)) = o.to_ascii_lowercase().rsplit_once(" from an ") {
+                let end = oh.len().min(o.len());
+                o = o[..end].trim();
+            }
+        }
+    }
+
     // Controller suffixes — longer phrases first.
     if let Some(r) = s.strip_suffix(" defending player controls") {
         f.context.controller = Some(ControllerRef::DefendingPlayer);
@@ -414,6 +449,27 @@ fn parse_core(lower: &str, orig: &str, targeted: bool) -> Option<ObjectFilter> {
             .or_else(|| o.strip_suffix(" You control"))
             .unwrap_or(o)
             .trim();
+    }
+
+    if s == "activated or triggered ability" {
+        f.any_of = Some(vec![
+            ObjectMatch {
+                characteristics: Characteristics {
+                    types: vec!["activated".into()],
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+            ObjectMatch {
+                characteristics: Characteristics {
+                    types: vec!["triggered".into()],
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+        ]);
+        f.selection.targeted = targeted;
+        return Some(f);
     }
 
     // `other than …` tip (before zone / or-split).
@@ -716,6 +772,7 @@ fn try_any_of_arms(
         selection: Selection {
             targeted,
             quantity: parent_proto.selection.quantity.clone(),
+            ..Default::default()
         },
         context: MatchContext {
             another: parent_proto.context.another,
@@ -1225,5 +1282,21 @@ mod tests {
         let f = try_parse("sorceries").expect("parse");
         assert_eq!(f.characteristics.types, vec!["sorcery"]);
         assert!(f.context.bare_plural);
+    }
+
+    #[test]
+    fn parse_copy_target_activated_or_triggered_ability() {
+        let f = try_parse("target activated or triggered ability you control from a creature source")
+            .expect("parse");
+        assert!(f.selection.targeted);
+        assert_eq!(f.context.controller, Some(crate::ir::ControllerRef::You));
+        assert_eq!(
+            f.context.from_source_type.as_deref(),
+            Some("creature")
+        );
+        let any_of = f.any_of.as_ref().expect("any_of");
+        assert_eq!(any_of.len(), 2);
+        assert_eq!(any_of[0].characteristics.types, ["activated"]);
+        assert_eq!(any_of[1].characteristics.types, ["triggered"]);
     }
 }

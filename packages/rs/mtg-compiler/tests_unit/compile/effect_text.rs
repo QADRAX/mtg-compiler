@@ -487,6 +487,11 @@ fn shuri_becomes_copy_not_legendary() {
         .duration
         .as_ref()
         .is_some_and(|d| d.is_until_end_of_turn()));
+    let ObjectRef::Target { filter } = &spec.source else {
+        panic!("{:?}", spec.source);
+    };
+    assert!(filter.selection.second_target);
+    assert_eq!(filter.characteristics.types, ["artifact"]);
 }
 
 #[test]
@@ -598,10 +603,19 @@ fn echo_copy_target_ability() {
         panic!("{:?}", fx);
     };
 
-    assert!(matches!(
-        what,
-        ObjectRef::Target { .. } | ObjectRef::Filter { .. }
-    ));
+    let (ObjectRef::Target { filter } | ObjectRef::Filter { filter }) = what else {
+        panic!("{what:?}");
+    };
+    assert!(filter.selection.targeted);
+    assert_eq!(filter.context.controller, Some(crate::ir::ControllerRef::You));
+    assert_eq!(
+        filter.context.from_source_type.as_deref(),
+        Some("creature")
+    );
+    let any_of = filter.any_of.as_ref().expect("any_of");
+    assert_eq!(any_of.len(), 2);
+    assert_eq!(any_of[0].characteristics.types, ["activated"]);
+    assert_eq!(any_of[1].characteristics.types, ["triggered"]);
 }
 
 #[test]
