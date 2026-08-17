@@ -26,7 +26,7 @@ pub use keyword_actions::{
     actor_of as keyword_action_actor, emit as emit_keyword_action, is_keyword_action,
     KeywordActionActor, KeywordActionArgs,
 };
-pub use keywords::{emit_keyword_line, emit_keyword_slug, is_keyword};
+pub use keywords::{emit_keyword_line, emit_keyword_slug, is_keyword, is_mana_cost_suffix};
 pub use payment::{display_payment_method, payment_method_slugs};
 pub use plurals::pluralize_head;
 pub use tokens::{display_token_name, is_predefined};
