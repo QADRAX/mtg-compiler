@@ -1,0 +1,8 @@
+{
+  "compileGolden": true,
+  "harnessFor": [],
+  "id": "ant-man-s-army",
+  "patterns": [],
+  "roundTrip": "strict",
+  "setCode": "msh"
+}

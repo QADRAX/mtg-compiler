@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.11.0",
+  "irVersion": "0.12.0",
   "oracleKey": "Echo, Perceptive Prodigy",
   "name": "Echo, Perceptive Prodigy",
   "layout": "normal",
@@ -51,25 +51,71 @@
             "keyword": "vigilance"
           },
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "kind": "all",
+              "parts": [
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "mana",
+                    "cost": "{1}"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "tap"
+                  }
+                }
+              ]
+            },
+            "effects": [
+              {
+                "kind": "copy",
+                "what": {
+                  "kind": "target",
+                  "filter": {
+                    "context": {
+                      "controller": "you",
+                      "fromSourceType": "creature"
+                    },
+                    "selection": {
+                      "targeted": true
+                    },
+                    "anyOf": [
+                      {
+                        "characteristics": {
+                          "types": [
+                            "activated"
+                          ]
+                        }
+                      },
+                      {
+                        "characteristics": {
+                          "types": [
+                            "triggered"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "choose_new_targets",
+                "optional": true,
+                "forWhat": "the copy"
+              }
+            ]
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Echo, Perceptive Prodigy",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "{1}, {T}: Copy target activated or triggered ability you control from a creature"
-    }
-  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

@@ -1,5 +1,5 @@
 {
-  "compileGolden": false,
+  "compileGolden": true,
   "harnessFor": [],
   "id": "shuri-wakandan-inventor",
   "patterns": [],

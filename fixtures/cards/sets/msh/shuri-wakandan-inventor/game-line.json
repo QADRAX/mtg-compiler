@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.11.0",
+  "irVersion": "0.12.0",
   "oracleKey": "Shuri, Wakandan Inventor",
   "name": "Shuri, Wakandan Inventor",
   "layout": "normal",
@@ -52,25 +52,90 @@
             ]
           },
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "kind": "all",
+              "parts": [
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "mana",
+                    "cost": "{1}"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "tap"
+                  }
+                }
+              ]
+            },
+            "effects": [
+              {
+                "kind": "becomes_copy",
+                "subject": {
+                  "kind": "filter",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "artifact"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you"
+                    },
+                    "selection": {
+                      "targeted": true
+                    }
+                  }
+                },
+                "spec": {
+                  "source": {
+                    "kind": "target",
+                    "filter": {
+                      "characteristics": {
+                        "types": [
+                          "artifact"
+                        ]
+                      },
+                      "context": {
+                        "controller": "you"
+                      },
+                      "selection": {
+                        "targeted": true,
+                        "secondTarget": true
+                      }
+                    }
+                  },
+                  "except": {
+                    "setLegendary": false
+                  },
+                  "duration": {
+                    "kind": "until_end_of",
+                    "step": "turn",
+                    "whose": "active",
+                    "which": {
+                      "kind": "this"
+                    }
+                  }
+                }
+              }
+            ],
+            "activation": {
+              "timing": {
+                "kind": "as_speed",
+                "speed": "sorcery"
+              }
+            }
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Shuri, Wakandan Inventor",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "{1}, {T}: Target artifact you control becomes a copy of a second target artifact"
-    }
-  ],
   "coverage": {
-    "typedChars": 8,
-    "rawChars": 8,
-    "typedRatio": 0.5
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

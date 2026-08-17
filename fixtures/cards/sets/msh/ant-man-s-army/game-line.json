@@ -1,0 +1,108 @@
+{
+  "irVersion": "0.12.0",
+  "oracleKey": "Ant-Man's Army",
+  "name": "Ant-Man's Army",
+  "layout": "normal",
+  "typeLine": "Creature — Insect",
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Treasure",
+    "Food"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{G}",
+      "costs": {
+        "manaCost": "{2}{G}",
+        "manaValue": 3.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Ant-Man's Army",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Insect"
+          ],
+          "power": "3",
+          "toughness": "2",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "G"
+          ],
+          "keywords": [
+            "Treasure",
+            "Food"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "triggered_ability",
+            "when": {
+              "timing": "when",
+              "event": {
+                "kind": "atom",
+                "event": {
+                  "kind": "enters",
+                  "who": {
+                    "kind": "ref",
+                    "object": {
+                      "kind": "source"
+                    }
+                  }
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "choose_one",
+                "arms": [
+                  [
+                    {
+                      "kind": "create_token",
+                      "quantity": {
+                        "kind": "fixed",
+                        "amount": 1
+                      },
+                      "tokenBlueprint": {
+                        "kind": "token_blueprint",
+                        "predefined": "food"
+                      }
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "create_token",
+                      "quantity": {
+                        "kind": "fixed",
+                        "amount": 1
+                      },
+                      "tokenBlueprint": {
+                        "kind": "token_blueprint",
+                        "predefined": "treasure"
+                      }
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

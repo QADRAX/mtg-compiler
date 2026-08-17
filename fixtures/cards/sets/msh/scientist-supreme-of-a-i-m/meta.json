@@ -1,5 +1,5 @@
 {
-  "compileGolden": false,
+  "compileGolden": true,
   "harnessFor": [],
   "id": "scientist-supreme-of-a-i-m",
   "patterns": [],

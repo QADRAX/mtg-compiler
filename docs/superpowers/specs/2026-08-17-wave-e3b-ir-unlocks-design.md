@@ -1,7 +1,7 @@
 # Wave E3b — IR unlocks by leverage (IR 0.12)
 
 **Date:** 2026-08-17  
-**Status:** Approved for planning (design locked)  
+**Status:** Shipped (2026-08-17)  
 **Roadmap:** [2026-08-16-gameplay-ir-1.0-roadmap-design.md](./2026-08-16-gameplay-ir-1.0-roadmap-design.md) — **E3b+** → `irVersion` **0.11.0 → 0.12.0**  
 **Branch:** `wave-e3b`  
 **Approach:** **A** — minimal typed nodes that unlock the 0.11 park list, ordered by closedOk leverage. Same wave pattern (spec → plan → CP → measure → exit promote). Quality gate unchanged.

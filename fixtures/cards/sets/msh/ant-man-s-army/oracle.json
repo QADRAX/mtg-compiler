@@ -1,0 +1,24 @@
+{
+  "oracleKey": "Ant-Man's Army",
+  "name": "Ant-Man's Army",
+  "manaCost": "{2}{G}",
+  "cmc": 3.0,
+  "typeLine": "Creature — Insect",
+  "oracleText": "When this creature enters, create a Food token or a Treasure token. (A Food token is an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\" A Treasure token is an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+  "colors": [
+    "G"
+  ],
+  "colorIdentity": [
+    "G"
+  ],
+  "keywords": [
+    "Treasure",
+    "Food"
+  ],
+  "power": "3",
+  "toughness": "2",
+  "loyalty": null,
+  "defense": null,
+  "layout": "normal",
+  "faces": null
+}
