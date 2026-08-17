@@ -2,7 +2,7 @@
   "oracleKey": "Raft Security Officer",
   "name": "Raft Security Officer",
   "manaCost": "{1}{W}",
-  "cmc": 2,
+  "cmc": 2.0,
   "typeLine": "Creature — Human Soldier",
   "oracleText": "{2}, {T}: Tap target creature. This ability costs {1} less to activate if it targets a creature with power 3 or less.",
   "colors": [

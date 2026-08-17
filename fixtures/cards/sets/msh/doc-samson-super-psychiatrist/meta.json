@@ -1,16 +1,16 @@
 {
-  "id": "doc-samson-super-psychiatrist",
-  "harnessFor": [
-    "ability.mana_tap"
-  ],
-  "patterns": [
-    "ability.mana_tap"
-  ],
-  "notes": "X mana of any one color (power).",
-  "roundTrip": "partial",
-  "compileGolden": false,
+  "compileGolden": true,
   "crRefs": [
     "605"
   ],
+  "harnessFor": [
+    "ability.mana_tap"
+  ],
+  "id": "doc-samson-super-psychiatrist",
+  "notes": "X mana of any one color (power).",
+  "patterns": [
+    "ability.mana_tap"
+  ],
+  "roundTrip": "strict",
   "setCode": "msh"
 }

@@ -1,7 +1,7 @@
 # Wave E12 residual — E3b park closure (IR 0.12.1)
 
 **Date:** 2026-08-18  
-**Status:** Approved for planning  
+**Status:** Shipped (**0.12.1**, closedOk **137**)  
 **Roadmap:** [2026-08-16-gameplay-ir-1.0-roadmap-design.md](./2026-08-16-gameplay-ir-1.0-roadmap-design.md) — **residual 0.12.x** before **0.13 F**  
 **Predecessor:** [2026-08-17-wave-e3b-ir-unlocks-design.md](./2026-08-17-wave-e3b-ir-unlocks-design.md) (shipped **0.12.0**, closedOk **134**)  
 **Branch:** `wave-e12-residual` (from `wave-e3b` tip)  

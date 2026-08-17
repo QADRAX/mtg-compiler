@@ -1,12 +1,12 @@
 {
-  "id": "raft-security-officer",
+  "compileGolden": true,
+  "crRefs": [],
   "harnessFor": [],
+  "id": "raft-security-officer",
+  "notes": "Fetched from Scryfall; set harnessFor/patterns/compileGolden when ready.",
   "patterns": [],
+  "roundTrip": "strict",
   "scryfallId": "f9b9f9d6-b50c-4b29-80be-284ba773c70b",
   "scryfallUri": "https://scryfall.com/card/msh/33/raft-security-officer?utm_source=api",
-  "crRefs": [],
-  "notes": "Fetched from Scryfall; set harnessFor/patterns/compileGolden when ready.",
-  "roundTrip": "pending",
-  "compileGolden": false,
   "setCode": "msh"
 }

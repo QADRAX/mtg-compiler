@@ -1,0 +1,109 @@
+{
+  "irVersion": "0.12.1",
+  "oracleKey": "Raft Security Officer",
+  "name": "Raft Security Officer",
+  "layout": "normal",
+  "typeLine": "Creature — Human Soldier",
+  "colorIdentity": [
+    "W"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{1}{W}",
+      "costs": {
+        "manaCost": "{1}{W}",
+        "manaValue": 2.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Raft Security Officer",
+          "supertypes": [],
+          "types": [
+            "creature"
+          ],
+          "subtypes": [
+            "Human",
+            "Soldier"
+          ],
+          "power": "1",
+          "toughness": "3",
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "W"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "activated_ability",
+            "costs": {
+              "kind": "all",
+              "parts": [
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "mana",
+                    "cost": "{2}"
+                  }
+                },
+                {
+                  "kind": "atom",
+                  "atom": {
+                    "kind": "tap"
+                  }
+                }
+              ]
+            },
+            "effects": [
+              {
+                "kind": "tap",
+                "filter": {
+                  "characteristics": {
+                    "types": [
+                      "creature"
+                    ]
+                  },
+                  "selection": {
+                    "targeted": true
+                  }
+                }
+              }
+            ],
+            "activateReduction": {
+              "amount": "{1}",
+              "condition": {
+                "kind": "atom",
+                "pred": {
+                  "kind": "targets",
+                  "filter": {
+                    "characteristics": {
+                      "types": [
+                        "creature"
+                      ],
+                      "power": {
+                        "kind": "lte",
+                        "n": 3
+                      }
+                    },
+                    "selection": {
+                      "targeted": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 8,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

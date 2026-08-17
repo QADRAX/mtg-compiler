@@ -1,0 +1,144 @@
+{
+  "irVersion": "0.12.1",
+  "oracleKey": "Armor Wars",
+  "name": "Armor Wars",
+  "layout": "saga",
+  "typeLine": "Enchantment — Saga",
+  "colorIdentity": [
+    "R",
+    "U"
+  ],
+  "playLines": [
+    {
+      "kind": "cast",
+      "cost": "{2}{U}{R}",
+      "costs": {
+        "manaCost": "{2}{U}{R}",
+        "manaValue": 4.0
+      },
+      "speed": "sorcery",
+      "from": "hand",
+      "asPermanent": {
+        "kind": "as_permanent",
+        "state": {
+          "name": "Armor Wars",
+          "supertypes": [],
+          "types": [
+            "enchantment"
+          ],
+          "subtypes": [
+            "Saga"
+          ],
+          "power": null,
+          "toughness": null,
+          "loyalty": null,
+          "defense": null,
+          "colors": [
+            "R",
+            "U"
+          ]
+        },
+        "abilities": [
+          {
+            "kind": "saga_chapter",
+            "chapter": 1,
+            "effects": [
+              {
+                "kind": "may",
+                "effects": [
+                  {
+                    "kind": "draw_cards",
+                    "amount": 1,
+                    "quantity": {
+                      "kind": "for_each",
+                      "count": {
+                        "kind": "objects",
+                        "filter": {
+                          "characteristics": {
+                            "types": [
+                              "artifact"
+                            ]
+                          },
+                          "context": {
+                            "controller": "you"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "conditional",
+                "condition": {
+                  "kind": "atom",
+                  "pred": {
+                    "kind": "did_preceding_may"
+                  }
+                },
+                "effects": [
+                  {
+                    "kind": "draw_cards",
+                    "amount": 1,
+                    "who": {
+                      "kind": "each_opponent"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "saga_chapter",
+            "chapter": 2,
+            "effects": [
+              {
+                "kind": "spells_cost_less",
+                "spells": "Artifact spells you cast this turn",
+                "amount": "{1}"
+              }
+            ]
+          },
+          {
+            "kind": "saga_chapter",
+            "chapter": 3,
+            "effects": [
+              {
+                "kind": "damage",
+                "amount": 0,
+                "x": {
+                  "kind": "greatest_among",
+                  "among": {
+                    "characteristics": {
+                      "types": [
+                        "artifact"
+                      ]
+                    },
+                    "context": {
+                      "controller": "you",
+                      "barePlural": true
+                    }
+                  },
+                  "which": "mana_value"
+                },
+                "recipients": [
+                  {
+                    "kind": "target_opponent"
+                  }
+                ],
+                "dealer": {
+                  "kind": "source"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "typedChars": 24,
+    "rawChars": 0,
+    "typedRatio": 1.0
+  }
+}

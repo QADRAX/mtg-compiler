@@ -1,5 +1,5 @@
 {
-  "irVersion": "0.11.0",
+  "irVersion": "0.12.1",
   "oracleKey": "Doc Samson, Super Psychiatrist",
   "name": "Doc Samson, Super Psychiatrist",
   "layout": "normal",
@@ -42,36 +42,60 @@
         },
         "abilities": [
           {
-            "kind": "unknown"
+            "kind": "replacement_effect",
+            "when": {
+              "kind": "would_put_counters",
+              "on": {
+                "characteristics": {
+                  "types": [
+                    "permanent"
+                  ]
+                },
+                "context": {
+                  "controller": "you"
+                }
+              }
+            },
+            "effects": [
+              {
+                "kind": "modify_put_counters",
+                "bonusPerKind": 1
+              }
+            ]
           },
           {
-            "kind": "unknown"
+            "kind": "activated_ability",
+            "costs": {
+              "kind": "atom",
+              "atom": {
+                "kind": "tap"
+              }
+            },
+            "effects": [
+              {
+                "kind": "add_mana",
+                "mana": "X any_one",
+                "x": {
+                  "kind": "characteristic",
+                  "of": {
+                    "kind": "filter",
+                    "filter": {
+                      "kind": "source"
+                    }
+                  },
+                  "which": "power"
+                }
+              }
+            ],
+            "resolution": "mana_ability"
           }
         ]
       }
     }
   ],
-  "diagnostics": [
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Doc Samson, Super Psychiatrist",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[0]",
-      "snippet": "If you would put one or more counters on a permanent you control, put that many "
-    },
-    {
-      "code": "parse.unknown_ability",
-      "severity": "warning",
-      "oracleKey": "Doc Samson, Super Psychiatrist",
-      "message": "Ability stored as unknown",
-      "path": "playLines[0].asPermanent.abilities[1]",
-      "snippet": "{T}: Add X mana of any one color, where X is Doc Samson's power."
-    }
-  ],
   "coverage": {
-    "typedChars": 0,
-    "rawChars": 16,
-    "typedRatio": 0.0
+    "typedChars": 16,
+    "rawChars": 0,
+    "typedRatio": 1.0
   }
 }

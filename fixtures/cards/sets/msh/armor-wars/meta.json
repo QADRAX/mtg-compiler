@@ -1,12 +1,12 @@
 {
-  "id": "armor-wars",
+  "compileGolden": true,
+  "crRefs": [],
   "harnessFor": [],
+  "id": "armor-wars",
+  "notes": "Fetched from Scryfall; set harnessFor/patterns/compileGolden when ready.",
   "patterns": [],
+  "roundTrip": "strict",
   "scryfallId": "11a13397-1d31-4257-87c2-a757a751c601",
   "scryfallUri": "https://scryfall.com/card/msh/203/armor-wars?utm_source=api",
-  "crRefs": [],
-  "notes": "Fetched from Scryfall; set harnessFor/patterns/compileGolden when ready.",
-  "roundTrip": "pending",
-  "compileGolden": false,
   "setCode": "msh"
 }
