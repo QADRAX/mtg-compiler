@@ -146,6 +146,9 @@ fn compile_face(card: &CardOracle, face_index: Option<usize>) -> Result<CompileR
         if let Some(additional) = patch.additional {
             costs = costs.with_additional(additional);
         }
+        if let Some(combo) = patch.additional_combo {
+            costs = costs.with_additional_combo(combo);
+        }
         if let Some(reduction) = patch.cost_reduction {
             costs = costs.with_cost_reduction(reduction);
         }

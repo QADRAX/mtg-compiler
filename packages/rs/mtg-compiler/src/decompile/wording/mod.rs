@@ -363,6 +363,11 @@ pub fn emit_payment_method(method: &str) -> Option<String> {
     crate::lexicon::display_payment_method(method).map(str::to_string)
 }
 
+/// `As an additional cost to cast this spell, discard a card or pay {M}.`
+pub fn emit_additional_combo(combo: &crate::ir::CostCombo, ctx: &EmitCtx<'_>) -> Option<String> {
+    costs::emit_additional_combo(combo, ctx)
+}
+
 /// `This spell costs {N} less to cast if …`
 pub fn emit_cost_reduction(red: &crate::ir::CostReduction) -> String {
     match &red.condition {

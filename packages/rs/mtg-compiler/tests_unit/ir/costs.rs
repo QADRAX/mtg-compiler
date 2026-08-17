@@ -1,5 +1,6 @@
 use super::*;
-use crate::ir::{Characteristics, ObjectFilter, ObjectKind, ObjectMatch};
+use crate::ir::{Characteristics, ObjectFilter, ObjectKind, ObjectMatch, PlayLine};
+use crate::oracle::CardOracle;
 
 #[test]
 fn cost_combo_mana_and_tap_roundtrips() {
@@ -81,4 +82,58 @@ fn truck_toss_reduction_controls_vehicle() {
     let v = serde_json::to_value(&red).unwrap();
     assert_eq!(v["condition"]["kind"], "atom");
     assert_eq!(v["condition"]["pred"]["kind"], "controls");
+}
+
+fn discard_or_pay_oracle() -> CardOracle {
+    CardOracle {
+        oracle_key: "Titania Additional".into(),
+        name: "Titania Additional".into(),
+        mana_cost: Some("{2}{B/G}".into()),
+        cmc: Some(3.0),
+        type_line: Some("Instant".into()),
+        oracle_text: Some(
+            "As an additional cost to cast this spell, discard a card or pay {2}.\nDraw a card."
+                .into(),
+        ),
+        colors: Some(vec!["B".into(), "G".into()]),
+        color_identity: vec!["B".into(), "G".into()],
+        keywords: vec![],
+        power: None,
+        toughness: None,
+        loyalty: None,
+        defense: None,
+        layout: "normal".into(),
+        faces: None,
+    }
+}
+
+#[test]
+fn additional_discard_or_pay_is_cost_or() {
+    let compiled = crate::compile(&discard_or_pay_oracle()).unwrap();
+    let costs = match &compiled.graph.play_lines[0] {
+        PlayLine::Cast { costs, .. } => costs,
+        other => panic!("{other:?}"),
+    };
+    let card: ObjectFilter = ObjectMatch {
+        kind: ObjectKind::Card,
+        ..Default::default()
+    };
+    assert_eq!(
+        costs.additional_combo.as_ref(),
+        Some(&CostCombo::or(vec![
+            CostCombo::atom(CostAtom::Discard { filter: card }),
+            CostCombo::mana("{2}"),
+        ]))
+    );
+}
+
+#[test]
+fn additional_discard_or_pay_closes() {
+    let card = discard_or_pay_oracle();
+    let report = crate::honest::closed_ok(&card).unwrap();
+    assert!(
+        report.ok,
+        "reasons={:?} diags={:?}",
+        report.reasons, report.diagnostics
+    );
 }

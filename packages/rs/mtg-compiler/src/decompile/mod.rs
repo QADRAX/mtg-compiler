@@ -58,7 +58,7 @@ fn decompile_multiface(graph: &GameLine) -> CardOracle {
     let cmc = graph
         .play_lines
         .first()
-        .and_then(|pl| pl.costs().map(|c| c.mana_value));
+        .map(|pl| pl.costs().mana_value);
     CardOracle {
         oracle_key: graph.oracle_key.clone(),
         name: graph
@@ -99,7 +99,7 @@ fn decompile_play_line(
     let defense = state.and_then(|s| s.defense.clone());
     let costs = pl.costs();
     let mana_cost = pl.mana_cost_shorthand().map(str::to_string);
-    let cmc = costs.map(|c| c.mana_value);
+    let cmc = Some(costs.mana_value);
     let abilities = pl.ability_slice();
     let source_types = state.map(|s| s.types.as_slice()).unwrap_or(&[]);
     let source_supertypes = state.map(|s| s.supertypes.as_slice()).unwrap_or(&[]);
@@ -113,22 +113,25 @@ fn decompile_play_line(
         grammatical_gender: state.and_then(|s| s.grammatical_gender),
     };
     let mut paras: Vec<String> = Vec::new();
-    if let Some(c) = costs {
-        for m in &c.payment_methods {
-            if let Some(line) = wording::emit_payment_method(m.slug()) {
-                paras.push(line);
+    for m in &costs.payment_methods {
+        if let Some(line) = wording::emit_payment_method(m.slug()) {
+            paras.push(line);
+        }
+    }
+    for add in &costs.additional {
+        if add.id == "teamwork" {
+            if let Some(crate::ir::AdditionalValue::Power { n }) = &add.value {
+                paras.push(format!("Teamwork {n}"));
             }
         }
-        for add in &c.additional {
-            if add.id == "teamwork" {
-                if let Some(crate::ir::AdditionalValue::Power { n }) = &add.value {
-                    paras.push(format!("Teamwork {n}"));
-                }
-            }
+    }
+    if let Some(combo) = &costs.additional_combo {
+        if let Some(line) = wording::emit_additional_combo(combo, &ctx) {
+            paras.push(line);
         }
-        for red in &c.reductions {
-            paras.push(wording::emit_cost_reduction(red));
-        }
+    }
+    for red in &costs.reductions {
+        paras.push(wording::emit_cost_reduction(red));
     }
     if let Some(ability_text) = emit_oracle_text(abilities, &ctx) {
         for p in ability_text.split('\n') {
@@ -228,7 +231,6 @@ fn keyword_covered_by_line(_slug: &str, _abilities: &[Ability]) -> bool {
 
 trait PlayLineDecompile {
     fn face_index(&self) -> Option<usize>;
-    fn costs(&self) -> Option<&crate::ir::Costs>;
 }
 
 impl PlayLineDecompile for PlayLine {
@@ -237,12 +239,6 @@ impl PlayLineDecompile for PlayLine {
             PlayLine::Cast { face_index, .. } | PlayLine::PlayLand { face_index, .. } => {
                 *face_index
             }
-        }
-    }
-
-    fn costs(&self) -> Option<&crate::ir::Costs> {
-        match self {
-            PlayLine::Cast { costs, .. } | PlayLine::PlayLand { costs, .. } => Some(costs),
         }
     }
 }

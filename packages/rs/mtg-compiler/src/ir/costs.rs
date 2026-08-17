@@ -58,6 +58,14 @@ impl CostCombo {
             _ => Self::Or { parts },
         }
     }
+
+    /// True when any atom in the tree is [`CostAtom::Unknown`].
+    pub fn has_unknown(&self) -> bool {
+        match self {
+            Self::Atom { atom } => matches!(atom, CostAtom::Unknown),
+            Self::All { parts } | Self::Or { parts } => parts.iter().any(Self::has_unknown),
+        }
+    }
 }
 
 /// Formal costs on a play line.
@@ -72,6 +80,9 @@ pub struct Costs {
     pub payment: Payment,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub additional: Vec<AdditionalCost>,
+    /// Freeform additional cost (118.8), e.g. discard-or-pay. Not catalog `AdditionalCost`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub additional_combo: Option<CostCombo>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub payment_methods: Vec<PaymentMethod>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -95,6 +106,7 @@ impl Costs {
             payment: Payment::Mana,
             payment_methods,
             additional: vec![],
+            additional_combo: None,
             reductions: vec![],
         }
     }
@@ -107,6 +119,7 @@ impl Costs {
             payment: Payment::LandPlay,
             payment_methods: vec![],
             additional: vec![],
+            additional_combo: None,
             reductions: vec![],
         }
     }
@@ -114,6 +127,12 @@ impl Costs {
     /// Merges an additional-cost patch (e.g. teamwork) into this costs object.
     pub fn with_additional(mut self, additional: AdditionalCost) -> Self {
         self.additional.push(additional);
+        self
+    }
+
+    /// Merges a freeform additional-cost combo (discard-or-pay, …).
+    pub fn with_additional_combo(mut self, additional_combo: CostCombo) -> Self {
+        self.additional_combo = Some(additional_combo);
         self
     }
 
@@ -219,6 +238,7 @@ pub struct CostReduction {
 #[derive(Debug, Clone, PartialEq)]
 pub struct CostPatch {
     pub additional: Option<AdditionalCost>,
+    pub additional_combo: Option<CostCombo>,
     pub cost_reduction: Option<CostReduction>,
 }
 
@@ -227,6 +247,16 @@ impl CostPatch {
     pub fn additional(additional: AdditionalCost) -> Self {
         Self {
             additional: Some(additional),
+            additional_combo: None,
+            cost_reduction: None,
+        }
+    }
+
+    /// Freeform additional cost (`discard a card or pay {M}`).
+    pub fn additional_combo(additional_combo: CostCombo) -> Self {
+        Self {
+            additional: None,
+            additional_combo: Some(additional_combo),
             cost_reduction: None,
         }
     }
@@ -235,6 +265,7 @@ impl CostPatch {
     pub fn reduction(cost_reduction: CostReduction) -> Self {
         Self {
             additional: None,
+            additional_combo: None,
             cost_reduction: Some(cost_reduction),
         }
     }

@@ -179,6 +179,9 @@ function playLineNode(pl, i) {
   if (pl.costs?.additional) {
     kids.push(leaf(`additional ${JSON.stringify(pl.costs.additional)}`));
   }
+  if (pl.costs?.additionalCombo) {
+    kids.push(leaf(`additional_combo ${JSON.stringify(pl.costs.additionalCombo)}`));
+  }
   return node(bits.join(" "), kids);
 }
 

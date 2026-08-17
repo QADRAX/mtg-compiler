@@ -130,6 +130,13 @@ impl PlayLine {
         }
     }
 
+    /// Formal costs on this play line.
+    pub fn costs(&self) -> &Costs {
+        match self {
+            Self::Cast { costs, .. } | Self::PlayLand { costs, .. } => costs,
+        }
+    }
+
     /// Mana cost shorthand for decompile.
     pub fn mana_cost_shorthand(&self) -> Option<&str> {
         match self {

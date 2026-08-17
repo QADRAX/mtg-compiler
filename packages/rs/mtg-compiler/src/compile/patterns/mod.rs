@@ -2,6 +2,7 @@
 
 mod activated_generic;
 pub(crate) use activated_generic::{parse_activated_line, parse_costs};
+mod additional_cost;
 mod aura_equip_grant;
 mod begin_combat;
 mod cast_targets;
@@ -91,6 +92,7 @@ const PATTERNS: &[(&str, TryFn)] = &[
     ("trigger.cast_spell_targets", cast_targets::try_parse),
     ("use.basic_landcycling", landcycling::try_parse),
     ("cost.reduction", cost_reduction::try_parse),
+    ("cost.additional_combo", additional_cost::try_parse),
     ("static.look_at_top", look_at_top::try_parse),
     ("static.opponents_cant_cast", opponents_cant_cast::try_parse),
     ("spell.draw_card", draw_card::try_parse),

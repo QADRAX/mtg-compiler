@@ -9,16 +9,12 @@ use crate::ir::{Ability, CostAtom, CostCombo, Effect, ObjectKind, ObjectMatch};
 /// Parses a generic activated ability with typed costs and best-effort effects.
 pub fn try_parse(_raw: &str, stripped: &str, ctx: &PatternCtx<'_>) -> Option<PatternMatch> {
     let (ability_name, body) = split_ability_word(stripped);
-    let ability =
-        parse_activated_line_with_name(body, ability_name, Some(ctx.card.name.as_str()))?;
+    let ability = parse_activated_line_with_name(body, ability_name, Some(ctx.card.name.as_str()))?;
     Some(PatternMatch::abilities("", vec![ability]))
 }
 
 /// Parse `{costs}: effects` into an [`Ability::ActivatedAbility`] (also used for grant quotes).
-pub(crate) fn parse_activated_line(
-    body: &str,
-    ability_name: Option<String>,
-) -> Option<Ability> {
+pub(crate) fn parse_activated_line(body: &str, ability_name: Option<String>) -> Option<Ability> {
     parse_activated_line_with_name(body, ability_name, None)
 }
 
@@ -37,11 +33,7 @@ fn parse_activated_line_with_name(
     let (effect_text, timing) = split_timing(after);
     let mut effects = parse_effects(&effect_text);
     if let Some(name) = card_name {
-        super::triggered_generic::fix_connive_source_name_refs(
-            &mut effects,
-            &effect_text,
-            name,
-        );
+        super::triggered_generic::fix_connive_source_name_refs(&mut effects, &effect_text, name);
     }
     super::triggered_generic::apply_empty_damage_dealer_source_refs(&mut effects);
     let activation = match timing {
@@ -167,6 +159,12 @@ fn parse_cost_atom(part: &str) -> CostAtom {
                 return CostAtom::PayLife { amount };
             }
         }
+        let mana = part.trim().get(4..).unwrap_or(rest).trim();
+        if is_mana_chunk(mana) {
+            return CostAtom::Mana {
+                cost: mana.to_string(),
+            };
+        }
     }
     if let Some(rest) = strip_prefix_ci(part, "discard ") {
         return match parse_cost_filter(rest) {
@@ -240,10 +238,7 @@ fn split_timing(after: &str) -> (String, Option<String>) {
         let timing = after[idx + 1..].trim().trim_end_matches('.').to_string();
         return (effect, Some(timing));
     }
-    (
-        after.trim().trim_end_matches('.').to_string(),
-        None,
-    )
+    (after.trim().trim_end_matches('.').to_string(), None)
 }
 
 fn parse_effects(text: &str) -> Vec<Effect> {
@@ -263,7 +258,12 @@ fn parse_effects(text: &str) -> Vec<Effect> {
 fn parse_add_mana_blob(lower: &str, text: &str) -> Option<String> {
     let rest = lower.strip_prefix("add ")?.trim().trim_end_matches('.');
     if rest.starts_with('{') {
-        return Some(text["add ".len()..].trim().trim_end_matches('.').to_string());
+        return Some(
+            text["add ".len()..]
+                .trim()
+                .trim_end_matches('.')
+                .to_string(),
+        );
     }
     if rest == "one mana of any color" || rest == "mana of any color" {
         return Some("any".into());
@@ -290,4 +290,3 @@ fn parse_add_mana_blob(lower: &str, text: &str) -> Option<String> {
 #[cfg(test)]
 #[path = "../../../tests_unit/compile/patterns/activated_generic.rs"]
 mod tests;
-

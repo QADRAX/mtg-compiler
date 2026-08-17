@@ -35,6 +35,14 @@ pub(crate) fn emit_cost_combo(c: &CostCombo, ctx: &EmitCtx<'_>) -> Option<String
 }
 
 /// Action wording used after `you may` (lowercase verbs, explicit mana payment).
+/// `As an additional cost to cast this spell, discard a card or pay {2}.`
+pub(crate) fn emit_additional_combo(combo: &CostCombo, ctx: &EmitCtx<'_>) -> Option<String> {
+    let inner = emit_action_combo(&ActionCombo(combo.clone()), ctx)?;
+    Some(format!(
+        "As an additional cost to cast this spell, {inner}."
+    ))
+}
+
 pub(crate) fn emit_action_combo(action: &ActionCombo, ctx: &EmitCtx<'_>) -> Option<String> {
     fn emit(combo: &CostCombo, ctx: &EmitCtx<'_>) -> Option<String> {
         match combo {

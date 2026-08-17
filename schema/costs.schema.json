@@ -20,6 +20,10 @@
       "description": "Additional costs (118.8). Paid together with payment; do not replace mana cost.",
       "items": { "$ref": "#/$defs/AdditionalCost" }
     },
+    "additionalCombo": {
+      "description": "Freeform additional cost (118.8) as a CostCombo (e.g. discard or pay mana). Not catalog AdditionalCost.",
+      "$ref": "#/$defs/CostCombo"
+    },
     "paymentMethods": {
       "type": "array",
       "description": "How the mana portion of the total cost may be paid (convoke, delve, …). Not alternative costs.",

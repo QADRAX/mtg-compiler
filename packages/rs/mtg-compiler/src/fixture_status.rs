@@ -81,6 +81,9 @@ fn walk_graph(graph: &GameLine, out: &mut Vec<String>) {
 }
 
 fn walk_play_line(pl: &PlayLine, out: &mut Vec<String>) {
+    if let Some(combo) = pl.costs().additional_combo.as_ref() {
+        walk_cost_combo(combo, out);
+    }
     for ab in pl.ability_slice() {
         walk_ability(ab, out);
     }
