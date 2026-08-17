@@ -285,6 +285,9 @@ fn try_one(text: &str) -> Option<Vec<Effect>> {
     if let Some(fxs) = try_and_compound(text, &lower) {
         return Some(fxs);
     }
+    if let Some(fxs) = try_or_compound(text, &lower) {
+        return Some(fxs);
+    }
     if let Some(fx) = try_drain_opponents(&lower) {
         return Some(vec![fx]);
     }
@@ -1336,6 +1339,49 @@ fn color_letter(word: &str) -> Option<String> {
         "green" => Some("G".into()),
         _ => None,
     }
+}
+
+fn looks_like_token_np(s: &str) -> bool {
+    let l = s.trim().trim_end_matches('.').to_ascii_lowercase();
+    let Some(body) = l.strip_prefix("a ").or_else(|| l.strip_prefix("an ")) else {
+        return false;
+    };
+    body.ends_with(" token") || body.ends_with(" tokens")
+}
+
+/// Exclusive `A or B` when both arms type (ellipsis shares `create` onto a token NP).
+fn try_or_compound(text: &str, lower: &str) -> Option<Vec<Effect>> {
+    let idx = lower.find(" or ")?;
+    if lower[idx + 4..].contains(" or ") {
+        return None;
+    }
+    let left = text[..idx].trim();
+    let right = text[idx + 4..].trim();
+    if left.is_empty() || right.is_empty() {
+        return None;
+    }
+    let left_fx = try_one(left)?;
+    if left_fx.iter().any(|e| matches!(e, Effect::Unknown)) {
+        return None;
+    }
+    let right_fx = match try_one(right) {
+        Some(fx) if fx.iter().all(|e| !matches!(e, Effect::Unknown)) => fx,
+        _ => {
+            let all_create = left_fx
+                .iter()
+                .all(|e| matches!(e, Effect::CreateToken { .. }));
+            if !all_create || !looks_like_token_np(right) {
+                return None;
+            }
+            try_one(&format!("create {right}"))?
+        }
+    };
+    if right_fx.iter().any(|e| matches!(e, Effect::Unknown)) {
+        return None;
+    }
+    Some(vec![Effect::ChooseOne {
+        arms: vec![left_fx, right_fx],
+    }])
 }
 
 fn try_and_compound(text: &str, lower: &str) -> Option<Vec<Effect>> {

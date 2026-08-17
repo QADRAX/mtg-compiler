@@ -114,6 +114,7 @@ pub(crate) fn emit_effect(e: &Effect, ctx: &EmitCtx<'_>) -> Option<String> {
             quantity,
             token_blueprint: Some(bp),
         } => emit_create_token(quantity.as_ref(), bp),
+        Effect::ChooseOne { arms } => emit_choose_one(arms, ctx),
         Effect::CreateToken {
             token_blueprint: None,
             ..
@@ -1200,6 +1201,29 @@ pub(crate) fn emit_for_each_objects(f: &ObjectFilter) -> Option<String> {
         return Some(format!("for each {}{ctrl}", ch.subtypes[0]));
     }
     None
+}
+
+fn emit_choose_one(arms: &[Vec<Effect>], ctx: &EmitCtx<'_>) -> Option<String> {
+    if arms.len() != 2 {
+        return None;
+    }
+    let left = emit_choose_arm(&arms[0], ctx)?;
+    let right = emit_choose_arm(&arms[1], ctx)?;
+    let elliptical = arms
+        .iter()
+        .all(|arm| matches!(arm.as_slice(), [Effect::CreateToken { .. }]));
+    if elliptical {
+        let right_np = right.strip_prefix("create ")?;
+        return Some(format!("{left} or {right_np}"));
+    }
+    Some(format!("{left} or {right}"))
+}
+
+fn emit_choose_arm(effects: &[Effect], ctx: &EmitCtx<'_>) -> Option<String> {
+    match effects {
+        [e] => emit_effect(e, ctx),
+        _ => None,
+    }
 }
 
 pub(crate) fn emit_create_token(quantity: Option<&Quantity>, bp: &AsPermanent) -> Option<String> {

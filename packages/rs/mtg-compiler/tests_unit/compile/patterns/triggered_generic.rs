@@ -397,9 +397,8 @@ fn always_frames_unrecognized_at_beginning() {
 fn assert_round_trip(card: &CardOracle, text: &str) {
     let pctx = PatternCtx { card };
     let m = try_parse(text, text, &pctx).expect("trigger should parse");
-    let parts = crate::compile::spine::parse_type_line(
-        card.type_line.as_deref().unwrap_or("Creature"),
-    );
+    let parts =
+        crate::compile::spine::parse_type_line(card.type_line.as_deref().unwrap_or("Creature"));
     let emit_ctx = crate::decompile::EmitCtx {
         source_types: &parts.types,
         source_supertypes: &parts.supertypes,
@@ -488,7 +487,12 @@ fn trigger_yellowjacket_pump_and_gains_round_trips() {
         panic!("expected grant keyword, got {:?}", effects[1]);
     };
     assert!(
-        matches!(to, EffectTo::Ref { what: ObjectRef::Source }),
+        matches!(
+            to,
+            EffectTo::Ref {
+                what: ObjectRef::Source
+            }
+        ),
         "named grant subject should be ObjectRef::Source, got {to:?}"
     );
 }
@@ -749,7 +753,10 @@ fn tigra_named_etb_trigger_is_source() {
     let text = "When Tigra enters, draw a card.";
     let pctx = PatternCtx { card: &card };
     let parsed = try_parse(text, text, &pctx).expect("trigger should parse");
-    let Ability::TriggeredAbility { when: Some(when), .. } = &parsed.abilities[0] else {
+    let Ability::TriggeredAbility {
+        when: Some(when), ..
+    } = &parsed.abilities[0]
+    else {
         panic!("expected triggered ability");
     };
     assert!(
@@ -859,3 +866,36 @@ fn madame_masque_closes() {
     assert_closes("madame-masque");
 }
 
+fn ant_man_army_oracle() -> CardOracle {
+    CardOracle {
+        oracle_key: "Ant-Man's Army".into(),
+        name: "Ant-Man's Army".into(),
+        mana_cost: Some("{2}{G}".into()),
+        cmc: Some(3.0),
+        type_line: Some("Creature — Insect".into()),
+        oracle_text: Some(
+            "When this creature enters, create a Food token or a Treasure token. (A Food token is an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\" A Treasure token is an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")"
+                .into(),
+        ),
+        colors: Some(vec!["G".into()]),
+        color_identity: vec!["G".into()],
+        keywords: vec!["Treasure".into(), "Food".into()],
+        power: Some("3".into()),
+        toughness: Some("2".into()),
+        loyalty: None,
+        defense: None,
+        layout: "normal".into(),
+        faces: None,
+    }
+}
+
+#[test]
+fn ant_man_army_closes() {
+    let card = ant_man_army_oracle();
+    let report = crate::honest::closed_ok(&card).unwrap();
+    assert!(
+        report.ok,
+        "reasons={:?} diags={:?}",
+        report.reasons, report.diagnostics
+    );
+}

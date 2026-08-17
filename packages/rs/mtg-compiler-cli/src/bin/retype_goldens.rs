@@ -8,10 +8,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use mtg_compiler::ir::Effect;
 use mtg_compiler::{
     discover_fixtures, honest_ok, leftovers, Ability, CardOracle, GameLine, HarnessMeta,
 };
-use mtg_compiler::ir::Effect;
 use serde_json::{json, Value};
 
 fn main() -> ExitCode {
@@ -160,9 +160,7 @@ fn ability_has_unknown(ab: &Ability) -> bool {
         Ability::ActivatedAbility { effects, .. } => {
             effects_have_unknown(effects.as_deref().unwrap_or(&[]))
         }
-        Ability::TriggeredAbility {
-            effects, modal, ..
-        } => {
+        Ability::TriggeredAbility { effects, modal, .. } => {
             effects_have_unknown(effects)
                 || modal
                     .as_ref()
@@ -183,6 +181,11 @@ fn effects_have_unknown(effects: &[Effect]) -> bool {
             | Effect::DelayedTrigger { effects, .. }
             | Effect::IfCast { effects, .. } => {
                 if effects_have_unknown(effects) {
+                    return true;
+                }
+            }
+            Effect::ChooseOne { arms } => {
+                if arms.iter().any(|arm| effects_have_unknown(arm)) {
                     return true;
                 }
             }

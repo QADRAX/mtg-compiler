@@ -191,11 +191,7 @@ fn walk_event(event: &Event, out: &mut Vec<String>) {
         | Event::BecomesTarget { who, .. }
         | Event::PutCounter { on: who, .. }
         | Event::ReturnsToHand { who } => walk_event_subject(who, out),
-        Event::Attacks {
-            who,
-            defending,
-            ..
-        } => {
+        Event::Attacks { who, defending, .. } => {
             walk_event_subject(who, out);
             if let Some(def) = defending {
                 walk_event_subject(def, out);
@@ -247,6 +243,11 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                     for ab in &bp.abilities {
                         walk_ability(ab, out);
                     }
+                }
+            }
+            Effect::ChooseOne { arms } => {
+                for arm in arms {
+                    walk_effects(arm, out);
                 }
             }
             Effect::CounterSpell { what, .. } => walk_object_ref(what, out),
@@ -308,11 +309,7 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                 }
             }
             Effect::Continuous { .. } => {}
-            Effect::GrantAbility {
-                to,
-                abilities,
-                ..
-            } => {
+            Effect::GrantAbility { to, abilities, .. } => {
                 walk_effect_to(to, out);
                 for a in abilities {
                     walk_ability(a, out);
@@ -330,9 +327,7 @@ fn walk_effects(effects: &[Effect], out: &mut Vec<String>) {
                 }
             }
             Effect::Damage {
-                dealer,
-                recipients,
-                ..
+                dealer, recipients, ..
             } => {
                 if let Some(d) = dealer {
                     walk_object_ref(d, out);

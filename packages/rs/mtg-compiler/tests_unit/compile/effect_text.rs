@@ -86,9 +86,7 @@ fn conditional_gain_life_if_you_control_another_hero() {
 #[test]
 fn create_custom_villain_with_menace() {
     use crate::ir::Quantity;
-    let fx = parse_effect_text(
-        "Create two 2/1 black Villain creature tokens with menace",
-    );
+    let fx = parse_effect_text("Create two 2/1 black Villain creature tokens with menace");
     match &fx[0] {
         Effect::CreateToken {
             quantity: Some(Quantity::Fixed { amount: 2 }),
@@ -112,20 +110,22 @@ fn create_custom_villain_with_menace() {
 #[test]
 fn create_predefined_treasure_for_each() {
     use crate::ir::Quantity;
-    let fx = parse_effect_text(
-        "Create a Treasure token for each Villain you control",
-    );
+    let fx = parse_effect_text("Create a Treasure token for each Villain you control");
     match &fx[0] {
         Effect::CreateToken {
-            quantity: Some(Quantity::ForEach {
-                count: Count::Objects { filter },
-            }),
+            quantity:
+                Some(Quantity::ForEach {
+                    count: Count::Objects { filter },
+                }),
             token_blueprint: Some(bp),
             ..
         } => {
             assert_eq!(bp.predefined.as_deref(), Some("treasure"));
             assert_eq!(filter.characteristics.subtypes, ["Villain"]);
-            assert_eq!(filter.context.controller, Some(crate::ir::ControllerRef::You));
+            assert_eq!(
+                filter.context.controller,
+                Some(crate::ir::ControllerRef::You)
+            );
             assert_eq!(filter.characteristics.types, ["creature"]);
         }
         other => panic!("{other:?}"),
@@ -133,9 +133,28 @@ fn create_predefined_treasure_for_each() {
 }
 
 #[test]
-fn create_choice_stays_opaque() {
+fn create_food_or_treasure_is_choose_one() {
     let fx = parse_effect_text("Create a Food token or a Treasure token");
-    assert!(matches!(fx.as_slice(), [Effect::Unknown]), "{fx:?}");
+    match fx.as_slice() {
+        [Effect::ChooseOne { arms }] => {
+            assert_eq!(arms.len(), 2, "{arms:?}");
+            match arms[0].as_slice() {
+                [Effect::CreateToken {
+                    token_blueprint: Some(bp),
+                    ..
+                }] => assert_eq!(bp.predefined.as_deref(), Some("food")),
+                other => panic!("left arm {other:?}"),
+            }
+            match arms[1].as_slice() {
+                [Effect::CreateToken {
+                    token_blueprint: Some(bp),
+                    ..
+                }] => assert_eq!(bp.predefined.as_deref(), Some("treasure")),
+                other => panic!("right arm {other:?}"),
+            }
+        }
+        other => panic!("{other:?}"),
+    }
 }
 
 #[test]
@@ -242,10 +261,7 @@ fn search_evolving_wilds() {
 #[test]
 fn counter_target_spell() {
     let fx = parse_effect_text("Counter target spell");
-    assert!(matches!(
-        &fx[0],
-        Effect::CounterSpell { .. }
-    ));
+    assert!(matches!(&fx[0], Effect::CounterSpell { .. }));
 }
 
 #[test]
@@ -327,27 +343,30 @@ fn dual_counter_unless_teamwork_effects_are_typed() {
     let fx = parse_effect_text(
         "Counter target spell unless its controller pays {2}. Counter that spell unless its controller pays {4} instead if this spell was cast using teamwork",
     );
-    assert!(matches!(
-        fx.as_slice(),
-        [
-            Effect::CounterSpell {
-                unless_pays: Some(first),
-                ..
-            },
-            Effect::IfCast {
-                instead: true,
-                effects,
-                ..
-            },
-        ] if first == "{2}"
-            && matches!(
-                effects.as_slice(),
-                [Effect::CounterSpell {
-                    unless_pays: Some(second),
+    assert!(
+        matches!(
+            fx.as_slice(),
+            [
+                Effect::CounterSpell {
+                    unless_pays: Some(first),
                     ..
-                }] if second == "{4}"
-            )
-    ), "{fx:?}");
+                },
+                Effect::IfCast {
+                    instead: true,
+                    effects,
+                    ..
+                },
+            ] if first == "{2}"
+                && matches!(
+                    effects.as_slice(),
+                    [Effect::CounterSpell {
+                        unless_pays: Some(second),
+                        ..
+                    }] if second == "{4}"
+                )
+        ),
+        "{fx:?}"
+    );
 }
 
 #[test]
@@ -371,7 +390,7 @@ fn becomes_dinosaur_is_typed() {
     else {
         panic!("{:?}", fx);
     };
-    
+
     assert!(duration.as_ref().is_some_and(|d| d.is_until_end_of_turn()));
     assert!(matches!(subject, Some(ObjectRef::Filter { .. })));
     assert_eq!(change.power.as_deref(), Some("3"));
@@ -386,14 +405,12 @@ fn iron_man_armor_becomes_typed() {
         r#"it becomes a 0/0 Construct Hero artifact creature with flying and "This creature gets +1/+1 for each artifact you control" until end of turn"#,
     );
     let Effect::Becomes {
-        change,
-        duration,
-        ..
+        change, duration, ..
     } = &fx[0]
     else {
         panic!("{:?}", fx);
     };
-    
+
     assert!(duration.as_ref().is_some_and(|d| d.is_until_end_of_turn()));
     assert_eq!(change.power.as_deref(), Some("0"));
     assert!(change.types.iter().any(|t| t == "artifact"));
@@ -406,16 +423,15 @@ fn becomes_copy_is_typed() {
     let fx = parse_effect_text(
         "until your next turn, Absorbing Man becomes a copy of up to one target artifact, non-Aura enchantment, or land, except his name is Absorbing Man, he's a legendary 4/4 Human Villain creature in addition to his other types, and he has vigilance",
     );
-    let Effect::BecomesCopy {
-        subject,
-        spec,
-    } = &fx[0]
-    else {
+    let Effect::BecomesCopy { subject, spec } = &fx[0] else {
         panic!("{:?}", fx);
     };
-    
+
     assert!(matches!(subject, Some(ObjectRef::Filter { .. })));
-    assert!(spec.duration.as_ref().is_some_and(|d| d.is_until_your_next_turn()));
+    assert!(spec
+        .duration
+        .as_ref()
+        .is_some_and(|d| d.is_until_your_next_turn()));
     assert_eq!(spec.except.name.as_deref(), Some("Absorbing Man"));
     assert_eq!(spec.except.set_legendary, Some(true));
     assert_eq!(spec.except.power.as_deref(), Some("4"));
@@ -432,9 +448,12 @@ fn shuri_becomes_copy_not_legendary() {
     let Effect::BecomesCopy { spec, .. } = &fx[0] else {
         panic!("{:?}", fx);
     };
-    
+
     assert_eq!(spec.except.set_legendary, Some(false));
-    assert!(spec.duration.as_ref().is_some_and(|d| d.is_until_end_of_turn()));
+    assert!(spec
+        .duration
+        .as_ref()
+        .is_some_and(|d| d.is_until_end_of_turn()));
 }
 
 #[test]
@@ -445,7 +464,7 @@ fn secret_invasion_becomes_copy_aura_duration() {
     let Effect::BecomesCopy { spec, .. } = &fx[0] else {
         panic!("{:?}", fx);
     };
-    
+
     assert!(matches!(spec.duration, Some(Duration::AsLongAs { .. })));
 }
 
@@ -545,8 +564,11 @@ fn echo_copy_target_ability() {
     let Effect::Copy { what } = &fx[0] else {
         panic!("{:?}", fx);
     };
-    
-    assert!(matches!(what, ObjectRef::Target { .. } | ObjectRef::Filter { .. }));
+
+    assert!(matches!(
+        what,
+        ObjectRef::Target { .. } | ObjectRef::Filter { .. }
+    ));
 }
 
 #[test]
@@ -580,10 +602,11 @@ fn splits_quoted_create_then_put_counters() {
     match &fx[1] {
         Effect::PutCounters {
             counter,
-            on: ObjectRef::SameAs {
-                role: crate::ir::DiscourseRole::CreatedByEffect,
-                filter,
-            },
+            on:
+                ObjectRef::SameAs {
+                    role: crate::ir::DiscourseRole::CreatedByEffect,
+                    filter,
+                },
             quantity:
                 Quantity::ForEach {
                     count:
@@ -632,9 +655,8 @@ fn with_non_keyword_stays_opaque() {
 
 #[test]
 fn put_two_counters_on_name() {
-    let fx = parse_effect_text(
-        "Put a +1/+1 counter and an indestructible counter on Captain Marvel",
-    );
+    let fx =
+        parse_effect_text("Put a +1/+1 counter and an indestructible counter on Captain Marvel");
     assert_eq!(fx.len(), 2);
     match &fx[0] {
         Effect::PutCounters {
@@ -742,7 +764,13 @@ fn discard_a_card() {
 #[test]
 fn discard_your_hand() {
     let fx = parse_effect_text("Discard your hand.");
-    assert!(matches!(fx[0], Effect::Discard { your_hand: true, .. }));
+    assert!(matches!(
+        fx[0],
+        Effect::Discard {
+            your_hand: true,
+            ..
+        }
+    ));
 }
 
 #[test]
@@ -788,9 +816,7 @@ fn target_opponent_loses_life() {
 
 #[test]
 fn gains_keyword_list_ueot() {
-    let fx = parse_effect_text(
-        "He gains vigilance, indestructible, and haste until end of turn",
-    );
+    let fx = parse_effect_text("He gains vigilance, indestructible, and haste until end of turn");
     assert_eq!(fx.len(), 3);
     assert!(matches!(
         &fx[0],
@@ -822,7 +848,7 @@ fn teamwork_without_instead() {
     };
     assert_eq!(when, &crate::ir::CastCondition::additional_paid("teamwork"));
     assert!(!*instead);
-    
+
     assert!(matches!(
         &effects[0],
         Effect::GrantKeyword { keyword, .. } if keyword == "trample"
@@ -853,8 +879,16 @@ fn teamwork_instead_exile_gain_life() {
     assert_eq!(when, &crate::ir::CastCondition::additional_paid("teamwork"));
     assert!(*instead);
     assert_eq!(effects.len(), 2, "effects: {effects:?}");
-    assert!(matches!(effects[0], Effect::Exile { .. }), "{:?}", effects[0]);
-    assert!(matches!(effects[1], Effect::GainLife { amount: 3 }), "{:?}", effects[1]);
+    assert!(
+        matches!(effects[0], Effect::Exile { .. }),
+        "{:?}",
+        effects[0]
+    );
+    assert!(
+        matches!(effects[1], Effect::GainLife { amount: 3 }),
+        "{:?}",
+        effects[1]
+    );
 }
 
 #[test]
@@ -875,7 +909,7 @@ fn variable_pump_where_x() {
     assert!(matches!(power, crate::ir::PumpAxis::X { sign: 1 }));
     assert!(matches!(toughness, crate::ir::PumpAxis::Fixed { n: 0 }));
     assert!(duration.as_ref().is_some_and(|d| d.is_until_end_of_turn()));
-    
+
     assert!(matches!(
         x,
         Some(crate::ir::XDef::Characteristic {
@@ -888,9 +922,7 @@ fn variable_pump_where_x() {
 #[test]
 fn nested_target_player_is_not_object_ref_target() {
     // “target” is nested controller English, not the NP determiner.
-    let fx = parse_effect_text(
-        "Creatures target player controls get +1/+1 until end of turn",
-    );
+    let fx = parse_effect_text("Creatures target player controls get +1/+1 until end of turn");
     let Effect::Pump { on, .. } = &fx[0] else {
         panic!("{:?}", fx);
     };
@@ -916,7 +948,7 @@ fn captain_america_variable_pump_typed() {
     };
     assert!(matches!(power, crate::ir::PumpAxis::X { sign: 1 }));
     assert!(matches!(toughness, crate::ir::PumpAxis::X { sign: 1 }));
-    
+
     assert!(matches!(
         x,
         Some(crate::ir::XDef::Characteristic {
@@ -941,9 +973,10 @@ fn draw_for_each() {
     match &fx[0] {
         Effect::DrawCards {
             amount: 1,
-            quantity: Some(crate::ir::Quantity::ForEach {
-                count: crate::ir::Count::DiscardedThisTurn,
-            }),
+            quantity:
+                Some(crate::ir::Quantity::ForEach {
+                    count: crate::ir::Count::DiscardedThisTurn,
+                }),
         } => {}
         other => panic!("unexpected {other:?}"),
     }
@@ -951,9 +984,7 @@ fn draw_for_each() {
 
 #[test]
 fn return_creature_from_gy() {
-    let fx = parse_effect_text(
-        "Return target creature card from your graveyard to your hand",
-    );
+    let fx = parse_effect_text("Return target creature card from your graveyard to your hand");
     assert!(matches!(
         &fx[0],
         Effect::ReturnToHand {
@@ -1015,14 +1046,9 @@ fn grant_quoted_tap_damage_equal_power() {
 #[test]
 fn continuous_frozen_in_ice() {
     use crate::ir::ContinuousMod;
-    let fx = parse_effect_text(
-        "Enchanted creature loses all abilities and can't become untapped.",
-    );
+    let fx = parse_effect_text("Enchanted creature loses all abilities and can't become untapped.");
     match &fx[0] {
-        Effect::Continuous {
-            mods,
-            ..
-        } => {
+        Effect::Continuous { mods, .. } => {
             assert_eq!(mods.len(), 2);
             assert!(matches!(mods[0], ContinuousMod::LoseAllAbilities { .. }));
             assert!(matches!(mods[1], ContinuousMod::CantBecomeUntapped { .. }));
@@ -1033,14 +1059,10 @@ fn continuous_frozen_in_ice() {
 
 #[test]
 fn continuous_storm_flying() {
-    let fx = parse_effect_text(
-        "Creatures with flying can't attack you or block creatures you control.",
-    );
+    let fx =
+        parse_effect_text("Creatures with flying can't attack you or block creatures you control.");
     match &fx[0] {
-        Effect::Continuous {
-            mods,
-            ..
-        } => assert_eq!(mods.len(), 2),
+        Effect::Continuous { mods, .. } => assert_eq!(mods.len(), 2),
         other => panic!("{other:?}"),
     }
 }
@@ -1064,13 +1086,7 @@ fn continuous_mar_vell_flash() {
 #[test]
 fn reveal_top_eight() {
     let fx = parse_effect_text("Reveal the top eight cards of your library");
-    assert!(matches!(
-        &fx[0],
-        Effect::Reveal {
-            count: Some(8),
-            ..
-        }
-    ));
+    assert!(matches!(&fx[0], Effect::Reveal { count: Some(8), .. }));
 }
 
 #[test]
@@ -1094,9 +1110,7 @@ fn may_cast_from_among() {
 
 #[test]
 fn put_from_among_creature() {
-    let fx = parse_effect_text(
-        "You may put a creature card from among them onto the battlefield",
-    );
+    let fx = parse_effect_text("You may put a creature card from among them onto the battlefield");
     assert!(matches!(
         &fx[0],
         Effect::PutFromAmong {
@@ -1120,9 +1134,8 @@ fn put_rest_graveyard() {
 
 #[test]
 fn put_land_from_hand() {
-    let fx = parse_effect_text(
-        "you may put a land card from your hand onto the battlefield tapped",
-    );
+    let fx =
+        parse_effect_text("you may put a land card from your hand onto the battlefield tapped");
     assert!(matches!(
         &fx[0],
         Effect::PutOntoBattlefield {
@@ -1167,10 +1180,7 @@ fn target_creature_you_control_fights_is_typed() {
             filter,
         } => {
             assert_eq!(subj.characteristics.types, ["creature"]);
-            assert_eq!(
-                subj.context.controller,
-                Some(crate::ir::ControllerRef::You)
-            );
+            assert_eq!(subj.context.controller, Some(crate::ir::ControllerRef::You));
             assert_eq!(filter.characteristics.types, ["creature"]);
         }
         other => panic!("{other:?}"),

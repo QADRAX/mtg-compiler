@@ -18,7 +18,11 @@ use crate::ir::x_def::XDef;
 
 /// One continuous restriction / grant inside [`Effect::Continuous`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "kind",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase"
+)]
 pub enum ContinuousMod {
     LoseAllAbilities { on: ObjectRef },
     CantBecomeUntapped { on: ObjectRef },
@@ -29,7 +33,11 @@ pub enum ContinuousMod {
 
 /// Where a library search puts the found card.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "kind",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase"
+)]
 pub enum SearchPut {
     Battlefield {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -40,16 +48,28 @@ pub enum SearchPut {
 
 /// One axis of a P/T pump (`+2` or `+X`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "kind",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase"
+)]
 pub enum PumpAxis {
-    Fixed { n: i64 },
+    Fixed {
+        n: i64,
+    },
     /// `sign` is `+1` for `+X`, `-1` for `-X`.
-    X { sign: i8 },
+    X {
+        sign: i8,
+    },
 }
 
 /// Typed effect kinds produced by the pattern registry.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "kind",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase"
+)]
 pub enum Effect {
     /// Untyped material — empty; English lives only in diagnostics.
     Unknown,
@@ -116,6 +136,10 @@ pub enum Effect {
         quantity: Option<Quantity>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         token_blueprint: Option<Box<AsPermanent>>,
+    },
+    /// Exclusive alternatives (`create a Food token or a Treasure token`). Not printed modal.
+    ChooseOne {
+        arms: Vec<Vec<Effect>>,
     },
     Destroy {
         filter: ObjectFilter,
@@ -387,12 +411,7 @@ impl Effect {
     }
 
     /// Fixed P/T pump (no X).
-    pub fn pump_fixed(
-        power: i64,
-        toughness: i64,
-        on: ObjectRef,
-        until_end_of_turn: bool,
-    ) -> Self {
+    pub fn pump_fixed(power: i64, toughness: i64, on: ObjectRef, until_end_of_turn: bool) -> Self {
         Self::Pump {
             power: PumpAxis::Fixed { n: power },
             toughness: PumpAxis::Fixed { n: toughness },

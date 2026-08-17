@@ -372,7 +372,31 @@ fn emits_food_token() {
         token_blueprint: Some(Box::new(bp)),
     };
     let ctx = EmitCtx::default();
-    assert_eq!(emit_effect(&e, &ctx).as_deref(), Some("create a Food token"));
+    assert_eq!(
+        emit_effect(&e, &ctx).as_deref(),
+        Some("create a Food token")
+    );
+}
+
+#[test]
+fn emits_food_or_treasure_elliptical() {
+    let e = Effect::ChooseOne {
+        arms: vec![
+            vec![Effect::CreateToken {
+                quantity: Some(Quantity::Fixed { amount: 1 }),
+                token_blueprint: Some(Box::new(AsPermanent::predefined_token("food"))),
+            }],
+            vec![Effect::CreateToken {
+                quantity: Some(Quantity::Fixed { amount: 1 }),
+                token_blueprint: Some(Box::new(AsPermanent::predefined_token("treasure"))),
+            }],
+        ],
+    };
+    let ctx = EmitCtx::default();
+    assert_eq!(
+        emit_effect(&e, &ctx).as_deref(),
+        Some("create a Food token or a Treasure token")
+    );
 }
 
 #[test]
@@ -415,7 +439,10 @@ fn emits_destroy_target_creature() {
         filter: "target creature".into(),
     };
     let ctx = EmitCtx::default();
-    assert_eq!(emit_effect(&e, &ctx).as_deref(), Some("destroy target creature"));
+    assert_eq!(
+        emit_effect(&e, &ctx).as_deref(),
+        Some("destroy target creature")
+    );
 }
 
 #[test]
@@ -785,9 +812,7 @@ fn emits_instant_sorcery_targeting_artifact_or_land() {
     );
     assert_eq!(
         emit_trigger_event(&when, &ctx).as_deref(),
-        Some(
-            "Whenever you cast an instant or sorcery spell that targets an artifact or land, "
-        )
+        Some("Whenever you cast an instant or sorcery spell that targets an artifact or land, ")
     );
 }
 
@@ -1035,7 +1060,10 @@ fn emits_same_as_that_card() {
             ..ObjectMatch::default()
         },
     };
-    assert_eq!(emit_object_ref(&r, &emit_ctx()).as_deref(), Some("that card"));
+    assert_eq!(
+        emit_object_ref(&r, &emit_ctx()).as_deref(),
+        Some("that card")
+    );
 }
 
 #[test]
@@ -1237,8 +1265,7 @@ fn join_may_conditional_if_you_do() {
 
 #[test]
 fn emit_if_you_control_preserves_control_filter() {
-    let effects =
-        crate::compile::parse_effect_text("If you control another Hero, you gain 2 life");
+    let effects = crate::compile::parse_effect_text("If you control another Hero, you gain 2 life");
 
     let text = emit_effects_sentence(&effects, &emit_ctx()).expect("conditional should emit");
     assert!(
@@ -1246,5 +1273,3 @@ fn emit_if_you_control_preserves_control_filter() {
         "{text}"
     );
 }
-
-

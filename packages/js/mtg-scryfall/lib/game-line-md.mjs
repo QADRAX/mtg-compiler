@@ -311,6 +311,15 @@ function effectNode(e) {
       }
       return leaf(label);
     }
+    case "choose_one": {
+      const arms = e.arms ?? [];
+      return node(
+        "choose_one",
+        arms.map((arm, i) =>
+          node(`arm[${i}]`, (Array.isArray(arm) ? arm : []).map(effectNode)),
+        ),
+      );
+    }
     case "destroy":
       return leaf(`destroy ${e.filter}`);
     case "exile":

@@ -100,21 +100,22 @@ fn check_effect(e: &Effect, oracle_key: &str, path: &str, out: &mut Vec<Diagnost
                 "untyped effect",
             ));
         }
+        Effect::ChooseOne { arms } => {
+            for (ai, arm) in arms.iter().enumerate() {
+                for (ei, child) in arm.iter().enumerate() {
+                    check_effect(child, oracle_key, &format!("{path}.arms[{ai}][{ei}]"), out);
+                }
+            }
+        }
         Effect::CreateToken {
             token_blueprint: Some(bp),
             ..
         } => {
             if bp.abilities.iter().any(|a| match a {
-                Ability::KeywordAbility { keyword } => {
-                    !super::keywords_702::is_keyword(keyword)
-                }
+                Ability::KeywordAbility { keyword } => !super::keywords_702::is_keyword(keyword),
                 _ => false,
             }) {
-                out.push(Diagnostic::opaque_effect(
-                    oracle_key,
-                    path,
-                    "create_token",
-                ));
+                out.push(Diagnostic::opaque_effect(oracle_key, path, "create_token"));
             }
             for (ai, ab) in bp.abilities.iter().enumerate() {
                 walk_ability(
@@ -128,11 +129,7 @@ fn check_effect(e: &Effect, oracle_key: &str, path: &str, out: &mut Vec<Diagnost
         Effect::CreateToken {
             token_blueprint: None,
             ..
-        } => out.push(Diagnostic::opaque_effect(
-            oracle_key,
-            path,
-            "create_token",
-        )),
+        } => out.push(Diagnostic::opaque_effect(oracle_key, path, "create_token")),
         Effect::Damage {
             targets,
             recipients,
